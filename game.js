@@ -448,8 +448,9 @@ function showResult() {
   PROG.finish(MID); save();
   $('result').classList.add('on'); $('result').scrollTop = 0; tone(392, 784, 0.5, 'triangle', 0.12);
   refreshBoard(); if (room) sendFinal();
+  if (window.AbwehrExperte) window.AbwehrExperte.show(MID, room);
 }
-$('again').addEventListener('click', () => { clearTimeout(sendT); $('result').classList.remove('on'); reset(); S.paused = false; $('hud').classList.add('on'); });
+$('again').addEventListener('click', () => { clearTimeout(sendT); if (window.AbwehrExperte) window.AbwehrExperte.hide(); $('result').classList.remove('on'); reset(); S.paused = false; $('hud').classList.add('on'); });
 
 /* ---------- Start ---------- */
 function startMsg(m) { $('start-msg').textContent = m || ''; }

@@ -6,6 +6,9 @@
 //
 // Datenaufbau:  /rooms/<code>/meta            = { t: Zeitstempel }
 //               /rooms/<code>/players/<uid>   = { name, score, stars, done, t }
+//               /rooms/<code>/texts/<uid>/<m>  = { t: Text, ts }      Expertentext je Mission, schreibt das Schüler-Gerät
+//               /rooms/<code>/bonus/<uid>/<m>  = { p: Punkte, c: Begründung }   schreibt nur die Lehrkraft
+//               meta.ex = true: Expertenmodus ist für diesen Spielraum freigeschaltet
 window.AbwehrNet = (function () {
   'use strict';
   var cfg = window.ABWEHR_CONFIG || {};
@@ -72,6 +75,9 @@ window.AbwehrNet = (function () {
       return post(authBase + '/accounts:signUp', { returnSecureToken: true }).then(function (d) { return fromLogin('anon', d); });
     },
     roomExists: function (code) { return req('anon', 'GET', '/rooms/' + code + '/meta').then(function (m) { return !!m; }); },
+    roomMeta: function (code) { return req('anon', 'GET', '/rooms/' + code + '/meta'); },
+    putText: function (code, m, text) { return req('anon', 'PUT', '/rooms/' + code + '/texts/' + getS('anon').uid + '/' + m, { t: text, ts: Date.now() }); },
+    myBonus: function (code) { return req('anon', 'GET', '/rooms/' + code + '/bonus/' + getS('anon').uid); },
     putPlayer: function (code, data) { return req('anon', 'PUT', '/rooms/' + code + '/players/' + getS('anon').uid, data); },
 
     /* ----- Lehrkraft ----- */
@@ -83,8 +89,15 @@ window.AbwehrNet = (function () {
     listRooms: function () { return req('lehrer', 'GET', '/rooms', undefined, '&shallow=true').then(function (r) { return Object.keys(r || {}); }); },
     createRoom: function (code) { return req('lehrer', 'PUT', '/rooms/' + code + '/meta', { t: Date.now() }); },
     getPlayers: function (code) { return req('lehrer', 'GET', '/rooms/' + code + '/players').then(function (p) { return p || {}; }); },
-    removePlayer: function (code, pid) { return req('lehrer', 'DELETE', '/rooms/' + code + '/players/' + pid); },
-    clearPlayers: function (code) { return req('lehrer', 'DELETE', '/rooms/' + code + '/players'); },
+    getRoom: function (code) { return req('lehrer', 'GET', '/rooms/' + code).then(function (r) { return r || {}; }); },
+    setExpert: function (code, on) { return req('lehrer', 'PUT', '/rooms/' + code + '/meta/ex', !!on); },
+    setBonus: function (code, pid, m, data) { return req('lehrer', 'PUT', '/rooms/' + code + '/bonus/' + pid + '/' + m, data); },
+    removePlayer: function (code, pid) {
+      return Promise.all(['players', 'texts', 'bonus'].map(function (k) { return req('lehrer', 'DELETE', '/rooms/' + code + '/' + k + '/' + pid); }));
+    },
+    clearPlayers: function (code) {
+      return Promise.all(['players', 'texts', 'bonus'].map(function (k) { return req('lehrer', 'DELETE', '/rooms/' + code + '/' + k); }));
+    },
     closeRoom: function (code) { return req('lehrer', 'DELETE', '/rooms/' + code); },
 
     // Spielerliste sortieren: höchste Punktzahl zuerst, bei Gleichstand der frühere Eintrag

@@ -48,6 +48,19 @@ Diesen Schutz setzen die Regeln der Datenbank durch, nicht die Webseite.
                ".write": "auth != null && auth.uid === $pid && root.child('rooms').child($code).child('meta').exists()",
                ".validate": "newData.hasChildren(['name','score']) && newData.child('name').isString() && newData.child('name').val().length <= 16 && newData.child('score').isNumber() && newData.child('score').val() <= 100000"
              }
+           },
+           "texts": {
+             "$pid": {
+               "$m": {
+                 ".write": "auth != null && auth.uid === $pid && root.child('rooms').child($code).child('meta').exists()",
+                 ".validate": "newData.hasChildren(['t']) && newData.child('t').isString() && newData.child('t').val().length <= 700"
+               }
+             }
+           },
+           "bonus": {
+             "$pid": {
+               ".read": "auth != null && auth.uid === $pid"
+             }
            }
          }
        }
@@ -69,6 +82,14 @@ Falls `lehrer.html` nach der Anmeldung meldet, dass das Konto die Rangliste nich
 
 Pro Spielraum: Spielername, Punkte, Sterne, ob die Mission beendet ist, und ein Zeitstempel. Keine echten Namen nötig, keine E-Mail-Adressen der Schüler. Für jedes Schüler-Gerät legt Firebase ein anonymes Konto ohne persönliche Angaben an. „Spielraum schließen" in der Lehrkraft-Ansicht löscht alle Einträge des Raums.
 
+### Expertenmodus
+
+In der Lehrkraft-Ansicht lässt sich der Expertenmodus pro Spielraum freischalten. Die Kinder sehen dann nach jeder Mission ein Fachwort und eine Schreibaufgabe und schicken ihren Text ab. In der Lehrkraft-Ansicht schlägt Gemini für jeden Text 0 bis 300 Punkte und eine kurze Rückmeldung vor. Erst wenn die Lehrkraft den Vorschlag übernimmt, zählen die Punkte in der Rangliste, und das Kind sieht Punkte und Rückmeldung.
+
+- Der Gemini-Schlüssel wird in der Lehrkraft-Ansicht eingegeben und nur im Browser dieses Geräts gespeichert. Er steht nicht im Code.
+- An Gemini gehen nur die Texte, keine Spielernamen.
+- Schüler-Geräte können nur den eigenen Text schreiben und nur die eigene Bewertung lesen.
+
 ### Mehrere Missionen
 
 Spielername und Spielcode gelten für alle Missionen. In der Rangliste der Klasse steht pro Kind die Summe der besten Punkte aus allen gespielten Missionen.
@@ -80,6 +101,7 @@ Spielername und Spielcode gelten für alle Missionen. In der Rangliste der Klass
 | `index.html`, `game.js` | Mission 2: unspezifische Abwehr (Fresszellen, Entzündung, Fieber) |
 | `mission3.html`, `game3.js` | Mission 3: spezifische Abwehr, Teil 1 (Antigen, T-Helferzellen, Killerzellen) |
 | `progress.js`, `nav.js` | Gemeinsamer Spielstand und Missionsauswahl |
+| `experte.js` | Expertenmodus: Aufgaben und Textfeld |
 | `net.js` | Verbindung zur Rangliste |
 | `config.js` | Adresse der Datenbank |
 | `style.css` | Gestaltung |

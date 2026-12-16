@@ -203,3 +203,16 @@ input[type=text]{font:inherit;font-size:20px;width:100%;margin-top:6px;padding:1
 .meter.gut i{background:var(--keim)}
 .bonus{margin-top:12px}
 @media(max-width:560px){.cards.three{grid-template-columns:repeat(2,1fr)}}
+
+/* Expertenmodus */
+.experte-box{border:1px solid var(--eiter);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;background:rgba(242,208,92,.06)}
+.experte-box .ex-h{font-family:var(--f-display);font-size:21px;color:var(--eiter)}
+.experte-box .ex-word{border-left:4px solid var(--eiter);padding:6px 12px;margin:0;font-size:.95em}
+.experte-box .ex-word small{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--eiter)}
+.experte-box textarea{font:inherit;font-size:18px;line-height:1.4;width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--rand);background:rgba(255,234,218,.07);color:var(--plasma);resize:vertical;-webkit-user-select:text;user-select:text}
+.experte-box textarea[readonly]{opacity:.8}
+.experte-box .row{align-items:center;justify-content:space-between}
+.experte-box .ok{color:var(--keim)}.experte-box .no{color:var(--eiter)}
+#ex-result{border-radius:14px;padding:12px 14px;background:rgba(190,255,90,.10);border:1px solid var(--keim)}
+#ex-result b{display:block;font-family:var(--f-display);font-size:24px;color:var(--keim)}
+#ex-result span{display:block;margin-top:4px}
