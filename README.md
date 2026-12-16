@@ -69,11 +69,17 @@ Falls `lehrer.html` nach der Anmeldung meldet, dass das Konto die Rangliste nich
 
 Pro Spielraum: Spielername, Punkte, Sterne, ob die Mission beendet ist, und ein Zeitstempel. Keine echten Namen nötig, keine E-Mail-Adressen der Schüler. Für jedes Schüler-Gerät legt Firebase ein anonymes Konto ohne persönliche Angaben an. „Spielraum schließen" in der Lehrkraft-Ansicht löscht alle Einträge des Raums.
 
+### Mehrere Missionen
+
+Spielername und Spielcode gelten für alle Missionen. In der Rangliste der Klasse steht pro Kind die Summe der besten Punkte aus allen gespielten Missionen.
+
 ## Dateien
 
 | Datei | Inhalt |
 |---|---|
-| `game.js` | Spiel, 3D-Szene, Wissenstafeln, Quiz |
+| `index.html`, `game.js` | Mission 2: unspezifische Abwehr (Fresszellen, Entzündung, Fieber) |
+| `mission3.html`, `game3.js` | Mission 3: spezifische Abwehr, Teil 1 (Antigen, T-Helferzellen, Killerzellen) |
+| `progress.js`, `nav.js` | Gemeinsamer Spielstand und Missionsauswahl |
 | `net.js` | Verbindung zur Rangliste |
 | `config.js` | Adresse der Datenbank |
 | `style.css` | Gestaltung |

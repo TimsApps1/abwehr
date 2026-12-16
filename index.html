@@ -47,6 +47,10 @@
 <!-- Start / Anmeldung -->
 <section class="screen on" id="start">
   <div class="panel">
+    <nav class="missions" aria-label="Missionen">
+      <a href="./" data-m="m2" class="now" aria-current="page"><small>Mission 2</small><b>Die Soforthilfe</b><span>Fresszellen, Entzündung, Fieber</span></a>
+      <a href="mission3.html" data-m="m3"><small>Mission 3</small><b>Der Steckbrief</b><span>T-Helferzellen und Killerzellen</span></a>
+    </nav>
     <div class="eyebrow">Mission 2 · Die Soforthilfe</div>
     <h1>Ab<span>wehr</span></h1>
     <p class="lead">Du bist mit dem Skateboard gestürzt. Dein Knie ist aufgeschürft. Durch die Wunde kommen Bakterien in deinen Körper.</p>
@@ -128,7 +132,7 @@
       <figure class="card"><img src="images/bakterien.jpg" alt="Stäbchenförmige Bakterien" onerror="this.remove()">
         <figcaption><b>Bakterium</b>Winziges Lebewesen. Teilt sich sehr schnell.</figcaption></figure>
     </div>
-    <div class="cliff"><b>So geht es weiter</b>Als Nächstes kommt ein Virus. Es versteckt sich in deinen Körperzellen. Dort kommen die Fresszellen nicht hin. Wer hilft jetzt?</div>
+    <div class="cliff"><b>So geht es weiter</b>Als Nächstes kommt ein Virus. Es versteckt sich in deinen Körperzellen. Dort kommen die Fresszellen nicht hin. Wer hilft jetzt?<a class="btn" id="next-m" href="mission3.html">Weiter zu Mission 3</a></div>
     <div class="locked"><b>Expertenmodus: gesperrt</b><br>Deine Lehrkraft schaltet ihn frei, wenn du die Grundlagen kannst.</div>
     <button class="btn" id="again" type="button">Noch einmal spielen</button>
   </div>
@@ -143,6 +147,8 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
 <script src="config.js"></script>
 <script src="net.js"></script>
+<script src="progress.js"></script>
 <script src="game.js"></script>
+<script src="nav.js"></script>
 </body>
 </html>

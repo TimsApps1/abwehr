@@ -188,3 +188,18 @@ input[type=text]{font:inherit;font-size:20px;width:100%;margin-top:6px;padding:1
   #action,.card.glanz::after,#temp.hot,.panel{animation:none}
   .float{animation-duration:.01s}
 }
+
+/* Missionsauswahl */
+.missions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.missions a{display:block;text-decoration:none;color:var(--plasma);border:1px solid var(--rand);border-radius:14px;padding:9px 12px;background:rgba(255,234,218,.04);position:relative}
+.missions a.now{border-color:var(--zelle);background:rgba(120,220,255,.10)}
+.missions small{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--zelle)}
+.missions b{display:block;font-family:var(--f-display);font-size:19px}
+.missions span{display:block;font-size:14px;color:var(--plasma-dim)}
+.missions a.fin::after{content:"geschafft";position:absolute;top:8px;right:10px;font-size:12px;color:var(--keim)}
+.cliff .btn{display:inline-block;margin-top:10px;text-decoration:none}
+.cards.three{grid-template-columns:repeat(3,1fr)}
+.cards.three figcaption{font-size:13px}
+.meter.gut i{background:var(--keim)}
+.bonus{margin-top:12px}
+@media(max-width:560px){.cards.three{grid-template-columns:repeat(2,1fr)}}
