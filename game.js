@@ -34,7 +34,7 @@ scene.background = new THREE.Color(0x12030a);
 scene.fog = new THREE.Fog(0x1c040a, 18, 62);
 const CAMZ = 16, camera = new THREE.PerspectiveCamera(50, 1, 0.1, 220);
 camera.position.set(0, 0, CAMZ);
-const HH = Math.tan(25 * Math.PI / 180) * CAMZ; let HW = HH;
+const HH = Math.tan(25 * Math.PI / 180) * CAMZ; let HW = HH, camK = 1;
 
 scene.add(new THREE.HemisphereLight(0xffc8bc, 0x2a0308, 1.0));
 const sun = new THREE.DirectionalLight(0xffd8c4, 1.1); sun.position.set(-4, 9, 8); scene.add(sun);
@@ -78,7 +78,9 @@ function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
   if (composer) { composer.setPixelRatio(pr); composer.setSize(w, h); }
-  camera.aspect = w / h; camera.updateProjectionMatrix(); HW = HH * camera.aspect;
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  // Das Spielfeld ist immer gleich groß (Seitenverhältnis 4:3 bis 3:2). Ist der Bildschirm schmaler, rückt die Kamera zurück.
+  const fa = Math.max(4 / 3, Math.min(1.5, camera.aspect)); HW = HH * fa; camK = camera.aspect < 4 / 3 ? (4 / 3) / camera.aspect : 1;
 }
 window.addEventListener('resize', resize); resize();
 function lowerQuality() {
@@ -275,7 +277,7 @@ function eat(b, cell, isPlayer) {
   cell.mat.uniforms.uPulse.value = 1;
   if (isPlayer) {
     const combo = (S.t - S.lastEat < 1.4) ? Math.min(S.combo + 1, 5) : 1; S.combo = combo; S.lastEat = S.t;
-    const pts = S.actionKind ? 0 : 10 * combo; S.score += pts; S.eaten++; S.sat++;      // solange der Knopf wartet, gibt es keine Punkte: Warten darf sich nicht lohnen
+    const pts = S.actionKind ? 0 : 5 * combo; S.score += pts; S.eaten++; S.sat++;      // solange der Knopf wartet, gibt es keine Punkte: Warten darf sich nicht lohnen
     if (pts) floater(b.g.position, '+' + pts, combo >= 3); gulp(combo);
     shake = Math.min(0.35, shake + 0.08 + combo * 0.03); shock = Math.min(1, shock + 0.25 + combo * 0.08);
     ring(x, y, 0xc8ff6a, 3 + combo * 0.6); burst(x, y, 12 + combo * 3, 1 + combo * 0.15);
@@ -336,7 +338,7 @@ $('action').addEventListener('click', () => {
 /* ---------- Wissenstafeln ---------- */
 const INFO = {
   eat: { img: 'fresszelle.jpg', eyebrow: 'Das hast du gerade gemacht', title: 'So frisst eine Fresszelle',
-    body: '<ol><li>Sie erkennt: Das gehört nicht zum Körper.</li><li>Sie umfließt das Bakterium.</li><li>Sie verdaut es in ihrem Inneren.</li></ol><p style="margin-top:14px"><b>Achtung:</b> Bakterien teilen sich. Aus einem werden zwei, aus zwei werden vier. Gleich wird es eng!</p>',
+    body: '<ol><li>Sie erkennt: Das gehört nicht zum Körper.</li><li>Sie umfließt das Bakterium.</li><li>Sie verdaut es in ihrem Inneren.</li></ol><p style="margin-top:14px"><b>Achtung:</b> Bakterien teilen sich. Aus einem werden zwei, aus zwei werden vier. Gleich wird es eng!</p><p class="dim"><b>Achtung, Maßstab:</b> Im Spiel sind Bakterien vergrößert. In echt sind sie viel kleiner als eine Fresszelle.</p>',
     merk: 'Fresszellen fressen alles Fremde. Sie sind immer als Erste da.' },
   eiter: { img: 'eiter.jpg', eyebrow: 'Das ist gerade passiert', title: 'Deine Fresszelle ist gestorben',
     body: '<p class="lead">Sie hat so viele Bakterien gefressen, wie sie konnte. Dann stirbt sie.</p><p class="lead" style="margin-top:10px">Der gelbe Klumpen ist <b>Eiter</b>. Du kennst ihn von entzündeten Wunden und Pickeln. Eine neue Fresszelle übernimmt jetzt.</p>',
@@ -348,7 +350,7 @@ const INFO = {
     body: '<ul><li>Die Bakterien haben sich weiter ausgebreitet. Die Botenstoffe der Fresszellen erreichen das Gehirn.</li><li>Das Gehirn stellt die Körpertemperatur höher.</li><li>Bei Fieber arbeitet deine Abwehr schneller. Viele Bakterien vermehren sich langsamer.</li></ul><p class="dim">Sehr hohes Fieber ist trotzdem gefährlich. Dann hilft ein Arzt.</p>',
     merk: 'Fieber ist keine Krankheit. Fieber ist eine Abwehrreaktion deines Körpers.' },
   win: { img: null, eyebrow: 'Wunde gesichert', title: 'Das war die unspezifische Abwehr',
-    body: '<p class="lead">Fresszellen, Entzündung und Fieber gehören zusammen. Sie starten sofort und wirken gegen <b>jeden</b> Erreger gleich.</p><p class="lead" style="margin-top:10px">Deshalb heißt diese Abwehr <b>unspezifisch</b>. Das bedeutet: nicht auf einen bestimmten Erreger eingestellt.</p>',
+    body: '<p class="lead">Fresszellen, Entzündung und Fieber gehören zusammen. Sie starten schnell und wirken gegen <b>jeden</b> Erreger gleich.</p><p class="lead" style="margin-top:10px">Deshalb heißt diese Abwehr <b>unspezifisch</b>. Das bedeutet: nicht auf einen bestimmten Erreger eingestellt.</p>',
     merk: 'Unspezifische Abwehr: schnell, immer gleich, gegen alles Fremde.' }
 };
 const infoQ = []; let infoOpen = null, HARD = false;
@@ -374,7 +376,7 @@ const QUIZ = [
     hint: 'Denk an den Namen: Fress-Zelle.', ok: 'Genau. Umfließen, einschließen, verdauen.' },
   { q: 'Woraus besteht Eiter?', a: ['Aus toten Fresszellen und Bakterienresten.', 'Aus Schmutz, der in die Wunde gefallen ist.', 'Aus getrocknetem Blut.'],
     hint: 'Was ist aus deiner Fresszelle geworden, als sie voll war?', ok: 'Richtig. Eiter zeigt: Hier haben Fresszellen gekämpft.' },
-  { q: 'Dein Knie wird rot, warm und dick. Warum?', a: ['Mehr Blut fließt zur Wunde und bringt neue Fresszellen.', 'Die Bakterien färben die Haut rot.', 'Das Knie ist beim Sturz gebrochen.'],
+  { q: 'Dein Knie wird rot, warm und dick. Warum?', a: ['Mehr Blut fließt zur Wunde. Flüssigkeit tritt ins Gewebe.', 'Die Bakterien färben die Haut rot.', 'Das Knie ist beim Sturz gebrochen.'],
     hint: 'Was ist passiert, nachdem du Alarm ausgelöst hast?', ok: 'Stimmt. Das ist eine Entzündung.' },
   { q: 'Wie hilft Fieber deinem Körper?', a: ['Die Abwehr arbeitet schneller, viele Bakterien vermehren sich langsamer.', 'Die Hitze tötet alle Bakterien sofort.', 'Gar nicht. Fieber ist die eigentliche Krankheit.'],
     hint: 'Wie schnell waren deine Fresszellen nach dem Signal ans Gehirn?', ok: 'Genau. Fieber ist eine Abwehrreaktion.' },
@@ -382,7 +384,7 @@ const QUIZ = [
     hint: 'Spezifisch bedeutet: genau auf einen Erreger eingestellt. Hier ist es das Gegenteil.', ok: 'Richtig. Schnell und gegen alles Fremde.' }
 ];
 const QUIZ2 = [
-  { q: 'Ein Pickel ist gelb und voller Eiter. Was zeigt das?', a: ['Dort haben Fresszellen Bakterien bekämpft.', 'Dort sammelt sich Fett aus der Haut.', 'Dort wachsen gerade neue Hautzellen.'],
+  { q: 'Ein Pickel ist gelb und voller Eiter. Was zeigt das?', a: ['Dort haben Fresszellen Bakterien bekämpft.', 'Dort ist Schmutz unter die Haut gewandert.', 'Dort wachsen gerade neue Hautzellen.'],
     hint: 'Woraus besteht Eiter?', ok: 'Genau. Eiter besteht aus toten Fresszellen und Bakterienresten.' },
   { q: 'Warum kommen bei einer Entzündung mehr Fresszellen zur Wunde?', a: ['Weil die Adern weiter werden und mehr Blut hinfließt.', 'Weil die Haut an der Wunde neue Fresszellen bildet.', 'Weil die Bakterien die Fresszellen anlocken wollen.'],
     hint: 'Was machen die Botenstoffe mit den Adern?', ok: 'Richtig. Das Blut bringt die Verstärkung.' },
@@ -394,7 +396,7 @@ const QUIZ2 = [
     hint: 'Welche Abwehr wirkt gegen jeden Erreger gleich?', ok: 'Richtig. Fresszellen sind immer als Erste da.' }
 ];
 function QZ() { return HARD ? QUIZ2 : QUIZ; }
-let qi = 0, qTries = 0;
+let qi = 0, qTries = 0, qLock = 0;
 function startQuiz() { qi = 0; $('quiz').classList.add('on'); renderQ(); }
 function renderQ() {
   const Q = QZ()[qi]; qTries = 0; $('quiz').scrollTop = 0; stopClip();
@@ -403,10 +405,10 @@ function renderQ() {
   const order = [0, 1, 2].sort(() => Math.random() - .5), box = $('q-answers'); box.innerHTML = '';
   order.forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ans'; b.textContent = Q.a[k];
     b.addEventListener('click', () => {
-      if ($('q-next').style.display !== 'none' || b.disabled) return;
-      if (k === 0) { b.classList.add('right'); const pts = qTries === 0 ? 100 : 40; S.score += pts; $('q-feedback').className = 'ok'; $('q-feedback').textContent = Q.ok + ' +' + pts + ' Punkte';
+      if ($('q-next').style.display !== 'none' || b.disabled || Date.now() < qLock) return;
+      if (k === 0) { b.classList.add('right'); const pts = qTries === 0 ? 250 : 80; S.score += pts; $('q-feedback').className = 'ok'; $('q-feedback').textContent = Q.ok + ' +' + pts + ' Punkte';
         tone(520, 1040, 0.2, 'triangle', 0.12); $('q-next').style.display = ''; $('q-next').textContent = qi === QZ().length - 1 ? 'Zum Ergebnis' : 'Weiter'; pushScore(false); }
-      else { b.classList.add('wrong'); b.disabled = true; qTries++; S.quizErr++; $('q-feedback').className = 'no'; $('q-feedback').textContent = 'Noch nicht. Tipp: ' + Q.hint; tone(220, 160, 0.2, 'sine', 0.1); }
+      else { b.classList.add('wrong'); b.disabled = true; qTries++; S.quizErr++; qLock = Date.now() + 1500; box.classList.add('locked'); setTimeout(() => box.classList.remove('locked'), 1500); $('q-feedback').className = 'no'; $('q-feedback').textContent = 'Noch nicht. Lies erst den Tipp: ' + Q.hint; tone(220, 160, 0.2, 'sine', 0.1); }
     }); box.appendChild(b); });
 }
 $('q-next').addEventListener('click', () => { qi++; if (qi < QZ().length) renderQ(); else { stopClip(); $('quiz').classList.remove('on'); showResult(); } });
@@ -451,7 +453,7 @@ function sendFinal() {
 function showResult() {
   const stars = starCount();
   $('r-stars').innerHTML = '<b>' + '★'.repeat(stars) + '</b>' + '★'.repeat(3 - stars);
-  const rank = S.score >= 2800 ? 'Abwehr-Profi' : S.score >= 1900 ? 'Wächter' : 'Rekrut';
+  const rank = S.score >= 3300 ? 'Abwehr-Profi' : S.score >= 2400 ? 'Wächter' : 'Rekrut';
   $('r-title').textContent = playerName + ': Dein Rang ist ' + rank;
   $('r-score').textContent = S.score; $('r-eaten').textContent = S.eaten; $('r-lost').textContent = S.lost;
   const glanz = stars === 3; document.querySelectorAll('.card').forEach(c => c.classList.toggle('glanz', glanz));
@@ -624,7 +626,7 @@ function frame(now) {
   shake *= Math.pow(0.004, dt); shock *= Math.pow(0.03, dt);
   camera.position.x += (player.position.x * 0.06 - camera.position.x) * Math.min(1, dt * 3) + (Math.random() - .5) * shake;
   camera.position.y += (player.position.y * 0.06 - camera.position.y) * Math.min(1, dt * 3) + (Math.random() - .5) * shake;
-  camera.position.z = CAMZ - 0.5 * inflV + 0.15 * Math.sin(t * 0.6);
+  camera.position.z = CAMZ * camK - 0.5 * inflV + 0.15 * Math.sin(t * 0.6);
   camera.lookAt(camera.position.x * 0.6, camera.position.y * 0.6, 0);
   hudT += dt; if (S && hudT > 0.1) { hudT = 0; hud(); }
   GU.uTime.value = t; GU.uHeat.value = heatV; GU.uInflame.value = inflV; GU.uShock.value = shock; GU.uPulse.value = pulse;

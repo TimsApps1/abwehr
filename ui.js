@@ -17,6 +17,11 @@
   }
   window.AbwehrUI = { say: say };
 
+  /* Lädt das Spiel nicht (kein Internet, gesperrte Adresse), bleibt der Startknopf sonst stumm. */
+  function loadFail() { var m = $('start-msg'); if (m) m.textContent = 'Das Spiel konnte nicht geladen werden. Prüfe das Internet und lade die Seite neu.'; }
+  if ($('go') && !window.THREE) loadFail();
+  window.addEventListener('error', function (e) { var t = e.target; if (t && t.tagName === 'SCRIPT' && /game\d?\.js/.test(t.src || '')) loadFail(); }, true);
+
   /* Quiz: Zähler "Frage 2 von 5" und ein Vorlese-Knopf an jeder Antwort */
   var qa = $('q-answers'), dots = $('q-dots');
   if (dots) {
@@ -38,6 +43,14 @@
       });
     }).observe(qa, { childList: true });
   }
+
+  /* Tipp und Rückmeldung im Quiz: antippen zum Vorlesen */
+  var fb = $('q-feedback');
+  if (fb) fb.addEventListener('click', function () { say(fb.textContent.replace(/\+\d+ Punkte$/, ''), fb); });
+
+  /* Hochkant ist das Spielfeld kleiner: Hinweis auf dem Startbild */
+  var go0 = $('go');
+  if (go0) { var tip = document.createElement('p'); tip.className = 'small rot-tip'; tip.textContent = 'Tipp: Dreh dein iPad quer. Dann siehst du das Spielfeld größer.'; var row0 = go0.closest('.row') || go0; row0.parentNode.insertBefore(tip, row0); }
 
   /* Auftrag im Spiel: antippen zum Vorlesen */
   var hl = $('hud-left');

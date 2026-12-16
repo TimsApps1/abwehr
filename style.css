@@ -73,7 +73,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0}
   background:var(--eiter);color:#2a0a02;box-shadow:0 0 0 0 rgba(242,208,92,.7),0 0 40px rgba(242,208,92,.5);animation:pulse 1.1s infinite}
 #action.on{display:block}
 @keyframes pulse{70%{box-shadow:0 0 0 26px rgba(242,208,92,0),0 0 40px rgba(242,208,92,.5)}100%{box-shadow:0 0 0 0 rgba(242,208,92,0),0 0 40px rgba(242,208,92,.5)}}
-#toast{position:absolute;left:50%;top:140px;transform:translateX(-50%);background:var(--tafel);border:1px solid var(--rand);border-radius:14px;
+#toast{position:absolute;left:50%;top:236px;transform:translateX(-50%);background:var(--tafel);border:1px solid var(--rand);border-radius:14px;
   padding:12px 20px;font-size:20px;line-height:1.3;opacity:0;transition:opacity .3s;max-width:min(88vw,600px);text-align:center}
 #toast.on{opacity:1}
 
@@ -211,7 +211,7 @@ input[type=text]{font:inherit;font-size:20px;width:100%;margin-top:6px;padding:1
 .missions span{display:block;font-size:15px;color:var(--plasma-dim)}
 .missions a.fin::after{content:"✓";position:absolute;top:6px;right:10px;font-size:15px;font-weight:700;color:var(--keim)}
 @media(max-width:560px){.missions{grid-template-columns:1fr}}
-.cliff .btn{display:inline-block;margin-top:10px;text-decoration:none}
+.cliff .btn{display:block;width:fit-content;margin-top:12px;text-decoration:none}
 .meter.gut i{background:var(--keim)}
 .bonus{margin-top:12px}
 
@@ -248,3 +248,13 @@ body{touch-action:manipulation}
 .help-list{margin:0;padding-left:1.2em;display:flex;flex-direction:column;gap:4px;color:var(--plasma-dim)}
 .experte-box .tools{display:flex;gap:8px;flex-wrap:wrap}
 .experte-box .chip{pointer-events:auto}
+
+/* Runde 3 */
+#q-answers.locked .ans:not(.wrong){opacity:.5}
+#q-feedback:not(:empty){cursor:pointer}
+#q-feedback:not(:empty)::after{content:" \1F50A";font-size:.9em;opacity:.8}
+.rot-tip{display:none;color:var(--eiter);margin:0}
+@media (orientation:portrait){.rot-tip{display:block}}
+#ex-note{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;width:min(92vw,560px);background:#2a0d14;border:2px solid var(--eiter);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 40px rgba(0,0,0,.6);font-size:18px}
+#ex-note b{font-family:var(--f-display);font-size:20px;color:var(--eiter)}
+#ex-note .btn{align-self:flex-end;min-height:48px;font-size:18px;padding:8px 26px}

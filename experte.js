@@ -3,7 +3,7 @@ window.AbwehrExperte = (function () {
   'use strict';
   var TASKS = {
     m2: { title: 'Mission 2',
-      word: 'Fresszellen heißen in der Fachsprache <b>Phagozyten</b>. Es gibt große (Makrophagen) und kleine (Granulozyten). Eiter besteht vor allem aus toten kleinen Fresszellen. Das Auffressen heißt <b>Phagozytose</b>.',
+      word: 'Fresszellen heißen in der Fachsprache <b>Phagozyten</b>. Es gibt große (Makrophagen) und kleine (neutrophile Granulozyten). Eiter besteht vor allem aus toten kleinen Fresszellen. Das Auffressen heißt <b>Phagozytose</b>.',
       task: 'Erkläre in 3 bis 5 Sätzen, was in deinem Körper passiert, wenn Bakterien in eine Wunde kommen. Benutze die Wörter Fresszelle, Entzündung und Fieber.',
       extra: 'Benutze auch das Fachwort Phagozytose. Oder erkläre, warum Eiter zeigt, dass die Abwehr arbeitet.',
       starts: ['Wenn Bakterien in eine Wunde kommen, …', 'Die Fresszellen …', 'Bei einer Entzündung …', 'Fieber hilft dem Körper, weil …'],
@@ -15,16 +15,16 @@ window.AbwehrExperte = (function () {
       extra: 'Benutze auch das Fachwort Apoptose. Oder erkläre, warum T-Killerzellen gesunde Zellen verschonen.',
       starts: ['Viren verstecken sich …', 'Eine Fresszelle zeigt …', 'Die passende T-Helferzelle …', 'Die T-Killerzellen …'],
       words: ['Antigen', 'T-Helferzelle', 'T-Killerzelle'],
-      expect: 'Viren dringen in Körperzellen ein und vermehren sich dort; Fresszellen erreichen sie in der Zelle nicht. Eine Fresszelle zeigt ein Bruchstück des Virus (Antigen, Erkennungsmerkmal) auf ihrer Oberfläche. Nur die genau passende T-Helferzelle erkennt es, vermehrt sich und ruft mit Botenstoffen passende T-Killerzellen (auch richtig: Killerzellen). T-Killerzellen erkennen befallene Körperzellen an den Virus-Bruchstücken auf deren Oberfläche und lösen in ihnen den Zelltod aus; die Viren darin gehen mit zugrunde. Gesunde Zellen bleiben verschont, weil sie keine Virus-Bruchstücke zeigen. Das ist die spezifische Abwehr: Sie braucht Tage und passt genau zu einem Erreger.' },
+      expect: 'Viren dringen in Körperzellen ein und vermehren sich dort; Fresszellen erreichen sie in der Zelle nicht. Eine Fresszelle zeigt ein Bruchstück des Virus (Antigen, Erkennungsmerkmal) auf ihrer Oberfläche. Nur die genau passende T-Helferzelle erkennt es, vermehrt sich und aktiviert mit Botenstoffen die passenden T-Killerzellen (auch richtig: „ruft“, „Killerzellen“). T-Killerzellen erkennen befallene Körperzellen an den Virus-Bruchstücken auf deren Oberfläche und lösen in ihnen den Zelltod aus; die Viren darin gehen mit zugrunde. Gesunde Zellen bleiben verschont, weil sie keine Virus-Bruchstücke zeigen. Das ist die spezifische Abwehr: Sie braucht Tage und passt genau zu einem Erreger.' },
     m4: { title: 'Mission 4',
       word: 'Die Stelle auf dem Antigen, an die ein Antikörper bindet, heißt in der Fachsprache <b>Epitop</b>. Antikörper nennt man auch <b>Immunglobuline</b>.',
       task: 'Erkläre in 3 bis 5 Sätzen, wie Antikörper freie Viren unschädlich machen. Benutze die Wörter Plasmazelle, Antikörper und Schlüssel-Schloss-Prinzip.',
       extra: 'Benutze auch das Fachwort Epitop. Oder erkläre den Unterschied zwischen Antigen und Antikörper.',
       starts: ['Die passende B-Zelle …', 'Plasmazellen …', 'Ein Antikörper passt …', 'Blockierte Viren …', 'Am Ende fressen …'],
       words: ['Plasmazelle', 'Antikörper', 'Schlüssel-Schloss-Prinzip'],
-      expect: 'Die passende B-Zelle erkennt das Antigen des Virus selbst; die T-Helferzelle gibt das Startsignal. Die B-Zelle teilt sich, aus den meisten Tochterzellen werden Plasmazellen (ebenfalls richtig: „die B-Zelle wird zur Plasmazelle“). Plasmazellen stellen sehr viele Antikörper her. Antikörper sind Y-förmig und passen nach dem Schlüssel-Schloss-Prinzip nur zum Antigen eines bestimmten Erregers. Blut und Gewebeflüssigkeit verteilen sie. Sie heften sich an die Viren und blockieren sie, sodass sie keine Zellen mehr befallen können. Ein Antikörper kann mit seinen zwei Armen zwei Viren verbinden; viele Antikörper verklumpen viele Viren. Fresszellen fressen die Klumpen. Antikörper töten nicht selbst. Das Antigen gehört zum Erreger, den Antikörper baut der Körper.' }
+      expect: 'Die passende B-Zelle erkennt das Antigen des Virus selbst; die T-Helferzelle gibt das Startsignal. Die B-Zelle teilt sich, aus den meisten Tochterzellen werden Plasmazellen (ebenfalls richtig: „die B-Zelle wird zur Plasmazelle“). Plasmazellen stellen sehr viele Antikörper her. Antikörper sind Y-förmig und passen nach dem Schlüssel-Schloss-Prinzip nur zum Antigen eines bestimmten Erregers. Blut und Gewebeflüssigkeit verteilen sie. Sie heften sich an die Viren und blockieren sie, sodass sie keine Zellen mehr befallen können. Ein Antikörper kann mit seinen zwei Armen zwei Viren verbinden; viele Antikörper verklumpen viele Viren. Fresszellen fressen die Klumpen. Antikörper töten nicht selbst. Antikörper sind keine Zellen, sondern Eiweißteilchen. Das Antigen gehört zum Erreger, den Antikörper baut der Körper.' }
   };
-  var MIN = 80, MAX = 600, timer = null, waitT = null;
+  var MIN = 80, MAX = 600, timer = null, waitT = null, watchT = null, noteOpen = false;
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function store() { try { return JSON.parse(localStorage.getItem('abwehr-ex') || '{}') || {}; } catch (e) { return {}; } }
@@ -38,11 +38,14 @@ window.AbwehrExperte = (function () {
     if (!box || !T) return;
     box.hidden = true; box.innerHTML = '';
     if (!room || !NET || !NET.on) return;
+    watch(room);
     function ask() { NET.roomMeta(room).then(function (meta) { if (meta && meta.ex && box.hidden) { clearInterval(waitT); waitT = null; render(box, m, room, T, NET); } }).catch(function () {}); }
     ask(); waitT = setInterval(ask, 8000);
   }
   function render(box, m, room, T, NET) {
-    var d = store(); if (d.code !== room) { d = { code: room }; keep(d); }
+    var who = (($('sysname') || {}).value || '').trim().toLowerCase(), d = store();
+    if (d.code !== room || (d.who && who && d.who !== who)) { d = { code: room }; }
+    if (who) d.who = who; keep(d);
     var mine = d[m] || {};
     box.hidden = false; box.className = 'experte-box';
     box.innerHTML = '<b class="ex-h">Expertenmodus: Extrapunkte für deinen Text</b>' +
@@ -51,7 +54,7 @@ window.AbwehrExperte = (function () {
       '<ul class="help-list" id="ex-starts" hidden>' + T.starts.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' +
       '<p class="ex-word"><small>Für Profis</small>' + T.word + ' ' + esc(T.extra) + '</p>' +
       '<textarea id="ex-text" maxlength="' + MAX + '" rows="6" placeholder="Schreib hier deinen Text in eigenen Worten." aria-label="Dein Text"></textarea>' +
-      '<div class="row"><span class="small dim" id="ex-count"></span><button class="btn" id="ex-send" type="button">An die Lehrkraft schicken</button></div>' +
+      '<p class="small dim">Lies deinen Text vor dem Abschicken noch einmal durch. Danach kannst du ihn nicht mehr ändern.</p><div class="row"><span class="small dim" id="ex-count"></span><button class="btn" id="ex-send" type="button">An die Lehrkraft schicken</button></div>' +
       '<p class="small" id="ex-msg" role="status"></p><div id="ex-result" hidden></div>';
     var ta = $('ex-text'), btn = $('ex-send'), msg = $('ex-msg');
     ta.value = mine.t || '';
@@ -76,5 +79,30 @@ window.AbwehrExperte = (function () {
     });
     count(); if (mine.sent) sent();
   }
+  // Die Bewertung kommt oft erst, wenn das Kind schon weiterspielt. Deshalb fragt jede Seite nach
+  // und zeigt neue Extrapunkte auf dem Start- und dem Ergebnisbild an, egal zu welcher Mission sie gehören.
+  function watch(room) {
+    var NET = window.AbwehrNet; if (watchT || !room || !NET || !NET.on) return;
+    function check() {
+      NET.myBonus(room).then(function (b) {
+        if (!b) return; var d = store(); if (d.code !== room) return;
+        var seen = d.seen || {}, sum = 0, fresh = null;
+        Object.keys(b).forEach(function (m) { if (!TASKS[m] || !b[m]) return; sum += +b[m].p || 0; if (!fresh && seen[m] !== (b[m].t || 1)) fresh = m; });
+        var note = $('board-note'), line = $('ex-sum');
+        if (note && sum) { if (!line) { line = document.createElement('p'); line.id = 'ex-sum'; line.className = 'small ok'; note.parentNode.insertBefore(line, note.nextSibling); }
+          line.textContent = 'Dazu kommen ' + sum + ' Extrapunkte für deine Expertentexte.'; }
+        if (fresh && !noteOpen && document.querySelector('#start.on, #result.on')) {
+          noteOpen = true; var n = document.createElement('div'); n.id = 'ex-note'; n.setAttribute('role', 'status');
+          n.innerHTML = '<b>Dein Text zu ' + esc(TASKS[fresh].title) + ' ist bewertet: +' + (+b[fresh].p || 0) + ' Extrapunkte</b>' + (b[fresh].c ? '<span>' + esc(b[fresh].c) + '</span>' : '') + '<button class="btn" type="button">OK</button>';
+          n.querySelector('button').addEventListener('click', function () { var d2 = store(); d2.seen = d2.seen || {}; d2.seen[fresh] = b[fresh].t || 1; keep(d2); n.remove(); noteOpen = false; check(); });
+          document.body.appendChild(n);
+        }
+      }).catch(function () {});
+    }
+    // Beginnt das Spiel, verschwindet der Hinweis und kommt auf dem nächsten Start- oder Ergebnisbild wieder.
+    document.addEventListener('click', function () { setTimeout(function () { var n = $('ex-note'); if (n && !document.querySelector('#start.on, #result.on')) { n.remove(); noteOpen = false; } }, 50); });
+    check(); watchT = setInterval(check, 12000);
+  }
+  (function () { var d = store(), any = false; for (var m in TASKS) if (d[m] && d[m].sent) any = true; if (d.code && any) setTimeout(function () { watch(d.code); }, 1500); })();
   return { TASKS: TASKS, show: show, hide: hide };
 })();

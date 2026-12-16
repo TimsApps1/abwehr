@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const $ = id => document.getElementById(id);
-const NET = window.AbwehrNet, PROG = window.AbwehrProgress, MID = 'm4', RANK_MID = 1300, RANK_HI = 1900;
+const NET = window.AbwehrNet, PROG = window.AbwehrProgress, MID = 'm4', RANK_MID = 2100, RANK_HI = 2900;
 const KEY = 'abwehr-m4';
 function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }
@@ -34,7 +34,7 @@ scene.background = new THREE.Color(0x12030a);
 scene.fog = new THREE.Fog(0x1c040a, 18, 62);
 const CAMZ = 16, camera = new THREE.PerspectiveCamera(50, 1, 0.1, 220);
 camera.position.set(0, 0, CAMZ);
-const HH = Math.tan(25 * Math.PI / 180) * CAMZ; let HW = HH;
+const HH = Math.tan(25 * Math.PI / 180) * CAMZ; let HW = HH, camK = 1;
 
 scene.add(new THREE.HemisphereLight(0xffc8bc, 0x2a0308, 1.0));
 const sun = new THREE.DirectionalLight(0xffd8c4, 1.1); sun.position.set(-4, 9, 8); scene.add(sun);
@@ -78,7 +78,9 @@ function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
   if (composer) { composer.setPixelRatio(pr); composer.setSize(w, h); }
-  camera.aspect = w / h; camera.updateProjectionMatrix(); HW = HH * camera.aspect;
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  // Das Spielfeld ist immer gleich groß (Seitenverhältnis 4:3 bis 3:2). Ist der Bildschirm schmaler, rückt die Kamera zurück.
+  const fa = Math.max(4 / 3, Math.min(1.5, camera.aspect)); HW = HH * fa; camK = camera.aspect < 4 / 3 ? (4 / 3) / camera.aspect : 1;
 }
 window.addEventListener('resize', resize); resize();
 function lowerQuality() {
@@ -386,7 +388,7 @@ function makeBody(x, y) {
   cells.push({ c: c, mk: mk, x: x, y: y, st: 0, inf: 0, kt: 0, cool: 0, seed: Math.random() * 10 });
 }
 function layout() {
-  const cols = Math.max(2, Math.min(5, Math.floor((2 * HW - 1.5) / 3.7))), rows = 3, gx = (2 * HW - 1.5) / cols, y0 = -HH + 1.7, gy = (2 * HH - 4.6) / rows;
+  const cols = 4, rows = 3, gx = (2 * HW - 1.5) / cols, y0 = -HH + 1.7, gy = (2 * HH - 4.6) / rows;
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
     makeBody(-HW + 0.75 + gx * (c + 0.5) + (Math.random() - .5) * 0.6 + (r % 2 ? 0.35 : -0.35), y0 + gy * (r + 0.5) + (Math.random() - .5) * 0.4);
 }
@@ -407,7 +409,7 @@ function burstCell(c) {
   c.st = 3; c.kt = 0; S.burst++; const n = S.phase === 'p3' ? 3 : 2;
   for (let i = 0; i < n; i++) if (viruses.length < 34) { const a = Math.random() * 6.283, v = spawnVirus(c.x + Math.cos(a) * 0.6, c.y + Math.sin(a) * 0.6, a); v.seek = 3 + Math.random() * 4; }
   ring(c.x, c.y, 0xff5ad8, 8); burst(c.x, c.y, 26, 1.2); shake = 0.45; shock = 1; tone(140, 50, 0.5, 'sawtooth', 0.12);
-  if (!S.sawBurst) { S.sawBurst = true; toast('Eine befallene Zelle ist abgestorben und aufgeplatzt. Neue Viren sind frei!'); }
+  if (!S.sawBurst) { S.sawBurst = true; toast('Eine befallene Zelle ist abgestorben. Viele neue Viren sind frei!'); }
 }
 function killCell(c, byPlayer) {
   c.st = 2; c.kt = 0; S.killed++; ring(c.x, c.y, 0xffb060, 5); tone(500, 120, 0.35, 'triangle', 0.13);
@@ -445,7 +447,7 @@ const INFO = {
     body: '<ul><li>Die passende B-Zelle hat das Virus selbst erkannt. Deine T-Helferzelle gibt ihr das Startsignal.</li><li>Die B-Zelle teilt sich viele Male. Aus den meisten werden <b>Plasmazellen</b>: Fabriken für Antikörper.</li></ul><p><b>Dein Auftrag:</b> Die Plasmazelle bleibt an ihrem Platz. Ziele mit dem Finger auf die Viren. Dorthin fliegen ihre Antikörper.</p>',
     merk: 'Plasmazellen stellen Antikörper her.' },
   schloss: { img: 'm4-antikoerper.jpg', eyebrow: 'Das hast du gerade gemacht', title: 'Schlüssel und Schloss',
-    body: '<ul><li>Antikörper sehen aus wie ein Y. Die Spitzen der beiden Arme passen genau auf das Antigen dieses Virus.</li><li>Zu anderen Erregern passen sie nicht. Probier es an den grünen Bakterien aus.</li><li>Im Körper verteilen Blut und Gewebeflüssigkeit die Antikörper überallhin.</li></ul><p class="dim"><b>Achtung, Maßstab:</b> Antikörper und Viren sind im Spiel stark vergrößert.</p>',
+    body: '<ul><li>Antikörper sehen aus wie ein Y. Die Spitzen der beiden Arme passen genau auf das Antigen dieses Virus.</li><li>Zu anderen Erregern passen sie nicht. Probier es an den grünen Bakterien aus.</li><li>Im Körper verteilen Blut und Gewebeflüssigkeit die Antikörper überallhin.</li></ul><p class="dim"><b>Achtung, Maßstab:</b> Antikörper sind keine Zellen. Es sind winzige Eiweißteilchen, viel kleiner als ein Virus. Im Spiel sind Antikörper, Viren und Bakterien stark vergrößert.</p>',
     merk: 'Ein Antikörper passt nur zu einem einzigen Antigen: Schlüssel-Schloss-Prinzip.' },
   klumpen: { img: 'm4-klumpen.jpg', eyebrow: 'Geschafft', title: 'Antikörper machen Viren unschädlich',
     body: '<ul><li>Antikörper heften sich an die Viren. Blockierte Viren können nicht mehr in Zellen eindringen.</li><li>Ein Antikörper hat zwei Arme. So kann er zwei Viren verbinden. Viele Antikörper verbinden viele Viren zu einem Klumpen.</li><li>Fresszellen erkennen die Klumpen sofort und fressen sie.</li></ul><p><b>Dein Auftrag:</b> Du bist jetzt wieder die Fresszelle. Friss die blockierten Viren. Klumpen bringen besonders viele Punkte.</p>',
@@ -494,11 +496,11 @@ const QUIZ2 = [
     hint: 'Antikörper töten nicht selbst. Wo sitzen sie auf dem Virus?', ok: 'Stimmt. Ohne freie Andockstellen kommt das Virus nicht in die Zelle.' },
   { q: 'Wie kommen die Antikörper im Körper zu den Viren?', a: ['Blut und Gewebeflüssigkeit verteilen sie überallhin.', 'Die Plasmazelle bringt jeden Antikörper einzeln hin.', 'Die Fresszellen tragen sie zu den Viren.'],
     hint: 'Die Plasmazelle bleibt an ihrem Platz.', ok: 'Genau. Die Plasmazelle bleibt, die Antikörper wandern.' },
-  { q: 'Welche Abwehrzellen bekämpfen Viren, die schon in Körperzellen stecken?', a: ['Die T-Killerzellen', 'Die Antikörper', 'Die Plasmazellen'],
+  { q: 'Wer bekämpft Viren, die schon in Körperzellen stecken?', a: ['Die T-Killerzellen', 'Die Antikörper', 'Die Plasmazellen'],
     hint: 'Antikörper kommen nur an freie Viren heran. Denk an Mission 3.', ok: 'Richtig. Antikörper und T-Killerzellen ergänzen sich.' }
 ];
 function QZ() { return HARD ? QUIZ2 : QUIZ; }
-let qi = 0, qTries = 0;
+let qi = 0, qTries = 0, qLock = 0;
 function startQuiz() { qi = 0; $('quiz').classList.add('on'); renderQ(); }
 function renderQ() {
   const Q = QZ()[qi]; qTries = 0; $('quiz').scrollTop = 0; stopClip();
@@ -507,10 +509,10 @@ function renderQ() {
   const order = [0, 1, 2].sort(() => Math.random() - .5), box = $('q-answers'); box.innerHTML = '';
   order.forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ans'; b.textContent = Q.a[k];
     b.addEventListener('click', () => {
-      if ($('q-next').style.display !== 'none' || b.disabled) return;
-      if (k === 0) { b.classList.add('right'); const pts = qTries === 0 ? 100 : 40; S.score += pts; $('q-feedback').className = 'ok'; $('q-feedback').textContent = Q.ok + ' +' + pts + ' Punkte';
+      if ($('q-next').style.display !== 'none' || b.disabled || Date.now() < qLock) return;
+      if (k === 0) { b.classList.add('right'); const pts = qTries === 0 ? 250 : 80; S.score += pts; $('q-feedback').className = 'ok'; $('q-feedback').textContent = Q.ok + ' +' + pts + ' Punkte';
         tone(520, 1040, 0.2, 'triangle', 0.12); $('q-next').style.display = ''; $('q-next').textContent = qi === QZ().length - 1 ? 'Zum Ergebnis' : 'Weiter'; pushScore(false); }
-      else { b.classList.add('wrong'); b.disabled = true; qTries++; S.quizErr++; $('q-feedback').className = 'no'; $('q-feedback').textContent = 'Noch nicht. Tipp: ' + Q.hint; tone(220, 160, 0.2, 'sine', 0.1); }
+      else { b.classList.add('wrong'); b.disabled = true; qTries++; S.quizErr++; qLock = Date.now() + 1500; box.classList.add('locked'); setTimeout(() => box.classList.remove('locked'), 1500); $('q-feedback').className = 'no'; $('q-feedback').textContent = 'Noch nicht. Lies erst den Tipp: ' + Q.hint; tone(220, 160, 0.2, 'sine', 0.1); }
     }); box.appendChild(b); });
 }
 $('q-next').addEventListener('click', () => { qi++; if (qi < QZ().length) renderQ(); else { stopClip(); $('quiz').classList.remove('on'); showResult(); } });
@@ -669,7 +671,7 @@ function update(dt) {
   }
   // Bakterien: treiben durch, Antikörper passen nicht
   for (i = bacts.length - 1; i >= 0; i--) { v = bacts[i]; if (v.eater) { digest(bacts, i, dt); continue; }
-    v.a += (Math.random() - .5) * 2 * dt; v.g.position.x += Math.cos(v.a) * 1.1 * dt; v.g.position.y += Math.sin(v.a) * 1.1 * dt; v.g.rotation.z = v.a - Math.PI / 2; v.g.scale.setScalar(1.7);
+    v.a += (Math.random() - .5) * 2 * dt; v.g.position.x += Math.cos(v.a) * 1.1 * dt; v.g.position.y += Math.sin(v.a) * 1.1 * dt; v.g.rotation.z = v.a - Math.PI / 2; v.g.scale.setScalar(1.25);
     const bx = HW - 0.7, by = HH - 2;
     if (v.g.position.x > bx && Math.cos(v.a) > 0) v.a = Math.PI - v.a; if (v.g.position.x < -bx && Math.cos(v.a) < 0) v.a = Math.PI - v.a;
     if (v.g.position.y > by && Math.sin(v.a) > 0) v.a = -v.a; if (v.g.position.y < -by && Math.sin(v.a) < 0) v.a = -v.a;
@@ -765,7 +767,7 @@ function frame(now) {
   shake *= Math.pow(0.004, dt); shock *= Math.pow(0.03, dt);
   camera.position.x += (player.position.x * 0.06 - camera.position.x) * Math.min(1, dt * 3) + (Math.random() - .5) * shake;
   camera.position.y += (player.position.y * 0.06 - camera.position.y) * Math.min(1, dt * 3) + (Math.random() - .5) * shake;
-  camera.position.z = CAMZ - 0.4 * inflV + 0.15 * Math.sin(t * 0.6);
+  camera.position.z = CAMZ * camK - 0.4 * inflV + 0.15 * Math.sin(t * 0.6);
   camera.lookAt(camera.position.x * 0.6, camera.position.y * 0.6, 0);
   hudT += dt; if (S && hudT > 0.1) { hudT = 0; hud(); }
   GU.uTime.value = t; GU.uHeat.value = 0; GU.uInflame.value = inflV * 0.6; GU.uShock.value = shock; GU.uPulse.value = pulse;

@@ -84,7 +84,7 @@ Pro Spielraum: Spielername, Punkte, Sterne, ob die Mission beendet ist, und ein 
 
 ### Expertenmodus
 
-In der Lehrkraft-Ansicht lässt sich der Expertenmodus pro Spielraum freischalten. Die Kinder sehen dann nach jeder Mission ein Fachwort und eine Schreibaufgabe und schicken ihren Text ab. In der Lehrkraft-Ansicht schlägt Gemini für jeden Text 0 bis 300 Punkte und eine kurze Rückmeldung vor. Erst wenn die Lehrkraft den Vorschlag übernimmt, zählen die Punkte in der Rangliste, und das Kind sieht Punkte und Rückmeldung.
+In der Lehrkraft-Ansicht lässt sich der Expertenmodus pro Spielraum freischalten. Die Kinder sehen dann nach jeder Mission ein Fachwort und eine Schreibaufgabe und schicken ihren Text ab. In der Lehrkraft-Ansicht schlägt Gemini für jeden Text 0 bis 500 Punkte und eine kurze Rückmeldung vor. Erst wenn die Lehrkraft den Vorschlag übernimmt, zählen die Punkte in der Rangliste, und das Kind sieht Punkte und Rückmeldung.
 
 - Der Gemini-Schlüssel wird in der Lehrkraft-Ansicht eingegeben und nur im Browser dieses Geräts gespeichert. Er steht nicht im Code.
 - An Gemini gehen nur die Texte, keine Spielernamen.

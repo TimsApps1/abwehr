@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 const $ = id => document.getElementById(id);
-const NET = window.AbwehrNet, PROG = window.AbwehrProgress, MID = 'm3', RANK_MID = 1100, RANK_HI = 1500;
+const NET = window.AbwehrNet, PROG = window.AbwehrProgress, MID = 'm3', RANK_MID = 1900, RANK_HI = 2600;
 const KEY = 'abwehr-m3';
 function load() { try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; } }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }
@@ -34,7 +34,7 @@ scene.background = new THREE.Color(0x12030a);
 scene.fog = new THREE.Fog(0x1c040a, 18, 62);
 const CAMZ = 16, camera = new THREE.PerspectiveCamera(50, 1, 0.1, 220);
 camera.position.set(0, 0, CAMZ);
-const HH = Math.tan(25 * Math.PI / 180) * CAMZ; let HW = HH;
+const HH = Math.tan(25 * Math.PI / 180) * CAMZ; let HW = HH, camK = 1;
 
 scene.add(new THREE.HemisphereLight(0xffc8bc, 0x2a0308, 1.0));
 const sun = new THREE.DirectionalLight(0xffd8c4, 1.1); sun.position.set(-4, 9, 8); scene.add(sun);
@@ -78,7 +78,9 @@ function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setPixelRatio(pr); renderer.setSize(w, h, false);
   if (composer) { composer.setPixelRatio(pr); composer.setSize(w, h); }
-  camera.aspect = w / h; camera.updateProjectionMatrix(); HW = HH * camera.aspect;
+  camera.aspect = w / h; camera.updateProjectionMatrix();
+  // Das Spielfeld ist immer gleich groß (Seitenverhältnis 4:3 bis 3:2). Ist der Bildschirm schmaler, rückt die Kamera zurück.
+  const fa = Math.max(4 / 3, Math.min(1.5, camera.aspect)); HW = HH * fa; camK = camera.aspect < 4 / 3 ? (4 / 3) / camera.aspect : 1;
 }
 window.addEventListener('resize', resize); resize();
 function lowerQuality() {
@@ -284,7 +286,7 @@ function makeBody(x, y) {
   cells.push({ c: c, mk: mk, x: x, y: y, st: 0, inf: 0, kt: 0, cool: 0, seed: Math.random() * 10 });
 }
 function layout() {
-  const cols = Math.max(2, Math.min(5, Math.floor((2 * HW - 1.5) / 3.7))), rows = 3, gx = (2 * HW - 1.5) / cols, y0 = -HH + 1.7, gy = (2 * HH - 4.6) / rows;
+  const cols = 4, rows = 3, gx = (2 * HW - 1.5) / cols, y0 = -HH + 1.7, gy = (2 * HH - 4.6) / rows;
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
     makeBody(-HW + 0.75 + gx * (c + 0.5) + (Math.random() - .5) * 0.6 + (r % 2 ? 0.35 : -0.35), y0 + gy * (r + 0.5) + (Math.random() - .5) * 0.4);
 }
@@ -332,12 +334,12 @@ function burstCell(c) {
   c.st = 3; c.kt = 0; S.burst++; const n = S.phase === 'p3' ? 3 : 2;
   for (let i = 0; i < n; i++) if (viruses.length < 34) { const a = Math.random() * 6.283, v = spawnVirus(c.x + Math.cos(a) * 0.6, c.y + Math.sin(a) * 0.6, a); v.seek = 3 + Math.random() * 4; }
   ring(c.x, c.y, 0xff5ad8, 8); burst(c.x, c.y, 26, 1.2); shake = 0.45; shock = 1; tone(140, 50, 0.5, 'sawtooth', 0.12);
-  if (!S.sawBurst) { S.sawBurst = true; toast('Eine befallene Zelle ist abgestorben und aufgeplatzt. Neue Viren sind frei!'); }
+  if (!S.sawBurst) { S.sawBurst = true; toast('Eine befallene Zelle ist abgestorben. Viele neue Viren sind frei!'); }
 }
 // Die Killerzelle gibt das Signal zum Selbstabbau (Apoptose): Die Zelle schrumpft, die Viren gehen mit kaputt.
 function killCell(c, byPlayer) {
   c.st = 2; c.kt = 0; S.killed++; ring(c.x, c.y, 0xffb060, 5); tone(500, 120, 0.35, 'triangle', 0.13);
-  if (byPlayer) { const combo = comboUp(5), pts = (c.inf < 0.5 ? 40 : 25) * combo; S.score += pts; S.mine++;
+  if (byPlayer) { const combo = comboUp(5), pts = (c.inf < 0.5 ? 60 : 40) * combo; S.score += pts; S.mine++; S.hintK = 0;
     floater(c.c.g.position, '+' + pts, combo >= 3); shake = 0.28; shock = 0.6; bump(); P.mat.uniforms.uPulse.value = 1;
     if (!S.sawKill && S.mine >= 3) { S.sawKill = true; showInfo('killer'); } }
 }
@@ -358,7 +360,7 @@ function addAi(list, inner, rimCol, tex) {
   list.push({ c: c, tgt: null, dx: -side, dy: 0, near: 9, dw: 0 });
 }
 function startP2() {
-  setPhase('p2'); pBadge.material.map = fragTex[S.shape]; pBadge.visible = true; shock = 0.8;
+  setPhase('p2'); $('role-sub').textContent = 'Berühre die T-Helferzelle mit der gleichen Form.'; pBadge.material.map = fragTex[S.shape]; pBadge.visible = true; shock = 0.8;
   const order = [0, 1, 2, 3, 4].sort(() => Math.random() - .5); order.forEach((sh, i) => addTh(i, sh)); hintT = 0;
 }
 function startP3() {
@@ -386,7 +388,7 @@ const INFO = {
     body: '<ul><li>Deine Fresszelle hat Viren gefressen. Ein Bruchstück davon zeigt sie jetzt außen auf ihrer Oberfläche.</li><li>So ein Erkennungsmerkmal heißt <b>Antigen</b>.</li><li>Es gibt Millionen verschiedene T-Helferzellen. Jede passt nur zu einem einzigen Antigen.</li></ul><p><b>Dein Auftrag:</b> Finde die T-Helferzelle, deren Form zu deinem Bruchstück passt.</p>',
     merk: 'Antigen: das Erkennungsmerkmal eines Erregers.' },
   helfer: { img: 'm3-helfer.jpg', eyebrow: 'Treffer', title: 'Die T-Helferzelle schlägt Alarm',
-    body: '<ul><li>Sie hat das Antigen erkannt und teilt sich. Jetzt gibt es viele von ihr.</li><li>Mit Botenstoffen ruft sie <b>T-Killerzellen</b>, die genau zu diesem Virus passen.</li><li>Im Körper dauert das mehrere Tage. Deshalb bist du bei einer Grippe erst einmal krank.</li></ul><p><b>Dein Auftrag:</b> Du bist jetzt eine T-Killerzelle. Bleib kurz auf einer Zelle stehen. So prüfst du, ob sie befallen ist.</p>',
+    body: '<ul><li>Sie hat das Antigen erkannt und teilt sich. Jetzt gibt es viele von ihr.</li><li>Mit Botenstoffen gibt sie den passenden <b>T-Killerzellen</b> das Startsignal. Auch sie vermehren sich.</li><li>Im Körper dauert das mehrere Tage. Deshalb bist du bei einer Grippe erst einmal krank.</li></ul><p><b>Dein Auftrag:</b> Du bist jetzt eine T-Killerzelle. Bleib kurz auf einer Zelle stehen. So prüfst du, ob sie befallen ist.</p>',
     merk: 'T-Helferzellen sind die Einsatzleitung der Abwehr.' },
   killer: { img: 'm3-killer.jpg', eyebrow: 'Das hast du gerade gemacht', title: 'So arbeitet eine T-Killerzelle',
     body: '<ul><li>Befallene Zellen zeigen Bruchstücke des Virus auf ihrer Oberfläche. Daran erkennt die T-Killerzelle sie.</li><li>Sie gibt der Zelle das Signal, sich selbst abzubauen. Die Zelle platzt nicht. Sie schrumpft, und die Viren darin gehen mit kaputt.</li><li>Gesunde Zellen lässt sie in Ruhe.</li></ul>',
@@ -418,7 +420,7 @@ const QUIZ = [
     hint: 'Wohin sind die Viren im ersten Teil verschwunden?', ok: 'Genau. In der Zelle sind die Viren für Fresszellen unsichtbar.' },
   { q: 'Was ist ein Antigen?', a: ['Ein Erkennungsmerkmal eines Erregers.', 'Ein Medikament gegen Viren.', 'Ein Abwehrstoff, den dein Körper herstellt.'],
     hint: 'Denk an das Bruchstück, das deine Fresszelle gezeigt hat.', ok: 'Richtig. Am Antigen erkennt die Abwehr den Erreger.' },
-  { q: 'Welche Aufgabe hat die T-Helferzelle?', a: ['Sie erkennt den Erreger und ruft die passende Abwehr.', 'Sie frisst die Viren auf.', 'Sie repariert kaputte Körperzellen.'],
+  { q: 'Welche Aufgabe hat die T-Helferzelle?', a: ['Sie erkennt das Antigen, das die Fresszelle zeigt, und startet die passende Abwehr.', 'Sie frisst die Viren auf.', 'Sie repariert kaputte Körperzellen.'],
     hint: 'Was ist passiert, als du die passende Form gefunden hast?', ok: 'Stimmt. Sie ist die Einsatzleitung.' },
   { q: 'Was macht eine T-Killerzelle?', a: ['Sie zerstört Körperzellen, die von Viren befallen sind.', 'Sie frisst die freien Viren auf.', 'Sie zerstört alle Zellen in ihrer Nähe.'],
     hint: 'Welche Zellen hat deine T-Killerzelle in Ruhe gelassen?', ok: 'Genau. Mit der Zelle gehen auch die Viren darin kaputt.' },
@@ -430,15 +432,15 @@ const QUIZ2 = [
     hint: 'Woran erkennt die T-Killerzelle eine befallene Zelle?', ok: 'Genau. Ohne Virus-Bruchstücke bleibt die Zelle verschont.' },
   { q: 'Warum bist du bei einer Grippe mehrere Tage krank?', a: ['Weil die spezifische Abwehr einige Tage braucht, bis sie stark genug ist.', 'Weil die Fresszellen erst nach Tagen losgehen.', 'Weil das Fieber die Abwehr bremst.'],
     hint: 'Wie lange dauert es, bis genug T-Killerzellen da sind?', ok: 'Richtig. Die passenden Zellen müssen sich erst vermehren.' },
-  { q: 'Eine T-Helferzelle für Grippeviren trifft auf ein Masernvirus. Was passiert?', a: ['Nichts. Sie passt nur zum Antigen des Grippevirus.', 'Sie schlägt genauso Alarm.', 'Sie verwandelt sich in eine T-Killerzelle.'],
+  { q: 'Eine T-Helferzelle für Grippeviren trifft auf eine Fresszelle, die ein Bruchstück eines Masernvirus zeigt. Was passiert?', a: ['Nichts. Sie passt nur zum Antigen des Grippevirus.', 'Sie schlägt genauso Alarm.', 'Sie verwandelt sich in eine T-Killerzelle.'],
     hint: 'Wie viele T-Helferzellen haben zu deinem Bruchstück gepasst?', ok: 'Stimmt. Jede T-Helferzelle passt nur zu einem Antigen.' },
   { q: 'Antibiotika wirken nur gegen Bakterien. Warum helfen sie nicht gegen Grippe?', a: ['Weil Grippe von Viren ausgelöst wird.', 'Weil Grippeviren zu groß sind.', 'Weil Antibiotika nur bei Fieber wirken.'],
     hint: 'Was löst die Grippe aus: Bakterien oder Viren?', ok: 'Genau. Gegen Viren helfen Antibiotika nicht.' },
-  { q: 'Was passiert mit einer befallenen Zelle, die keine T-Killerzelle findet?', a: ['Sie stirbt und setzt viele neue Viren frei.', 'Sie wird von selbst wieder gesund.', 'Sie verwandelt sich in ein Virus.'],
+  { q: 'Was passiert mit einer befallenen Zelle, die von keiner T-Killerzelle entdeckt wird?', a: ['Sie stirbt und setzt viele neue Viren frei.', 'Sie wird von selbst wieder gesund.', 'Sie verwandelt sich in ein Virus.'],
     hint: 'Was ist im Spiel passiert, wenn du zu langsam warst?', ok: 'Richtig. Deshalb müssen T-Killerzellen schnell sein.' }
 ];
 function QZ() { return HARD ? QUIZ2 : QUIZ; }
-let qi = 0, qTries = 0;
+let qi = 0, qTries = 0, qLock = 0;
 function startQuiz() { qi = 0; $('quiz').classList.add('on'); renderQ(); }
 function renderQ() {
   const Q = QZ()[qi]; qTries = 0; $('quiz').scrollTop = 0; stopClip();
@@ -447,10 +449,10 @@ function renderQ() {
   const order = [0, 1, 2].sort(() => Math.random() - .5), box = $('q-answers'); box.innerHTML = '';
   order.forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ans'; b.textContent = Q.a[k];
     b.addEventListener('click', () => {
-      if ($('q-next').style.display !== 'none' || b.disabled) return;
-      if (k === 0) { b.classList.add('right'); const pts = qTries === 0 ? 100 : 40; S.score += pts; $('q-feedback').className = 'ok'; $('q-feedback').textContent = Q.ok + ' +' + pts + ' Punkte';
+      if ($('q-next').style.display !== 'none' || b.disabled || Date.now() < qLock) return;
+      if (k === 0) { b.classList.add('right'); const pts = qTries === 0 ? 250 : 80; S.score += pts; $('q-feedback').className = 'ok'; $('q-feedback').textContent = Q.ok + ' +' + pts + ' Punkte';
         tone(520, 1040, 0.2, 'triangle', 0.12); $('q-next').style.display = ''; $('q-next').textContent = qi === QZ().length - 1 ? 'Zum Ergebnis' : 'Weiter'; pushScore(false); }
-      else { b.classList.add('wrong'); b.disabled = true; qTries++; S.quizErr++; $('q-feedback').className = 'no'; $('q-feedback').textContent = 'Noch nicht. Tipp: ' + Q.hint; tone(220, 160, 0.2, 'sine', 0.1); }
+      else { b.classList.add('wrong'); b.disabled = true; qTries++; S.quizErr++; qLock = Date.now() + 1500; box.classList.add('locked'); setTimeout(() => box.classList.remove('locked'), 1500); $('q-feedback').className = 'no'; $('q-feedback').textContent = 'Noch nicht. Lies erst den Tipp: ' + Q.hint; tone(220, 160, 0.2, 'sine', 0.1); }
     }); box.appendChild(b); });
 }
 $('q-next').addEventListener('click', () => { qi++; if (qi < QZ().length) renderQ(); else { stopClip(); $('quiz').classList.remove('on'); showResult(); } });
@@ -637,12 +639,13 @@ function update(dt) {
       if (far) { far.aimed = true; const a = Math.random() * 6.283; v = spawnVirus(far.x + Math.cos(a) * 1.25, far.y + Math.sin(a) * 1.25, a + Math.PI); v.tgt = far; v.grow = 1; ring(v.g.position.x, v.g.position.y, 0xff5ad8, 3); } }
     if (((S.eaten >= 8 && S.pt > 16) || S.pt > 34) && nInf + S.burst > 0 && !infoOpen) showInfo('steckbrief', startP2);
   } else if (S.phase === 'p3') {
-    if (S.ak === 0 && S.pt > 14) { S.ak = 1; addAi(aks, 0xb0481a, 0xffc890, killTex[S.shape]); addAi(aks, 0xb0481a, 0xffc890, killTex[S.shape]); toast('Verstärkung: Die T-Helferzelle hat weitere T-Killerzellen gerufen.'); tone(520, 1040, 0.3, 'square', 0.06); }
-    if (S.ak === 1 && S.pt > 34) { S.ak = 2; addAi(aks, 0xb0481a, 0xffc890, killTex[S.shape]); addAi(fzs, 0x2a7ab8, 0xb8f0ff); }
+    if (nInf > 0 && S.role === 'killer') { S.hintK = (S.hintK || 0) + dt; if (S.hintK > 9) { S.hintK = -8; toast('Tipp: Bleib kurz auf einer Zelle stehen. So prüfst du, ob sie befallen ist.'); } }
+    if (S.ak === 0 && S.pt > 20) { S.ak = 1; addAi(aks, 0xb0481a, 0xffc890, killTex[S.shape]); addAi(aks, 0xb0481a, 0xffc890, killTex[S.shape]); toast('Verstärkung: Weitere T-Killerzellen haben das Startsignal bekommen.'); tone(520, 1040, 0.3, 'square', 0.06); }
+    if (S.ak === 1 && S.pt > 40) { S.ak = 2; addAi(aks, 0xb0481a, 0xffc890, killTex[S.shape]); addAi(fzs, 0x2a7ab8, 0xb8f0ff); }
     if (S.wave === 1 && spawnQ === 0 && S.pt > 20) { S.wave = 2; spawnQ = HARD ? 12 : 10; spawnT = 0.5; toast('Zweite Welle: Noch mehr Viren!'); tone(180, 90, 0.4, 'sawtooth', 0.08); shock = 0.8; }
     else if (S.wave === 2 && spawnQ === 0 && (S.pt > 46 || (S.pt > 38 && nInf === 0 && viruses.length === 0))) { S.wave = 3; spawnQ = HARD ? 11 : 9; spawnT = 0.5; toast('Letzte Welle!'); tone(180, 90, 0.4, 'sawtooth', 0.08); shock = 0.8; }
     if (S.wave === 3 && nInf === 0 && viruses.length === 0 && spawnQ === 0 && !infoOpen) { S.endT += dt;
-      if (S.endT > 1.2) { S.phase = 'done'; S.saved = count(0); const bonus = S.saved * 40; S.score += bonus; scan.visible = false;
+      if (S.endT > 1.2) { S.phase = 'done'; S.saved = count(0); const bonus = S.saved * 60; S.score += bonus; scan.visible = false;
         tone(392, 1175, 0.6, 'triangle', 0.12); pushScore(false);
         INFO.win.body = INFO.win.body.replace(/<p class="bonus">.*?<\/p>/, '') + '<p class="bonus"><b>' + S.saved + ' von ' + S.total + ' Körperzellen</b> sind gesund geblieben: +' + bonus + ' Punkte.</p>';
         showInfo('win', () => { $('hud').classList.remove('on'); infoQ.length = 0; startQuiz(); }); } }
@@ -699,7 +702,7 @@ function frame(now) {
   shake *= Math.pow(0.004, dt); shock *= Math.pow(0.03, dt);
   camera.position.x += (player.position.x * 0.06 - camera.position.x) * Math.min(1, dt * 3) + (Math.random() - .5) * shake;
   camera.position.y += (player.position.y * 0.06 - camera.position.y) * Math.min(1, dt * 3) + (Math.random() - .5) * shake;
-  camera.position.z = CAMZ - 0.4 * inflV + 0.15 * Math.sin(t * 0.6);
+  camera.position.z = CAMZ * camK - 0.4 * inflV + 0.15 * Math.sin(t * 0.6);
   camera.lookAt(camera.position.x * 0.6, camera.position.y * 0.6, 0);
   hudT += dt; if (S && hudT > 0.1) { hudT = 0; hud(); }
   GU.uTime.value = t; GU.uHeat.value = 0; GU.uInflame.value = inflV * 0.6; GU.uShock.value = shock; GU.uPulse.value = pulse;
