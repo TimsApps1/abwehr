@@ -54,14 +54,14 @@ window.AbwehrExperte = (function () {
       '<ul class="help-list" id="ex-starts" hidden>' + T.starts.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul>' +
       '<p class="ex-word"><small>Für Profis</small>' + T.word + ' ' + esc(T.extra) + '</p>' +
       '<textarea id="ex-text" maxlength="' + MAX + '" rows="6" placeholder="Schreib hier deinen Text in eigenen Worten." aria-label="Dein Text"></textarea>' +
-      '<p class="small dim">Lies deinen Text vor dem Abschicken noch einmal durch. Danach kannst du ihn nicht mehr ändern.</p><div class="row"><span class="small dim" id="ex-count"></span><button class="btn" id="ex-send" type="button">An die Lehrkraft schicken</button></div>' +
+      '<p class="small dim" id="ex-warn">Lies deinen Text vor dem Abschicken noch einmal durch. Danach kannst du ihn nicht mehr ändern.</p><div class="row"><span class="small dim" id="ex-count"></span><button class="btn" id="ex-send" type="button">An die Lehrkraft schicken</button></div>' +
       '<p class="small" id="ex-msg" role="status"></p><div id="ex-result" hidden></div>';
     var ta = $('ex-text'), btn = $('ex-send'), msg = $('ex-msg');
     ta.value = mine.t || '';
     $('ex-read').addEventListener('click', function () { if (window.AbwehrUI) window.AbwehrUI.say(T.task, this); });
     $('ex-help').addEventListener('click', function () { var l = $('ex-starts'); l.hidden = !l.hidden; this.setAttribute('aria-expanded', !l.hidden); this.textContent = l.hidden ? 'Hilfe: Satzanfänge zeigen' : 'Satzanfänge ausblenden'; });
     function count() { var n = ta.value.trim().length; $('ex-count').textContent = n < MIN ? 'Noch ' + (MIN - n) + ' Zeichen bis zum Abschicken' : n + ' von ' + MAX + ' Zeichen'; }
-    function sent() { ta.readOnly = true; btn.hidden = true; msg.className = 'small ok'; msg.textContent = 'Dein Text ist bei deiner Lehrkraft. Die Bewertung erscheint hier.'; poll(); timer = setInterval(poll, 8000); }
+    function sent() { ta.readOnly = true; btn.hidden = true; var w = $('ex-warn'); if (w) w.hidden = true; msg.className = 'small ok'; msg.textContent = 'Dein Text ist bei deiner Lehrkraft. Die Bewertung erscheint hier.'; poll(); timer = setInterval(poll, 8000); }
     function poll() {
       NET.myBonus(room).then(function (b) {
         if (!b || !b[m]) return; clearInterval(timer); timer = null;
@@ -78,6 +78,16 @@ window.AbwehrExperte = (function () {
         .catch(function (e) { btn.disabled = false; msg.className = 'small no'; msg.textContent = e && e.code === 'DENIED' ? 'Das Senden ist nicht erlaubt. Sag deiner Lehrkraft Bescheid.' : 'Das Senden hat nicht geklappt. Versuch es noch einmal.'; });
     });
     count(); if (mine.sent) sent();
+    // Angefangener Text: vor dem Weitergehen einmal nachfragen, damit er nicht liegen bleibt.
+    var asked = false;
+    if (!box._guard) { box._guard = true; document.addEventListener('click', function (ev) {
+      var t = ev.target.closest && ev.target.closest('#again, #again-pro, .cliff a, .missions a'); var a2 = $('ex-text');
+      if (!t || !a2 || box.hidden || a2.readOnly || !a2.value.trim() || box._asked) return;
+      box._asked = true; ev.preventDefault(); ev.stopImmediatePropagation();
+      var m2 = $('ex-msg'); m2.className = 'small no'; m2.textContent = 'Dein Text ist noch nicht abgeschickt. Schick ihn ab. Oder tippe noch einmal auf den Knopf, dann geht es ohne Abschicken weiter.';
+      box.scrollIntoView({ block: 'center' });
+    }, true); }
+    box._asked = false;
   }
   // Die Bewertung kommt oft erst, wenn das Kind schon weiterspielt. Deshalb fragt jede Seite nach
   // und zeigt neue Extrapunkte auf dem Start- und dem Ergebnisbild an, egal zu welcher Mission sie gehören.

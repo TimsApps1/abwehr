@@ -376,9 +376,9 @@ const QUIZ = [
     hint: 'Denk an den Namen: Fress-Zelle.', ok: 'Genau. Umfließen, einschließen, verdauen.' },
   { q: 'Woraus besteht Eiter?', a: ['Aus toten Fresszellen und Bakterienresten.', 'Aus Schmutz, der in die Wunde gefallen ist.', 'Aus getrocknetem Blut.'],
     hint: 'Was ist aus deiner Fresszelle geworden, als sie voll war?', ok: 'Richtig. Eiter zeigt: Hier haben Fresszellen gekämpft.' },
-  { q: 'Dein Knie wird rot, warm und dick. Warum?', a: ['Mehr Blut fließt zur Wunde. Flüssigkeit tritt ins Gewebe.', 'Die Bakterien färben die Haut rot.', 'Das Knie ist beim Sturz gebrochen.'],
+  { q: 'Dein Knie wird rot, warm und dick. Warum?', a: ['Mehr Blut fließt zur Wunde. Flüssigkeit tritt ins Gewebe.', 'Die Bakterien färben die Haut rot und blähen sie auf.', 'Unter der Haut sammelt sich Blut, das nicht abfließt.'],
     hint: 'Was ist passiert, nachdem du Alarm ausgelöst hast?', ok: 'Stimmt. Das ist eine Entzündung.' },
-  { q: 'Wie hilft Fieber deinem Körper?', a: ['Die Abwehr arbeitet schneller, viele Bakterien vermehren sich langsamer.', 'Die Hitze tötet alle Bakterien sofort.', 'Gar nicht. Fieber ist die eigentliche Krankheit.'],
+  { q: 'Wie hilft Fieber deinem Körper?', a: ['Die Abwehr arbeitet schneller, viele Bakterien vermehren sich langsamer.', 'Die Hitze tötet alle Bakterien im Körper sofort ab.', 'Fieber hilft gar nicht. Es ist die eigentliche Krankheit.'],
     hint: 'Wie schnell waren deine Fresszellen nach dem Signal ans Gehirn?', ok: 'Genau. Fieber ist eine Abwehrreaktion.' },
   { q: 'Fresszellen greifen jeden Erreger gleich an. Wie heißt diese Abwehr?', a: ['Unspezifische Abwehr', 'Spezifische Abwehr', 'Impfung'],
     hint: 'Spezifisch bedeutet: genau auf einen Erreger eingestellt. Hier ist es das Gegenteil.', ok: 'Richtig. Schnell und gegen alles Fremde.' }
@@ -408,7 +408,7 @@ function renderQ() {
       if ($('q-next').style.display !== 'none' || b.disabled || Date.now() < qLock) return;
       if (k === 0) { b.classList.add('right'); const pts = qTries === 0 ? 250 : 80; S.score += pts; $('q-feedback').className = 'ok'; $('q-feedback').textContent = Q.ok + ' +' + pts + ' Punkte';
         tone(520, 1040, 0.2, 'triangle', 0.12); $('q-next').style.display = ''; $('q-next').textContent = qi === QZ().length - 1 ? 'Zum Ergebnis' : 'Weiter'; pushScore(false); }
-      else { b.classList.add('wrong'); b.disabled = true; qTries++; S.quizErr++; qLock = Date.now() + 1500; box.classList.add('locked'); setTimeout(() => box.classList.remove('locked'), 1500); $('q-feedback').className = 'no'; $('q-feedback').textContent = 'Noch nicht. Lies erst den Tipp: ' + Q.hint; tone(220, 160, 0.2, 'sine', 0.1); }
+      else { b.classList.add('wrong'); b.disabled = true; qTries++; S.quizErr++; qLock = Date.now() + 1500; box.classList.add('wait'); setTimeout(() => box.classList.remove('wait'), 1500); $('q-feedback').className = 'no'; $('q-feedback').textContent = 'Noch nicht. Lies erst den Tipp: ' + Q.hint; tone(220, 160, 0.2, 'sine', 0.1); }
     }); box.appendChild(b); });
 }
 $('q-next').addEventListener('click', () => { qi++; if (qi < QZ().length) renderQ(); else { stopClip(); $('quiz').classList.remove('on'); showResult(); } });
@@ -489,7 +489,7 @@ $('go').addEventListener('click', () => {
   $('go').disabled = true;
   NET.join().then(uid => { pid = uid; return NET.roomExists(code); }).then(ok => {
     $('go').disabled = false;
-    if (!ok) { startMsg('Diesen Spielcode gibt es nicht. Frag deine Lehrkraft.'); return; }
+    if (!ok) { if (code === PROG.code()) PROG.forgetCode(); startMsg('Diesen Spielcode gibt es nicht. Frag deine Lehrkraft nach dem neuen Code.'); $('code').focus(); return; }
     PROG.enter(code); room = code; roomBest = PROG.mine(MID).b;
     pushScore(false); begin();
   }).catch(() => { $('go').disabled = false; room = null; begin('Keine Verbindung zur Rangliste der Klasse. Du spielst ohne sie.'); });

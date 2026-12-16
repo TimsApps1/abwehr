@@ -416,13 +416,13 @@ $('intro-read').addEventListener('click', function () { playClip('m3-intro', thi
 
 /* ---------- Quiz ---------- */
 const QUIZ = [
-  { q: 'Warum kommen Fresszellen an viele Viren nicht heran?', a: ['Weil sich die Viren in Körperzellen verstecken.', 'Weil Viren zu schnell sind.', 'Weil Viren eine harte Schale haben.'],
+  { q: 'Warum kommen Fresszellen an viele Viren nicht heran?', a: ['Weil sich die Viren in Körperzellen verstecken.', 'Weil Viren für Fresszellen zu schnell sind.', 'Weil Viren eine harte Schale um sich haben.'],
     hint: 'Wohin sind die Viren im ersten Teil verschwunden?', ok: 'Genau. In der Zelle sind die Viren für Fresszellen unsichtbar.' },
   { q: 'Was ist ein Antigen?', a: ['Ein Erkennungsmerkmal eines Erregers.', 'Ein Medikament gegen Viren.', 'Ein Abwehrstoff, den dein Körper herstellt.'],
     hint: 'Denk an das Bruchstück, das deine Fresszelle gezeigt hat.', ok: 'Richtig. Am Antigen erkennt die Abwehr den Erreger.' },
-  { q: 'Welche Aufgabe hat die T-Helferzelle?', a: ['Sie erkennt das Antigen, das die Fresszelle zeigt, und startet die passende Abwehr.', 'Sie frisst die Viren auf.', 'Sie repariert kaputte Körperzellen.'],
+  { q: 'Welche Aufgabe hat die T-Helferzelle?', a: ['Sie erkennt das gezeigte Antigen und startet die passende Abwehr.', 'Sie frisst die Viren auf, die zu ihrer Form passen.', 'Sie zerstört die Zellen, die von Viren befallen sind.'],
     hint: 'Was ist passiert, als du die passende Form gefunden hast?', ok: 'Stimmt. Sie ist die Einsatzleitung.' },
-  { q: 'Was macht eine T-Killerzelle?', a: ['Sie zerstört Körperzellen, die von Viren befallen sind.', 'Sie frisst die freien Viren auf.', 'Sie zerstört alle Zellen in ihrer Nähe.'],
+  { q: 'Was macht eine T-Killerzelle?', a: ['Sie zerstört Körperzellen, die von Viren befallen sind.', 'Sie frisst die Viren auf, die frei herumtreiben.', 'Sie zerstört alle Zellen, die in ihrer Nähe liegen.'],
     hint: 'Welche Zellen hat deine T-Killerzelle in Ruhe gelassen?', ok: 'Genau. Mit der Zelle gehen auch die Viren darin kaputt.' },
   { q: 'Warum heißt diese Abwehr „spezifisch“?', a: ['Weil sie genau zu einem bestimmten Erreger passt.', 'Weil sie besonders schnell startet.', 'Weil sie gegen alle Erreger gleich wirkt.'],
     hint: 'Wie viele T-Helferzellen haben zu deinem Bruchstück gepasst?', ok: 'Richtig. Ein Erreger, eine passende Abwehr.' }
@@ -452,7 +452,7 @@ function renderQ() {
       if ($('q-next').style.display !== 'none' || b.disabled || Date.now() < qLock) return;
       if (k === 0) { b.classList.add('right'); const pts = qTries === 0 ? 250 : 80; S.score += pts; $('q-feedback').className = 'ok'; $('q-feedback').textContent = Q.ok + ' +' + pts + ' Punkte';
         tone(520, 1040, 0.2, 'triangle', 0.12); $('q-next').style.display = ''; $('q-next').textContent = qi === QZ().length - 1 ? 'Zum Ergebnis' : 'Weiter'; pushScore(false); }
-      else { b.classList.add('wrong'); b.disabled = true; qTries++; S.quizErr++; qLock = Date.now() + 1500; box.classList.add('locked'); setTimeout(() => box.classList.remove('locked'), 1500); $('q-feedback').className = 'no'; $('q-feedback').textContent = 'Noch nicht. Lies erst den Tipp: ' + Q.hint; tone(220, 160, 0.2, 'sine', 0.1); }
+      else { b.classList.add('wrong'); b.disabled = true; qTries++; S.quizErr++; qLock = Date.now() + 1500; box.classList.add('wait'); setTimeout(() => box.classList.remove('wait'), 1500); $('q-feedback').className = 'no'; $('q-feedback').textContent = 'Noch nicht. Lies erst den Tipp: ' + Q.hint; tone(220, 160, 0.2, 'sine', 0.1); }
     }); box.appendChild(b); });
 }
 $('q-next').addEventListener('click', () => { qi++; if (qi < QZ().length) renderQ(); else { stopClip(); $('quiz').classList.remove('on'); showResult(); } });
@@ -526,7 +526,7 @@ $('go').addEventListener('click', () => {
   $('go').disabled = true;
   NET.join().then(uid => { pid = uid; return NET.roomExists(code); }).then(ok => {
     $('go').disabled = false;
-    if (!ok) { startMsg('Diesen Spielcode gibt es nicht. Frag deine Lehrkraft.'); return; }
+    if (!ok) { if (code === PROG.code()) PROG.forgetCode(); startMsg('Diesen Spielcode gibt es nicht. Frag deine Lehrkraft nach dem neuen Code.'); $('code').focus(); return; }
     PROG.enter(code); room = code; roomBest = PROG.mine(MID).b;
     pushScore(false); begin();
   }).catch(() => { $('go').disabled = false; room = null; begin('Keine Verbindung zur Rangliste der Klasse. Du spielst ohne sie.'); });

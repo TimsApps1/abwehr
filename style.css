@@ -250,7 +250,7 @@ body{touch-action:manipulation}
 .experte-box .chip{pointer-events:auto}
 
 /* Runde 3 */
-#q-answers.locked .ans:not(.wrong){opacity:.5}
+#q-answers.wait .ans:not(.wrong){opacity:.5}
 #q-feedback:not(:empty){cursor:pointer}
 #q-feedback:not(:empty)::after{content:" \1F50A";font-size:.9em;opacity:.8}
 .rot-tip{display:none;color:var(--eiter);margin:0}
@@ -263,3 +263,7 @@ body{touch-action:manipulation}
 #toast.on{pointer-events:auto;cursor:pointer}
 #not-me{margin-top:8px;min-height:44px;font-size:15px}
 #ex-sum{color:var(--keim)}
+
+/* Runde 5: Meldungen auf dem Startbild bleiben über der Knopfleiste sichtbar */
+#start-msg:not(:empty){position:sticky;bottom:78px;z-index:3;background:#4a1420;border:2px solid var(--eiter);border-radius:14px;padding:10px 14px;color:#fff;font-weight:700}
+@media (max-width:560px){#start-msg:not(:empty){bottom:140px}}

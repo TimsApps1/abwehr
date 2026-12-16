@@ -364,7 +364,8 @@ function eatVirus(v, cell, isPlayer) {
 function mark(v) {
   v.marked = true; v.tgt = null; S.marked++; S.score += 15; bump(); ring(v.g.position.x, v.g.position.y, 0xffe27a, 3.2); tone(880, 1320, 0.1, 'triangle', 0.07);
   for (let k = 0; k < 3; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: yTex, transparent: true, depthWrite: false })); const a = k * 2.094 + Math.random();
-    sp.position.set(Math.cos(a) * 0.36, Math.sin(a) * 0.36, 0.12); sp.scale.set(0.34, 0.34, 1); v.g.add(sp); }
+    sp.position.set(Math.cos(a) * 0.5, Math.sin(a) * 0.5, 0.12); sp.scale.set(0.34, 0.34, 1); sp.userData.a = a; v.g.add(sp); (v.abs = v.abs || []).push(sp); }
+  v.g.rotation.set(0, 0, 0);
   floater(v.g.position, 'blockiert +15', false);
   if (!S.sawMark && S.marked >= 5) { S.sawMark = true; showInfo('schloss'); }
 }
@@ -477,9 +478,9 @@ $('intro-read').addEventListener('click', function () { playClip('m4-intro', thi
 const QUIZ = [
   { q: 'Welche Zelle baut die Antikörper?', a: ['Die Plasmazelle', 'Die T-Killerzelle', 'Die Fresszelle'],
     hint: 'Was ist aus der B-Zelle geworden?', ok: 'Genau. Die Plasmazelle ist eine Antikörper-Fabrik.' },
-  { q: 'Was bedeutet das Schlüssel-Schloss-Prinzip?', a: ['Ein Antikörper passt nur zu einem bestimmten Antigen.', 'Ein Antikörper passt zu allen Erregern.', 'Antikörper schließen die Wunde zu.'],
+  { q: 'Was bedeutet das Schlüssel-Schloss-Prinzip?', a: ['Ein Antikörper passt nur zu einem bestimmten Antigen.', 'Ein Antikörper passt zu den Antigenen aller Erreger.', 'Eine Plasmazelle passt nur zu einer bestimmten B-Zelle.'],
     hint: 'Denk an die grünen Bakterien: Blieben deine Antikörper an ihnen hängen?', ok: 'Richtig. Nur der passende Schlüssel öffnet das Schloss.' },
-  { q: 'Was machen Antikörper mit Viren?', a: ['Sie blockieren sie und verbinden sie zu Klumpen.', 'Sie fressen sie auf.', 'Sie verwandeln sie in Körperzellen.'],
+  { q: 'Was machen Antikörper mit Viren?', a: ['Sie blockieren sie und verbinden sie zu Klumpen.', 'Sie fressen sie auf und verdauen sie.', 'Sie stechen Löcher in ihre Oberfläche.'],
     hint: 'Was ist mit den Viren passiert, die von Antikörpern getroffen wurden?', ok: 'Stimmt. Blockierte Viren können keine Zellen mehr befallen.' },
   { q: 'Wer beseitigt die verklumpten Viren am Ende?', a: ['Die Fresszellen', 'Die Antikörper selbst', 'Die roten Blutkörperchen'],
     hint: 'Welche Zelle hast du im letzten Teil gesteuert?', ok: 'Genau. Die Fresszellen räumen auf.' },
@@ -512,7 +513,7 @@ function renderQ() {
       if ($('q-next').style.display !== 'none' || b.disabled || Date.now() < qLock) return;
       if (k === 0) { b.classList.add('right'); const pts = qTries === 0 ? 250 : 80; S.score += pts; $('q-feedback').className = 'ok'; $('q-feedback').textContent = Q.ok + ' +' + pts + ' Punkte';
         tone(520, 1040, 0.2, 'triangle', 0.12); $('q-next').style.display = ''; $('q-next').textContent = qi === QZ().length - 1 ? 'Zum Ergebnis' : 'Weiter'; pushScore(false); }
-      else { b.classList.add('wrong'); b.disabled = true; qTries++; S.quizErr++; qLock = Date.now() + 1500; box.classList.add('locked'); setTimeout(() => box.classList.remove('locked'), 1500); $('q-feedback').className = 'no'; $('q-feedback').textContent = 'Noch nicht. Lies erst den Tipp: ' + Q.hint; tone(220, 160, 0.2, 'sine', 0.1); }
+      else { b.classList.add('wrong'); b.disabled = true; qTries++; S.quizErr++; qLock = Date.now() + 1500; box.classList.add('wait'); setTimeout(() => box.classList.remove('wait'), 1500); $('q-feedback').className = 'no'; $('q-feedback').textContent = 'Noch nicht. Lies erst den Tipp: ' + Q.hint; tone(220, 160, 0.2, 'sine', 0.1); }
     }); box.appendChild(b); });
 }
 $('q-next').addEventListener('click', () => { qi++; if (qi < QZ().length) renderQ(); else { stopClip(); $('quiz').classList.remove('on'); showResult(); } });
@@ -586,7 +587,7 @@ $('go').addEventListener('click', () => {
   $('go').disabled = true;
   NET.join().then(uid => { pid = uid; return NET.roomExists(code); }).then(ok => {
     $('go').disabled = false;
-    if (!ok) { startMsg('Diesen Spielcode gibt es nicht. Frag deine Lehrkraft.'); return; }
+    if (!ok) { if (code === PROG.code()) PROG.forgetCode(); startMsg('Diesen Spielcode gibt es nicht. Frag deine Lehrkraft nach dem neuen Code.'); $('code').focus(); return; }
     PROG.enter(code); room = code; roomBest = PROG.mine(MID).b;
     pushScore(false); begin();
   }).catch(() => { $('go').disabled = false; room = null; begin('Keine Verbindung zur Rangliste der Klasse. Du spielst ohne sie.'); });
@@ -645,7 +646,9 @@ function update(dt) {
       v.g.scale.setScalar(Math.max(0.01, 0.9 * (1 - v.et / 0.7)));
       if (v.et > 0.7) { scene.remove(v.g); viruses.splice(i, 1); if (c.st === 0) infect(c); } continue; }
     if (v.grow < 1) v.grow = Math.min(1, v.grow + dt * 1.6);
-    v.g.scale.setScalar(0.9 * v.grow); v.g.rotation.x += dt * (v.marked ? 0.3 : 1.1); v.g.rotation.y += dt * (v.marked ? 0.4 : 1.6);
+    v.g.scale.setScalar(0.9 * v.grow); if (v.marked) {            // blockiert: dreht sich nur noch in der Bildebene, damit die Antikörper immer mit den Armspitzen zum Virus zeigen
+      v.g.rotation.z += dt * 0.35; if (v.abs) for (let q = 0; q < v.abs.length; q++) v.abs[q].material.rotation = v.abs[q].userData.a + v.g.rotation.z + Math.PI / 2;
+    } else { v.g.rotation.x += dt * 1.1; v.g.rotation.y += dt * 1.6; }
     let speed = 1.25 * VS;
     if (v.marked) {            // blockiert: langsam, sucht andere blockierte Viren und verklumpt
       speed = 0.4; let best = 9, bo = null; for (j = 0; j < viruses.length; j++) { const o = viruses[j]; if (o === v || !o.marked || o.eater) continue; d = Math.hypot(o.g.position.x - v.g.position.x, o.g.position.y - v.g.position.y); if (d < best) { best = d; bo = o; } }
