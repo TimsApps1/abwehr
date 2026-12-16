@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Abwehr · Mission 3</title>
-<meta name="description" content="Lernspiel zum Immunsystem für die 7. Klasse. Mission 3: die spezifische Abwehr mit T-Helferzellen und Killerzellen.">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="description" content="Lernspiel zum Immunsystem für die 7. Klasse. Mission 3: die spezifische Abwehr mit T-Helferzellen und T-Killerzellen.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#17040a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,7 +19,7 @@
 <div id="banner" aria-hidden="true"><small></small><b></b></div>
 
 <div id="hud">
-  <div class="hud-box" id="hud-left">
+  <div class="hud-box" id="hud-left" role="button" aria-label="Auftrag vorlesen">
     <div class="eyebrow" id="phase-label">Teil 1 von 3</div>
     <div id="objective">Friss die Viren!</div>
   </div>
@@ -39,17 +39,29 @@
     <div class="small dim" id="role-sub">Berühre freie Viren, um sie zu fressen.</div>
   </div>
   <div id="combo" aria-hidden="true"></div>
-  <div id="toast" role="status"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
   <button id="action" type="button"></button>
-  <button id="sound" class="chip" type="button" aria-pressed="true">Ton an</button>
+  <div id="hud-btns"><button id="pause" class="chip" type="button">Pause</button><button id="sound" class="chip" type="button" aria-pressed="true">Ton: an</button></div>
 </div>
+
+<!-- Pause -->
+<section class="screen" id="pausebox">
+  <div class="panel">
+    <div class="eyebrow">Pause</div>
+    <h2>Das Spiel wartet auf dich</h2>
+    <div class="row">
+      <button class="btn ghost" id="pause-home" type="button">Zur Missionsauswahl</button>
+      <button class="btn" id="pause-go" type="button">Weiter spielen</button>
+    </div>
+  </div>
+</section>
 
 <!-- Start / Anmeldung -->
 <section class="screen on" id="start">
   <div class="panel">
     <nav class="missions" aria-label="Missionen">
       <a href="./" data-m="m2"><small>Mission 2</small><b>Die Soforthilfe</b><span>Fresszellen, Entzündung, Fieber</span></a>
-      <a href="mission3.html" data-m="m3" class="now" aria-current="page"><small>Mission 3</small><b>Der Steckbrief</b><span>T-Helferzellen, Killerzellen</span></a>
+      <a href="mission3.html" data-m="m3" class="now" aria-current="page"><small>Mission 3</small><b>Der Steckbrief</b><span>T-Helferzellen, T-Killerzellen</span></a>
       <a href="mission4.html" data-m="m4"><small>Mission 4</small><b>Die Antikörper</b><span>B-Zellen, Plasmazellen</span></a>
     </nav>
     <div class="eyebrow">Mission 3 · Der Steckbrief</div>
@@ -71,7 +83,7 @@
       </div>
     </div>
     <p id="start-msg" role="alert"></p>
-    <div class="row">
+    <div class="row foot">
       <button class="btn ghost" id="intro-read" type="button">Vorlesen</button>
       <button class="btn" id="go" type="button">Mission starten</button>
     </div>
@@ -87,7 +99,7 @@
     <h2 id="info-title"></h2>
     <div id="info-body"></div>
     <div class="merk" id="info-merk"></div>
-    <div class="row">
+    <div class="row foot">
       <button class="btn ghost" id="info-read" type="button">Vorlesen</button>
       <button class="btn" id="info-ok" type="button">Weiter</button>
     </div>
@@ -102,7 +114,7 @@
     <h2 id="q-text"></h2>
     <div class="answers" id="q-answers"></div>
     <p id="q-feedback"></p>
-    <div class="row">
+    <div class="row foot">
       <button class="btn ghost" id="q-read" type="button">Frage vorlesen</button>
       <button class="btn" id="q-next" type="button" style="display:none">Weiter</button>
     </div>
@@ -117,7 +129,7 @@
     <h2 id="r-title"></h2>
     <div class="facts">
       <div><b id="r-score">0</b>Punkte</div>
-      <div><b id="r-kill">0</b>befallene Zellen selbst zerstört</div>
+      <div><b id="r-kill">0</b>befallene Zellen selbst erkannt</div>
       <div><b id="r-ok">0</b>Körperzellen gesund</div>
     </div>
     <div class="board-wrap">
@@ -125,18 +137,21 @@
       <ol class="board" id="board"></ol>
       <p class="small dim" id="board-note" hidden></p>
     </div>
+    <div id="ex-box" hidden></div>
     <p id="r-cards-line"><b>Neue Sammelkarten:</b></p>
     <div class="cards three">
       <figure class="card"><img src="images/m3-virus.jpg" alt="Virus mit Stacheln dringt in eine Körperzelle ein" onerror="this.remove()">
         <figcaption><b>Virus</b>Vermehrt sich nur in lebenden Zellen.</figcaption></figure>
       <figure class="card"><img src="images/m3-helfer.jpg" alt="T-Helferzelle erkennt das Bruchstück auf einer Fresszelle" onerror="this.remove()">
         <figcaption><b>T-Helferzelle</b>Erkennt den Erreger. Leitet den Einsatz.</figcaption></figure>
-      <figure class="card"><img src="images/m3-killer.jpg" alt="Killerzelle an einer befallenen Körperzelle" onerror="this.remove()">
-        <figcaption><b>Killerzelle</b>Zerstört befallene Körperzellen.</figcaption></figure>
+      <figure class="card"><img src="images/m3-killer.jpg" alt="T-Killerzelle an einer befallenen Körperzelle" onerror="this.remove()">
+        <figcaption><b>T-Killerzelle</b>Zerstört befallene Körperzellen.</figcaption></figure>
     </div>
-    <div class="cliff"><b>So geht es weiter</b>Viele Viren schwimmen noch frei herum. Killerzellen sehen sie nicht. In Mission 4 baust du die passende Waffe: Antikörper.<a class="btn" id="next-m" href="mission4.html">Weiter zu Mission 4</a></div>
-    <div class="locked" id="ex-box"><b>Expertenmodus: gesperrt</b><br>Deine Lehrkraft schaltet ihn frei, wenn du die Grundlagen kannst.</div>
-    <button class="btn" id="again" type="button">Noch einmal spielen</button>
+    <div class="cliff"><b>So geht es weiter</b>Viele Viren schwimmen noch frei herum. T-Killerzellen erkennen nur befallene Zellen. In Mission 4 baust du die passende Waffe: Antikörper.<a class="btn" id="next-m" href="mission4.html">Weiter zu Mission 4</a></div>
+    <div class="row">
+      <button class="btn ghost" id="again" type="button">Noch einmal spielen</button>
+      <button class="btn ghost" id="again-pro" type="button">Profi-Runde: schneller, ohne Tafeln, neue Fragen</button>
+    </div>
   </div>
 </section>
 
@@ -151,6 +166,7 @@
 <script src="net.js"></script>
 <script src="progress.js"></script>
 <script src="experte.js"></script>
+<script src="ui.js"></script>
 <script src="game3.js"></script>
 <script src="nav.js"></script>
 </body>

@@ -216,7 +216,7 @@ function tone(f1, f2, dur, type, vol) { if (!AC || !soundOn) return; try { const
   o.type = type || 'sine'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
   g.gain.setValueAtTime(vol || 0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02); } catch (e) {} }
 function gulp(combo) { tone(300 + combo * 70, 90, 0.16, 'sine', 0.2); tone(700 + combo * 140, 1300 + combo * 160, 0.09, 'triangle', 0.08); }
-$('sound').addEventListener('click', function () { soundOn = !soundOn; this.textContent = soundOn ? 'Ton an' : 'Ton aus'; this.setAttribute('aria-pressed', soundOn); if (!soundOn) stopClip(); });
+$('sound').addEventListener('click', function () { soundOn = !soundOn; this.textContent = soundOn ? 'Ton: an' : 'Ton: aus'; this.setAttribute('aria-pressed', soundOn); if (!soundOn) stopClip(); });
 
 // Eingesprochene Texte (audio/*.mp3); ohne Datei liest die Sprachausgabe des Geräts vor
 let clip = null, clipBtn = null;
@@ -239,9 +239,9 @@ const PHASES = {
   p1: { label: 'Teil 1 von 4', obj: 'Fang die Bakterien!', title: 'Eindringlinge!', div: 9, cap: 9, min: 3 },
   p2: { label: 'Teil 2 von 4', obj: 'Sie vermehren sich! Friss, so schnell du kannst.', title: 'Sie vermehren sich!', div: 3, cap: 32, min: 9 },
   p3: { label: 'Teil 3 von 4', obj: 'Verstärkung ist da. Kämpft zusammen!', title: 'Entzündung', div: 3, cap: 36, min: 16 },
-  p4: { label: 'Teil 4 von 4', obj: 'Fieber bremst die Bakterien. Räumt die Wunde leer!', title: 'Fieber!', div: 18, cap: 40, min: 0 }
+  p4: { label: 'Teil 4 von 4', obj: 'Bei Fieber arbeitet deine Abwehr schneller. Räumt die Wunde leer!', title: 'Fieber!', div: 18, cap: 40, min: 0 }
 };
-function blank() { return { phase: 'p1', pt: 0, score: 0, eaten: 0, sat: 0, combo: 0, lastEat: -9, lost: 0, temp: 37, hot: 0, fever: false, paused: true, dead: 0, sawPus: false, quizErr: 0, t: 0, actionKind: null }; }
+function blank() { return { phase: 'p1', pt: 0, score: 0, eaten: 0, sat: 0, combo: 0, lastEat: -9, lost: 0, temp: 37, hot: 0, fever: false, paused: true, dead: 0, sawPus: false, quizErr: 0, t: 0, actionKind: null, actT: 0 }; }
 function clearScene() {
   bacteria.forEach(b => scene.remove(b.g)); helpers.forEach(h => scene.remove(h.c.g)); pus.forEach(p => scene.remove(p.c.g));
   bacteria = []; helpers = []; pus = [];
@@ -275,8 +275,8 @@ function eat(b, cell, isPlayer) {
   cell.mat.uniforms.uPulse.value = 1;
   if (isPlayer) {
     const combo = (S.t - S.lastEat < 1.4) ? Math.min(S.combo + 1, 5) : 1; S.combo = combo; S.lastEat = S.t;
-    const pts = 10 * combo; S.score += pts; S.eaten++; S.sat++;
-    floater(b.g.position, '+' + pts, combo >= 3); gulp(combo);
+    const pts = S.actionKind ? 0 : 10 * combo; S.score += pts; S.eaten++; S.sat++;      // solange der Knopf wartet, gibt es keine Punkte: Warten darf sich nicht lohnen
+    if (pts) floater(b.g.position, '+' + pts, combo >= 3); gulp(combo);
     shake = Math.min(0.35, shake + 0.08 + combo * 0.03); shock = Math.min(1, shock + 0.25 + combo * 0.08);
     ring(x, y, 0xc8ff6a, 3 + combo * 0.6); burst(x, y, 12 + combo * 3, 1 + combo * 0.15);
     const c = $('combo'); if (combo >= 2) { c.textContent = 'Serie ×' + combo; c.classList.add('on'); }
@@ -307,7 +307,7 @@ function addHelper() {
 
 /* ---------- HUD ---------- */
 let toastT = null;
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 2800); }
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), Math.max(3600, 1600 + msg.length * 75)); }
 function hud() {
   const n = freeCount();
   $('score').textContent = S.score; $('keim-n').textContent = n;
@@ -318,16 +318,17 @@ function hud() {
   $('temp').classList.toggle('hot', S.temp > 37.6);
   if (S.t - S.lastEat > 1.4) $('combo').classList.remove('on');
 }
-function showAction(kind, text) { if (S.actionKind === kind) return; S.actionKind = kind; const a = $('action'); a.textContent = text; a.classList.add('on'); tone(660, 880, 0.18, 'square', 0.06); }
+function showAction(kind, text) { if (S.actionKind === kind) return; S.actionKind = kind; S.actT = S.t; const a = $('action'); a.textContent = text; a.classList.add('on'); tone(660, 880, 0.18, 'square', 0.06); }
 function hideAction() { S.actionKind = null; $('action').classList.remove('on'); }
 $('action').addEventListener('click', () => {
-  const k = S.actionKind; hideAction();
+  const k = S.actionKind, quick = S.t - S.actT < 4; if (!k) return; hideAction();
+  if (quick) { S.score += 100; floater(player.position, 'Schnell reagiert +100', true); }
   if (k === 'alarm') {
     tone(520, 1040, 0.35, 'square', 0.08); setTimeout(() => tone(520, 1040, 0.35, 'square', 0.08), 380);
-    showInfo('entz', () => { setPhase('p3'); spawnQ = 10; S.hot = 1; shock = 1; for (let i = 0; i < 4; i++) addHelper(); });
+    showInfo('entz', () => { setPhase('p3'); spawnQ = Q(10); S.hot = 1; shock = 1; for (let i = 0; i < 4; i++) addHelper(); });
   } else if (k === 'fieber') {
     tone(120, 520, 1.0, 'sawtooth', 0.09);
-    showInfo('fieber', () => { setPhase('p4'); spawnQ = 12; S.fever = true; shock = 1; $('heat').style.opacity = 1;
+    showInfo('fieber', () => { setPhase('p4'); spawnQ = Q(12); S.fever = true; shock = 1; $('heat').style.opacity = 1;
       bacteria.forEach(b => { b.div = PHASES.p4.div * (0.6 + Math.random() * 0.8); }); });
   }
 });
@@ -341,17 +342,20 @@ const INFO = {
     body: '<p class="lead">Sie hat so viele Bakterien gefressen, wie sie konnte. Dann stirbt sie.</p><p class="lead" style="margin-top:10px">Der gelbe Klumpen ist <b>Eiter</b>. Du kennst ihn von entzündeten Wunden und Pickeln. Eine neue Fresszelle übernimmt jetzt.</p>',
     merk: 'Eiter besteht aus toten Fresszellen und Resten von Bakterien.' },
   entz: { img: 'entzuendung.jpg', eyebrow: 'Du hast Alarm ausgelöst', title: 'Die Entzündung beginnt',
-    body: '<ul><li>Die Fresszellen senden Botenstoffe. Das ist ihr Hilferuf.</li><li>Die Adern an der Wunde werden weiter. Mehr Blut fließt hin.</li><li>Mit dem Blut kommen viele neue Fresszellen.</li></ul><p style="margin-top:14px">Außen merkst du das so: Dein Knie wird <b>rot, warm und dick</b>.</p>',
-    merk: 'Eine Entzündung ist ein gutes Zeichen: Dein Körper wehrt sich.' },
-  fieber: { img: 'fieber.jpg', eyebrow: 'Du hast die Heizung aufgedreht', title: 'Fieber: 39 °C',
-    body: '<ul><li>Dein Körper heizt sich auf.</li><li>Bei Hitze vermehren sich viele Bakterien langsamer.</li><li>Deine Abwehr arbeitet bei Hitze schneller.</li></ul><p style="margin-top:14px" class="dim">Sehr hohes Fieber ist trotzdem gefährlich. Dann hilft ein Arzt.</p>',
-    merk: 'Fieber ist keine Krankheit. Fieber ist eine Waffe deines Körpers.' },
+    body: '<ul><li>Die Fresszellen senden Botenstoffe. Das ist ihr Hilferuf.</li><li>Die Adern an der Wunde werden weiter. Mehr Blut fließt hin.</li><li>Mit dem Blut kommen viele neue Fresszellen.</li><li>Flüssigkeit tritt aus den Adern ins Gewebe. Deshalb schwillt die Stelle an.</li></ul><p>Außen merkst du das so: Dein Knie wird <b>rot, warm und dick</b>.</p>',
+    merk: 'Eine Entzündung ist eine Abwehrreaktion: Dein Körper wehrt sich.' },
+  fieber: { img: 'fieber.jpg', eyebrow: 'Das Signal ist angekommen', title: 'Fieber: 39 °C',
+    body: '<ul><li>Die Bakterien haben sich weiter ausgebreitet. Die Botenstoffe der Fresszellen erreichen das Gehirn.</li><li>Das Gehirn stellt die Körpertemperatur höher.</li><li>Bei Fieber arbeitet deine Abwehr schneller. Viele Bakterien vermehren sich langsamer.</li></ul><p class="dim">Sehr hohes Fieber ist trotzdem gefährlich. Dann hilft ein Arzt.</p>',
+    merk: 'Fieber ist keine Krankheit. Fieber ist eine Abwehrreaktion deines Körpers.' },
   win: { img: null, eyebrow: 'Wunde gesichert', title: 'Das war die unspezifische Abwehr',
     body: '<p class="lead">Fresszellen, Entzündung und Fieber gehören zusammen. Sie starten sofort und wirken gegen <b>jeden</b> Erreger gleich.</p><p class="lead" style="margin-top:10px">Deshalb heißt diese Abwehr <b>unspezifisch</b>. Das bedeutet: nicht auf einen bestimmten Erreger eingestellt.</p>',
     merk: 'Unspezifische Abwehr: schnell, immer gleich, gegen alles Fremde.' }
 };
-const infoQ = []; let infoOpen = null;
-function showInfo(key, after) { infoQ.push({ key: key, after: after }); if (!infoOpen) nextInfo(); }
+const infoQ = []; let infoOpen = null, HARD = false;
+function Q(n) { return HARD ? Math.round(n * 1.5) : n; }      // Profi-Runde: mehr Erreger
+function showInfo(key, after) {
+  if (HARD && key !== 'win') { if (after) after(); return; }      // Profi-Runde: ohne Wissenstafeln
+  infoQ.push({ key: key, after: after }); if (!infoOpen) nextInfo(); }
 function nextInfo() {
   const it = infoQ.shift(); if (!it) { infoOpen = null; $('info').classList.remove('on'); S.paused = S.phase === 'done'; return; }
   infoOpen = it; S.paused = true; const d = INFO[it.key], im = $('info-img');
@@ -366,34 +370,47 @@ $('intro-read').addEventListener('click', function () { playClip('intro', this, 
 
 /* ---------- Quiz ---------- */
 const QUIZ = [
-  { q: 'Was macht eine Fresszelle mit einem Bakterium?', a: ['Sie umfließt es und verdaut es.', 'Sie schubst es aus der Wunde hinaus.', 'Sie friert es ein.'],
+  { q: 'Was macht eine Fresszelle mit einem Bakterium?', a: ['Sie umfließt es und verdaut es.', 'Sie schubst es aus der Wunde hinaus.', 'Sie sticht ein Loch in das Bakterium.'],
     hint: 'Denk an den Namen: Fress-Zelle.', ok: 'Genau. Umfließen, einschließen, verdauen.' },
   { q: 'Woraus besteht Eiter?', a: ['Aus toten Fresszellen und Bakterienresten.', 'Aus Schmutz, der in die Wunde gefallen ist.', 'Aus getrocknetem Blut.'],
     hint: 'Was ist aus deiner Fresszelle geworden, als sie voll war?', ok: 'Richtig. Eiter zeigt: Hier haben Fresszellen gekämpft.' },
-  { q: 'Dein Knie wird rot, warm und dick. Warum?', a: ['Mehr Blut fließt zur Wunde und bringt neue Fresszellen.', 'Die Bakterien färben die Haut rot.', 'Die Haut wächst dort zu schnell.'],
+  { q: 'Dein Knie wird rot, warm und dick. Warum?', a: ['Mehr Blut fließt zur Wunde und bringt neue Fresszellen.', 'Die Bakterien färben die Haut rot.', 'Das Knie ist beim Sturz gebrochen.'],
     hint: 'Was ist passiert, nachdem du Alarm ausgelöst hast?', ok: 'Stimmt. Das ist eine Entzündung.' },
-  { q: 'Wie hilft Fieber deinem Körper?', a: ['Bakterien vermehren sich langsamer, die Abwehr wird schneller.', 'Die Bakterien verbrennen sofort.', 'Das Fieber spült die Bakterien aus dem Körper.'],
-    hint: 'Schau dir an, was nach dem Fieber-Knopf mit den Bakterien los war.', ok: 'Genau. Fieber ist eine Waffe.' },
+  { q: 'Wie hilft Fieber deinem Körper?', a: ['Die Abwehr arbeitet schneller, viele Bakterien vermehren sich langsamer.', 'Die Hitze tötet alle Bakterien sofort.', 'Gar nicht. Fieber ist die eigentliche Krankheit.'],
+    hint: 'Wie schnell waren deine Fresszellen nach dem Signal ans Gehirn?', ok: 'Genau. Fieber ist eine Abwehrreaktion.' },
   { q: 'Fresszellen greifen jeden Erreger gleich an. Wie heißt diese Abwehr?', a: ['Unspezifische Abwehr', 'Spezifische Abwehr', 'Impfung'],
     hint: 'Spezifisch bedeutet: genau auf einen Erreger eingestellt. Hier ist es das Gegenteil.', ok: 'Richtig. Schnell und gegen alles Fremde.' }
 ];
+const QUIZ2 = [
+  { q: 'Ein Pickel ist gelb und voller Eiter. Was zeigt das?', a: ['Dort haben Fresszellen Bakterien bekämpft.', 'Dort sammelt sich Fett aus der Haut.', 'Dort wachsen gerade neue Hautzellen.'],
+    hint: 'Woraus besteht Eiter?', ok: 'Genau. Eiter besteht aus toten Fresszellen und Bakterienresten.' },
+  { q: 'Warum kommen bei einer Entzündung mehr Fresszellen zur Wunde?', a: ['Weil die Adern weiter werden und mehr Blut hinfließt.', 'Weil die Haut an der Wunde neue Fresszellen bildet.', 'Weil die Bakterien die Fresszellen anlocken wollen.'],
+    hint: 'Was machen die Botenstoffe mit den Adern?', ok: 'Richtig. Das Blut bringt die Verstärkung.' },
+  { q: 'Wer stellt bei Fieber die Körpertemperatur höher?', a: ['Das Gehirn', 'Die Bakterien', 'Die Wunde am Knie'],
+    hint: 'Wohin gehen die Botenstoffe der Fresszellen?', ok: 'Stimmt. Das Gehirn regelt die Körpertemperatur.' },
+  { q: 'Du hast 38,5 °C Fieber. Was stimmt?', a: ['Dein Körper wehrt sich gerade gegen Erreger.', 'Fieber ist die eigentliche Krankheit.', 'Die Erreger heizen deinen Körper auf.'],
+    hint: 'Wer hat die Temperatur höher gestellt, und wozu?', ok: 'Genau. Fieber ist eine Abwehrreaktion deines Körpers.' },
+  { q: 'Ein völlig neuer Erreger dringt ein. Welche Abwehr reagiert zuerst?', a: ['Die unspezifische Abwehr mit den Fresszellen', 'Die spezifische Abwehr', 'Keine. Der Körper muss den Erreger erst kennenlernen.'],
+    hint: 'Welche Abwehr wirkt gegen jeden Erreger gleich?', ok: 'Richtig. Fresszellen sind immer als Erste da.' }
+];
+function QZ() { return HARD ? QUIZ2 : QUIZ; }
 let qi = 0, qTries = 0;
 function startQuiz() { qi = 0; $('quiz').classList.add('on'); renderQ(); }
 function renderQ() {
-  const Q = QUIZ[qi]; qTries = 0; $('quiz').scrollTop = 0; stopClip();
-  $('q-dots').innerHTML = QUIZ.map((_, i) => '<i class="' + (i < qi ? 'done' : i === qi ? 'now' : '') + '"></i>').join('');
+  const Q = QZ()[qi]; qTries = 0; $('quiz').scrollTop = 0; stopClip();
+  $('q-dots').innerHTML = QZ().map((_, i) => '<i class="' + (i < qi ? 'done' : i === qi ? 'now' : '') + '"></i>').join('');
   $('q-text').textContent = Q.q; $('q-feedback').textContent = ''; $('q-feedback').className = ''; $('q-next').style.display = 'none';
   const order = [0, 1, 2].sort(() => Math.random() - .5), box = $('q-answers'); box.innerHTML = '';
   order.forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ans'; b.textContent = Q.a[k];
     b.addEventListener('click', () => {
       if ($('q-next').style.display !== 'none' || b.disabled) return;
       if (k === 0) { b.classList.add('right'); const pts = qTries === 0 ? 100 : 40; S.score += pts; $('q-feedback').className = 'ok'; $('q-feedback').textContent = Q.ok + ' +' + pts + ' Punkte';
-        tone(520, 1040, 0.2, 'triangle', 0.12); $('q-next').style.display = ''; $('q-next').textContent = qi === QUIZ.length - 1 ? 'Zum Ergebnis' : 'Weiter'; pushScore(false); }
+        tone(520, 1040, 0.2, 'triangle', 0.12); $('q-next').style.display = ''; $('q-next').textContent = qi === QZ().length - 1 ? 'Zum Ergebnis' : 'Weiter'; pushScore(false); }
       else { b.classList.add('wrong'); b.disabled = true; qTries++; S.quizErr++; $('q-feedback').className = 'no'; $('q-feedback').textContent = 'Noch nicht. Tipp: ' + Q.hint; tone(220, 160, 0.2, 'sine', 0.1); }
     }); box.appendChild(b); });
 }
-$('q-next').addEventListener('click', () => { qi++; if (qi < QUIZ.length) renderQ(); else { stopClip(); $('quiz').classList.remove('on'); showResult(); } });
-$('q-read').addEventListener('click', function () { playClip('q' + (qi + 1), this, QUIZ[qi].q); });
+$('q-next').addEventListener('click', () => { qi++; if (qi < QZ().length) renderQ(); else { stopClip(); $('quiz').classList.remove('on'); showResult(); } });
+$('q-read').addEventListener('click', function () { playClip((HARD ? 'pro-' : '') + 'q' + (qi + 1), this, QZ()[qi].q); });
 
 /* ---------- Rangliste ---------- */
 // Schickt den eigenen Stand an die Rangliste der Klasse. Lesen kann sie nur die Lehrkraft.
@@ -416,7 +433,7 @@ let sendT = null, sentTotal = 0;
 function refreshBoard() {
   const ol = $('board'), note = $('board-note');
   if (room) {
-    $('board-title').textContent = 'Rangliste der Klasse'; $('board-sub').textContent = 'Spielcode ' + room; ol.hidden = true; note.hidden = false;
+    $('board-title').textContent = 'Deine Punkte für die Klasse'; $('board-sub').textContent = 'Spielcode ' + room; ol.hidden = true; note.hidden = false;
   } else {
     $('board-title').textContent = 'Rangliste auf diesem Gerät'; $('board-sub').textContent = NET.on ? 'ohne Spielcode gespielt' : ''; ol.hidden = false; note.hidden = true;
     drawBoard((saved.local || []).map(r => ({ id: r.id, name: r.n, score: r.s })), saved.lastId);
@@ -439,7 +456,7 @@ function showResult() {
   $('r-score').textContent = S.score; $('r-eaten').textContent = S.eaten; $('r-lost').textContent = S.lost;
   const glanz = stars === 3; document.querySelectorAll('.card').forEach(c => c.classList.toggle('glanz', glanz));
   $('r-cards-line').innerHTML = glanz ? '<b>Neue Sammelkarten, als Glanzkarten!</b> Du hast alle Fragen sofort gewusst.' : '<b>Neue Sammelkarten.</b> Glanzkarten gibt es, wenn du alle Fragen beim ersten Versuch schaffst.';
-  $('r-eyebrow').textContent = (saved.best && S.score > saved.best) ? 'Mission 2 geschafft · Neuer Rekord' : 'Mission 2 geschafft';
+  $('r-eyebrow').textContent = (saved.best && S.score > saved.best) ? 'Mission 2 geschafft · Neuer Rekord' : 'Mission 2 geschafft'; if (HARD) $('r-eyebrow').textContent += ' · Profi-Runde';
   saved.best = Math.max(saved.best || 0, S.score);
   // Rangliste auf dem Gerät: bester Wert je Name
   const list = saved.local || [], id = 'l-' + playerName.toLowerCase(); let mine = list.find(r => r.id === id);
@@ -450,12 +467,14 @@ function showResult() {
   refreshBoard(); if (room) sendFinal();
   if (window.AbwehrExperte) window.AbwehrExperte.show(MID, room);
 }
-$('again').addEventListener('click', () => { clearTimeout(sendT); if (window.AbwehrExperte) window.AbwehrExperte.hide(); $('result').classList.remove('on'); reset(); S.paused = false; $('hud').classList.add('on'); });
+function replay(hard) { HARD = hard; clearTimeout(sendT); if (window.AbwehrExperte) window.AbwehrExperte.hide(); $('result').classList.remove('on'); reset(); S.paused = false; $('hud').classList.add('on'); if (hard) toast('Profi-Runde: mehr Erreger, schneller, keine Tafeln.'); }
+$('again').addEventListener('click', () => replay(false));
+$('again-pro').addEventListener('click', () => replay(true));
 
 /* ---------- Start ---------- */
 function startMsg(m) { $('start-msg').textContent = m || ''; }
 function begin(note) {
-  stopClip(); $('start').classList.remove('on'); $('hud').classList.add('on'); $('hud-name').textContent = playerName;
+  stopClip(); $('start').classList.remove('on'); $('hud').classList.add('on'); $('hud-name').textContent = playerName + ' · Punkte';
   reset(); S.paused = false; tone(330, 660, 0.25, 'triangle', 0.12); if (note) toast(note);
 }
 $('go').addEventListener('click', () => {
@@ -498,7 +517,7 @@ function update(dt) {
     if (d > 0.02) { const sp = Math.min(d * 6, S.fever ? 10 : 8.5); player.position.x += dx / d * sp * dt; player.position.y += dy / d * sp * dt; if (d > 0.3) { mvx = dx / d; mvy = dy / d; } }
   }
   // Bakterien
-  const speed = S.fever ? 0.4 : 1.25; let canDiv = n < PH.cap && !(S.phase === 'p4' && S.pt > 40);
+  const speed = (S.fever ? 1.0 : 1.25) * (HARD ? 1.3 : 1); let canDiv = n < PH.cap && !(S.phase === 'p4' && S.pt > 40);
   for (i = bacteria.length - 1; i >= 0; i--) {
     b = bacteria[i];
     if (b.eater) {            // wird umflossen und im Inneren verdaut
@@ -511,7 +530,7 @@ function update(dt) {
       continue;
     }
     if (b.grow < 1) b.grow = Math.min(1, b.grow + dt * 1.5);
-    const sick = S.fever ? 0.82 : 1;
+    const sick = 1;
     b.a += (Math.random() - .5) * 2.4 * dt;
     b.g.position.x += Math.cos(b.a) * speed * dt; b.g.position.y += Math.sin(b.a) * speed * dt;
     b.g.rotation.z = b.a - Math.PI / 2; b.g.rotation.x = Math.sin(S.t * 1.3 + b.seed) * 0.5; b.body.rotation.y += dt * 2;
@@ -547,10 +566,11 @@ function update(dt) {
         if (h.sat >= 9) { makePus(hg.position.x, hg.position.y, 0.95); scene.remove(hg); helpers.splice(i, 1); if (freeCount() > 0) addHelper(); } } }
     else { h.near = 9; if (Math.abs(hg.position.x) > HW - 2) hg.position.x -= Math.sign(hg.position.x) * dt * 2; }
   }
-  // Phasen
-  if (S.phase === 'p1' && S.eaten >= 8 && !infoOpen) showInfo('eat', () => { setPhase('p2'); spawnQ = 12; bacteria.forEach(x => { x.div = 1 + Math.random() * 2.5; }); });
+  // Phasen. Der Knopf wartet nicht ewig: Sonst könnte man hier endlos Punkte sammeln.
+  if (S.actionKind && S.t - S.actT > 7 && !infoOpen) $('action').click();
+  if (S.phase === 'p1' && S.eaten >= 8 && !infoOpen) showInfo('eat', () => { setPhase('p2'); spawnQ = Q(12); bacteria.forEach(x => { x.div = 1 + Math.random() * 2.5; }); });
   else if (S.phase === 'p2' && (n >= 20 || S.pt > 18)) showAction('alarm', 'Alarm! Hilfe rufen');
-  else if (S.phase === 'p3' && S.pt > 20) showAction('fieber', 'Fieber einschalten');
+  else if (S.phase === 'p3' && S.pt > 20) showAction('fieber', 'Signal ans Gehirn senden');
   else if (S.phase === 'p4' && bacteria.length === 0 && spawnQ === 0 && !infoOpen) {
     S.phase = 'done'; tone(392, 1175, 0.6, 'triangle', 0.12); pushScore(false);
     showInfo('win', () => { $('hud').classList.remove('on'); infoQ.length = 0; startQuiz(); });
@@ -592,7 +612,7 @@ function frame(now) {
   const pu = P.mat.uniforms; pu.uTime.value = t; pu.uDir.value.set(dx, dy, 0); pu.uReach.value += (reach - pu.uReach.value) * Math.min(1, dt * 8); pu.uPulse.value *= Math.pow(0.02, dt);
   P.nuc.position.x = -0.18 + Math.sin(t * 1.3) * 0.06; glow.intensity = 1.6 + 1.4 * pu.uPulse.value + 0.3 * heatV;
   for (i = 0; i < helpers.length; i++) { const h = helpers[i], u = h.c.mat.uniforms; u.uTime.value = t; u.uDir.value.set(h.dx, h.dy, 0); u.uReach.value = h.near < 3.5 ? 0.9 : 0.25; u.uPulse.value *= Math.pow(0.02, dt); }
-  bactMat.uniforms.uTime.value = t; bactMat.uniforms.uDull.value = heatV; flagMat.uniforms.uTime.value = t; flagMat.uniforms.uDull.value = heatV; flagMat.uniforms.uSpeed.value = 1 - 0.75 * heatV;
+  bactMat.uniforms.uTime.value = t; bactMat.uniforms.uDull.value = heatV * 0.2; flagMat.uniforms.uTime.value = t; flagMat.uniforms.uDull.value = heatV * 0.2; flagMat.uniforms.uSpeed.value = 1 - 0.2 * heatV;
   // Eiter
   for (i = pus.length - 1; i >= 0; i--) { const p = pus[i]; p.life -= dt; p.c.g.position.y -= dt * 0.3; p.c.mat.uniforms.uTime.value = t * 0.3; p.c.mat.uniforms.uFade.value = Math.min(1, p.life / 3);
     if (p.life <= 0) { scene.remove(p.c.g); p.c.mat.dispose(); pus.splice(i, 1); } }
@@ -611,6 +631,7 @@ function frame(now) {
   if (bloom) bloom.strength = 0.85 + 0.12 * heatV + 0.1 * inflV;
   if (quality > 0 && composer) composer.render(); else renderer.render(scene, camera);
 }
+window.AbwehrGame = { pause: on => { if (!S || S.phase === 'done' || infoOpen || !$('hud').classList.contains('on')) return false; S.paused = !!on; return true; } };
 // Ruhezustand hinter dem Startbild: ein paar Bakterien treiben schon
 S = blank();
 for (let i = 0; i < 6; i++) spawnBact((Math.random() * 2 - 1) * 7, (Math.random() * 2 - 1) * 4.5, false);

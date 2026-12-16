@@ -103,6 +103,7 @@ Spielername und Spielcode gelten für alle Missionen. In der Rangliste der Klass
 | `mission4.html`, `game4.js` | Mission 4: spezifische Abwehr, Teil 2 (B-Zellen, Plasmazellen, Antikörper) |
 | `progress.js`, `nav.js` | Gemeinsamer Spielstand und Missionsauswahl |
 | `experte.js` | Expertenmodus: Aufgaben und Textfeld |
+| `ui.js` | Bedienhilfen für alle Missionen: Vorlesen, Pause, Fragenzähler |
 | `net.js` | Verbindung zur Rangliste |
 | `config.js` | Adresse der Datenbank |
 | `style.css` | Gestaltung |

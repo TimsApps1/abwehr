@@ -216,7 +216,7 @@ function tone(f1, f2, dur, type, vol) { if (!AC || !soundOn) return; try { const
   o.type = type || 'sine'; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
   g.gain.setValueAtTime(vol || 0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02); } catch (e) {} }
 function gulp(combo) { tone(300 + combo * 70, 90, 0.16, 'sine', 0.2); tone(700 + combo * 140, 1300 + combo * 160, 0.09, 'triangle', 0.08); }
-$('sound').addEventListener('click', function () { soundOn = !soundOn; this.textContent = soundOn ? 'Ton an' : 'Ton aus'; this.setAttribute('aria-pressed', soundOn); if (!soundOn) stopClip(); });
+$('sound').addEventListener('click', function () { soundOn = !soundOn; this.textContent = soundOn ? 'Ton: an' : 'Ton: aus'; this.setAttribute('aria-pressed', soundOn); if (!soundOn) stopClip(); });
 
 // Eingesprochene Texte (audio/*.mp3); ohne Datei liest die Sprachausgabe des Geräts vor
 let clip = null, clipBtn = null;
@@ -265,7 +265,7 @@ const virusMat = new THREE.ShaderMaterial({
     ' gl_FragColor=vec4(col,1.0);',
     '}'].join('\n')
 });
-// Bruchstücke des Virus auf der Hülle einer befallenen Zelle
+// Bruchstücke des Virus auf der Oberfläche einer befallenen Zelle
 const markGeo = (function () {
   const L = [], k = new THREE.SphereGeometry(0.085, 7, 5), st = new THREE.CylinderGeometry(0.03, 0.03, 0.14, 5), q = new THREE.Quaternion();
   for (let i = 0; i < 11; i++) { const a = i / 11 * 6.283 + (i % 2) * 0.4, r = i < 7 ? 0.82 : 0.42, v = new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, Math.sqrt(Math.max(0.05, 1 - r * r)) * 0.85), n = v.clone().normalize();
@@ -292,14 +292,16 @@ const BODY_R = 1.35;
 // Antikörper: Y-Form. Auf den B-Zellen zeigt die Form an den Spitzen, zu welchem Antigen sie passen.
 function drawY(g, s, col, w) { const c = s / 2; g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(c, s * 0.9); g.lineTo(c, s * 0.52); g.lineTo(s * 0.2, s * 0.14); g.moveTo(c, s * 0.52); g.lineTo(s * 0.8, s * 0.14); g.stroke(); }
 const yTex = canvasTex(64, (g, s) => { g.shadowColor = '#ffe27a'; g.shadowBlur = 6; drawY(g, s, '#fff2b0', 9); });
-const abTex = [0, 1, 2, 3, 4].map(i => canvasTex(128, (g, s) => { g.fillStyle = 'rgba(20,10,40,.8)'; g.beginPath(); g.arc(s / 2, s / 2, s * 0.47, 0, 6.283); g.fill();
-  drawY(g, s, '#ffe27a', 9); g.save(); g.translate(s * 0.25, s * 0.02); g.scale(0.5, 0.5); shapePath(g, i, s); g.restore(); g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#fff'; g.fillStyle = '#ff5ad8'; g.fill(); g.stroke(); }));
+const abTex = [0, 1, 2, 3, 4].map(i => canvasTex(160, (g, s) => { const c = s / 2; g.fillStyle = 'rgba(20,10,40,.85)'; g.beginPath(); g.arc(c, c, s * 0.48, 0, 6.283); g.fill();
+  g.strokeStyle = '#ffe27a'; g.lineWidth = 10; g.lineCap = 'round'; g.beginPath(); g.moveTo(c, s * 0.9); g.lineTo(c, s * 0.62); g.lineTo(s * 0.29, s * 0.4); g.moveTo(c, s * 0.62); g.lineTo(s * 0.71, s * 0.4); g.stroke();
+  [0.29, 0.71].forEach(x => { g.save(); g.translate(s * x - c * 0.46, s * 0.25 - c * 0.46); g.scale(0.46, 0.46); shapePath(g, i, s); g.restore(); g.lineWidth = 5; g.lineJoin = 'round'; g.strokeStyle = '#fff6c8'; g.stroke(); }); }));
 const AN = 200, aGeo = new THREE.BufferGeometry(), aPos = new Float32Array(AN * 3), aVel = new Float32Array(AN * 2), aLife = new Float32Array(AN); let aIdx = 0, emitA = 0, emitT = 0;
 for (let i = 0; i < AN; i++) aPos[i * 3 + 2] = 999;
 aGeo.setAttribute('position', new THREE.BufferAttribute(aPos, 3));
 const aPts = new THREE.Points(aGeo, new THREE.PointsMaterial({ map: yTex, color: 0xffffff, size: 0.62, transparent: true, depthWrite: false })); aPts.frustumCulled = false; aPts.renderOrder = 4; scene.add(aPts);
-function emit(x, y, dt) { emitT += dt * 18; while (emitT >= 1) { emitT -= 1; emitA += 2.39996; const j = aIdx; aIdx = (aIdx + 1) % AN;
-  aPos[j * 3] = x + Math.cos(emitA) * 0.9; aPos[j * 3 + 1] = y + Math.sin(emitA) * 0.9; aPos[j * 3 + 2] = 0.3; aVel[j * 2] = Math.cos(emitA) * 3.3; aVel[j * 2 + 1] = Math.sin(emitA) * 3.3; aLife[j] = 1.25; } }
+// Antikörper strömen von der Plasmazelle aus: rundum oder gebündelt in die Richtung ang
+function emit(x, y, dt, ang) { emitT += dt * 16; while (emitT >= 1) { emitT -= 1; emitA += 2.39996; const j = aIdx, a = ang === undefined ? emitA : ang + (Math.random() - .5) * 0.7; aIdx = (aIdx + 1) % AN;
+  aPos[j * 3] = x + Math.cos(a) * 1.1; aPos[j * 3 + 1] = y + Math.sin(a) * 1.1; aPos[j * 3 + 2] = 0.3; aVel[j * 2] = Math.cos(a) * 5.5; aVel[j * 2 + 1] = Math.sin(a) * 5.5; aLife[j] = 3.4; } }
 function clearAb() { for (let i = 0; i < AN; i++) { aLife[i] = 0; aPos[i * 3 + 2] = 999; } aGeo.attributes.position.needsUpdate = true; }
 
 
@@ -307,30 +309,30 @@ function clearAb() { for (let i = 0; i < AN; i++) { aLife[i] = 0; aPos[i * 3 + 2
 let S, cells = [], viruses = [], bacts = [], ths = [], fzs = [], aks = [], spawnQ = 0, spawnT = 0, bactQ = 0, shake = 0, shock = 0, beatT = 0, pushT = 0, noteT = 0, hintT = 0, plasmaAi = null;
 const target = new THREE.Vector2(0, -2);
 const PHASES = {
-  p1: { label: 'Teil 1 von 3', obj: 'Finde die B-Zelle, deren Antikörper zu deinem Steckbrief passt.', title: 'Die passende Waffe', inc: 30 },
-  p2: { label: 'Teil 2 von 3', obj: 'Bring die Plasmazelle nah an die Viren. Die Antikörper blockieren sie.', title: 'Antikörper-Fabrik', inc: 16 },
+  p1: { label: 'Teil 1 von 3', obj: 'Finde die B-Zelle mit der gleichen Form wie deine.', title: 'Die passende Waffe', inc: 30 },
+  p2: { label: 'Teil 2 von 3', obj: 'Ziele mit dem Finger auf die Viren. Dorthin fliegen die Antikörper.', title: 'Antikörper-Fabrik', inc: 16 },
   p3: { label: 'Teil 3 von 3', obj: 'Friss die blockierten Viren. Klumpen bringen viele Punkte!', title: 'Aufräumen!', inc: 16 }
 };
-function blank() { return { phase: 'p1', pt: 0, score: 0, eaten: 0, killed: 0, mine: 0, marked: 0, burst: 0, combo: 0, lastHit: -9, win: 1.4, paused: true, quizErr: 0, t: 0, role: 'helfer', shape: Math.floor(Math.random() * 5), tries: 0, total: 0, saved: 0, hot: 0.4, endT: 0, sawBurst: false, wave: 1, sawNo: false }; }
+function blank() { return { phase: 'p1', pt: 0, score: 0, eaten: 0, killed: 0, mine: 0, marked: 0, burst: 0, combo: 0, lastHit: -9, win: 1.4, paused: true, quizErr: 0, t: 0, role: 'helfer', shape: Math.floor(Math.random() * 5), tries: 0, total: 0, saved: 0, hot: 0.4, endT: 0, sawBurst: false, wave: 1, sawNo: false, sawMark: false, aimed: false }; }
 function clearScene() {
   cells.forEach(dropCell); viruses.concat(bacts).forEach(v => scene.remove(v.g)); ths.concat(fzs, aks).forEach(h => { scene.remove(h.c.g); h.c.mat.dispose(); });
   if (plasmaAi) { scene.remove(plasmaAi.c.g); plasmaAi.c.mat.dispose(); plasmaAi = null; }
   cells = []; viruses = []; bacts = []; ths = []; fzs = []; aks = []; clearAb();
 }
 const ROLES = {
-  helfer: { n: 'T-Helferzelle', sub: 'Berühre die B-Zelle mit dem passenden Antikörper.', inner: 0x1c7a60, rimc: 0x9fffd0, glow: 0x7fffc0, sc: 1.1 },
-  plasma: { n: 'Plasmazelle', sub: 'Sie verteilt Antikörper um sich herum. Geh nah an die Viren.', inner: 0x9a6a14, rimc: 0xfff0a0, glow: 0xffe27a, sc: 1.5 },
+  helfer: { n: 'T-Helferzelle', sub: 'Berühre die B-Zelle mit der gleichen Form.', inner: 0x1c7a60, rimc: 0x9fffd0, glow: 0x7fffc0, sc: 1.1 },
+  plasma: { n: 'Plasmazelle', sub: 'Sie bleibt an ihrem Platz. Tippe dorthin, wo Viren sind.', inner: 0x9a6a14, rimc: 0xfff0a0, glow: 0xffe27a, sc: 1.5 },
   fress: { n: 'Fresszelle', sub: 'Berühre blockierte Viren, um sie zu fressen.', inner: 0x1f6fb0, rimc: 0x9fe8ff, glow: 0x7fe3ff, sc: 1.3 }
 };
 function setRole(r) {
   S.role = r; const R = ROLES[r], u = P.mat.uniforms; u.uInner.value.setHex(R.inner); u.uRim.value.setHex(R.rimc); glow.color.setHex(R.glow); player.scale.setScalar(R.sc); P.r = R.sc;
   $('role-n').textContent = R.n; $('role-sub').textContent = R.sub;
-  pBadge.visible = r !== 'fress'; pBadge.material.map = r === 'plasma' ? abTex[S.shape] : fragTex[S.shape]; P.nuc.visible = r === 'fress';
+  pBadge.visible = r !== 'fress'; pBadge.material.map = r === 'plasma' ? abTex[S.shape] : recTex[S.shape]; P.nuc.visible = r === 'fress';
 }
 function reset() {
   clearScene(); S = blank(); layout(); S.total = cells.length;
   player.position.set(0, -2, 0); player.visible = true; target.set(0, -2); setRole('helfer');
-  setPhase('p1'); spawnQ = 5; spawnT = 1; hud();
+  setPhase('p1'); spawnQ = Q(5); spawnT = 1; hud();
   const order = [0, 1, 2, 3, 4].sort(() => Math.random() - .5); order.forEach((sh, i) => addB(i, sh)); hintT = 0;
   addAi(aks, 0xb0481a, 0xffc890, killTex[S.shape]);
 }
@@ -362,17 +364,18 @@ function mark(v) {
   for (let k = 0; k < 3; k++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: yTex, transparent: true, depthWrite: false })); const a = k * 2.094 + Math.random();
     sp.position.set(Math.cos(a) * 0.36, Math.sin(a) * 0.36, 0.12); sp.scale.set(0.34, 0.34, 1); v.g.add(sp); }
   floater(v.g.position, 'blockiert +15', false);
+  if (!S.sawMark && S.marked >= 5) { S.sawMark = true; showInfo('schloss'); }
 }
 function startP2(b) {
-  setPhase('p2'); if (b) { player.position.set(b.c.g.position.x, b.c.g.position.y, 0); target.set(player.position.x, player.position.y); scene.remove(b.c.g); b.c.mat.dispose(); ths.splice(ths.indexOf(b), 1); }
-  ths.forEach(h => { h.leave = true; }); setRole('plasma'); shock = 1; spawnQ = 9; spawnT = 1; bactQ = 3; S.hot = 0.6;
+  setPhase('p2'); if (b) { player.position.set(Math.max(-HW + 4, Math.min(HW - 4, b.c.g.position.x)) * 0.5, Math.max(-HH + 4, Math.min(HH - 4, b.c.g.position.y)) * 0.5, 0); target.set(player.position.x, player.position.y); scene.remove(b.c.g); b.c.mat.dispose(); ths.splice(ths.indexOf(b), 1); }
+  ths.forEach(h => { h.leave = true; }); setRole('plasma'); shock = 1; spawnQ = Q(10); spawnT = 1; bactQ = 3; S.hot = 0.6; S.aimed = false;
   viruses.forEach(v => { if (!v.tgt) v.seek = 5 + Math.random() * 5; });
   addAi(fzs, 0x2a7ab8, 0xb8f0ff); fzs[fzs.length - 1].kind = 'b'; addAi(fzs, 0x2a7ab8, 0xb8f0ff);
 }
 function startP3() {
   setPhase('p3'); const x = player.position.x, y = player.position.y;
   const c = makeCell(1.5, cellGeoLow, 0x9a6a14, 0xfff0a0); c.nuc.visible = false; c.g.position.set(x, y, 0.1); c.g.add(badge(abTex[S.shape], 0.9)); scene.add(c.g); plasmaAi = { c: c };
-  setRole('fress'); player.position.set(x, -HH - 2, 0); target.set(x, y - 2.5); ring(x, -HH + 1, 0x9fe8ff, 5); shock = 1; spawnQ = 10; spawnT = 0.8; S.wave = 3;
+  setRole('fress'); player.position.set(x, -HH - 2, 0); target.set(x, y - 2.5); ring(x, -HH + 1, 0x9fe8ff, 5); shock = 1; spawnQ = Q(14); spawnT = 0.8; S.wave = 3;
 }
 
 function dropCell(c) { scene.remove(c.c.g); c.c.mat.dispose(); c.mk.material.dispose(); }
@@ -404,7 +407,7 @@ function burstCell(c) {
   c.st = 3; c.kt = 0; S.burst++; const n = S.phase === 'p3' ? 3 : 2;
   for (let i = 0; i < n; i++) if (viruses.length < 34) { const a = Math.random() * 6.283, v = spawnVirus(c.x + Math.cos(a) * 0.6, c.y + Math.sin(a) * 0.6, a); v.seek = 3 + Math.random() * 4; }
   ring(c.x, c.y, 0xff5ad8, 8); burst(c.x, c.y, 26, 1.2); shake = 0.45; shock = 1; tone(140, 50, 0.5, 'sawtooth', 0.12);
-  if (!S.sawBurst) { S.sawBurst = true; toast('Eine befallene Zelle ist zerstört. Neue Viren sind frei!'); }
+  if (!S.sawBurst) { S.sawBurst = true; toast('Eine befallene Zelle ist abgestorben und aufgeplatzt. Neue Viren sind frei!'); }
 }
 function killCell(c, byPlayer) {
   c.st = 2; c.kt = 0; S.killed++; ring(c.x, c.y, 0xffb060, 5); tone(500, 120, 0.35, 'triangle', 0.13);
@@ -425,7 +428,7 @@ function addAi(list, inner, rimCol, tex) {
 
 /* ---------- HUD ---------- */
 let toastT = null;
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), Math.max(3600, 1600 + msg.length * 75)); }
 function freeN() { let n = 0; for (let i = 0; i < viruses.length; i++) if (!viruses[i].marked && !viruses[i].eater) n++; return n; }
 function markedN() { let n = 0; for (let i = 0; i < viruses.length; i++) if (viruses[i].marked && !viruses[i].eater) n++; return n; }
 function hud() {
@@ -438,19 +441,24 @@ function hud() {
 
 /* ---------- Wissenstafeln ---------- */
 const INFO = {
-  plasma: { img: 'm4-plasma.jpg', eyebrow: 'Treffer', title: 'Aus der B-Zelle wird eine Plasmazelle',
-    body: '<ul><li>Deine T-Helferzelle hat die passende B-Zelle gefunden und geweckt.</li><li>Die B-Zelle wird zur <b>Plasmazelle</b>. Das ist eine Fabrik für Antikörper.</li><li>Antikörper sehen aus wie ein Y. Ihre Spitzen passen genau auf das Antigen dieses Virus, wie ein Schlüssel ins Schloss.</li></ul><p style="margin-top:14px"><b>Dein Auftrag:</b> Du steuerst jetzt die Plasmazelle. Bring sie nah an die Viren, damit die Antikörper sie treffen.</p>',
+  plasma: { img: 'm4-plasma.jpg', eyebrow: 'Treffer', title: 'Aus der B-Zelle werden Plasmazellen',
+    body: '<ul><li>Die passende B-Zelle hat das Virus selbst erkannt. Deine T-Helferzelle gibt ihr das Startsignal.</li><li>Die B-Zelle teilt sich viele Male. Aus den meisten werden <b>Plasmazellen</b>: Fabriken für Antikörper.</li></ul><p><b>Dein Auftrag:</b> Die Plasmazelle bleibt an ihrem Platz. Ziele mit dem Finger auf die Viren. Dorthin fliegen ihre Antikörper.</p>',
+    merk: 'Plasmazellen stellen Antikörper her.' },
+  schloss: { img: 'm4-antikoerper.jpg', eyebrow: 'Das hast du gerade gemacht', title: 'Schlüssel und Schloss',
+    body: '<ul><li>Antikörper sehen aus wie ein Y. Die Spitzen der beiden Arme passen genau auf das Antigen dieses Virus.</li><li>Zu anderen Erregern passen sie nicht. Probier es an den grünen Bakterien aus.</li><li>Im Körper verteilen Blut und Gewebeflüssigkeit die Antikörper überallhin.</li></ul><p class="dim"><b>Achtung, Maßstab:</b> Antikörper und Viren sind im Spiel stark vergrößert.</p>',
     merk: 'Ein Antikörper passt nur zu einem einzigen Antigen: Schlüssel-Schloss-Prinzip.' },
-  klumpen: { img: 'm4-klumpen.jpg', eyebrow: 'Das hast du gerade gemacht', title: 'Antikörper machen Viren unschädlich',
-    body: '<ul><li>Antikörper heften sich an die Viren. Blockierte Viren können nicht mehr in Zellen eindringen.</li><li>Ein Antikörper hat zwei Arme. So verbindet er mehrere Viren zu einem Klumpen.</li><li>Fresszellen erkennen die Klumpen sofort und fressen sie.</li></ul><p style="margin-top:14px"><b>Dein Auftrag:</b> Du bist jetzt wieder die Fresszelle. Friss die blockierten Viren. Klumpen bringen besonders viele Punkte.</p>',
+  klumpen: { img: 'm4-klumpen.jpg', eyebrow: 'Geschafft', title: 'Antikörper machen Viren unschädlich',
+    body: '<ul><li>Antikörper heften sich an die Viren. Blockierte Viren können nicht mehr in Zellen eindringen.</li><li>Ein Antikörper hat zwei Arme. So kann er zwei Viren verbinden. Viele Antikörper verbinden viele Viren zu einem Klumpen.</li><li>Fresszellen erkennen die Klumpen sofort und fressen sie.</li></ul><p><b>Dein Auftrag:</b> Du bist jetzt wieder die Fresszelle. Friss die blockierten Viren. Klumpen bringen besonders viele Punkte.</p>',
     merk: 'Antikörper töten nicht selbst. Sie blockieren und markieren.' },
   win: { img: null, eyebrow: 'Infektion besiegt', title: 'Das war die spezifische Abwehr, Teil 2',
-    body: '<p class="lead">Killerzellen zerstören befallene Zellen. Antikörper fangen freie Viren. <b>Beides zusammen</b> besiegt die Infektion.</p><p class="lead" style="margin-top:10px">Ein Teil der Abwehrzellen bleibt danach als <b>Gedächtniszellen</b> im Körper. Sie merken sich den Steckbrief dieses Virus.</p>',
+    body: '<p class="lead">T-Killerzellen zerstören befallene Zellen. Antikörper fangen freie Viren. <b>Beides zusammen</b> besiegt die Infektion.</p><p class="lead">Ein Teil der Abwehrzellen bleibt danach als <b>Gedächtniszellen</b> im Körper. Sie merken sich den Steckbrief dieses Virus.</p>',
     merk: 'Plasmazellen bauen Antikörper. Antikörper blockieren Erreger.' }
 };
-
-const infoQ = []; let infoOpen = null;
-function showInfo(key, after) { infoQ.push({ key: key, after: after }); if (!infoOpen) nextInfo(); }
+const infoQ = []; let infoOpen = null, HARD = false;
+function Q(n) { return HARD ? Math.round(n * 1.5) : n; }      // Profi-Runde: mehr Erreger
+function showInfo(key, after) {
+  if (HARD && key !== 'win') { if (after) after(); return; }      // Profi-Runde: ohne Wissenstafeln
+  infoQ.push({ key: key, after: after }); if (!infoOpen) nextInfo(); }
 function nextInfo() {
   const it = infoQ.shift(); if (!it) { infoOpen = null; $('info').classList.remove('on'); S.paused = S.phase === 'done'; return; }
   infoOpen = it; S.paused = true; const d = INFO[it.key], im = $('info-img');
@@ -465,8 +473,8 @@ $('intro-read').addEventListener('click', function () { playClip('m4-intro', thi
 
 /* ---------- Quiz ---------- */
 const QUIZ = [
-  { q: 'Welche Zelle baut die Antikörper?', a: ['Die Plasmazelle', 'Die Killerzelle', 'Das rote Blutkörperchen'],
-    hint: 'In welche Zelle hat sich deine B-Zelle verwandelt?', ok: 'Genau. Die Plasmazelle ist eine Antikörper-Fabrik.' },
+  { q: 'Welche Zelle baut die Antikörper?', a: ['Die Plasmazelle', 'Die T-Killerzelle', 'Die Fresszelle'],
+    hint: 'Was ist aus der B-Zelle geworden?', ok: 'Genau. Die Plasmazelle ist eine Antikörper-Fabrik.' },
   { q: 'Was bedeutet das Schlüssel-Schloss-Prinzip?', a: ['Ein Antikörper passt nur zu einem bestimmten Antigen.', 'Ein Antikörper passt zu allen Erregern.', 'Antikörper schließen die Wunde zu.'],
     hint: 'Denk daran, wie du die passende B-Zelle gesucht hast.', ok: 'Richtig. Nur der passende Schlüssel öffnet das Schloss.' },
   { q: 'Was machen Antikörper mit Viren?', a: ['Sie blockieren sie und verbinden sie zu Klumpen.', 'Sie fressen sie auf.', 'Sie verwandeln sie in Körperzellen.'],
@@ -477,23 +485,36 @@ const QUIZ = [
     hint: 'Schlüssel und Schloss: Passt jeder Schlüssel in jedes Schloss?', ok: 'Richtig. Für die Bakterien bräuchte es andere Antikörper.' }
 ];
 
+const QUIZ2 = [
+  { q: 'Was ist der Unterschied zwischen Antigen und Antikörper?', a: ['Das Antigen gehört zum Erreger. Den Antikörper baut dein Körper.', 'Beides sind Abwehrstoffe deines Körpers.', 'Das Antigen baut dein Körper. Der Antikörper gehört zum Erreger.'],
+    hint: 'Antigen: Erkennungsmerkmal des Erregers. Wer baut die Antikörper?', ok: 'Genau. Antikörper passen auf das Antigen wie ein Schlüssel ins Schloss.' },
+  { q: 'Antikörper gegen Grippeviren treffen auf ein Masernvirus. Was passiert?', a: ['Nichts. Sie passen nicht zu seinem Antigen.', 'Sie blockieren es genauso.', 'Sie verwandeln sich in passende Antikörper.'],
+    hint: 'Was ist passiert, als deine Antikörper die Bakterien getroffen haben?', ok: 'Richtig. Schlüssel-Schloss-Prinzip.' },
+  { q: 'Warum kann ein blockiertes Virus keine Zelle mehr befallen?', a: ['Die Antikörper besetzen die Stellen, mit denen es an der Zelle andockt.', 'Die Antikörper haben es aufgefressen.', 'Die Antikörper haben es vergiftet.'],
+    hint: 'Antikörper töten nicht selbst. Wo sitzen sie auf dem Virus?', ok: 'Stimmt. Ohne freie Andockstellen kommt das Virus nicht in die Zelle.' },
+  { q: 'Wie kommen die Antikörper im Körper zu den Viren?', a: ['Blut und Gewebeflüssigkeit verteilen sie überallhin.', 'Die Plasmazelle bringt jeden Antikörper einzeln hin.', 'Die Fresszellen tragen sie zu den Viren.'],
+    hint: 'Die Plasmazelle bleibt an ihrem Platz.', ok: 'Genau. Die Plasmazelle bleibt, die Antikörper wandern.' },
+  { q: 'Welche Abwehrzellen bekämpfen Viren, die schon in Körperzellen stecken?', a: ['Die T-Killerzellen', 'Die Antikörper', 'Die Plasmazellen'],
+    hint: 'Antikörper kommen nur an freie Viren heran. Denk an Mission 3.', ok: 'Richtig. Antikörper und T-Killerzellen ergänzen sich.' }
+];
+function QZ() { return HARD ? QUIZ2 : QUIZ; }
 let qi = 0, qTries = 0;
 function startQuiz() { qi = 0; $('quiz').classList.add('on'); renderQ(); }
 function renderQ() {
-  const Q = QUIZ[qi]; qTries = 0; $('quiz').scrollTop = 0; stopClip();
-  $('q-dots').innerHTML = QUIZ.map((_, i) => '<i class="' + (i < qi ? 'done' : i === qi ? 'now' : '') + '"></i>').join('');
+  const Q = QZ()[qi]; qTries = 0; $('quiz').scrollTop = 0; stopClip();
+  $('q-dots').innerHTML = QZ().map((_, i) => '<i class="' + (i < qi ? 'done' : i === qi ? 'now' : '') + '"></i>').join('');
   $('q-text').textContent = Q.q; $('q-feedback').textContent = ''; $('q-feedback').className = ''; $('q-next').style.display = 'none';
   const order = [0, 1, 2].sort(() => Math.random() - .5), box = $('q-answers'); box.innerHTML = '';
   order.forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.className = 'ans'; b.textContent = Q.a[k];
     b.addEventListener('click', () => {
       if ($('q-next').style.display !== 'none' || b.disabled) return;
       if (k === 0) { b.classList.add('right'); const pts = qTries === 0 ? 100 : 40; S.score += pts; $('q-feedback').className = 'ok'; $('q-feedback').textContent = Q.ok + ' +' + pts + ' Punkte';
-        tone(520, 1040, 0.2, 'triangle', 0.12); $('q-next').style.display = ''; $('q-next').textContent = qi === QUIZ.length - 1 ? 'Zum Ergebnis' : 'Weiter'; pushScore(false); }
+        tone(520, 1040, 0.2, 'triangle', 0.12); $('q-next').style.display = ''; $('q-next').textContent = qi === QZ().length - 1 ? 'Zum Ergebnis' : 'Weiter'; pushScore(false); }
       else { b.classList.add('wrong'); b.disabled = true; qTries++; S.quizErr++; $('q-feedback').className = 'no'; $('q-feedback').textContent = 'Noch nicht. Tipp: ' + Q.hint; tone(220, 160, 0.2, 'sine', 0.1); }
     }); box.appendChild(b); });
 }
-$('q-next').addEventListener('click', () => { qi++; if (qi < QUIZ.length) renderQ(); else { stopClip(); $('quiz').classList.remove('on'); showResult(); } });
-$('q-read').addEventListener('click', function () { playClip('m4-q' + (qi + 1), this, QUIZ[qi].q); });
+$('q-next').addEventListener('click', () => { qi++; if (qi < QZ().length) renderQ(); else { stopClip(); $('quiz').classList.remove('on'); showResult(); } });
+$('q-read').addEventListener('click', function () { playClip((HARD ? 'pro-' : '') + 'm4-q' + (qi + 1), this, QZ()[qi].q); });
 
 /* ---------- Rangliste ---------- */
 let sendT = null, sentTotal = 0;
@@ -512,7 +533,7 @@ function drawBoard(rows, meId) {
 }
 function refreshBoard() {
   const ol = $('board'), note = $('board-note');
-  if (room) { $('board-title').textContent = 'Rangliste der Klasse'; $('board-sub').textContent = 'Spielcode ' + room; ol.hidden = true; note.hidden = false; }
+  if (room) { $('board-title').textContent = 'Deine Punkte für die Klasse'; $('board-sub').textContent = 'Spielcode ' + room; ol.hidden = true; note.hidden = false; }
   else { $('board-title').textContent = 'Rangliste auf diesem Gerät'; $('board-sub').textContent = NET.on ? 'ohne Spielcode gespielt' : ''; ol.hidden = false; note.hidden = true;
     drawBoard((saved.local || []).map(r => ({ id: r.id, name: r.n, score: r.s })), saved.lastId); }
 }
@@ -533,7 +554,7 @@ function showResult() {
   $('r-score').textContent = S.score; $('r-kill').textContent = S.marked; $('r-ok').textContent = S.saved + ' von ' + S.total;
   const glanz = stars === 3; document.querySelectorAll('.card').forEach(c => c.classList.toggle('glanz', glanz));
   $('r-cards-line').innerHTML = glanz ? '<b>Neue Sammelkarten, als Glanzkarten!</b> Du hast alle Fragen sofort gewusst.' : '<b>Neue Sammelkarten.</b> Glanzkarten gibt es, wenn du alle Fragen beim ersten Versuch schaffst.';
-  $('r-eyebrow').textContent = (saved.best && S.score > saved.best) ? 'Mission 4 geschafft · Neuer Rekord' : 'Mission 4 geschafft';
+  $('r-eyebrow').textContent = (saved.best && S.score > saved.best) ? 'Mission 4 geschafft · Neuer Rekord' : 'Mission 4 geschafft'; if (HARD) $('r-eyebrow').textContent += ' · Profi-Runde';
   saved.best = Math.max(saved.best || 0, S.score);
   const list = saved.local || [], id = 'l-' + playerName.toLowerCase(); let mine = list.find(r => r.id === id);
   if (!mine) { mine = { id: id, n: playerName, s: 0 }; list.push(mine); }
@@ -543,12 +564,14 @@ function showResult() {
   refreshBoard(); if (room) sendFinal();
   if (window.AbwehrExperte) window.AbwehrExperte.show(MID, room);
 }
-$('again').addEventListener('click', () => { clearTimeout(sendT); if (window.AbwehrExperte) window.AbwehrExperte.hide(); $('result').classList.remove('on'); reset(); S.paused = false; $('hud').classList.add('on'); });
+function replay(hard) { HARD = hard; clearTimeout(sendT); if (window.AbwehrExperte) window.AbwehrExperte.hide(); $('result').classList.remove('on'); reset(); S.paused = false; $('hud').classList.add('on'); if (hard) toast('Profi-Runde: mehr Erreger, schneller, keine Tafeln.'); }
+$('again').addEventListener('click', () => replay(false));
+$('again-pro').addEventListener('click', () => replay(true));
 
 /* ---------- Start ---------- */
 function startMsg(m) { $('start-msg').textContent = m || ''; }
 function begin(note) {
-  stopClip(); $('start').classList.remove('on'); $('hud').classList.add('on'); $('hud-name').textContent = playerName;
+  stopClip(); $('start').classList.remove('on'); $('hud').classList.add('on'); $('hud-name').textContent = playerName + ' · Punkte';
   reset(); S.paused = false; tone(330, 660, 0.25, 'triangle', 0.12); if (note) toast(note);
 }
 $('go').addEventListener('click', () => {
@@ -590,20 +613,20 @@ function chase(h, list, speed, dt, ok) {       // Helferzelle sucht sich das nä
 }
 function digest(list, i, dt) { const v = list[i]; v.et += dt; const eg = v.eater.g, k = Math.min(1, v.et / 0.3), r = v.eater.r * 0.45;
   v.g.position.x += (eg.position.x + v.off.x * r * k - v.g.position.x) * Math.min(1, dt * 12); v.g.position.y += (eg.position.y + v.off.y * r * k - v.g.position.y) * Math.min(1, dt * 12);
-  v.g.scale.setScalar(Math.max(0.01, 1.1 * (1 - v.et / 1.2))); v.g.rotation.z += dt * 5;
+  v.g.scale.setScalar(Math.max(0.01, 0.8 * (1 - v.et / 1.2))); v.g.rotation.z += dt * 5;
   if (v.et > 1.2 || !eg.parent) { scene.remove(v.g); list.splice(i, 1); } }
 function update(dt) {
   if (S.phase === 'done') return;
-  S.t += dt; S.pt += dt; noteT -= dt; const inc = PHASES[S.phase].inc; let i, j, v, c, h, dx, dy, d;
+  S.t += dt; S.pt += dt; noteT -= dt; const VS = HARD ? 1.3 : 1, inc = PHASES[S.phase].inc * (HARD ? 0.8 : 1); let i, j, v, c, h, dx, dy, d;
   if (spawnQ > 0) { spawnT -= dt; if (spawnT <= 0) { spawnEdge(); spawnQ--; spawnT = S.phase === 'p1' ? 2.5 : 1.1; if (bactQ > 0 && spawnQ % 3 === 0) { spawnBact(); bactQ--; } } }
   // Spieler
   dx = target.x - player.position.x; dy = target.y - player.position.y; d = Math.hypot(dx, dy);
-  if (d > 0.02) { const sp = Math.min(d * 6, S.role === 'plasma' ? 6.5 : 8.5); player.position.x += dx / d * sp * dt; player.position.y += dy / d * sp * dt; if (d > 0.3) { mvx = dx / d; mvy = dy / d; } }
+  if (d > 0.02 && S.role !== 'plasma') { const sp = Math.min(d * 6, 8.5); player.position.x += dx / d * sp * dt; player.position.y += dy / d * sp * dt; if (d > 0.3) { mvx = dx / d; mvy = dy / d; } }
   const px = player.position.x, py = player.position.y, nInf = count(1);
   // Antikörper ausschütten
-  if (S.role === 'plasma') emit(px, py, dt);
+  if (S.role === 'plasma') { if (d > 1.2) S.aimed = true; emit(px, py, dt, S.aimed && d > 1.2 ? Math.atan2(dy, dx) : undefined); }
   if (plasmaAi) { const g = plasmaAi.c.g; let best = 1e9, bv = null; for (i = 0; i < viruses.length; i++) { v = viruses[i]; if (v.marked || v.eater || v.enter) continue; d = Math.hypot(v.g.position.x - g.position.x, v.g.position.y - g.position.y); if (d < best) { best = d; bv = v; } }
-    if (bv && best > 1.5) { g.position.x += (bv.g.position.x - g.position.x) / best * 1.6 * dt; g.position.y += (bv.g.position.y - g.position.y) / best * 1.6 * dt; } emit(g.position.x, g.position.y, dt); }
+    emit(g.position.x, g.position.y, dt, bv ? Math.atan2(bv.g.position.y - g.position.y, bv.g.position.x - g.position.x) : undefined); }
   for (i = 0; i < AN; i++) { if (aLife[i] <= 0) continue; aLife[i] -= dt; const ax = aPos[i * 3] += aVel[i * 2] * dt, ay = aPos[i * 3 + 1] += aVel[i * 2 + 1] * dt; let hit = aLife[i] <= 0;
     if (!hit) for (j = 0; j < viruses.length; j++) { v = viruses[j]; if (v.marked || v.eater || v.enter) continue; dx = v.g.position.x - ax; dy = v.g.position.y - ay;
       if (dx * dx + dy * dy < 0.3) { hit = true; v.ab = (v.ab || 0) + 1; if (v.ab >= 2) mark(v); else burst(ax, ay, 2, 0.3); break; } }
@@ -617,11 +640,11 @@ function update(dt) {
     v = viruses[i];
     if (v.eater) { digest(viruses, i, dt); continue; }
     if (v.enter) { v.et += dt; c = v.enter; v.g.position.x += (c.x - v.g.position.x) * Math.min(1, dt * 5); v.g.position.y += (c.y - v.g.position.y) * Math.min(1, dt * 5); v.g.position.z = -0.6;
-      v.g.scale.setScalar(Math.max(0.01, 1.3 * (1 - v.et / 0.7)));
+      v.g.scale.setScalar(Math.max(0.01, 0.9 * (1 - v.et / 0.7)));
       if (v.et > 0.7) { scene.remove(v.g); viruses.splice(i, 1); if (c.st === 0) infect(c); } continue; }
     if (v.grow < 1) v.grow = Math.min(1, v.grow + dt * 1.6);
-    v.g.scale.setScalar(1.3 * v.grow); v.g.rotation.x += dt * (v.marked ? 0.3 : 1.1); v.g.rotation.y += dt * (v.marked ? 0.4 : 1.6);
-    let speed = 1.25;
+    v.g.scale.setScalar(0.9 * v.grow); v.g.rotation.x += dt * (v.marked ? 0.3 : 1.1); v.g.rotation.y += dt * (v.marked ? 0.4 : 1.6);
+    let speed = 1.25 * VS;
     if (v.marked) {            // blockiert: langsam, sucht andere blockierte Viren und verklumpt
       speed = 0.4; let best = 9, bo = null; for (j = 0; j < viruses.length; j++) { const o = viruses[j]; if (o === v || !o.marked || o.eater) continue; d = Math.hypot(o.g.position.x - v.g.position.x, o.g.position.y - v.g.position.y); if (d < best) { best = d; bo = o; } }
       if (bo && best < 3.2) { if (best > 0.55) { v.a = Math.atan2(bo.g.position.y - v.g.position.y, bo.g.position.x - v.g.position.x); speed = 0.9; } else speed = 0.1; }
@@ -631,7 +654,7 @@ function update(dt) {
       if (v.tgt && v.tgt.st !== 0) { v.tgt = null; v.seek = 1 + Math.random() * 2; }
       if (!v.tgt && v.seek <= 0) { if (S.phase === 'p1' && nInf >= 1) v.seek = 5;
         else { let best = 1e9, pick = null; for (j = 0; j < cells.length; j++) { c = cells[j]; if (c.st !== 0) continue; d = Math.hypot(c.x - v.g.position.x, c.y - v.g.position.y) * (0.6 + Math.random() * 0.8); if (d < best) { best = d; pick = c; } } v.tgt = pick; if (!pick) v.seek = 3; } }
-      if (v.tgt) { const ta = Math.atan2(v.tgt.y - v.g.position.y, v.tgt.x - v.g.position.x); let da = ta - v.a; da = Math.atan2(Math.sin(da), Math.cos(da)); v.a += da * Math.min(1, dt * 3.5); speed = 1.6;
+      if (v.tgt) { const ta = Math.atan2(v.tgt.y - v.g.position.y, v.tgt.x - v.g.position.x); let da = ta - v.a; da = Math.atan2(Math.sin(da), Math.cos(da)); v.a += da * Math.min(1, dt * 3.5); speed = 1.6 * VS;
         if (Math.hypot(v.tgt.x - v.g.position.x, v.tgt.y - v.g.position.y) < 0.95) { v.enter = v.tgt; v.et = 0; continue; } }
       else v.a += (Math.random() - .5) * 2.6 * dt;
     }
@@ -646,7 +669,7 @@ function update(dt) {
   }
   // Bakterien: treiben durch, Antikörper passen nicht
   for (i = bacts.length - 1; i >= 0; i--) { v = bacts[i]; if (v.eater) { digest(bacts, i, dt); continue; }
-    v.a += (Math.random() - .5) * 2 * dt; v.g.position.x += Math.cos(v.a) * 1.1 * dt; v.g.position.y += Math.sin(v.a) * 1.1 * dt; v.g.rotation.z = v.a - Math.PI / 2; v.g.scale.setScalar(1.2);
+    v.a += (Math.random() - .5) * 2 * dt; v.g.position.x += Math.cos(v.a) * 1.1 * dt; v.g.position.y += Math.sin(v.a) * 1.1 * dt; v.g.rotation.z = v.a - Math.PI / 2; v.g.scale.setScalar(1.7);
     const bx = HW - 0.7, by = HH - 2;
     if (v.g.position.x > bx && Math.cos(v.a) > 0) v.a = Math.PI - v.a; if (v.g.position.x < -bx && Math.cos(v.a) < 0) v.a = Math.PI - v.a;
     if (v.g.position.y > by && Math.sin(v.a) > 0) v.a = -v.a; if (v.g.position.y < -by && Math.sin(v.a) < 0) v.a = -v.a;
@@ -671,16 +694,17 @@ function update(dt) {
         toast('Passt nicht. Die Antikörper dieser B-Zelle passen zu einem anderen Erreger.');
         target.set(px - dx / (d || 1) * 2.4, py - dy / (d || 1) * 2.4); h.a = Math.atan2(dy, dx); } }
   }
-  if (S.phase === 'p1' && S.pt > 24) { hintT -= dt; if (hintT <= 0) { hintT = 1.4; h = ths.find(x => x.shape === S.shape); if (h) ring(h.c.g.position.x, h.c.g.position.y, 0xffffff, 4.5); } }
-  // Helfer: Fresszellen fressen blockierte Viren und Bakterien, die Killerzelle kümmert sich um befallene Zellen
+  if (S.phase === 'p1' && S.pt > 18) { hintT -= dt; if (hintT <= 0) { hintT = 1.4; h = ths.find(x => x.shape === S.shape); if (h) ring(h.c.g.position.x, h.c.g.position.y, 0xffffff, 4.5); } }
+  // Helfer: Fresszellen fressen blockierte Viren und Bakterien, die T-Killerzelle kümmert sich um befallene Zellen
   for (i = 0; i < fzs.length; i++) { h = fzs[i];
     if (h.kind === 'b' && bacts.some(o => !o.eater)) { d = chase(h, bacts, 3.0, dt, o => !o.eater); if (h.tgt && d < 1.0) { h.tgt.eater = h.c; h.tgt.et = 0; h.tgt.off = new THREE.Vector2(0.2, 0.1); h.c.mat.uniforms.uPulse.value = 1; h.tgt = null; } }
-    else if (S.phase === 'p2') { d = chase(h, viruses, 2.6, dt, o => o.marked && !o.eater); if (h.tgt && d < 1.0) { eatVirus(h.tgt, h.c, false); h.tgt = null; } }
+    else if (S.phase === 'p2') { const anyM = viruses.some(o => o.marked && !o.eater);      // blockierte Viren zuerst, freie langsamer
+      d = chase(h, viruses, anyM ? 2.6 : 1.5, dt, o => !o.eater && !o.enter && (o.marked || !anyM)); if (h.tgt && d < 1.0) { eatVirus(h.tgt, h.c, false); h.tgt = null; } }
     else chase(h, [], 2, dt, () => false); }
   for (i = 0; i < aks.length; i++) { h = aks[i]; d = chase(h, cells, 3.0, dt, o => o.st === 1 && (S.phase !== 'p1' || o.inf > 0.5)); if (h.tgt && d < 0.8) { h.dw += dt; if (h.dw > 0.8) { killCell(h.tgt, false); h.tgt = null; h.dw = 0; } } }
   // Phasen
   if (S.phase === 'p2') {
-    if (S.wave === 1 && spawnQ === 0 && S.pt > 18) { S.wave = 2; spawnQ = 9; spawnT = 0.5; bactQ = 2; toast('Zweite Welle: Noch mehr Viren!'); tone(180, 90, 0.4, 'sawtooth', 0.08); shock = 0.8; }
+    if (S.wave === 1 && spawnQ === 0 && S.pt > 18) { S.wave = 2; spawnQ = Q(10); spawnT = 0.5; bactQ = 2; toast('Zweite Welle: Noch mehr Viren!'); tone(180, 90, 0.4, 'sawtooth', 0.08); shock = 0.8; }
     if (S.wave === 2 && spawnQ === 0 && !infoOpen && (freeN() === 0 || S.pt > 50) && S.pt > 30) showInfo('klumpen', startP3);
   } else if (S.phase === 'p3') {
     if (nInf === 0 && viruses.length === 0 && spawnQ === 0 && !infoOpen) { S.endT += dt;
@@ -748,6 +772,7 @@ function frame(now) {
   if (bloom) bloom.strength = 0.85 + 0.1 * inflV;
   if (quality > 0 && composer) composer.render(); else renderer.render(scene, camera);
 }
+window.AbwehrGame = { pause: on => { if (!S || S.phase === 'done' || infoOpen || !$('hud').classList.contains('on')) return false; S.paused = !!on; return true; } };
 // Ruhezustand hinter dem Startbild
 S = blank(); layout(); S.total = cells.length;
 for (let i = 0; i < 5; i++) { const v = spawnVirus((Math.random() * 2 - 1) * 7, (Math.random() * 2 - 1) * 4.5, Math.random() * 6.283); v.seek = 1e9; v.g.scale.setScalar(1.3); }
