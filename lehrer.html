@@ -29,6 +29,12 @@ header h1 span{color:var(--zelle)}
 .podium .p1 .rk{color:var(--eiter)}
 .podium .nm{font-family:var(--f-display);font-weight:600;font-size:clamp(20px,3vw,30px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .podium .pt{font-variant-numeric:tabular-nums;color:var(--plasma-dim)}
+.next{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 14px}
+.next div{display:flex;align-items:baseline;gap:12px;border-radius:0 0 16px 16px;background:rgba(255,234,218,.06);border:1px solid var(--rand);padding:12px 16px;overflow:hidden}
+.next .rk{font-family:var(--f-display);font-weight:700;font-size:22px;color:var(--plasma-dim)}
+.next .nm{flex:1;font-family:var(--f-display);font-weight:600;font-size:clamp(18px,2.4vw,26px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.next .pt{font-variant-numeric:tabular-nums;color:var(--plasma-dim);white-space:nowrap}
+@media(max-width:560px){.next{grid-template-columns:1fr}}
 .board li{grid-template-columns:2.2em 1fr auto auto auto}
 .board li .st{color:var(--eiter);letter-spacing:2px;min-width:3.4em;text-align:right}
 input[type=email],input[type=password]{font:inherit;font-size:20px;width:100%;margin-top:6px;padding:12px 16px;border-radius:14px;border:2px solid var(--rand);background:rgba(255,234,218,.07);color:var(--plasma)}
@@ -92,6 +98,7 @@ code{background:rgba(255,234,218,.1);border-radius:6px;padding:2px 6px;font-size
   <section class="box" id="live" hidden>
     <div class="board-head"><b>Rangliste</b><span class="dim" id="count"></span></div>
     <div class="podium" id="podium"></div>
+    <div class="next" id="next"></div>
     <ol class="board" id="board"></ol>
     <div class="tools">
       <button class="btn ghost" id="clear" type="button">Rangliste leeren</button>
@@ -151,6 +158,8 @@ function refresh(){
     $('count').textContent=rows.length+' angemeldet · '+done+' fertig';
     var pod='';for(var i=0;i<3;i++){var r=rows[i];pod+='<div class="p'+(i+1)+'"><span class="rk">'+(i+1)+'.</span><span class="nm">'+(r?esc(r.name):'–')+'</span><span class="pt">'+(r?r.score+' Punkte':'')+'</span></div>'}
     $('podium').innerHTML=pod;
+    var nx='';for(var j=3;j<5;j++){var q=rows[j];nx+='<div><span class="rk">'+(j+1)+'.</span><span class="nm">'+(q?esc(q.name):'–')+'</span><span class="pt">'+(q?q.score+' Punkte':'')+'</span></div>'}
+    $('next').innerHTML=nx;
     $('board').innerHTML=rows.map(function(r,i){return '<li><span class="pos">'+(i+1)+'.</span><span class="nm">'+esc(r.name)+(r.done?'':'<small>spielt gerade</small>')+'</span><span class="st">'+'★'.repeat(r.stars)+'</span><span class="pt">'+r.score+'</span><button type="button" data-id="'+esc(r.id)+'">Entfernen</button></li>'}).join('');
   }).catch(function(e){
     if(e.code==='NO_SESSION'||e.code==='DENIED'){enter()}else{$('count').textContent='Keine Verbindung zur Datenbank'}
