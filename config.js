@@ -7,6 +7,6 @@
 //
 // Bleiben beide leer, läuft das Spiel ohne Spielcode: Die Rangliste gilt dann nur für das einzelne Gerät.
 window.ABWEHR_CONFIG = {
-  db: "",
-  apiKey: ""
+  db: "https://abwehr-rangliste-default-rtdb.europe-west1.firebasedatabase.app",
+  apiKey: "AIzaSyA27DQjSTDTwlkd-1VTRT58BSHVhe29VlY"
 };
