@@ -52,6 +52,18 @@
   var go0 = $('go');
   if (go0) { var tip = document.createElement('p'); tip.className = 'small rot-tip'; tip.textContent = 'Tipp: Dreh dein iPad quer. Dann siehst du das Spielfeld größer.'; var row0 = go0.closest('.row') || go0; row0.parentNode.insertBefore(tip, row0); }
 
+  /* Geteilte iPads: Steht schon ein Name da, kann das nächste Kind mit einem Tipp neu anfangen. */
+  var nameIn = $('sysname'), P = window.AbwehrProgress;
+  if (nameIn && P && P.name()) {
+    var nb = document.createElement('button'); nb.type = 'button'; nb.className = 'chip'; nb.id = 'not-me'; nb.textContent = 'Nicht ' + P.name() + '? Neu anfangen';
+    nb.addEventListener('click', function () { P.fresh(); P.setName(''); location.reload(); });
+    nameIn.parentNode.appendChild(nb);
+  }
+
+  /* Hinweise im Spiel: antippen zum Vorlesen */
+  var to = $('toast');
+  if (to) to.addEventListener('click', function () { say(to.textContent, to); });
+
   /* Auftrag im Spiel: antippen zum Vorlesen */
   var hl = $('hud-left');
   if (hl) hl.addEventListener('click', function () { say($('objective').textContent, hl); });

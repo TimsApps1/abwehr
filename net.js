@@ -85,6 +85,7 @@ window.AbwehrNet = (function () {
       return post(authBase + '/accounts:signInWithPassword', { email: email, password: password, returnSecureToken: true }).then(function (d) { return fromLogin('lehrer', d); });
     },
     logout: function () { setS('lehrer', null); },
+    forget: function () { setS('anon', null); },      // neues Kind am Gerät: neue Kennung, der alte Eintrag bleibt stehen
     teacherUid: function () { var s = getS('lehrer'); return s ? s.uid : null; },
     listRooms: function () { return req('lehrer', 'GET', '/rooms', undefined, '&shallow=true').then(function (r) { return Object.keys(r || {}); }); },
     createRoom: function (code) { return req('lehrer', 'PUT', '/rooms/' + code + '/meta', { t: Date.now() }); },

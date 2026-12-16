@@ -13,7 +13,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const qs = new URLSearchParams(location.search);
 if (PROG.name()) $('sysname').value = PROG.name();
 if (NET.on) { $('code-row').hidden = false; $('code').value = (qs.get('code') || PROG.code() || '').replace(/\D/g, '').slice(0, 5); }
-if (saved.best) $('best-line').textContent = 'Dein Rekord auf diesem Gerät: ' + saved.best + ' Punkte';
+if (saved.best) $('best-line').textContent = 'Rekord auf diesem Gerät: ' + saved.best + ' Punkte';
 const cover = new Image();
 cover.onload = () => { $('start').style.backgroundImage = 'linear-gradient(180deg,rgba(12,1,4,.25),rgba(12,1,4,.82)),url(images/m3-cover.jpg)'; };
 cover.src = 'images/m3-cover.jpg';
@@ -334,7 +334,7 @@ function burstCell(c) {
   c.st = 3; c.kt = 0; S.burst++; const n = S.phase === 'p3' ? 3 : 2;
   for (let i = 0; i < n; i++) if (viruses.length < 34) { const a = Math.random() * 6.283, v = spawnVirus(c.x + Math.cos(a) * 0.6, c.y + Math.sin(a) * 0.6, a); v.seek = 3 + Math.random() * 4; }
   ring(c.x, c.y, 0xff5ad8, 8); burst(c.x, c.y, 26, 1.2); shake = 0.45; shock = 1; tone(140, 50, 0.5, 'sawtooth', 0.12);
-  if (!S.sawBurst) { S.sawBurst = true; toast('Eine befallene Zelle ist abgestorben. Viele neue Viren sind frei!'); }
+  if (!S.sawBurst) { S.sawBurst = true; toast('Eine befallene Zelle ist abgestorben. Neue Viren sind frei!'); }
 }
 // Die Killerzelle gibt das Signal zum Selbstabbau (Apoptose): Die Zelle schrumpft, die Viren gehen mit kaputt.
 function killCell(c, byPlayer) {
@@ -371,7 +371,7 @@ function startP3() {
 
 /* ---------- HUD ---------- */
 let toastT = null;
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), Math.max(3600, 1600 + msg.length * 75)); }
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), Math.max(4200, 1800 + msg.length * 115)); }
 function hud() {
   const inf = count(1), ok = count(0), tot = S.total || 1;
   $('score').textContent = S.score; $('inf-n').textContent = inf; $('m-inf').firstElementChild.style.width = Math.min(100, inf / tot * 100) + '%';
@@ -382,10 +382,10 @@ function hud() {
 /* ---------- Wissenstafeln ---------- */
 const INFO = {
   virus: { img: 'm3-virus.jpg', eyebrow: 'Das ist gerade passiert', title: 'Ein Virus ist in eine Zelle eingedrungen',
-    body: '<ul><li>Die Zelle muss jetzt neue Viren bauen. Am Ende stirbt sie und setzt viele neue Viren frei.</li><li>Deine Fresszelle kommt an die Viren in der Zelle nicht heran.</li></ul><p class="dim"><b>Achtung, Maßstab:</b> Im Spiel sind Viren stark vergrößert. In echt ist ein Virus etwa hundertmal kleiner als eine Körperzelle und viel kleiner als ein Bakterium.</p>',
+    body: '<ul><li>Die Zelle muss jetzt neue Viren bauen. Am Ende stirbt sie und setzt viele neue Viren frei.</li><li>Viren können sich nicht selbst bewegen. Sie treiben mit der Flüssigkeit und bleiben an Zellen hängen.</li><li>Deine Fresszelle kommt an die Viren in der Zelle nicht heran.</li></ul><p class="dim"><b>Achtung, Maßstab:</b> Im Spiel sind Viren stark vergrößert. In echt ist ein Virus etwa hundertmal kleiner als eine Körperzelle und viel kleiner als ein Bakterium.</p>',
     merk: 'Viren vermehren sich nur in lebenden Zellen.' },
   steckbrief: { img: null, eyebrow: 'Neuer Auftrag', title: 'Deine Fresszelle zeigt einen Steckbrief',
-    body: '<ul><li>Deine Fresszelle hat Viren gefressen. Ein Bruchstück davon zeigt sie jetzt außen auf ihrer Oberfläche.</li><li>So ein Erkennungsmerkmal heißt <b>Antigen</b>.</li><li>Es gibt Millionen verschiedene T-Helferzellen. Jede passt nur zu einem einzigen Antigen.</li></ul><p><b>Dein Auftrag:</b> Finde die T-Helferzelle, deren Form zu deinem Bruchstück passt.</p>',
+    body: '<ul><li>Deine Fresszelle hat Viren gefressen. Ein Bruchstück davon zeigt sie jetzt außen auf ihrer Oberfläche.</li><li>So ein Erkennungsmerkmal heißt <b>Antigen</b>.</li><li>Es gibt verschiedene Fresszellen. Die großen sterben nicht so schnell und zeigen, was sie gefressen haben.</li><li>Es gibt Millionen verschiedene T-Helferzellen. Jede passt nur zu einem einzigen Antigen.</li></ul><p><b>Dein Auftrag:</b> Finde die T-Helferzelle, deren Form zu deinem Bruchstück passt.</p>',
     merk: 'Antigen: das Erkennungsmerkmal eines Erregers.' },
   helfer: { img: 'm3-helfer.jpg', eyebrow: 'Treffer', title: 'Die T-Helferzelle schlägt Alarm',
     body: '<ul><li>Sie hat das Antigen erkannt und teilt sich. Jetzt gibt es viele von ihr.</li><li>Mit Botenstoffen gibt sie den passenden <b>T-Killerzellen</b> das Startsignal. Auch sie vermehren sich.</li><li>Im Körper dauert das mehrere Tage. Deshalb bist du bei einer Grippe erst einmal krank.</li></ul><p><b>Dein Auftrag:</b> Du bist jetzt eine T-Killerzelle. Bleib kurz auf einer Zelle stehen. So prüfst du, ob sie befallen ist.</p>',
@@ -416,7 +416,7 @@ $('intro-read').addEventListener('click', function () { playClip('m3-intro', thi
 
 /* ---------- Quiz ---------- */
 const QUIZ = [
-  { q: 'Warum kommen Fresszellen an viele Viren nicht heran?', a: ['Weil sich die Viren in Körperzellen verstecken.', 'Weil Viren zu schnell schwimmen.', 'Weil Viren eine harte Schale haben.'],
+  { q: 'Warum kommen Fresszellen an viele Viren nicht heran?', a: ['Weil sich die Viren in Körperzellen verstecken.', 'Weil Viren zu schnell sind.', 'Weil Viren eine harte Schale haben.'],
     hint: 'Wohin sind die Viren im ersten Teil verschwunden?', ok: 'Genau. In der Zelle sind die Viren für Fresszellen unsichtbar.' },
   { q: 'Was ist ein Antigen?', a: ['Ein Erkennungsmerkmal eines Erregers.', 'Ein Medikament gegen Viren.', 'Ein Abwehrstoff, den dein Körper herstellt.'],
     hint: 'Denk an das Bruchstück, das deine Fresszelle gezeigt hat.', ok: 'Richtig. Am Antigen erkennt die Abwehr den Erreger.' },
@@ -481,7 +481,7 @@ function refreshBoard() {
 }
 function sendFinal() {
   clearTimeout(sendT); const note = $('board-note'); note.className = 'small dim'; note.textContent = 'Deine Punkte werden gesendet …';
-  pushScore(true, true).then(() => { note.className = 'small ok'; note.textContent = 'Deine ' + sentTotal + ' Punkte sind angekommen' + (sentTotal > roomBest ? ' (alle Missionen zusammen)' : '') + '. Die Rangliste zeigt deine Lehrkraft vorne.'; })
+  pushScore(true, true).then(() => { note.className = 'small ok'; note.textContent = (S.score < roomBest ? 'Dein bestes Ergebnis zählt. ' : '') + 'Deine ' + sentTotal + ' Punkte sind angekommen' + (sentTotal > roomBest ? ' (alle Missionen zusammen)' : '') + '. Die Rangliste zeigt deine Lehrkraft vorne.'; })
     .catch(e => { note.className = 'small no';
       note.textContent = e && e.code === 'DENIED' ? 'Der Spielraum ist geschlossen. Deine Punkte wurden nicht gesendet.' : 'Deine Punkte konnten noch nicht gesendet werden. Neuer Versuch in 5 Sekunden.';
       if (!(e && e.code === 'DENIED')) sendT = setTimeout(sendFinal, 5000); });

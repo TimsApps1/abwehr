@@ -11,7 +11,9 @@ try {   // Stand aus der ersten Fassung von Mission 2 übernehmen
 function save() { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch (e) {} }
 window.AbwehrProgress = {
   name: function () { return d.name || ''; },
-  setName: function (n) { d.name = n; save(); },
+  // Anderer Name = anderes Kind am selben Gerät: Punkte, Häkchen und die Kennung für die Rangliste beginnen neu.
+  setName: function (n) { if (d.name && d.name.toLowerCase() !== String(n).toLowerCase()) this.fresh(); d.name = n; save(); },
+  fresh: function () { d = { code: d.code }; save(); try { localStorage.removeItem('abwehr-ex'); } catch (e) {} if (window.AbwehrNet && window.AbwehrNet.forget) window.AbwehrNet.forget(); },
   code: function () { return d.code || ''; },
   // Neuer Spielcode: Die Punkte des alten Spielraums zählen nicht mehr.
   enter: function (code) { if (d.code !== code) { d.code = code; d.room = {}; } save(); },

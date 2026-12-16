@@ -84,7 +84,8 @@ window.AbwehrExperte = (function () {
   function watch(room) {
     var NET = window.AbwehrNet; if (watchT || !room || !NET || !NET.on) return;
     function check() {
-      NET.myBonus(room).then(function (b) {
+      var q; try { q = NET.myBonus(room); } catch (err) { return; }
+      q.then(function (b) {
         if (!b) return; var d = store(); if (d.code !== room) return;
         var seen = d.seen || {}, sum = 0, fresh = null;
         Object.keys(b).forEach(function (m) { if (!TASKS[m] || !b[m]) return; sum += +b[m].p || 0; if (!fresh && seen[m] !== (b[m].t || 1)) fresh = m; });

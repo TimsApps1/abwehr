@@ -258,3 +258,8 @@ body{touch-action:manipulation}
 #ex-note{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;width:min(92vw,560px);background:#2a0d14;border:2px solid var(--eiter);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;box-shadow:0 12px 40px rgba(0,0,0,.6);font-size:18px}
 #ex-note b{font-family:var(--f-display);font-size:20px;color:var(--eiter)}
 #ex-note .btn{align-self:flex-end;min-height:48px;font-size:18px;padding:8px 26px}
+
+/* Runde 4 */
+#toast.on{pointer-events:auto;cursor:pointer}
+#not-me{margin-top:8px;min-height:44px;font-size:15px}
+#ex-sum{color:var(--keim)}

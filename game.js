@@ -13,7 +13,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const qs = new URLSearchParams(location.search);
 if (PROG.name()) $('sysname').value = PROG.name();
 if (NET.on) { $('code-row').hidden = false; $('code').value = (qs.get('code') || PROG.code() || '').replace(/\D/g, '').slice(0, 5); }
-if (saved.best) $('best-line').textContent = 'Dein Rekord auf diesem Gerät: ' + saved.best + ' Punkte';
+if (saved.best) $('best-line').textContent = 'Rekord auf diesem Gerät: ' + saved.best + ' Punkte';
 const cover = new Image();
 cover.onload = () => { $('start').style.backgroundImage = 'linear-gradient(180deg,rgba(12,1,4,.25),rgba(12,1,4,.82)),url(images/cover.jpg)'; };
 cover.src = 'images/cover.jpg';
@@ -309,7 +309,7 @@ function addHelper() {
 
 /* ---------- HUD ---------- */
 let toastT = null;
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), Math.max(3600, 1600 + msg.length * 75)); }
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), Math.max(4200, 1800 + msg.length * 115)); }
 function hud() {
   const n = freeCount();
   $('score').textContent = S.score; $('keim-n').textContent = n;
@@ -386,7 +386,7 @@ const QUIZ = [
 const QUIZ2 = [
   { q: 'Ein Pickel ist gelb und voller Eiter. Was zeigt das?', a: ['Dort haben Fresszellen Bakterien bekämpft.', 'Dort ist Schmutz unter die Haut gewandert.', 'Dort wachsen gerade neue Hautzellen.'],
     hint: 'Woraus besteht Eiter?', ok: 'Genau. Eiter besteht aus toten Fresszellen und Bakterienresten.' },
-  { q: 'Warum kommen bei einer Entzündung mehr Fresszellen zur Wunde?', a: ['Weil die Adern weiter werden und mehr Blut hinfließt.', 'Weil die Haut an der Wunde neue Fresszellen bildet.', 'Weil die Bakterien die Fresszellen anlocken wollen.'],
+  { q: 'Warum kommen bei einer Entzündung mehr Fresszellen zur Wunde?', a: ['Weil die Adern weiter werden und mehr Blut hinfließt.', 'Weil die Haut an der Wunde neue Fresszellen bildet.', 'Weil sich die Fresszellen in der Wunde teilen.'],
     hint: 'Was machen die Botenstoffe mit den Adern?', ok: 'Richtig. Das Blut bringt die Verstärkung.' },
   { q: 'Wer stellt bei Fieber die Körpertemperatur höher?', a: ['Das Gehirn', 'Die Bakterien', 'Die Wunde am Knie'],
     hint: 'Wohin gehen die Botenstoffe der Fresszellen?', ok: 'Stimmt. Das Gehirn regelt die Körpertemperatur.' },
@@ -443,7 +443,7 @@ function refreshBoard() {
 }
 function sendFinal() {
   clearTimeout(sendT); const note = $('board-note'); note.className = 'small dim'; note.textContent = 'Deine Punkte werden gesendet …';
-  pushScore(true, true).then(() => { note.className = 'small ok'; note.textContent = 'Deine ' + sentTotal + ' Punkte sind angekommen' + (sentTotal > roomBest ? ' (alle Missionen zusammen)' : '') + '. Die Rangliste zeigt deine Lehrkraft vorne.'; })
+  pushScore(true, true).then(() => { note.className = 'small ok'; note.textContent = (S.score < roomBest ? 'Dein bestes Ergebnis zählt. ' : '') + 'Deine ' + sentTotal + ' Punkte sind angekommen' + (sentTotal > roomBest ? ' (alle Missionen zusammen)' : '') + '. Die Rangliste zeigt deine Lehrkraft vorne.'; })
     .catch(e => { note.className = 'small no';
       note.textContent = e && e.code === 'DENIED' ? 'Der Spielraum ist geschlossen. Deine Punkte wurden nicht gesendet.' : 'Deine Punkte konnten noch nicht gesendet werden. Neuer Versuch in 5 Sekunden.';
       if (!(e && e.code === 'DENIED')) sendT = setTimeout(sendFinal, 5000); });
@@ -453,7 +453,7 @@ function sendFinal() {
 function showResult() {
   const stars = starCount();
   $('r-stars').innerHTML = '<b>' + '★'.repeat(stars) + '</b>' + '★'.repeat(3 - stars);
-  const rank = S.score >= 3300 ? 'Abwehr-Profi' : S.score >= 2400 ? 'Wächter' : 'Rekrut';
+  const rank = S.score >= 2900 ? 'Abwehr-Profi' : S.score >= 2000 ? 'Wächter' : 'Rekrut';
   $('r-title').textContent = playerName + ': Dein Rang ist ' + rank;
   $('r-score').textContent = S.score; $('r-eaten').textContent = S.eaten; $('r-lost').textContent = S.lost;
   const glanz = stars === 3; document.querySelectorAll('.card').forEach(c => c.classList.toggle('glanz', glanz));

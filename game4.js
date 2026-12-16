@@ -13,7 +13,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const qs = new URLSearchParams(location.search);
 if (PROG.name()) $('sysname').value = PROG.name();
 if (NET.on) { $('code-row').hidden = false; $('code').value = (qs.get('code') || PROG.code() || '').replace(/\D/g, '').slice(0, 5); }
-if (saved.best) $('best-line').textContent = 'Dein Rekord auf diesem Gerät: ' + saved.best + ' Punkte';
+if (saved.best) $('best-line').textContent = 'Rekord auf diesem Gerät: ' + saved.best + ' Punkte';
 const cover = new Image();
 cover.onload = () => { $('start').style.backgroundImage = 'linear-gradient(180deg,rgba(12,1,4,.25),rgba(12,1,4,.82)),url(images/m3-cover.jpg)'; };
 cover.src = 'images/m3-cover.jpg';
@@ -311,7 +311,7 @@ function clearAb() { for (let i = 0; i < AN; i++) { aLife[i] = 0; aPos[i * 3 + 2
 let S, cells = [], viruses = [], bacts = [], ths = [], fzs = [], aks = [], spawnQ = 0, spawnT = 0, bactQ = 0, shake = 0, shock = 0, beatT = 0, pushT = 0, noteT = 0, hintT = 0, plasmaAi = null;
 const target = new THREE.Vector2(0, -2);
 const PHASES = {
-  p1: { label: 'Teil 1 von 3', obj: 'Finde die B-Zelle mit der gleichen Form wie deine.', title: 'Die passende Waffe', inc: 30 },
+  p1: { label: 'Teil 1 von 3', obj: 'Finde die B-Zelle mit der gleichen Form wie deine.', title: 'Die passende B-Zelle', inc: 30 },
   p2: { label: 'Teil 2 von 3', obj: 'Ziele mit dem Finger auf die Viren. Dorthin fliegen die Antikörper.', title: 'Antikörper-Fabrik', inc: 16 },
   p3: { label: 'Teil 3 von 3', obj: 'Friss die blockierten Viren. Klumpen bringen viele Punkte!', title: 'Aufräumen!', inc: 16 }
 };
@@ -409,7 +409,7 @@ function burstCell(c) {
   c.st = 3; c.kt = 0; S.burst++; const n = S.phase === 'p3' ? 3 : 2;
   for (let i = 0; i < n; i++) if (viruses.length < 34) { const a = Math.random() * 6.283, v = spawnVirus(c.x + Math.cos(a) * 0.6, c.y + Math.sin(a) * 0.6, a); v.seek = 3 + Math.random() * 4; }
   ring(c.x, c.y, 0xff5ad8, 8); burst(c.x, c.y, 26, 1.2); shake = 0.45; shock = 1; tone(140, 50, 0.5, 'sawtooth', 0.12);
-  if (!S.sawBurst) { S.sawBurst = true; toast('Eine befallene Zelle ist abgestorben. Viele neue Viren sind frei!'); }
+  if (!S.sawBurst) { S.sawBurst = true; toast('Eine befallene Zelle ist abgestorben. Neue Viren sind frei!'); }
 }
 function killCell(c, byPlayer) {
   c.st = 2; c.kt = 0; S.killed++; ring(c.x, c.y, 0xffb060, 5); tone(500, 120, 0.35, 'triangle', 0.13);
@@ -430,7 +430,7 @@ function addAi(list, inner, rimCol, tex) {
 
 /* ---------- HUD ---------- */
 let toastT = null;
-function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), Math.max(3600, 1600 + msg.length * 75)); }
+function toast(msg) { const t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), Math.max(4200, 1800 + msg.length * 115)); }
 function freeN() { let n = 0; for (let i = 0; i < viruses.length; i++) if (!viruses[i].marked && !viruses[i].eater) n++; return n; }
 function markedN() { let n = 0; for (let i = 0; i < viruses.length; i++) if (viruses[i].marked && !viruses[i].eater) n++; return n; }
 function hud() {
@@ -443,14 +443,14 @@ function hud() {
 
 /* ---------- Wissenstafeln ---------- */
 const INFO = {
-  plasma: { img: 'm4-plasma.jpg', eyebrow: 'Treffer', title: 'Aus der B-Zelle werden Plasmazellen',
+  plasma: { img: 'm4-plasma.svg', eyebrow: 'Treffer', title: 'Aus der B-Zelle werden Plasmazellen',
     body: '<ul><li>Die passende B-Zelle hat das Virus selbst erkannt. Deine T-Helferzelle gibt ihr das Startsignal.</li><li>Die B-Zelle teilt sich viele Male. Aus den meisten werden <b>Plasmazellen</b>: Fabriken für Antikörper.</li></ul><p><b>Dein Auftrag:</b> Die Plasmazelle bleibt an ihrem Platz. Ziele mit dem Finger auf die Viren. Dorthin fliegen ihre Antikörper.</p>',
     merk: 'Plasmazellen stellen Antikörper her.' },
-  schloss: { img: 'm4-antikoerper.jpg', eyebrow: 'Das hast du gerade gemacht', title: 'Schlüssel und Schloss',
+  schloss: { img: 'm4-antikoerper.svg', eyebrow: 'Das hast du gerade gemacht', title: 'Schlüssel und Schloss',
     body: '<ul><li>Antikörper sehen aus wie ein Y. Die Spitzen der beiden Arme passen genau auf das Antigen dieses Virus.</li><li>Zu anderen Erregern passen sie nicht. Probier es an den grünen Bakterien aus.</li><li>Im Körper verteilen Blut und Gewebeflüssigkeit die Antikörper überallhin.</li></ul><p class="dim"><b>Achtung, Maßstab:</b> Antikörper sind keine Zellen. Es sind winzige Eiweißteilchen, viel kleiner als ein Virus. Im Spiel sind Antikörper, Viren und Bakterien stark vergrößert.</p>',
     merk: 'Ein Antikörper passt nur zu einem einzigen Antigen: Schlüssel-Schloss-Prinzip.' },
-  klumpen: { img: 'm4-klumpen.jpg', eyebrow: 'Geschafft', title: 'Antikörper machen Viren unschädlich',
-    body: '<ul><li>Antikörper heften sich an die Viren. Blockierte Viren können nicht mehr in Zellen eindringen.</li><li>Ein Antikörper hat zwei Arme. So kann er zwei Viren verbinden. Viele Antikörper verbinden viele Viren zu einem Klumpen.</li><li>Fresszellen erkennen die Klumpen sofort und fressen sie.</li></ul><p><b>Dein Auftrag:</b> Du bist jetzt wieder die Fresszelle. Friss die blockierten Viren. Klumpen bringen besonders viele Punkte.</p>',
+  klumpen: { img: 'm4-klumpen.svg', eyebrow: 'Geschafft', title: 'Antikörper machen Viren unschädlich',
+    body: '<ul><li>Antikörper heften sich an die Viren. Sie besetzen die Stellen, mit denen das Virus an Zellen andockt. Blockierte Viren können nicht mehr in Zellen eindringen.</li><li>Ein Antikörper hat zwei Arme. So kann er zwei Viren verbinden. Viele Antikörper verbinden viele Viren zu einem Klumpen.</li><li>Fresszellen erkennen die Klumpen sofort und fressen sie.</li></ul><p><b>Dein Auftrag:</b> Du bist jetzt wieder die Fresszelle. Friss die blockierten Viren. Klumpen bringen besonders viele Punkte.</p>',
     merk: 'Antikörper töten nicht selbst. Sie blockieren und markieren.' },
   win: { img: null, eyebrow: 'Infektion besiegt', title: 'Das war die spezifische Abwehr, Teil 2',
     body: '<p class="lead">T-Killerzellen zerstören befallene Zellen. Antikörper fangen freie Viren. <b>Beides zusammen</b> besiegt die Infektion.</p><p class="lead">Ein Teil der Abwehrzellen bleibt danach als <b>Gedächtniszellen</b> im Körper. Sie merken sich den Steckbrief dieses Virus.</p>',
@@ -478,7 +478,7 @@ const QUIZ = [
   { q: 'Welche Zelle baut die Antikörper?', a: ['Die Plasmazelle', 'Die T-Killerzelle', 'Die Fresszelle'],
     hint: 'Was ist aus der B-Zelle geworden?', ok: 'Genau. Die Plasmazelle ist eine Antikörper-Fabrik.' },
   { q: 'Was bedeutet das Schlüssel-Schloss-Prinzip?', a: ['Ein Antikörper passt nur zu einem bestimmten Antigen.', 'Ein Antikörper passt zu allen Erregern.', 'Antikörper schließen die Wunde zu.'],
-    hint: 'Denk daran, wie du die passende B-Zelle gesucht hast.', ok: 'Richtig. Nur der passende Schlüssel öffnet das Schloss.' },
+    hint: 'Denk an die grünen Bakterien: Blieben deine Antikörper an ihnen hängen?', ok: 'Richtig. Nur der passende Schlüssel öffnet das Schloss.' },
   { q: 'Was machen Antikörper mit Viren?', a: ['Sie blockieren sie und verbinden sie zu Klumpen.', 'Sie fressen sie auf.', 'Sie verwandeln sie in Körperzellen.'],
     hint: 'Was ist mit den Viren passiert, die von Antikörpern getroffen wurden?', ok: 'Stimmt. Blockierte Viren können keine Zellen mehr befallen.' },
   { q: 'Wer beseitigt die verklumpten Viren am Ende?', a: ['Die Fresszellen', 'Die Antikörper selbst', 'Die roten Blutkörperchen'],
@@ -495,7 +495,7 @@ const QUIZ2 = [
   { q: 'Warum kann ein blockiertes Virus keine Zelle mehr befallen?', a: ['Die Antikörper besetzen die Stellen, mit denen es an der Zelle andockt.', 'Die Antikörper haben es aufgefressen.', 'Die Antikörper haben es vergiftet.'],
     hint: 'Antikörper töten nicht selbst. Wo sitzen sie auf dem Virus?', ok: 'Stimmt. Ohne freie Andockstellen kommt das Virus nicht in die Zelle.' },
   { q: 'Wie kommen die Antikörper im Körper zu den Viren?', a: ['Blut und Gewebeflüssigkeit verteilen sie überallhin.', 'Die Plasmazelle bringt jeden Antikörper einzeln hin.', 'Die Fresszellen tragen sie zu den Viren.'],
-    hint: 'Die Plasmazelle bleibt an ihrem Platz.', ok: 'Genau. Die Plasmazelle bleibt, die Antikörper wandern.' },
+    hint: 'Die Plasmazelle bleibt an ihrem Platz.', ok: 'Genau. Die Plasmazelle bleibt, die Antikörper werden verteilt.' },
   { q: 'Wer bekämpft Viren, die schon in Körperzellen stecken?', a: ['Die T-Killerzellen', 'Die Antikörper', 'Die Plasmazellen'],
     hint: 'Antikörper kommen nur an freie Viren heran. Denk an Mission 3.', ok: 'Richtig. Antikörper und T-Killerzellen ergänzen sich.' }
 ];
@@ -541,7 +541,7 @@ function refreshBoard() {
 }
 function sendFinal() {
   clearTimeout(sendT); const note = $('board-note'); note.className = 'small dim'; note.textContent = 'Deine Punkte werden gesendet …';
-  pushScore(true, true).then(() => { note.className = 'small ok'; note.textContent = 'Deine ' + sentTotal + ' Punkte sind angekommen' + (sentTotal > roomBest ? ' (alle Missionen zusammen)' : '') + '. Die Rangliste zeigt deine Lehrkraft vorne.'; })
+  pushScore(true, true).then(() => { note.className = 'small ok'; note.textContent = (S.score < roomBest ? 'Dein bestes Ergebnis zählt. ' : '') + 'Deine ' + sentTotal + ' Punkte sind angekommen' + (sentTotal > roomBest ? ' (alle Missionen zusammen)' : '') + '. Die Rangliste zeigt deine Lehrkraft vorne.'; })
     .catch(e => { note.className = 'small no';
       note.textContent = e && e.code === 'DENIED' ? 'Der Spielraum ist geschlossen. Deine Punkte wurden nicht gesendet.' : 'Deine Punkte konnten noch nicht gesendet werden. Neuer Versuch in 5 Sekunden.';
       if (!(e && e.code === 'DENIED')) sendT = setTimeout(sendFinal, 5000); });
