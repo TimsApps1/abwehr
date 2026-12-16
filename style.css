@@ -190,13 +190,15 @@ input[type=text]{font:inherit;font-size:20px;width:100%;margin-top:6px;padding:1
 }
 
 /* Missionsauswahl */
-.missions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.missions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .missions a{display:block;text-decoration:none;color:var(--plasma);border:1px solid var(--rand);border-radius:14px;padding:9px 12px;background:rgba(255,234,218,.04);position:relative}
 .missions a.now{border-color:var(--zelle);background:rgba(120,220,255,.10)}
 .missions small{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--zelle)}
 .missions b{display:block;font-family:var(--f-display);font-size:19px}
 .missions span{display:block;font-size:14px;color:var(--plasma-dim)}
-.missions a.fin::after{content:"geschafft";position:absolute;top:8px;right:10px;font-size:12px;color:var(--keim)}
+.missions a.fin::after{content:"✓";position:absolute;top:6px;right:10px;font-size:15px;font-weight:700;color:var(--keim)}
+.missions span{font-size:13px}
+@media(max-width:560px){.missions{grid-template-columns:1fr}}
 .cliff .btn{display:inline-block;margin-top:10px;text-decoration:none}
 .cards.three{grid-template-columns:repeat(3,1fr)}
 .cards.three figcaption{font-size:13px}

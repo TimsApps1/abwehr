@@ -13,6 +13,11 @@ window.AbwehrExperte = (function () {
       words: ['Antigen', 'T-Helferzelle', 'Killerzelle'],
       expect: 'Viren dringen in Körperzellen ein und vermehren sich dort; Fresszellen erreichen sie in der Zelle nicht. Eine Fresszelle zeigt ein Bruchstück des Virus (Antigen, Erkennungsmerkmal) auf ihrer Oberfläche. Nur die genau passende T-Helferzelle erkennt es, vermehrt sich und ruft mit Botenstoffen passende Killerzellen. Killerzellen erkennen befallene Körperzellen an den Virus-Bruchstücken auf der Hülle und zerstören sie mitsamt den Viren; gesunde Zellen bleiben verschont. Das ist die spezifische Abwehr: Sie braucht Tage und passt genau zu einem Erreger.' }
   };
+  TASKS.m4 = { title: 'Mission 4',
+    word: 'Die Stelle auf dem Antigen, an die ein Antikörper bindet, heißt in der Fachsprache <b>Epitop</b>. Antikörper nennt man auch <b>Immunglobuline</b>.',
+    task: 'Erkläre in 3 bis 5 Sätzen, wie Antikörper freie Viren unschädlich machen. Benutze die Wörter Plasmazelle, Antikörper und Schlüssel-Schloss-Prinzip.',
+    words: ['Plasmazelle', 'Antikörper', 'Schlüssel-Schloss-Prinzip'],
+    expect: 'Die T-Helferzelle aktiviert die passende B-Zelle. Diese wird zur Plasmazelle und stellt sehr viele Antikörper her. Antikörper sind Y-förmig und passen nach dem Schlüssel-Schloss-Prinzip nur zum Antigen eines bestimmten Erregers. Sie heften sich an die Viren, blockieren sie, sodass sie keine Zellen mehr befallen können, und verbinden sie zu Klumpen. Fresszellen fressen die Klumpen. Antikörper töten nicht selbst.' };
   var MIN = 80, MAX = 600, timer = null;
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }

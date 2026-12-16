@@ -100,6 +100,7 @@ Spielername und Spielcode gelten für alle Missionen. In der Rangliste der Klass
 |---|---|
 | `index.html`, `game.js` | Mission 2: unspezifische Abwehr (Fresszellen, Entzündung, Fieber) |
 | `mission3.html`, `game3.js` | Mission 3: spezifische Abwehr, Teil 1 (Antigen, T-Helferzellen, Killerzellen) |
+| `mission4.html`, `game4.js` | Mission 4: spezifische Abwehr, Teil 2 (B-Zellen, Plasmazellen, Antikörper) |
 | `progress.js`, `nav.js` | Gemeinsamer Spielstand und Missionsauswahl |
 | `experte.js` | Expertenmodus: Aufgaben und Textfeld |
 | `net.js` | Verbindung zur Rangliste |
