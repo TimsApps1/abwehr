@@ -168,6 +168,8 @@ input[type=text]{font:inherit;font-size:20px;width:100%;margin-top:6px;padding:1
 .board li:nth-child(1) .pos{color:var(--eiter)}
 .board li.me{background:rgba(127,227,255,.16);outline:2px solid var(--zelle)}
 .board li.gap{background:none;padding:0 12px;color:var(--plasma-dim);font-size:14px;display:block}
+#board-note.ok{color:var(--keim)}
+#board-note.no{color:var(--eiter)}
 .board:empty::after{content:"Noch keine Einträge.";color:var(--plasma-dim);font-size:16px}
 
 @media (max-width:560px){

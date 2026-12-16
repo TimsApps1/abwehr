@@ -11,21 +11,41 @@ Das Spiel läuft im Browser, auch auf iPads. Es braucht eine Internetverbindung,
 
 Ohne weitere Einrichtung speichert jedes Gerät seine eigene Rangliste (Spielername und Punkte, nur im Browser dieses Geräts).
 
-Für eine **gemeinsame Rangliste der Klasse** braucht das Spiel eine kleine Datenbank. Vorgesehen ist eine Firebase Realtime Database (kostenloser Tarif reicht).
+Für eine **gemeinsame Rangliste der Klasse** braucht das Spiel eine Firebase Realtime Database mit Anmeldung (kostenloser Tarif reicht).
 
-1. Auf <https://console.firebase.google.com> ein Projekt anlegen.
-2. Im Projekt unter „Build → Realtime Database" eine Datenbank erstellen. Als Standort **Belgien (europe-west1)** wählen.
-3. Unter „Regeln" diese Regeln eintragen und veröffentlichen:
+### Wer was darf
+
+| | Lehrkraft | Schüler-Gerät | alle anderen |
+|---|---|---|---|
+| Anmeldung | E-Mail und Passwort | unsichtbar, ohne Passwort | keine |
+| Rangliste lesen | ja | nein | nein |
+| Eigenen Eintrag schreiben | – | ja, nur mit gültigem Spielcode | nein |
+| Fremde Einträge ändern oder löschen | ja | nein | nein |
+| Spielräume öffnen und schließen | ja | nein | nein |
+
+Diesen Schutz setzen die Regeln der Datenbank durch, nicht die Webseite.
+
+### Einrichtung
+
+1. Auf <https://console.firebase.google.com> ein **neues, eigenes Projekt** anlegen. Nicht das Google-Projekt verwenden, in dem der Gemini-Schlüssel liegt.
+2. Unter „Build → Authentication → Anmeldemethode" zwei Anbieter einschalten: **E-Mail/Passwort** und **Anonym**.
+3. Unter „Authentication → Nutzer" das Lehrer-Konto anlegen (E-Mail-Adresse und ein starkes Passwort). In der Nutzerliste steht danach die **Nutzer-UID** dieses Kontos. Sie wird in Schritt 5 gebraucht.
+4. Unter „Build → Realtime Database" eine Datenbank erstellen. Als Standort **Belgien (europe-west1)** wählen, im gesperrten Modus starten.
+5. Unter „Realtime Database → Regeln" diese Regeln eintragen. `LEHRER_UID` an beiden Stellen durch die Nutzer-UID aus Schritt 3 ersetzen, dann veröffentlichen:
 
    ```json
    {
      "rules": {
        "rooms": {
+         ".read": "auth.uid === 'LEHRER_UID'",
+         ".write": "auth.uid === 'LEHRER_UID'",
          "$code": {
-           ".read": true,
-           ".write": true,
+           "meta": {
+             ".read": "auth != null"
+           },
            "players": {
              "$pid": {
+               ".write": "auth != null && auth.uid === $pid && root.child('rooms').child($code).child('meta').exists()",
                ".validate": "newData.hasChildren(['name','score']) && newData.child('name').isString() && newData.child('name').val().length <= 16 && newData.child('score').isNumber() && newData.child('score').val() <= 100000"
              }
            }
@@ -35,15 +55,19 @@ Für eine **gemeinsame Rangliste der Klasse** braucht das Spiel eine kleine Date
    }
    ```
 
-4. Die Adresse der Datenbank (sie endet auf `firebasedatabase.app`) in `config.js` bei `db` eintragen.
+6. In `config.js` eintragen:
+   - `db`: die Adresse der Datenbank (sie endet auf `firebasedatabase.app`)
+   - `apiKey`: den „Web-API-Schlüssel" aus „Projekteinstellungen → Allgemein"
 
-Danach zeigt das Spiel ein Feld „Spielcode der Klasse", und `lehrer.html` kann Spielräume öffnen.
+Danach zeigt das Spiel ein Feld „Spielcode der Klasse", und `lehrer.html` verlangt die Anmeldung.
+
+Der Web-API-Schlüssel ist kein Passwort. Er steht bei jeder Firebase-Webseite öffentlich im Code und sagt nur, zu welchem Projekt die Seite gehört. Das Passwort des Lehrer-Kontos steht nirgends im Code.
+
+Falls `lehrer.html` nach der Anmeldung meldet, dass das Konto die Rangliste nicht sehen darf, zeigt die Seite die Kennung des angemeldeten Kontos an. Genau diese gehört in die Regeln.
 
 ### Was gespeichert wird
 
-Pro Spielraum: Spielername, Punkte, Sterne, ob die Mission beendet ist, und ein Zeitstempel. Keine echten Namen nötig, keine Anmeldung, keine E-Mail-Adressen. „Spielraum schließen" in der Lehrkraft-Ansicht löscht alle Einträge des Raums.
-
-Die Datenbank ist nicht durch Passwörter geschützt: Wer den Spielcode kennt, kann Einträge dieses Raums lesen und ändern. Für Spitznamen und Punktzahlen im Unterricht ist das vertretbar, für persönliche Daten nicht.
+Pro Spielraum: Spielername, Punkte, Sterne, ob die Mission beendet ist, und ein Zeitstempel. Keine echten Namen nötig, keine E-Mail-Adressen der Schüler. Für jedes Schüler-Gerät legt Firebase ein anonymes Konto ohne persönliche Angaben an. „Spielraum schließen" in der Lehrkraft-Ansicht löscht alle Einträge des Raums.
 
 ## Dateien
 

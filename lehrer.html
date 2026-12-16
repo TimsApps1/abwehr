@@ -31,6 +31,7 @@ header h1 span{color:var(--zelle)}
 .podium .pt{font-variant-numeric:tabular-nums;color:var(--plasma-dim)}
 .board li{grid-template-columns:2.2em 1fr auto auto auto}
 .board li .st{color:var(--eiter);letter-spacing:2px;min-width:3.4em;text-align:right}
+input[type=email],input[type=password]{font:inherit;font-size:20px;width:100%;margin-top:6px;padding:12px 16px;border-radius:14px;border:2px solid var(--rand);background:rgba(255,234,218,.07);color:var(--plasma)}
 .board li button{background:transparent;border:1px solid var(--rand);border-radius:10px;padding:4px 10px;font-size:14px;color:var(--plasma-dim)}
 .tools{display:flex;gap:10px;flex-wrap:wrap}
 .tools .btn{font-size:18px;min-height:50px;padding:10px 20px;flex:0 1 auto}
@@ -43,12 +44,30 @@ code{background:rgba(255,234,218,.1);border-radius:6px;padding:2px 6px;font-size
 <main>
   <header>
     <h1>Ab<span>wehr</span> · Lehrkraft</h1>
-    <a href="./" style="color:var(--zelle)">Zum Spiel</a>
+    <span class="tools"><button class="chip" id="logout" type="button" hidden>Abmelden</button><a href="./" style="color:var(--zelle);align-self:center">Zum Spiel</a></span>
   </header>
 
   <section class="box" id="setup" hidden>
     <h2>Die gemeinsame Rangliste ist noch nicht eingerichtet</h2>
-    <p>Das Spiel läuft schon. Im Moment speichert aber jedes Gerät nur seine eigene Rangliste. Für eine Rangliste der ganzen Klasse braucht das Spiel eine kleine Datenbank. Die Anleitung steht in der Datei <code>README.md</code>. Danach trägst du die Adresse der Datenbank in <code>config.js</code> ein.</p>
+    <p>Das Spiel läuft schon. Im Moment speichert aber jedes Gerät nur seine eigene Rangliste. Für eine Rangliste der ganzen Klasse braucht das Spiel eine kleine Datenbank mit Anmeldung. Die Anleitung steht in der Datei <code>README.md</code>. Danach trägst du Adresse und Schlüssel in <code>config.js</code> ein.</p>
+  </section>
+
+  <section class="box" id="login" hidden>
+    <h2>Anmelden</h2>
+    <p>Die Rangliste ist geschützt. Nur das Lehrer-Konto kann sie sehen.</p>
+    <form id="login-form" class="fields" autocomplete="on">
+      <div class="field"><label for="email">E-Mail-Adresse</label><input type="email" id="email" autocomplete="username" required></div>
+      <div class="field"><label for="password">Passwort</label><input type="password" id="password" autocomplete="current-password" required></div>
+      <div class="tools" style="flex-basis:100%"><button class="btn" id="login-go" type="submit">Anmelden</button></div>
+    </form>
+    <p class="small" id="login-msg" role="alert" style="color:var(--eiter)"></p>
+  </section>
+
+  <section class="box" id="denied" hidden>
+    <h2>Dieses Konto darf die Rangliste nicht sehen</h2>
+    <p>Die Anmeldung hat geklappt, aber die Datenbank lässt dieses Konto nicht zu. In den Regeln der Datenbank muss genau diese Kennung als Lehrkraft eingetragen sein:</p>
+    <p><code id="uid" style="font-size:1.1em;user-select:all;-webkit-user-select:all"></code></p>
+    <p class="dim small">Trag sie in den Regeln an beiden Stellen bei <code>LEHRER_UID</code> ein (siehe README.md) und lade diese Seite neu.</p>
   </section>
 
   <section class="box" id="closed" hidden>
@@ -78,7 +97,7 @@ code{background:rgba(255,234,218,.1);border-radius:6px;padding:2px 6px;font-size
       <button class="btn ghost" id="clear" type="button">Rangliste leeren</button>
       <button class="btn danger" id="close" type="button">Spielraum schließen und Daten löschen</button>
     </div>
-    <p class="dim small" id="live-msg">Gespeichert werden nur Spielername, Punkte und Sterne. Beim Schließen wird alles gelöscht.</p>
+    <p class="dim small" id="live-msg">Gespeichert werden nur Spielername, Punkte und Sterne. Die Rangliste sieht nur dieses Konto. Beim Schließen wird alles gelöscht.</p>
   </section>
 </main>
 
@@ -97,10 +116,30 @@ var gameUrl=location.href.replace(/[?#].*$/,'').replace(/lehrer\.html$/,'');
 
 if(!NET.on){$('setup').hidden=false;return}
 
-function show(){
+function view(name){
   clearInterval(timer);
-  var open=!!code;$('closed').hidden=open;$('join').hidden=!open;$('live').hidden=!open;
-  if(!open)return;
+  ['login','denied','closed','join','live'].forEach(function(id){$(id).hidden=true});
+  $('logout').hidden=!NET.teacherUid();
+  if(name==='login'){$('login').hidden=false}
+  else if(name==='denied'){$('denied').hidden=false;$('uid').textContent=NET.teacherUid()||''}
+  else if(name==='closed'){$('closed').hidden=false}
+  else{$('join').hidden=false;$('live').hidden=false}
+}
+// Nach der Anmeldung: Darf dieses Konto lesen? Gibt es schon einen offenen Spielraum?
+function enter(){
+  if(!NET.teacherUid()){view('login');return}
+  NET.listRooms().then(function(codes){
+    if(codes.indexOf(code)<0){code=codes.length?codes[codes.length-1]:'';set(code)}
+    show();
+  }).catch(function(e){
+    if(e.code==='DENIED'){view('denied')}
+    else if(e.code==='OFFLINE'){view('login');$('login-msg').textContent='Keine Internetverbindung.'}
+    else{NET.logout();view('login')}
+  });
+}
+function show(){
+  if(!code){view('closed');return}
+  view('room');
   $('code').textContent=code;$('url').textContent=gameUrl.replace(/^https?:\/\//,'');
   $('qr').innerHTML='';
   if(window.QRCode){new QRCode($('qr'),{text:gameUrl+'?code='+code,width:190,height:190,correctLevel:QRCode.CorrectLevel.M})}
@@ -112,9 +151,24 @@ function refresh(){
     $('count').textContent=rows.length+' angemeldet · '+done+' fertig';
     var pod='';for(var i=0;i<3;i++){var r=rows[i];pod+='<div class="p'+(i+1)+'"><span class="rk">'+(i+1)+'.</span><span class="nm">'+(r?esc(r.name):'–')+'</span><span class="pt">'+(r?r.score+' Punkte':'')+'</span></div>'}
     $('podium').innerHTML=pod;
-    $('board').innerHTML=rows.map(function(r,i){return '<li><span class="pos">'+(i+1)+'.</span><span class="nm">'+esc(r.name)+(r.done?'':'<small>spielt gerade</small>')+'</span><span class="st">'+'★'.repeat(r.stars)+'</span><span class="pt">'+r.score+'</span><button type="button" data-id="'+esc(r.id)+'" data-name="'+esc(r.name)+'">Entfernen</button></li>'}).join('');
-  }).catch(function(){$('count').textContent='Keine Verbindung zur Datenbank'});
+    $('board').innerHTML=rows.map(function(r,i){return '<li><span class="pos">'+(i+1)+'.</span><span class="nm">'+esc(r.name)+(r.done?'':'<small>spielt gerade</small>')+'</span><span class="st">'+'★'.repeat(r.stars)+'</span><span class="pt">'+r.score+'</span><button type="button" data-id="'+esc(r.id)+'">Entfernen</button></li>'}).join('');
+  }).catch(function(e){
+    if(e.code==='NO_SESSION'||e.code==='DENIED'){enter()}else{$('count').textContent='Keine Verbindung zur Datenbank'}
+  });
 }
+$('login-form').addEventListener('submit',function(e){
+  e.preventDefault();$('login-msg').textContent='';$('login-go').disabled=true;
+  NET.login($('email').value.trim(),$('password').value).then(function(){
+    $('password').value='';$('login-go').disabled=false;enter();
+  }).catch(function(err){
+    $('login-go').disabled=false;var c=err.code||'';
+    $('login-msg').textContent=c==='OFFLINE'?'Keine Internetverbindung.':
+      /TOO_MANY/.test(c)?'Zu viele Versuche. Warte ein paar Minuten und versuch es dann noch einmal.':
+      /INVALID|NOT_FOUND|MISSING/.test(c)?'E-Mail-Adresse oder Passwort stimmen nicht.':
+      'Die Anmeldung hat nicht geklappt ('+c+').';
+  });
+});
+$('logout').addEventListener('click',function(){NET.logout();view('login')});
 // Zweimal tippen statt Rückfrage-Fenster
 function twice(btn,label,run){
   if(armed===btn){armed=null;btn.textContent=btn.dataset.label;run();return}
@@ -124,9 +178,9 @@ function twice(btn,label,run){
 }
 $('open').addEventListener('click',function(){
   var c=String(Math.floor(10000+Math.random()*90000));$('open').disabled=true;
-  NET.roomExists(c).then(function(ex){if(ex)throw new Error('belegt');return NET.createRoom(c)})
+  NET.listRooms().then(function(codes){if(codes.indexOf(c)>=0)throw new Error('belegt');return NET.createRoom(c)})
     .then(function(){code=c;set(c);$('open').disabled=false;show()})
-    .catch(function(){$('open').disabled=false;$('closed-msg').textContent='Das hat nicht geklappt. Prüfe die Internetverbindung und die Adresse in config.js, dann versuch es noch einmal.'});
+    .catch(function(){$('open').disabled=false;$('closed-msg').textContent='Das hat nicht geklappt. Prüfe die Internetverbindung und versuch es noch einmal.'});
 });
 $('board').addEventListener('click',function(e){
   var b=e.target.closest('button');if(!b)return;
@@ -134,7 +188,7 @@ $('board').addEventListener('click',function(e){
 });
 $('clear').addEventListener('click',function(){var b=this;twice(b,'Wirklich alle Einträge löschen?',function(){NET.clearPlayers(code).then(refresh)})});
 $('close').addEventListener('click',function(){var b=this;twice(b,'Wirklich schließen und alles löschen?',function(){NET.closeRoom(code).then(function(){code='';set('');show()})})});
-show();
+enter();
 })();
 </script>
 </body>

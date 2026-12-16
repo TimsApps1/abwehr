@@ -396,11 +396,13 @@ $('q-next').addEventListener('click', () => { qi++; if (qi < QUIZ.length) render
 $('q-read').addEventListener('click', function () { playClip('q' + (qi + 1), this, QUIZ[qi].q); });
 
 /* ---------- Rangliste ---------- */
-function pushScore(done) {
+// Schickt den eigenen Stand an die Rangliste der Klasse. Lesen kann sie nur die Lehrkraft.
+function pushScore(done, strict) {
   if (!room) return Promise.resolve();
   const sc = Math.max(roomBest, S ? S.score : 0), stars = done ? starCount() : 0;
   if (done) roomBest = sc;
-  return NET.putPlayer(room, pid, { name: playerName, score: sc, stars: stars || (saved.roomStars || 0), done: !!done || !!saved.roomDone, t: Date.now() }).catch(() => {});
+  const p = NET.putPlayer(room, { name: playerName, score: sc, stars: stars || (saved.roomStars || 0), done: !!done || !!saved.roomDone, t: Date.now() });
+  return strict ? p : p.catch(() => {});
 }
 function starCount() { return S.quizErr === 0 ? 3 : S.quizErr <= 2 ? 2 : 1; }
 function drawBoard(rows, meId) {
@@ -409,15 +411,22 @@ function drawBoard(rows, meId) {
   if (meIdx >= 8) { const r = rows[meIdx]; html += '<li class="gap">…</li><li class="me"><span class="pos">' + (meIdx + 1) + '.</span><span class="nm">' + esc(r.name) + '</span><span class="pt">' + r.score + '</span></li>'; }
   $('board').innerHTML = html;
 }
-let boardTimer = null;
+let sendT = null;
 function refreshBoard() {
+  const ol = $('board'), note = $('board-note');
   if (room) {
-    $('board-title').textContent = 'Rangliste der Klasse'; $('board-sub').textContent = 'Spielcode ' + room;
-    NET.getPlayers(room).then(p => drawBoard(NET.rank(p), pid)).catch(() => { $('board-sub').textContent = 'Spielcode ' + room + ' · keine Verbindung'; });
+    $('board-title').textContent = 'Rangliste der Klasse'; $('board-sub').textContent = 'Spielcode ' + room; ol.hidden = true; note.hidden = false;
   } else {
-    $('board-title').textContent = 'Rangliste auf diesem Gerät'; $('board-sub').textContent = NET.on ? 'ohne Spielcode gespielt' : '';
-    drawBoard((saved.local || []).map((r, i) => ({ id: r.id, name: r.n, score: r.s })), saved.lastId);
+    $('board-title').textContent = 'Rangliste auf diesem Gerät'; $('board-sub').textContent = NET.on ? 'ohne Spielcode gespielt' : ''; ol.hidden = false; note.hidden = true;
+    drawBoard((saved.local || []).map(r => ({ id: r.id, name: r.n, score: r.s })), saved.lastId);
   }
+}
+function sendFinal() {
+  clearTimeout(sendT); const note = $('board-note'); note.className = 'small dim'; note.textContent = 'Deine Punkte werden gesendet …';
+  pushScore(true, true).then(() => { note.className = 'small ok'; note.textContent = 'Deine ' + roomBest + ' Punkte sind angekommen. Die Rangliste zeigt deine Lehrkraft vorne.'; })
+    .catch(e => { note.className = 'small no';
+      note.textContent = e && e.code === 'DENIED' ? 'Der Spielraum ist geschlossen. Deine Punkte wurden nicht gesendet.' : 'Deine Punkte konnten noch nicht gesendet werden. Neuer Versuch in 5 Sekunden.';
+      if (!(e && e.code === 'DENIED')) sendT = setTimeout(sendFinal, 5000); });
 }
 
 /* ---------- Ergebnis ---------- */
@@ -435,13 +444,12 @@ function showResult() {
   const list = saved.local || [], id = 'l-' + playerName.toLowerCase(); let mine = list.find(r => r.id === id);
   if (!mine) { mine = { id: id, n: playerName, s: 0 }; list.push(mine); }
   mine.s = Math.max(mine.s, S.score); list.sort((a, b) => b.s - a.s); saved.local = list.slice(0, 30); saved.lastId = id;
-  if (room) { saved.roomStars = Math.max(saved.roomStars || 0, stars); saved.roomDone = true; }
+  if (room) { saved.roomStars = Math.max(saved.roomStars || 0, stars); saved.roomDone = true; saved.roomBest = Math.max(roomBest, S.score); }
   save();
   $('result').classList.add('on'); $('result').scrollTop = 0; tone(392, 784, 0.5, 'triangle', 0.12);
-  pushScore(true).then(refreshBoard); refreshBoard();
-  clearInterval(boardTimer); if (room) boardTimer = setInterval(refreshBoard, 4000);
+  refreshBoard(); if (room) sendFinal();
 }
-$('again').addEventListener('click', () => { clearInterval(boardTimer); $('result').classList.remove('on'); reset(); S.paused = false; $('hud').classList.add('on'); });
+$('again').addEventListener('click', () => { clearTimeout(sendT); $('result').classList.remove('on'); reset(); S.paused = false; $('hud').classList.add('on'); });
 
 /* ---------- Start ---------- */
 function startMsg(m) { $('start-msg').textContent = m || ''; }
@@ -457,11 +465,11 @@ $('go').addEventListener('click', () => {
   if (!code) { room = null; save(); begin(); return; }
   if (!NET.okCode(code)) { startMsg('Der Spielcode hat 5 Ziffern.'); return; }
   $('go').disabled = true;
-  NET.roomExists(code).then(ok => {
+  NET.join().then(uid => { pid = uid; return NET.roomExists(code); }).then(ok => {
     $('go').disabled = false;
     if (!ok) { startMsg('Diesen Spielcode gibt es nicht. Frag deine Lehrkraft.'); return; }
-    if (saved.code !== code) { saved.code = code; saved.pid = NET.newId(); saved.roomBest = 0; saved.roomStars = 0; saved.roomDone = false; }
-    room = code; pid = saved.pid; roomBest = saved.roomBest || 0; save();
+    if (saved.code !== code) { saved.code = code; saved.roomBest = 0; saved.roomStars = 0; saved.roomDone = false; }
+    room = code; roomBest = saved.roomBest || 0; save();
     pushScore(false); begin();
   }).catch(() => { $('go').disabled = false; room = null; begin('Keine Verbindung zur Rangliste der Klasse. Du spielst ohne sie.'); });
 });
