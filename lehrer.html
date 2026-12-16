@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Abwehr · Lehrkraft</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+body{overflow:auto;-webkit-user-select:auto;user-select:auto;background:radial-gradient(ellipse at 50% 0,#4a0f1a,#17040a 60%) fixed}
+main{max-width:1100px;margin:0 auto;padding:28px 20px 60px;display:flex;flex-direction:column;gap:22px}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap}
+header h1{font-size:clamp(32px,5vw,46px)}
+header h1 span{color:var(--zelle)}
+.box{background:var(--tafel);border:1px solid var(--rand);border-radius:22px;padding:22px 24px;display:flex;flex-direction:column;gap:14px}
+.join{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.code{font-family:var(--f-display);font-weight:700;font-size:clamp(64px,13vw,132px);line-height:1;letter-spacing:.08em;color:var(--eiter);text-shadow:0 0 40px rgba(242,208,92,.45);font-variant-numeric:tabular-nums}
+.url{font-size:20px;word-break:break-all}
+.url b{color:var(--zelle)}
+#qr{background:#fff;padding:12px;border-radius:16px;line-height:0}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end;min-height:150px}
+.podium div{border-radius:16px 16px 0 0;background:rgba(255,234,218,.08);border:1px solid var(--rand);border-bottom:0;padding:14px 10px;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;overflow:hidden}
+.podium .p1{order:2;min-height:150px;background:rgba(242,208,92,.16);border-color:var(--eiter)}
+.podium .p2{order:1;min-height:115px}
+.podium .p3{order:3;min-height:90px}
+.podium .rk{font-family:var(--f-display);font-weight:700;font-size:26px;color:var(--plasma-dim)}
+.podium .p1 .rk{color:var(--eiter)}
+.podium .nm{font-family:var(--f-display);font-weight:600;font-size:clamp(20px,3vw,30px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podium .pt{font-variant-numeric:tabular-nums;color:var(--plasma-dim)}
+.board li{grid-template-columns:2.2em 1fr auto auto auto}
+.board li .st{color:var(--eiter);letter-spacing:2px;min-width:3.4em;text-align:right}
+.board li button{background:transparent;border:1px solid var(--rand);border-radius:10px;padding:4px 10px;font-size:14px;color:var(--plasma-dim)}
+.tools{display:flex;gap:10px;flex-wrap:wrap}
+.tools .btn{font-size:18px;min-height:50px;padding:10px 20px;flex:0 1 auto}
+.btn.danger{background:transparent;border:2px solid var(--gewebe);color:var(--plasma);box-shadow:none}
+code{background:rgba(255,234,218,.1);border-radius:6px;padding:2px 6px;font-size:.9em}
+@media (max-width:640px){.join{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Ab<span>wehr</span> · Lehrkraft</h1>
+    <a href="./" style="color:var(--zelle)">Zum Spiel</a>
+  </header>
+
+  <section class="box" id="setup" hidden>
+    <h2>Die gemeinsame Rangliste ist noch nicht eingerichtet</h2>
+    <p>Das Spiel läuft schon. Im Moment speichert aber jedes Gerät nur seine eigene Rangliste. Für eine Rangliste der ganzen Klasse braucht das Spiel eine kleine Datenbank. Die Anleitung steht in der Datei <code>README.md</code>. Danach trägst du die Adresse der Datenbank in <code>config.js</code> ein.</p>
+  </section>
+
+  <section class="box" id="closed" hidden>
+    <h2>Neuen Spielraum öffnen</h2>
+    <p>Du bekommst einen Spielcode mit 5 Ziffern. Die Klasse gibt ihn im Spiel ein und wählt eigene Spielernamen. Die Rangliste erscheint hier und nach dem Spiel auf jedem Gerät.</p>
+    <div class="tools"><button class="btn" id="open" type="button">Spielraum öffnen</button></div>
+    <p class="dim small" id="closed-msg"></p>
+  </section>
+
+  <section class="box" id="join" hidden>
+    <div class="join">
+      <div>
+        <div class="eyebrow">Spielcode</div>
+        <div class="code" id="code"></div>
+        <p class="url">Spiel öffnen: <b id="url"></b></p>
+        <p class="dim small">Oder den QR-Code mit der Kamera scannen. Dann ist der Spielcode schon eingetragen.</p>
+      </div>
+      <div id="qr" aria-label="QR-Code zum Spiel"></div>
+    </div>
+  </section>
+
+  <section class="box" id="live" hidden>
+    <div class="board-head"><b>Rangliste</b><span class="dim" id="count"></span></div>
+    <div class="podium" id="podium"></div>
+    <ol class="board" id="board"></ol>
+    <div class="tools">
+      <button class="btn ghost" id="clear" type="button">Rangliste leeren</button>
+      <button class="btn danger" id="close" type="button">Spielraum schließen und Daten löschen</button>
+    </div>
+    <p class="dim small" id="live-msg">Gespeichert werden nur Spielername, Punkte und Sterne. Beim Schließen wird alles gelöscht.</p>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="net.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)},NET=window.AbwehrNet,KEY='abwehr-lehrer';
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+function get(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
+function set(v){try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}}
+var code=get(),timer=null,armed=null;
+var gameUrl=location.href.replace(/[?#].*$/,'').replace(/lehrer\.html$/,'');
+
+if(!NET.on){$('setup').hidden=false;return}
+
+function show(){
+  clearInterval(timer);
+  var open=!!code;$('closed').hidden=open;$('join').hidden=!open;$('live').hidden=!open;
+  if(!open)return;
+  $('code').textContent=code;$('url').textContent=gameUrl.replace(/^https?:\/\//,'');
+  $('qr').innerHTML='';
+  if(window.QRCode){new QRCode($('qr'),{text:gameUrl+'?code='+code,width:190,height:190,correctLevel:QRCode.CorrectLevel.M})}
+  refresh();timer=setInterval(refresh,2500);
+}
+function refresh(){
+  NET.getPlayers(code).then(function(p){
+    var rows=NET.rank(p),done=rows.filter(function(r){return r.done}).length;
+    $('count').textContent=rows.length+' angemeldet · '+done+' fertig';
+    var pod='';for(var i=0;i<3;i++){var r=rows[i];pod+='<div class="p'+(i+1)+'"><span class="rk">'+(i+1)+'.</span><span class="nm">'+(r?esc(r.name):'–')+'</span><span class="pt">'+(r?r.score+' Punkte':'')+'</span></div>'}
+    $('podium').innerHTML=pod;
+    $('board').innerHTML=rows.map(function(r,i){return '<li><span class="pos">'+(i+1)+'.</span><span class="nm">'+esc(r.name)+(r.done?'':'<small>spielt gerade</small>')+'</span><span class="st">'+'★'.repeat(r.stars)+'</span><span class="pt">'+r.score+'</span><button type="button" data-id="'+esc(r.id)+'" data-name="'+esc(r.name)+'">Entfernen</button></li>'}).join('');
+  }).catch(function(){$('count').textContent='Keine Verbindung zur Datenbank'});
+}
+// Zweimal tippen statt Rückfrage-Fenster
+function twice(btn,label,run){
+  if(armed===btn){armed=null;btn.textContent=btn.dataset.label;run();return}
+  if(armed){armed.textContent=armed.dataset.label}
+  armed=btn;btn.dataset.label=btn.dataset.label||btn.textContent;btn.textContent=label;
+  setTimeout(function(){if(armed===btn){armed=null;btn.textContent=btn.dataset.label}},4000);
+}
+$('open').addEventListener('click',function(){
+  var c=String(Math.floor(10000+Math.random()*90000));$('open').disabled=true;
+  NET.roomExists(c).then(function(ex){if(ex)throw new Error('belegt');return NET.createRoom(c)})
+    .then(function(){code=c;set(c);$('open').disabled=false;show()})
+    .catch(function(){$('open').disabled=false;$('closed-msg').textContent='Das hat nicht geklappt. Prüfe die Internetverbindung und die Adresse in config.js, dann versuch es noch einmal.'});
+});
+$('board').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  twice(b,'Wirklich entfernen?',function(){NET.removePlayer(code,b.dataset.id).then(refresh)});
+});
+$('clear').addEventListener('click',function(){var b=this;twice(b,'Wirklich alle Einträge löschen?',function(){NET.clearPlayers(code).then(refresh)})});
+$('close').addEventListener('click',function(){var b=this;twice(b,'Wirklich schließen und alles löschen?',function(){NET.closeRoom(code).then(function(){code='';set('');show()})})});
+show();
+})();
+</script>
+</body>
+</html>
