@@ -386,25 +386,30 @@ function init3d(){
       fragmentShader:'uniform vec3 c;uniform float o;varying vec3 vN;varying vec3 vV;void main(){float f=1.0-abs(dot(normalize(vN),normalize(vV)));gl_FragColor=vec4(c,(0.05+0.7*f*f*f)*o);}'});
     var sh=new THREE.Mesh(new THREE.SphereGeometry(RAD[i],48,32),m);o.atom.add(sh);o.shells.push(sh);
   }
+  // Runder, weicher Funke: Ohne dieses Bild zeichnet die Grafik jeden Funken als Quadrat
+  var dc=document.createElement('canvas');dc.width=dc.height=64;g=dc.getContext('2d');gr=g.createRadialGradient(32,32,0,32,32,32);
+  gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(0.35,'rgba(255,255,255,0.75)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);
+  var dot=new THREE.CanvasTexture(dc);
   // Funken im Hintergrund
   var N=90,pos=new Float32Array(N*3);o.emb=[];
   for(i=0;i<N;i++){pos[i*3]=(Math.random()*2-1)*26;pos[i*3+1]=(Math.random()*2-1)*16;pos[i*3+2]=-10-Math.random()*20;o.emb.push(0.3+Math.random()*0.9)}
   o.embGeo=new THREE.BufferGeometry();o.embGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));
-  var pts=new THREE.Points(o.embGeo,new THREE.PointsMaterial({color:0xff9a55,size:0.18,transparent:true,opacity:0.8,blending:THREE.AdditiveBlending,depthWrite:false}));
+  var pts=new THREE.Points(o.embGeo,new THREE.PointsMaterial({map:dot,color:0xff9a55,size:0.3,transparent:true,opacity:0.8,blending:THREE.AdditiveBlending,depthWrite:false}));
   pts.frustumCulled=false;o.scene.add(pts);
   // Funkenregen und Druckwelle für den Moment, in dem das Atom geschmiedet wird
   o.spN=160;o.spPos=new Float32Array(o.spN*3);o.spVel=new Float32Array(o.spN*3);o.spLife=new Float32Array(o.spN);
   for(i=0;i<o.spN;i++){o.spPos[i*3+2]=999}
   o.spGeo=new THREE.BufferGeometry();o.spGeo.setAttribute('position',new THREE.BufferAttribute(o.spPos,3));
-  var sp=new THREE.Points(o.spGeo,new THREE.PointsMaterial({color:0xffc98a,size:0.22,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false}));
+  var sp=new THREE.Points(o.spGeo,new THREE.PointsMaterial({map:dot,color:0xffc98a,size:0.38,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false}));
   sp.frustumCulled=false;o.scene.add(sp);
-  var rc=document.createElement('canvas');rc.width=rc.height=256;g=rc.getContext('2d');g.strokeStyle='rgba(255,232,196,1)';g.lineWidth=9;g.beginPath();g.arc(128,128,114,0,7);g.stroke();
+  var rc=document.createElement('canvas');rc.width=rc.height=512;g=rc.getContext('2d');g.strokeStyle='rgba(255,232,196,1)';g.lineWidth=18;g.beginPath();g.arc(256,256,228,0,7);g.stroke();
   o.shock=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(rc),color:0xffb070,opacity:0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
   o.shock.scale.setScalar(0.1);o.scene.add(o.shock);o.shockT=-9;
   // Leuchten um helle Teilchen, wenn die Bausteine dafür geladen sind
   o.bloomOn=false;
   try{if(THREE.EffectComposer&&THREE.RenderPass&&THREE.UnrealBloomPass){
-    o.comp=new THREE.EffectComposer(o.r);o.comp.addPass(new THREE.RenderPass(o.scene,o.cam));
+    var rt=null;try{if(o.r.capabilities.isWebGL2&&THREE.WebGLMultisampleRenderTarget){rt=new THREE.WebGLMultisampleRenderTarget(512,512,{format:THREE.RGBAFormat});rt.samples=4}}catch(e){rt=null}
+    o.comp=rt?new THREE.EffectComposer(o.r,rt):new THREE.EffectComposer(o.r);o.comp.addPass(new THREE.RenderPass(o.scene,o.cam));
     o.comp.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(512,512),0.85,0.55,0.6));o.bloomOn=true}}catch(e){o.bloomOn=false}
   return o;
 }
