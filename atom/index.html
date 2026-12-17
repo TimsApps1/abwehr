@@ -96,7 +96,7 @@ button.chip:active{transform:scale(.97)}
   </div>
   <div id="toast" role="status"></div>
   <div id="scale-note" hidden><b>Echter Maßstab.</b> Wäre dieses Atom so groß wie ein Fußballstadion, dann wäre der Kern so klein wie eine Erbse am Anstoßpunkt. Der Punkt in der Mitte ist immer noch zu groß gezeichnet. Fast das ganze Atom ist leer.</div>
-  <div id="legend"><span><i style="background:var(--glut)"></i>Proton</span><span><i style="background:#9aa3b2"></i>Neutron</span><span><i style="background:var(--stahl)"></i>Elektron</span><span>Zum Drehen ziehen</span></div>
+  <div id="legend"><span><i style="background:var(--glut)"></i>Proton (+)</span><span><i style="background:#9aa3b2"></i>Neutron (ungeladen)</span><span><i style="background:var(--stahl)"></i>Elektron (−)</span><span>Zum Drehen ziehen</span></div>
   <div id="tools">
     <button class="chip" id="b-scale" type="button" aria-pressed="false">Echter Maßstab</button>
     <button class="chip" id="b-view" type="button" aria-pressed="false">Einfache Ansicht</button>
@@ -263,6 +263,9 @@ var MISSIONS=[
 var Q_EXPLORE={title:'Welches Teilchen legt fest, welches Element es ist?',text:'',back:true,
   opts:[{t:'Die Protonen',ok:true},{t:'Die Neutronen',why:'Probier es aus: Ändere nur die Neutronen. Bleibt der Name gleich?'},{t:'Die Elektronen',why:'Probier es aus: Ändere nur die Elektronen. Es ändert sich die Ladung, nicht der Name.'}],
   ok:'Richtig. Jedes Element hat seine eigene Protonenzahl. Diese Zahl heißt Ordnungszahl.'};
+var Q_NEUTRON={title:'Was ändert sich, wenn du Neutronen dazugibst?',text:'',back:true,
+  opts:[{t:'Der Kern wird schwerer. Name und Ladung bleiben gleich.',ok:true},{t:'Es wird ein anderes Element.',why:'Probier es aus: Ändere nur die Neutronen. Ändert sich der Name?'},{t:'Das Atom wird geladen.',why:'Probier es aus: Ändere nur die Neutronen. Ändert sich die Ladung?'}],
+  ok:'Richtig. Neutronen sind ungeladen. Sie machen den Kern schwerer und helfen, ihn zusammenzuhalten. Denn die Protonen sind alle positiv geladen und stoßen sich ab.'};
 var Q_MODEL={title:'Modell-Check: Was ist in echt anders als im Bild?',text:'Unser Atom ist ein Modell. Ein Modell zeigt nicht alles richtig.',
   opts:[{t:'Der Kern ist in echt viel kleiner. Das Atom ist fast leer.',ok:true},{t:'Atome haben in echt keinen Kern.',why:'Doch. Im Kern steckt fast die ganze Masse des Atoms.'},{t:'In echt sind die Elektronen im Kern.',why:'Nein. Die Elektronen sind in der Hülle.'}],
   ok:'Richtig. Tipp im Bild auf „Echter Maßstab“. Auch wichtig: Elektronen fahren nicht auf festen Bahnen. Eine Schale zeigt, wie viel Energie ein Elektron hat.'};
@@ -454,7 +457,7 @@ function ask(q,eyebrow,done){
 }
 
 /* ---------- Ausprobieren ---------- */
-var X={p:1,n:0,e:1,ch:{p:false,n:false,e:false}};
+var X={p:1,n:0,e:1,q1:false,ch:{p:false,n:false,e:false}};
 function renderExplore(){
   G.phase='explore';hud();
   panel('<div class="eyebrow">Zuerst ausprobieren</div><h2>Welches Teilchen bestimmt das Element?</h2><p>Ändere die Teilchen. Beobachte im Bild, wann sich der Name ändert.</p>'+
@@ -464,11 +467,13 @@ function renderExplore(){
   function show(){
     setAtom(X.p,X.n,fill(X.e));
     $('v-p').textContent=X.p;$('v-n').textContent=X.n;$('v-e').textContent=X.e;
-    $('x-live').innerHTML='Name: <b>'+EL[X.p][1]+'</b> · Teilchen im Kern: <b>'+(X.p+X.n)+'</b>';
+    var q=X.p-X.e;$('x-live').innerHTML='Name: <b>'+EL[X.p][1]+'</b> · Teilchen im Kern: <b>'+(X.p+X.n)+'</b> · Ladung: <b>'+(q===0?'ungeladen':(q>0?'+'+q:'−'+(-q)))+'</b>';
     var all=X.ch.p&&X.ch.n&&X.ch.e;$('xdone').disabled=!all;$('x-hint').textContent=all?'':'Ändere jede Teilchenart mindestens einmal.';
   }
   onStep=function(k,d){var max={p:10,n:12,e:10}[k],min=k==='p'?1:0,v=clamp(X[k]+d,min,max);if(v!==X[k]){X[k]=v;X.ch[k]=true;tone(k==='p'?330:k==='n'?260:620,k==='p'?440:k==='n'?300:760,0.07,'triangle',0.06)}show()};
-  actions.xdone=function(){onStep=null;ask(Q_EXPLORE,'Deine Beobachtung',renderShellInfo)};
+  actions.xdone=function(){onStep=null;
+    function second(){X.q1=true;ask(Q_NEUTRON,'Noch eine Beobachtung',renderShellInfo)}
+    if(X.q1){second()}else{ask(Q_EXPLORE,'Deine Beobachtung',second)}};
   show();
 }
 function renderShellInfo(){
@@ -476,7 +481,8 @@ function renderShellInfo(){
   panel('<div class="eyebrow">Bevor es losgeht</div><h2>So ist die Hülle gebaut</h2>'+
     '<p class="lead">Die Elektronen sind in Schalen um den Kern verteilt. Die 1. Schale liegt am nächsten am Kern.</p>'+
     '<div class="merk"><b>Das brauchst du jetzt</b><ul><li>Die 1. Schale fasst nur 2 Elektronen.</li><li>Ein Atom ist ungeladen. Es hat gleich viele Elektronen wie Protonen.</li></ul></div>'+
-    '<p>Im Bild: ein Helium-Atom mit 2 Elektronen in der 1. Schale.</p><button class="btn" type="button" data-act="first">Erster Auftrag</button>');
+    '<p>Um die Neutronen musst du dich nicht kümmern. Die Schmiede setzt sie für dich in den Kern: so viele, wie bei diesem Element in der Natur am häufigsten vorkommen.</p>'+
+    '<p class="dim">Im Bild: ein Helium-Atom mit 2 Protonen, 2 Neutronen und 2 Elektronen in der 1. Schale.</p><button class="btn" type="button" data-act="first">Erster Auftrag</button>');
   actions.first=function(){G.phase='play';G.i=0;startMission()};
 }
 
@@ -497,7 +503,7 @@ function startMission(){
     '<button class="btn ghost" type="button" data-act="solve" id="solve" hidden>Lösung zeigen</button>';
   panel(h);
   function show(){$('v-p').textContent=P.p;for(var i=0;i<4;i++){$('v-'+i).textContent=P.s[i]}
-    $('p-live').innerHTML='Mit '+pl(P.p,'Proton')+' ist es: <b>'+EL[P.p][1]+'</b>';
+    var nn=EL[P.p][2];$('p-live').innerHTML='Mit '+pl(P.p,'Proton')+' ist es: <b>'+EL[P.p][1]+'</b>. '+(nn?'Die Schmiede gibt <b>'+pl(nn,'Neutron')+'</b> dazu.':'Hier kommt kein Neutron dazu: Ein einzelnes Proton braucht keins.');
     setAtom(P.p,EL[P.p][2],[0,0,0,0],{hideE:true})}
   onStep=function(k,d){if(k==='p'){var v=clamp(P.p+d,1,20);if(v!==P.p){P.p=v;tone(330,440,0.07,'triangle',0.06);show()}}
     else{var i=parseInt(k,10),w=clamp(P.s[i]+d,0,10);if(w!==P.s[i]){P.s[i]=w;$('v-'+i).textContent=w;tone(620,760,0.06,'triangle',0.05)}}};
@@ -546,7 +552,7 @@ function renderCard(m,pts,bonus){
 }
 
 /* ---------- Merksatz und Ergebnis ---------- */
-var SATZ=['Die Zahl der ',['Protonen','Neutronen','Elektronen'],' legt fest, welches Element es ist. Ein Atom ist ungeladen: Es hat gleich viele ',['Elektronen','Neutronen'],' wie Protonen. Die 1. Schale fasst ',['2','8','18'],' Elektronen, die 2. Schale ',['8','2','10'],'. Erst wenn eine Schale ',['voll','halb voll','leer'],' ist, wird die nächste besetzt.'];
+var SATZ=['Die Zahl der ',['Protonen','Neutronen','Elektronen'],' legt fest, welches Element es ist. Neutronen sind ',['ungeladen','positiv geladen','negativ geladen'],' und machen den Kern schwerer. Ein Atom ist ungeladen: Es hat gleich viele ',['Elektronen','Neutronen'],' wie Protonen. Die 1. Schale fasst ',['2','8','18'],' Elektronen, die 2. Schale ',['8','2','10'],'. Erst wenn eine Schale ',['voll','halb voll','leer'],' ist, wird die nächste besetzt.'];
 function renderSatz(){
   var h='<div class="eyebrow">Sicherung</div><h2>Bau deinen Merksatz</h2>',n=0,tries=0;
   if(G.level===3)h+='<p>Schreib zuerst selbst ins Heft: Was legt fest, welches Element ein Atom ist? Wie werden die Schalen besetzt? Vergleiche dann hier.</p>';
@@ -575,7 +581,7 @@ function renderResult(){
   $('r-title').textContent=(G.name?G.name+': ':'')+'Dein Rang ist '+rank(G.score);
   tone(392,1175,0.6,'triangle',0.1);sendFinal();
   actions.again=function(){for(var i=0;i<MISSIONS.length;i++){MISSIONS[i].preDone=false;MISSIONS[i].profiDone=false}
-    G.i=0;G.score=0;G.serie=0;G.cards=[];G.firstTry=0;X={p:1,n:0,e:1,ch:{p:false,n:false,e:false}};renderExplore()};
+    G.i=0;G.score=0;G.serie=0;G.cards=[];G.firstTry=0;X={p:1,n:0,e:1,q1:false,ch:{p:false,n:false,e:false}};renderExplore()};
 }
 
 /* ---------- Album, Maßstab, Ansicht ---------- */

@@ -9,7 +9,7 @@ Das Spiel läuft im Browser, auch auf iPads. Es braucht eine Internetverbindung,
 
 ## Was die Kinder in Welt 1 tun
 
-1. Ausprobieren, welches Teilchen das Element festlegt (Protonen, Neutronen, Elektronen frei verändern).
+1. Ausprobieren, welches Teilchen das Element festlegt und was Neutronen bewirken (Protonen, Neutronen, Elektronen frei verändern).
 2. Neun Atome bauen, von Helium bis Calcium. Erst die Verteilung der Elektronen auf die Schalen planen, dann prüfen. Das fertige Atom erscheint als drehbares 3D-Modell.
 3. Vor Lithium und Natrium eine Vermutung abgeben, wohin das nächste Elektron kommt.
 4. Am Ende den Merksatz bauen und ins Heft schreiben.
