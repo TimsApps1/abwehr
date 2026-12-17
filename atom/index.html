@@ -178,6 +178,13 @@ input[type=text]{font:inherit;font-size:19px;width:100%;margin-top:6px;padding:1
 .karte .oz{color:var(--asche);font-size:15px}
 .karte dl{grid-column:1/-1;margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:16px}
 .karte dt{color:var(--asche)} .karte dd{margin:0;font-weight:700}
+.heftbox{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;border:1px solid var(--rand);border-radius:14px;padding:10px 14px;background:var(--fach);font-size:16px}
+.heftbox b{font-family:var(--f-display);font-size:17px;color:var(--stahl)}
+.heft{width:132px;height:132px}
+.heft .ring{fill:none;stroke:var(--asche);stroke-width:1.4}
+.heft .el circle{fill:var(--stahl)}
+.heft .kern{fill:var(--glut)}
+.heft text{font-family:var(--f-display);font-size:12px;font-weight:700;fill:#2a0f02}
 .satz{font-size:19px;line-height:2.1}
 .satz select{font:inherit;font-weight:700;color:var(--papier);background:var(--kohle);border:2px solid var(--stahl);border-radius:10px;padding:4px 8px;min-height:42px}
 .satz select.bad{border-color:var(--funke)}
@@ -258,8 +265,10 @@ var calm=false;try{calm=window.matchMedia('(prefers-reduced-motion: reduce)').ma
 
 /* ---------- Fachdaten ---------- */
 // [Symbol, Name, Neutronen im häufigsten Isotop]
-var EL=[null,['H','Wasserstoff',0],['He','Helium',2],['Li','Lithium',4],['Be','Beryllium',5],['B','Bor',6],['C','Kohlenstoff',6],['N','Stickstoff',7],['O','Sauerstoff',8],['F','Fluor',10],['Ne','Neon',10],
-  ['Na','Natrium',12],['Mg','Magnesium',12],['Al','Aluminium',14],['Si','Silicium',14],['P','Phosphor',16],['S','Schwefel',16],['Cl','Chlor',18],['Ar','Argon',22],['K','Kalium',20],['Ca','Calcium',20]];
+var EL=[null,['H','Wasserstoff',0,'1,0','der'],['He','Helium',2,'4,0','das'],['Li','Lithium',4,'6,9','das'],['Be','Beryllium',5,'9,0','das'],['B','Bor',6,'10,8','das'],['C','Kohlenstoff',6,'12,0','der'],['N','Stickstoff',7,'14,0','der'],['O','Sauerstoff',8,'16,0','der'],['F','Fluor',10,'19,0','das'],['Ne','Neon',10,'20,2','das'],
+  ['Na','Natrium',12,'23,0','das'],['Mg','Magnesium',12,'24,3','das'],['Al','Aluminium',14,'27,0','das'],['Si','Silicium',14,'28,1','das'],['P','Phosphor',16,'31,0','der'],['S','Schwefel',16,'32,1','der'],['Cl','Chlor',18,'35,5','das'],['Ar','Argon',22,'39,9','das'],['K','Kalium',20,'39,1','das'],['Ca','Calcium',20,'40,1','das']];
+// Ein Atom mit bestimmter Neutronenzahl ist ein Isotop. Benannt wird es mit der Massenzahl: Natrium-23.
+function iso(p,n){return EL[p][1]+'-'+(p+n)}
 function fill(e){return [Math.min(e,2),Math.min(Math.max(e-2,0),8),Math.min(Math.max(e-10,0),8),Math.max(e-18,0)]}
 function used(s){var a=[];for(var i=0;i<4;i++){if(s[i]>0)a.push(s[i])}return a}
 var RULES='<ul><li>Die Ordnungszahl ist die Zahl der Protonen.</li><li>Ein Atom ist ungeladen. Es hat gleich viele Elektronen wie Protonen.</li><li>Die 1. Schale fasst 2 Elektronen, die 2. Schale 8, die 3. Schale bis zum Calcium auch 8.</li><li>Erst wenn eine Schale voll ist, wird die nächste besetzt.</li></ul>';
@@ -285,7 +294,7 @@ var MISSIONS=[
  {z:17,auftrag:'Im Kochsalz steckt auch Chlor. Bau ein Chlor-Atom.',alltag:'Kochsalz.',form:'Als Ion. Nicht als giftiges Chlor-Gas.',
   profi:{min:3,title:'Wie groß ist die Massenzahl?',text:'Dieses Chlor-Atom hat 17 Protonen und 18 Neutronen. Die Massenzahl zählt alle Teilchen im Kern.',
    opts:[{t:'35',ok:true},{t:'17',why:'Das ist nur die Zahl der Protonen.'},{t:'52',why:'Elektronen zählen nicht mit. Sie sind nicht im Kern.'}],
-   ok:'Richtig: 17 + 18 = 35.'}},
+   ok:'Richtig: 17 + 18 = 35. Dieses Atom heißt deshalb Chlor-35.'}},
  {z:20,auftrag:'Im Mineralwasser steckt Calcium. Bau ein Calcium-Atom.',alltag:'Mineralwasser, Knochen, Zähne.',form:'Als Ion. Im Wasser gelöst, im Knochen fest gebunden.',
   profi:{min:2,title:'Was ist das für ein Teilchen?',text:'Ein Teilchen hat 11 Protonen und nur 10 Elektronen.',
    opts:[{t:'Natrium, aber geladen',ok:true},{t:'Neon',why:'Neon hat 10 Protonen. Hier sind es 11.'},{t:'Ein ganz neues Element',why:'Die Protonen legen das Element fest. 11 Protonen sind immer Natrium.'}],
@@ -437,7 +446,7 @@ function remE3d(i){if(!T)return;for(var j=T.elec.children.length-1;j>=0;j--){if(
 function readout(){
   var p=A.p,e=A.shells[0]+A.shells[1]+A.shells[2]+A.shells[3],ch=$('ro-charge');
   $('ro-sym').textContent=EL[p][0];$('ro-name').textContent=EL[p][1];
-  $('ro-count').textContent=pl(p,'Proton')+' · '+pl(A.n,'Neutron')+' · '+pl(e,'Elektron');
+  $('ro-count').textContent=iso(p,A.n)+': '+pl(p,'Proton')+' · '+pl(A.n,'Neutron')+' · '+pl(e,'Elektron');
   var qd=p-e;ch.className=qd===0?'neutral':'geladen';ch.textContent=qd===0?'ungeladen':(qd>0?'+'+qd:'−'+(-qd))+' geladen';
 }
 function setAtom(p,n,shells,opt){
@@ -606,8 +615,8 @@ function renderShellInfo(){
   panel('<div class="eyebrow">Bevor es losgeht</div><h2>So ist die Hülle gebaut</h2>'+
     '<p class="lead">Die Elektronen sind in Schalen um den Kern verteilt. Die 1. Schale liegt am nächsten am Kern.</p>'+
     '<div class="merk"><b>Das brauchst du jetzt</b><ul><li>Die 1. Schale fasst nur 2 Elektronen.</li><li>Ein Atom ist ungeladen. Es hat gleich viele Elektronen wie Protonen.</li></ul></div>'+
-    '<p>Um die Neutronen musst du dich nicht kümmern. Die Schmiede setzt sie für dich in den Kern: so viele, wie bei diesem Element in der Natur am häufigsten vorkommen.</p>'+
-    '<p class="dim">Im Bild: ein Helium-Atom mit 2 Protonen, 2 Neutronen und 2 Elektronen in der 1. Schale.</p><button class="btn" type="button" data-act="first">Erster Auftrag</button>');
+    '<p>Um die Neutronen musst du dich nicht kümmern. Die Schmiede setzt sie für dich in den Kern. Sie baut immer die Sorte, die in der Natur am häufigsten ist. Die Zahl hinter dem Namen zählt alle Teilchen im Kern: Helium-4 hat 2 Protonen und 2 Neutronen.</p>'+
+    '<p class="dim">Im Bild: Helium-4 mit 2 Elektronen in der 1. Schale.</p><button class="btn" type="button" data-act="first">Erster Auftrag</button>');
   actions.first=function(){G.phase='play';G.i=0;startMission()};
 }
 
@@ -615,7 +624,7 @@ function renderShellInfo(){
 function planMsg(t,cls){var fb=$('fb');if(fb){fb.className='fb '+(cls||'no');fb.textContent=t}}
 function planShow(){
   if(!P)return;var nn=EL[P.p][2],e=P.s[0]+P.s[1]+P.s[2]+P.s[3],last=-1,i;for(i=0;i<4;i++){if(P.s[i]>0)last=i}
-  if($('p-live'))$('p-live').innerHTML='Kern: <b>'+pl(P.p,'Proton')+'</b>. Das ist <b>'+EL[P.p][1]+'</b>. '+(nn?'Die Schmiede gibt '+pl(nn,'Neutron')+' dazu.':'Hier kommt kein Neutron dazu: Ein einzelnes Proton braucht keins.');
+  if($('p-live'))$('p-live').innerHTML='Kern: <b>'+pl(P.p,'Proton')+'</b>. Das ist <b>'+EL[P.p][1]+'</b>. '+(nn?'Die Schmiede baut '+iso(P.p,nn)+' und gibt '+pl(nn,'Neutron')+' dazu.':'Die Schmiede baut Wasserstoff-1, ohne Neutron.');
   if($('s-live'))$('s-live').innerHTML='Hülle: '+(last<0?'noch leer':'<b>'+P.s.slice(0,last+1).join(' | ')+'</b> ('+pl(e,'Elektron')+')');
   if($('tc-p'))$('tc-p').textContent=P.p;
   readout();placeRings();
@@ -634,7 +643,7 @@ function startMission(){
   if(m.pre&&!m.preDone){m.preDone=true;ask(m.pre,'Erst vermuten',startMission);return}
   P={p:1,s:[0,0,0,0],tries:0,tip:G.level===1,shown:false};
   var e=EL[m.z],h='<div class="eyebrow">Auftrag '+(G.i+1)+' von '+MISSIONS.length+'</div><h2>'+m.auftrag+'</h2>'+
-    '<div class="tile"><div class="box"><small>'+m.z+'</small><b>'+e[0]+'</b></div><div><b>'+e[1]+'</b><br><span class="dim">Ordnungszahl '+m.z+'</span></div></div>'+
+    '<div class="tile"><div class="box"><small>'+m.z+'</small><b>'+e[0]+'</b></div><div><b>'+e[4]+' '+e[1]+'</b><br><span class="dim">Ordnungszahl '+m.z+' · Atommasse '+e[3]+' u</span></div></div>'+
     '<div class="group"><h3>Dein Atom</h3><p class="live" id="p-live"></p><p class="live" id="s-live"></p></div>'+
     '<p class="dim">'+(G.i===0?'So baust du: Tippe unten im Bild auf das Proton, bis der Kern stimmt. Zieh dann Elektronen auf eine Schale. Du kannst eine Schale auch antippen. Mit dem Minus nimmst du ein Teilchen wieder weg.':'Proton antippen. Elektronen auf die Schalen ziehen oder die Schale antippen.')+'</p>'+
     '<div class="merk" id="tipbox" '+(P.tip?'':'hidden')+'><b>Merkhilfe</b>'+RULES+'</div>'+
@@ -675,15 +684,27 @@ function forge(m){
   setMode('idle');planMsg('Passt. Dein Atom wird geschmiedet.','ok');fxForge();
   setTimeout(function(){tone(392,784,0.35,'triangle',0.1);if(G.cards.indexOf(m.z)<0)G.cards.push(m.z);award(pts+bonus);renderCard(m,pts,bonus)},calm?300:1350);
 }
+// Heft-Ansicht nach der Zeichenregel: volle Schalen als Paare, außen die ersten vier Elektronen einzeln, ab dem fünften Paare.
+function heft(z){
+  var f=used(fill(z)),n=f.length,R0=30,dR=22,S=2*(R0+dR*n+10),c=S/2,h='<svg class="heft" viewBox="0 0 '+S+' '+S+'" role="img" aria-label="Schalenmodell von '+EL[z][1]+' zum Abzeichnen">',i,k,q;
+  function dot(a,r,off){var t=a+off/r;return '<circle cx="'+(c+Math.cos(t)*r).toFixed(1)+'" cy="'+(c+Math.sin(t)*r).toFixed(1)+'" r="3.6"/>'}
+  for(i=0;i<n;i++){var r=R0+dR*(i+1),outer=i===n-1,pairs,singles;k=f[i];
+    if(i===0){pairs=k===2?1:0;singles=k===1?1:0}else if(!outer){pairs=4;singles=0}else{pairs=Math.max(0,k-4);singles=k<=4?k:8-k}
+    h+='<circle class="ring" cx="'+c+'" cy="'+c+'" r="'+r+'"/><g class="el">';
+    for(q=0;q<pairs+singles;q++){var a=-Math.PI/2+q*Math.PI/2;h+=q<pairs?dot(a,r,-5.5)+dot(a,r,5.5):dot(a,r,0)}
+    h+='</g>'}
+  return h+'<circle class="kern" cx="'+c+'" cy="'+c+'" r="19"/><text x="'+c+'" y="'+(c+5)+'" text-anchor="middle">'+z+' p</text></svg>';
+}
 function renderCard(m,pts,bonus){
   var e=EL[m.z],f=used(fill(m.z));
   panel('<div class="eyebrow">Neue Karte für dein Album</div>'+
-    '<div class="karte"><div class="sym">'+e[0]+'</div><div class="nm">'+e[1]+'</div><div class="oz">Ordnungszahl '+m.z+'</div>'+
-    '<dl><dt>Im Kern</dt><dd>'+pl(m.z,'Proton')+', '+pl(e[2],'Neutron')+'</dd><dt>Schalen</dt><dd>'+f.join(' | ')+'</dd><dt>Außenelektronen</dt><dd>'+f[f.length-1]+'</dd>'+
+    '<div class="karte"><div class="sym">'+e[0]+'</div><div class="nm">'+e[4]+' '+e[1]+'</div><div class="oz">Ordnungszahl '+m.z+' · Atommasse '+e[3]+' u</div>'+
+    '<dl><dt>Dein Isotop</dt><dd>'+iso(m.z,e[2])+': '+pl(m.z,'Proton')+', '+pl(e[2],'Neutron')+'</dd><dt>Schalen</dt><dd>'+f.join(' | ')+'</dd><dt>Außenelektronen</dt><dd>'+f[f.length-1]+'</dd>'+
     '<dt>Im Alltag</dt><dd>'+m.alltag+'</dd><dt>Dort als</dt><dd>'+m.form+'</dd></dl></div>'+
     '<p><b>+'+pts+' Punkte</b>'+(bonus?' und <b>+'+bonus+'</b> für '+G.serie+' Treffer in Folge':'')+'</p>'+
+    '<div class="heftbox">'+heft(m.z)+'<div><b>So zeichnest du es ins Heft</b><p>Volle Schalen zeichnest du als Paare. Außen stehen die ersten vier Elektronen einzeln, ab dem fünften als Paare.</p></div></div>'+
     (m.extra?'<div class="merk"><b>Zum Weiterdenken</b>'+m.extra+'</div>':'')+
-    '<p class="dim">Dreh dein Atom. Zähl die Elektronen außen nach.</p>'+
+    '<p class="dim">Dreh dein Atom. Vergleiche es mit der Zeichnung.</p>'+
     '<button class="btn" type="button" data-act="next">'+(G.i===MISSIONS.length-1?'Weiter zum Modell-Check':'Nächster Auftrag')+'</button>');
   actions.next=function(){
     function go(){G.i++;if(G.i>=MISSIONS.length){G.phase='end';hud();ask(Q_MODEL,'Fast geschafft',renderSatz)}else{startMission()}}
