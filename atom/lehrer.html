@@ -173,8 +173,8 @@ body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
 <script>
 (function(){
 'use strict';
-var $=function(id){return document.getElementById(id)},NET=window.AtomNet,KEY='atom-lehrer',AUFTRAEGE=9;
-var RANKS=[[0,'Neuling'],[400,'Laborassistenz'],[900,'Schmiedeprofi'],[1500,'Laborleitung']];
+var $=function(id){return document.getElementById(id)},NET=window.AtomNet,KEY='atom-lehrer',AUFTRAEGE=11;
+var RANKS=[[0,'Lehrling'],[500,'Laborassistenz'],[1200,'Schmiedeprofi'],[2000,'Laborleitung'],[2800,'Legende der Schmiede']];
 function rang(s){var r=RANKS[0][1];for(var i=0;i<RANKS.length;i++){if(s>=RANKS[i][0])r=RANKS[i][1]}return r}
 var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 function get(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
