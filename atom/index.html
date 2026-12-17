@@ -51,7 +51,7 @@ button.chip:active{transform:scale(.97)}
   <div class="brand"><b>Atom<i>schmiede</i></b><span>Welt 1 · Kern und Hülle</span></div>
   <div class="hudrow">
     <span class="chip" id="h-auftrag">Testversion</span>
-    <span class="chip">Rang <b id="h-rang">Neuling</b></span>
+    <span class="chip">Rang <b id="h-rang">Lehrling</b></span>
     <span class="chip"><b id="h-score">0</b> Punkte</span>
     <button class="chip" id="b-album" type="button">Album <b id="h-album">0</b></button>
     <button class="chip" id="b-ton" type="button" aria-pressed="true">Ton an</button>
@@ -206,8 +206,9 @@ button.rc:active{background:var(--fach)}
 .mini.glanz{border-color:var(--funke)}.mini.leer{border:2px dashed var(--rand);background:transparent;display:flex;align-items:center;justify-content:center}.mini.leer b{color:var(--rand)}
 .dank{font-size:16px;color:var(--gut);font-weight:700}
 .heftd summary{cursor:pointer;font-weight:700;color:var(--stahl);padding:8px 0;font-size:16px}
-.brief{border:2px solid var(--funke);border-radius:18px;padding:16px;text-align:center;background:linear-gradient(160deg,rgba(255,214,107,.18),var(--fach));box-shadow:0 0 26px rgba(255,214,107,.3);display:flex;flex-direction:column;gap:2px}
-.brief small{letter-spacing:.14em;text-transform:uppercase;color:var(--funke);font-weight:700}.brief b{font-family:var(--f-display);font-size:30px}.brief span{color:var(--asche)}
+.brief{border:2px solid var(--stahl);border-radius:18px;padding:16px;text-align:center;background:var(--fach);display:flex;flex-direction:column;gap:2px}
+.brief small{letter-spacing:.14em;text-transform:uppercase;color:var(--stahl);font-weight:700}
+.brief.gold{border-color:var(--funke);background:linear-gradient(160deg,rgba(255,214,107,.3),var(--fach));box-shadow:0 0 34px rgba(255,214,107,.5)}.brief.gold small{color:var(--funke)}.brief b{font-family:var(--f-display);font-size:30px}.brief span{color:var(--asche)}
 .satz{font-size:19px;line-height:2.1}
 .satz select{font:inherit;font-weight:700;color:var(--papier);background:var(--kohle);border:2px solid var(--stahl);border-radius:10px;padding:4px 8px;min-height:42px}
 .satz select.bad{border-color:var(--funke)}
@@ -305,9 +306,9 @@ function warum(z){var f=used(fill(z)),n=f.length,a=f[n-1];
   if(n===1)return 'Die erste Schale fasst 2 Elektronen.'+(z===2?' Mit 2 Elektronen ist sie voll.':'');
   return 'Die erste Schale fasst 2 Elektronen'+(n>2?', die zweite 8':'')+(n>3?', die dritte bis zum Calcium ebenfalls 8':'')+'. Für die '+n+'. Schale '+(a===1?'bleibt':'bleiben')+' '+pl(a,'Elektron')+' übrig.'}
 var MISSIONS=[
- {z:2,auftrag:'Auftrag vom Jahrmarkt: Die Ballons brauchen Helium. Bau ein Helium-Atom.',alltag:'Heliumballon. Helium hat eine kleinere Dichte als Luft.',form:'Elementar: einzelne Atome.',dank:'Jahrmarkt: „Die Ballons steigen!“',
+ {z:2,auftrag:'Auftrag vom Jahrmarkt: Die Ballons brauchen Helium. Bau ein Helium-Atom.',alltag:'Heliumballon. Helium hat eine kleinere Dichte als Luft.',form:'Elementar (nicht mit anderen Atomen verbunden): einzelne Atome.',dank:'Jahrmarkt: „Die Ballons steigen!“',
   extraT:'Was heißt Helium-4?',extra:'Die Neutronen setzt die Schmiede für dich in den Kern. Sie baut die Sorte, die in der Natur am häufigsten ist. Solche Sorten heißen Isotope. Helium-4 hat 2 Protonen und 2 Neutronen: zusammen 4 Teilchen im Kern. Die Atommasse auf der Karte ist ein Mittelwert über alle Isotope.'},
- {z:3,auftrag:'Auftrag aus der Handy-Werkstatt: Der Akku braucht Lithium. Bau ein Lithium-Atom.',alltag:'Handy-Akku.',form:'Gebunden. Nicht als Lithium-Metall.',
+ {z:3,auftrag:'Auftrag aus der Handy-Werkstatt: Der Akku braucht Lithium. Bau ein Lithium-Atom.',alltag:'Handy-Akku.',form:'Gebunden (fest mit anderen Atomen verbunden). Nicht als Lithium-Metall.',
   pre:{title:'Wohin kommt das dritte Elektron?',text:'Du hast gesehen: Ganz innen sitzen 2 Elektronen. Lithium hat 3 Elektronen.',
    opts:[{t:'In eine neue, 2. Schale',ok:true},{t:'Auch in die 1. Schale',why:'Die 1. Schale fasst nur 2 Elektronen.'},{t:'In den Kern',why:'Im Kern sind nur Protonen und Neutronen.'}],
    ok:'Richtig. Das dritte Elektron braucht eine neue Schale, weiter weg vom Kern.'}},
@@ -316,7 +317,7 @@ var MISSIONS=[
    opts:[{t:'2 | 4',ok:true},{t:'Alle 6 in einer Schale',why:'Die erste Schale fasst nur 2 Elektronen.'},{t:'2 | 2 | 2',why:'Die zweite Schale fasst 8. Sie ist mit 2 noch nicht voll.'}],
    ok:'Richtig. Bau es und prüf, ob es stimmt.'}},
  {z:9,auftrag:'Auftrag aus der Zahnarztpraxis: In der Zahnpasta steckt Fluor. Bau ein Fluor-Atom.',alltag:'Zahnpasta. Fluor-Verbindungen darin härten den Zahnschmelz.',form:'Gebunden. Nicht als giftiges Fluor-Gas.',dank:'Zahnarztpraxis: „Danke, die Zähne auch.“'},
- {z:10,auftrag:'Reklamation vom Kiosk: Dieses Neon-Atom für die Leuchtreklame ist falsch gebaut. Finde den Fehler und bau es richtig.',rekl:[2,7,1,0],model:true,dank:'Kiosk: „Es leuchtet wieder!“',alltag:'Leuchtreklame. Neon leuchtet rot-orange.',form:'Elementar: einzelne Atome.',
+ {z:10,auftrag:'Reklamation (Beschwerde) vom Kiosk: Dieses Neon-Atom für die Leuchtreklame ist falsch gebaut. Finde den Fehler und bau es richtig.',rekl:[2,7,1,0],model:true,dank:'Kiosk: „Es leuchtet wieder!“',alltag:'Leuchtreklame. Neon leuchtet rot-orange.',form:'Elementar: einzelne Atome.',
   post:{title:'Helium und Neon reagieren beide fast nie. Was haben ihre Atome gemeinsam?',text:'Helium: 2. Neon: 2 | 8.',
    opts:[{t:'Die äußerste Schale ist voll.',ok:true},{t:'Gleich viele Außenelektronen',why:'Helium hat 2 Außenelektronen, Neon 8.'},{t:'Gleich viele Schalen',why:'Helium hat 1 Schale, Neon 2.'}],
    ok:'Richtig. Bei beiden ist die äußerste Schale voll besetzt. Merk dir das für später.'}},
@@ -328,7 +329,7 @@ var MISSIONS=[
   post:{title:'Lithium und Natrium sind beide weiche Metalle. Beide reagieren mit Wasser. Was haben ihre Atome gemeinsam?',text:'Lithium: 2 | 1. Natrium: 2 | 8 | 1.',
    opts:[{t:'Ein Elektron in der äußersten Schale',ok:true},{t:'Gleich viele Protonen',why:'Lithium hat 3 Protonen, Natrium 11.'},{t:'Gleich viele Schalen',why:'Lithium hat 2 Schalen, Natrium 3.'}],
    ok:'Richtig. Merk dir das. Du brauchst es noch.'}},
- {z:12,steck:'3 Schalen und 2 Außenelektronen',auftrag:'Geheimauftrag aus dem Schreibwarenladen. Der Kunde verrät nur einen Steckbrief: 3 Schalen und 2 Außenelektronen. Bau das Atom.',alltag:'Anspitzer aus Metall, Magnesiumfackel, Mineralwasser.',form:'Im Anspitzer elementar als Metall. Im Mineralwasser gebunden.',dank:'Schreibwarenladen: „Genau das war gemeint.“'},
+ {z:12,steck:'3 Schalen und 2 Außenelektronen',auftrag:'Geheimauftrag aus dem Schreibwarenladen. Der Kunde verrät nur einen Steckbrief (eine kurze Beschreibung): 3 Schalen und 2 Außenelektronen. Bau das Atom.',alltag:'Anspitzer aus Metall, Magnesiumfackel, Mineralwasser.',form:'Im Anspitzer elementar als Metall. Im Mineralwasser gebunden.',dank:'Schreibwarenladen: „Genau das war gemeint.“'},
  {z:17,auftrag:'Noch ein Auftrag aus der Pommesbude: Im Kochsalz steckt auch Chlor. Bau ein Chlor-Atom.',alltag:'Kochsalz.',form:'Gebunden im Salz. Nicht als giftiges Chlor-Gas.',hideV:true,skipAu:true,
   post:{title:'Welche Karte in deinem Album verhält sich wie Chlor?',text:'Chlor: 2 | 8 | 7. Schau auf dein Atom und in dein Album.',
    opts:[{t:'Fluor: 2 | 7',ok:true},{t:'Neon: 2 | 8',why:'Neon reagiert fast nie. Chlor reagiert heftig.'},{t:'Magnesium: 2 | 8 | 2',why:'Magnesium hat 3 Schalen wie Chlor. Aber es ist ein Metall, Chlor ein Gas.'}],
@@ -350,7 +351,7 @@ var MISSIONS=[
   post:{title:'Sag vorher: Wie verhält sich Kalium?',text:'Schau auf dein Atom und in dein Album.',
    opts:[{t:'Weiches Metall. Reagiert heftig mit Wasser.',ok:true},{t:'Gas. Reagiert fast nie.',why:'So verhalten sich Helium, Neon und Argon. Deren äußerste Schale ist voll.'},{t:'Giftiges Gas. Reagiert heftig mit Metallen.',why:'So verhalten sich Fluor und Chlor. Die haben 7 Außenelektronen.'}],
    ok:'Richtig. Kalium reagiert sogar noch heftiger als Natrium. Du hast das Verhalten aus dem Bau des Atoms vorhergesagt.'},
-  post2:{title:'Woran hast du das erkannt?',text:'Lithium, Natrium und Kalium verhalten sich ähnlich.',
+  post2:{title:'Woran hast du das erkannt?',text:'Lithium, Natrium und Kalium verhalten sich ähnlich. Schreib zuerst deine Regel in einem Satz ins Heft. Vergleiche dann.',
    opts:[{t:'An der Zahl der Außenelektronen',ok:true},{t:'An der Zahl der Schalen',why:'Lithium hat 2 Schalen, Natrium 3, Kalium 4. Trotzdem verhalten sie sich ähnlich.'},{t:'An der Zahl der Protonen',why:'Jedes Element hat eine andere Protonenzahl.'}],
    ok:'Richtig. Gleich viele Außenelektronen, ähnliches Verhalten. Das ist deine Regel.'}},
  {z:20,auftrag:'Letzter Auftrag, eine Reklamation vom Getränkemarkt: Dieses Calcium-Atom ist falsch gebaut. Finde den Fehler und bau es richtig.',rekl:[2,8,9,1],dank:'Getränkemarkt: „Jetzt stimmt es.“',alltag:'Mineralwasser, Knochen, Zähne.',form:'Gebunden. Im Wasser gelöst, im Knochen fest.',
@@ -362,8 +363,11 @@ var Q_RIP1={title:'Wo sind die großen Sprünge?',text:'',
   opts:[{t:'Nach dem 1. und nach dem 9. Elektron',ok:true},{t:'Nirgends. Alle Balken sind fast gleich.',why:'Vergleiche Balken 1 mit Balken 2. Und Balken 9 mit Balken 10.'},{t:'Nur ganz am Anfang',why:'Schau auch auf die letzten beiden Balken.'}],
   ok:'Richtig. Es gibt genau zwei große Sprünge.'};
 var Q_RIP2={title:'Was sagt dir das über die Hülle?',text:'',
-  opts:[{t:'Die Elektronen bilden drei Gruppen: 2 nah am Kern, dann 8, außen 1.',ok:true},{t:'Alle Elektronen sind gleich weit vom Kern weg.',why:'Dann wären alle Balken etwa gleich hoch.'},{t:'Jedes Elektron hat seine eigene Schale.',why:'Dann gäbe es 10 große Sprünge. Es sind aber nur 2.'}],
-  ok:'Richtig. Diese Gruppen heißen Schalen. Je näher am Kern, desto fester sitzt ein Elektron. Solche Messungen belegen die Schalen.'};
+  opts:[{t:'Die Elektronen bilden drei Gruppen: 1, 8 und 2.',ok:true},{t:'Alle Elektronen sind gleich weit vom Kern weg.',why:'Dann wären alle Balken etwa gleich hoch.'},{t:'Jedes Elektron hat seine eigene Schale.',why:'Dann gäbe es 10 große Sprünge. Es sind aber nur 2.'}],
+  ok:'Richtig. Drei Gruppen.'};
+var Q_RIP3={title:'Das erste Elektron ging am leichtesten ab. Wo sitzt es?',text:'',
+  opts:[{t:'Ganz außen, weit weg vom Kern',ok:true},{t:'Ganz innen, nah am Kern',why:'Nah am Kern wird ein Elektron stark festgehalten. Dann wäre der Balken hoch.'},{t:'Im Kern',why:'Im Kern sind nur Protonen und Neutronen.'}],
+  ok:''};
 var Q_HE={title:'Ein Feld passt nicht ins Muster. Wohin gehört Helium?',text:'',
   opts:[{t:'Zu Neon und Argon. Bei allen dreien ist die äußerste Schale voll.',ok:true},{t:'Es bleibt bei Magnesium und Calcium. Nur die Zahl zählt.',why:'Dann stünde ein Gas, das fast nie reagiert, bei zwei Metallen.'},{t:'Zu Lithium und Natrium',why:'Die haben 1 Außenelektron und sind Metalle.'}],
   ok:'Richtig. Die erste Schale ist mit 2 Elektronen voll. Deshalb steht Helium bei den Edelgasen.'};
@@ -693,14 +697,14 @@ function stars(n){return '<span class="stars" aria-label="'+n+' von 3 Sternen">'
 function weg(){var h='<div class="weg" aria-hidden="true">';for(var i=0;i<MISSIONS.length;i++){var st=G.stars[MISSIONS[i].z];h+='<i class="'+(i<G.i?(st===3?'gold':'done'):i===G.i?'now':'')+'"></i>'}return h+'</div>'}
 function saveRun(nx){if(G.phase!=='play'||G.hunt)return;nx=nx||0;saved.run={i:G.i+nx,score:G.score,serie:G.serie,cards:G.cards,firstTry:G.firstTry,name:G.name,stars:G.stars,pre:!nx&&!!(MISSIONS[G.i]&&MISSIONS[G.i].preDone)};store('atomschmiede-w1',saved)}
 // Das Album bleibt auf dem Gerät, auch nach dem Ende und nach einem Neustart
-function keepAlbum(){var a=saved.album;if(!a||(a.name||'').toLowerCase()!==G.name.toLowerCase()){a={cards:[],stars:{},name:G.name}}G.cards.forEach(function(z){if(a.cards.indexOf(z)<0)a.cards.push(z);a.stars[z]=Math.max(a.stars[z]||0,G.stars[z]||1)});if(G.sorted)a.sorted=true;saved.album=a;store('atomschmiede-w1',saved)}
+function keepAlbum(){var a=saved.album;if(!a||(a.name||'').toLowerCase()!==G.name.toLowerCase()){a={cards:[],stars:{},name:G.name}}G.cards.forEach(function(z){if(a.cards.indexOf(z)<0)a.cards.push(z);a.stars[z]=Math.max(a.stars[z]||0,G.stars[z]||1)});if(G.sorted)a.sorted=true;a.score=Math.max(a.score||0,G.score);saved.album=a;store('atomschmiede-w1',saved)}
 function begin(){
   var r=saved.run;
   if(r&&typeof r.i==='number'&&r.i>=0&&r.i<=MISSIONS.length&&(r.name||'').toLowerCase()===G.name.toLowerCase()){var ex=r.i>=MISSIONS.length;
     panel('<div class="eyebrow">Willkommen zurück</div><h2>Weiterspielen?</h2><p class="lead">Du warst '+(ex?'in der Meisterprüfung':'bei Auftrag '+(r.i+1)+' von '+MISSIONS.length)+' und hast '+(r.score||0)+' Punkte.</p>'+
       '<button class="btn" type="button" data-act="resume">Weiterspielen</button><button class="btn ghost" type="button" data-act="fresh">Neu anfangen</button>');
     actions.resume=function(){G.i=r.i;G.score=r.score||0;G.serie=r.serie||0;G.firstTry=r.firstTry||0;G.stars=r.stars||{};G.cards=(r.cards||[]).filter(function(z){return EL[z]});
-      for(var i=0;i<Math.min(G.i,MISSIONS.length);i++){MISSIONS[i].preDone=true}hud();if(ex){renderRaster();return}if(r.pre)MISSIONS[G.i].preDone=true;startMission()};
+      for(var i=0;i<Math.min(G.i,MISSIONS.length);i++){MISSIONS[i].preDone=MISSIONS[i].postDone=MISSIONS[i].post2Done=true}hud();if(ex){renderRaster();return}if(r.pre)MISSIONS[G.i].preDone=true;startMission()};
     actions.fresh=function(){delete saved.run;store('atomschmiede-w1',saved);renderExplore()};
   }else{
     var a=saved.album;
@@ -709,7 +713,7 @@ function begin(){
       panel('<div class="eyebrow">Willkommen zurück</div><h2>'+esc(G.name||'Lehrling')+', deine Schmiede wartet</h2><p class="lead">Du hast '+(MISSIONS.length-miss.length)+' von '+MISSIONS.length+' Glanzkarten.</p>'+
         (miss.length?'<button class="btn" type="button" data-act="hunt0">Glanzjagd: Dir fehlen noch '+miss.length+'</button>':'')+
         '<button class="btn'+(miss.length?' ghost':'')+'" type="button" data-act="quick">Alle Aufträge neu spielen</button><button class="btn ghost" type="button" data-act="fresh">Mit der Einführung von vorn</button>');
-      actions.hunt0=function(){G.cards=a.cards.slice();G.stars=JSON.parse(JSON.stringify(a.stars||{}));G.sorted=true;for(var i=0;i<MISSIONS.length;i++){MISSIONS[i].preDone=MISSIONS[i].postDone=MISSIONS[i].post2Done=MISSIONS[i].profiDone=MISSIONS[i].modelDone=true}
+      actions.hunt0=function(){G.score=a.score||0;G.cards=a.cards.slice();G.stars=JSON.parse(JSON.stringify(a.stars||{}));G.sorted=true;for(var i=0;i<MISSIONS.length;i++){MISSIONS[i].preDone=MISSIONS[i].postDone=MISSIONS[i].post2Done=MISSIONS[i].profiDone=MISSIONS[i].modelDone=true}
         G.hunt=miss.slice();G.huntDone=true;G.phase='play';G.i=G.hunt.shift();hud();startMission()};
       actions.quick=function(){G.phase='play';G.i=0;startMission()};
       actions.fresh=function(){renderExplore()};
@@ -722,18 +726,18 @@ function renderRip(){
   panel('<div class="eyebrow">Versuch in der Schmiede</div><h2>Sitzen alle Elektronen gleich fest?</h2>'+
     '<p>Im Bild ist ein Natrium-Atom mit 11 Elektronen. Gleich reißt du sie einzeln ab. Was vermutest du?</p>'+
     '<div class="answers"><button class="ans" type="button" data-act="guess" data-g="Alle sitzen gleich fest.">Alle sitzen gleich fest.</button><button class="ans" type="button" data-act="guess" data-g="Manche sitzen fester als andere.">Manche sitzen fester als andere.</button></div>');
-  actions.guess=function(b){guess=b.getAttribute('data-g');Q_RIP2.ok='Richtig. Diese Gruppen heißen Schalen. Je näher am Kern, desto fester sitzt ein Elektron. Deine Vermutung war: „'+guess+'“ '+(guess.indexOf('Manche')===0?'Sie stimmt.':'Die Balken zeigen etwas anderes.');
+  actions.guess=function(b){guess=b.getAttribute('data-g');Q_RIP3.ok='Richtig. Außen 1, dann 8, ganz innen 2. Diese Gruppen heißen Schalen. Je näher am Kern, desto fester sitzt ein Elektron. Deine Vermutung war: „'+guess+'“ '+(guess.indexOf('Manche')===0?'Sie stimmt.':'Die Balken zeigen etwas anderes.');
     panel('<div class="eyebrow">Versuch in der Schmiede</div><h2>Reiß die Elektronen ab</h2>'+
       '<p>Deine Vermutung: „'+guess+'“ Prüf sie. Jeder Balken zeigt, wie viel Energie du brauchst.</p>'+
       '<div id="barbox">'+barsHTML(0)+'</div><p class="live" id="rip-live">Noch <b>11</b> Elektronen in der Hülle.</p>'+
       '<button class="btn" type="button" data-act="rip" id="ripbtn">Elektron abreißen</button>')};
   actions.rip=function(b){
-    if(k>=11){var bh=barsHTML(11);Q_RIP1.text=bh;Q_RIP2.text=bh;
-      ask(Q_RIP1,'Deine Beobachtung',function(){ask(Q_RIP2,'Was bedeutet das?',renderShellInfo)});return}
+    if(k>=11){var bh=barsHTML(11);Q_RIP1.text=bh;Q_RIP2.text=bh;Q_RIP3.text=bh;
+      ask(Q_RIP1,'Deine Beobachtung',function(){ask(Q_RIP2,'Was bedeutet das?',function(){ask(Q_RIP3,'Was bedeutet das?',renderShellInfo)})});return}
     var E=ION[k],f=E/1649;left--;A.shells=[0,0,0,left];remE3d(3);readout();k++;
     $('barbox').innerHTML=barsHTML(k);shake=Math.min(1,0.12+f);tone(180+k*45,90+k*30,0.1+f*0.5,'sawtooth',0.05+f*0.09);
     if(f>0.5){var fl=$('flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on')}
-    $('rip-live').innerHTML=k<11?'Elektron '+k+' ist ab. Noch <b>'+(11-k)+'</b> in der Hülle. Das Teilchen ist jetzt geladen. Es bleibt Natrium: 11 Protonen.':'Alle 11 Elektronen sind ab. Alle Balken sind gestaucht gezeichnet, die hohen am stärksten. Sonst passen sie nicht ins Bild.'+(G.level===3?' Die Werte in eV: 5,1 · 47,3 · 71,6 · 98,9 · 138,4 · 172,2 · 208,5 · 264,2 · 299,9 · 1465 · 1649.':'');
+    $('rip-live').innerHTML=k<11?'Elektron '+k+' ist ab. Noch <b>'+(11-k)+'</b> in der Hülle. Das Teilchen ist jetzt geladen. Es bleibt Natrium: 11 Protonen.':'Alle 11 Elektronen sind ab. Alle Balken sind kleiner gezeichnet, als sie wirklich sind, die hohen am stärksten. Sonst passen sie nicht ins Bild.'+(G.level===3?' Die Werte in eV: 5,1 · 47,3 · 71,6 · 98,9 · 138,4 · 172,2 · 208,5 · 264,2 · 299,9 · 1465 · 1649.':'');
     if(k>=11)b.textContent='Balken auswerten';
   };
 }
@@ -912,7 +916,7 @@ function renderResult(){
   panel('<div class="eyebrow">Welt 1 geschafft'+(neu&&best>0?' · Neuer Rekord':'')+'</div><h2 id="r-title"></h2>'+
     '<div class="facts"><div><b>'+G.score+'</b>Punkte</div><div><b>'+G.cards.filter(function(z){return G.stars[z]===3}).length+' von '+G.cards.length+'</b>Glanzkarten</div><div><b>'+G.firstTry+' von '+MISSIONS.length+'</b>sofort richtig</div></div>'+
     (nr?'<p class="dim">Bis zum Rang '+nr[1]+' fehlen dir '+(nr[0]-G.score)+' Punkte.</p>':'<p class="dim">Das ist der höchste Rang.</p>')+
-    '<div class="brief"><small>Meisterbrief</small><b>'+esc(G.name||'Lehrling')+'</b><span>'+rank(G.score)+' · '+(MISSIONS.length-miss.length)+' Glanzkarten</span></div>'+
+    '<div class="brief'+(miss.length?'':' gold')+'"><small>'+(miss.length?'Meisterbrief':'Goldener Meisterbrief')+'</small><b>'+esc(G.name||'Lehrling')+'</b><span>'+rank(G.score)+' · '+(MISSIONS.length-miss.length)+' Glanzkarten</span></div>'+
     (miss.length?'<button class="btn" type="button" data-act="hunt">Glanzjagd: Dir fehlen noch '+miss.length+'</button><p class="dim">Bau nur diese Atome noch einmal. Die Punkte kommen dazu.</p>':'<p class="fb ok">Alle '+MISSIONS.length+' Glanzkarten! Dein Meisterbrief ist jetzt golden. Zeig ihn deiner Lehrkraft.</p>')+
     '<div class="merk"><b>So geht es weiter</b>Dein Raster ist der Anfang des Periodensystems. In Welt 2 füllst du es weiter. Schau jetzt in dein Album.</div>'+
     (room?'<p class="dim" id="net-note"></p>':'')+
@@ -931,11 +935,11 @@ $('b-album').addEventListener('click',function(){
   G.cards.forEach(function(z){if(cards.indexOf(z)<0)cards.push(z)});function st(z){return Math.max(a.stars[z]||0,G.stars[z]||0)||1}
   $('album-empty').hidden=cards.length>0;var gl=cards.filter(function(z){return st(z)===3}).length;
   $('album-note').textContent=sorted?'Dein Raster ist ein Ausschnitt aus dem Periodensystem. '+gl+' von '+cards.length+' sind Glanzkarten.':cards.length+' von '+MISSIONS.length+' Karten, davon '+gl+' Glanzkarten. In der Meisterprüfung ordnest du sie. Dann zeigt sich ein Muster.';
-  if(sorted){var o=G.stars;G.stars=a.stars;g.innerHTML='<div style="grid-column:1/-1">'+rasterHTML(cards,true,false)+'</div>';G.stars=o;$('album').hidden=false;return}
+  if(sorted){var o=G.stars;G.stars=a.stars;g.innerHTML='<div style="grid-column:1/-1">'+rasterHTML(cards,true,false)+'</div>';G.stars=o}
   cards.sort(function(x,y){return x-y}).forEach(function(z){var d=document.createElement('div');d.className='mini'+(st(z)===3?' glanz':'');
     var hid=MISSIONS.some(function(mm){return mm.z===z&&mm.hideV&&!mm.postDone&&!sorted&&!a.sorted});
     d.innerHTML='<small>'+z+' '+stars(st(z))+'</small><b>'+EL[z][0]+'</b><span>'+EL[z][1]+'</span><em>'+used(fill(z)).join(' | ')+'</em><u>'+(hid?'Als Stoff: ?':(VERH[z]||''))+'</u>';g.appendChild(d)});
-  for(var i=cards.length;i<MISSIONS.length;i++){var d=document.createElement('div');d.className='mini leer';d.innerHTML='<b>?</b>';g.appendChild(d)}
+  for(var i=cards.length;i<MISSIONS.length&&!sorted;i++){var d=document.createElement('div');d.className='mini leer';d.innerHTML='<b>?</b>';g.appendChild(d)}
   $('album').hidden=false});
 $('album-close').addEventListener('click',function(){$('album').hidden=true});
 $('album').addEventListener('click',function(e){if(e.target===this)this.hidden=true});
