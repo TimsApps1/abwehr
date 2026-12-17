@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Atomschmiede · Lehrkraft</title>
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e1219">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: eine Spalte mit Kästen. Oben, wie die Klasse ins Spiel kommt (Adresse, Spielcode, QR-Code), darunter die Rangliste, ganz unten die Verwaltung */
+  color-scheme:dark;
+  --kohle:#0e1219; --werkbank:#171d28; --fach:#1f2735; --rand:rgba(243,239,230,.15);
+  --papier:#f3efe6; --asche:#a9b2c2;
+  --glut:#ff7a3c; --stahl:#86d6ff; --funke:#ffd66b; --gut:#8fe38a; --warn:#d9482f;
+  --f-display:"Fredoka","Trebuchet MS","Segoe UI",sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:radial-gradient(ellipse at 50% 0,#1d2740,var(--kohle) 60%) fixed var(--kohle);color:var(--papier);font-family:var(--f-body);font-size:18px;line-height:1.45}
+h1,h2{font-family:var(--f-display);margin:0;line-height:1.1;text-wrap:balance}
+h2{font-size:26px;font-weight:600}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--stahl);outline-offset:2px}
+[hidden]{display:none!important}
+main{max-width:1100px;margin:0 auto;padding:24px 20px 60px;display:flex;flex-direction:column;gap:20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{font-size:clamp(30px,5vw,44px);font-weight:700}
+header h1 i{font-style:normal;color:var(--glut)}
+header a{color:var(--stahl);padding:12px 4px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.box{background:var(--werkbank);border:1px solid var(--rand);border-radius:22px;padding:22px 24px;display:flex;flex-direction:column;gap:14px}
+.eyebrow{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--stahl);font-weight:700}
+.dim{color:var(--asche)} .small{font-size:16px}
+.chip{min-height:46px;padding:8px 14px;border-radius:12px;border:1px solid var(--rand);background:var(--fach);font-size:16px}
+.btn{font-family:var(--f-display);font-weight:600;font-size:19px;min-height:52px;padding:10px 22px;border-radius:16px;background:var(--glut);color:#2a0f02}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:transparent;border:2px solid var(--rand);color:var(--papier)}
+.btn.danger{background:transparent;border:2px solid var(--warn);color:var(--papier)}
+.btn.armed,.board li button.armed{background:var(--warn);border-color:var(--warn);color:#fff}
+.fields{display:flex;gap:12px;flex-wrap:wrap}
+.field{flex:1 1 220px}
+label{font-weight:700;font-size:16px}
+input{font:inherit;font-size:20px;width:100%;margin-top:6px;padding:12px 16px;border-radius:14px;border:2px solid var(--rand);background:var(--kohle);color:var(--papier)}
+.msg{font-size:17px} .msg:empty{display:none}
+.msg.err{color:#ffb9a6;font-weight:700} .msg.err::before{content:"Achtung: "}
+code{background:rgba(243,239,230,.1);border-radius:6px;padding:2px 6px;font-size:.9em}
+.join{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.steps{margin:0;padding-left:1.3em;font-size:clamp(18px,2.2vw,24px)}
+.url{font-size:clamp(20px,3.4vw,38px);line-height:1.2;word-break:break-all;font-family:var(--f-display);margin:2px 0 12px;color:var(--stahl);font-weight:600}
+.code{font-family:var(--f-display);font-weight:700;font-size:clamp(58px,12vw,124px);line-height:1;letter-spacing:.08em;color:var(--funke);text-shadow:0 0 40px rgba(255,214,107,.4);font-variant-numeric:tabular-nums}
+#qr{background:#fff;padding:12px;border-radius:16px;line-height:0}
+.board-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.board-head b{font-family:var(--f-display);font-size:22px}
+.podium{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end;min-height:150px}
+.podium div{border-radius:16px 16px 0 0;background:var(--fach);border:1px solid var(--rand);border-bottom:0;padding:14px 10px;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;overflow:hidden}
+.podium .p1{order:2;min-height:150px;background:rgba(255,214,107,.14);border-color:var(--funke)}
+.podium .p2{order:1;min-height:115px}
+.podium .p3{order:3;min-height:90px}
+.rk{font-family:var(--f-display);font-weight:700;font-size:24px;color:var(--asche)}
+.podium .p1 .rk{color:var(--funke)}
+.nm{font-family:var(--f-display);font-weight:600;font-size:clamp(19px,2.8vw,30px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt{font-variant-numeric:tabular-nums;color:var(--asche);white-space:nowrap}
+.next{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.next div{display:flex;align-items:baseline;gap:12px;border-radius:0 0 16px 16px;background:var(--fach);border:1px solid var(--rand);padding:12px 16px;overflow:hidden}
+.next .nm{flex:1;font-size:clamp(18px,2.4vw,26px)}
+details{border:0}
+summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center}
+summary::before{content:"▸";margin-right:10px;color:var(--stahl)}
+details[open]>summary::before{content:"▾"}
+summary::-webkit-details-marker{display:none}
+details>*:not(summary){margin-top:10px}
+.board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.board li{display:grid;grid-template-columns:2.2em 1fr auto auto auto;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--fach);font-size:18px}
+.board li .pos{font-family:var(--f-display);font-weight:700;color:var(--asche);font-variant-numeric:tabular-nums}
+.board li .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.board li .who small{font-weight:400;color:var(--asche);font-size:15px;margin-left:8px}
+.board li .st{color:var(--funke);letter-spacing:2px;min-width:3.4em;text-align:right}
+.board li .sc{font-family:var(--f-display);font-weight:700;font-variant-numeric:tabular-nums}
+.board li button{border:1px solid var(--rand);border-radius:10px;padding:8px 14px;font-size:16px;min-height:46px}
+.board li.gap{display:block;background:none;color:var(--asche);font-size:16px}
+body.beam #admin,body.beam #live-msg,body.beam header a,body.beam #logout{display:none}
+body.beam main{max-width:1400px;gap:12px;padding:12px 20px 16px}
+body.beam .box{padding:14px 22px;gap:8px}
+body.beam header h1{font-size:28px}
+body.beam .code{font-size:clamp(56px,10vh,120px)}
+body.beam #qr{padding:8px}
+body.beam #qr img,body.beam #qr canvas{width:clamp(130px,20vh,210px)!important;height:clamp(130px,20vh,210px)!important}
+body.beam .podium,body.beam .podium .p1{min-height:clamp(110px,17vh,220px)}
+body.beam .podium .p2{min-height:clamp(88px,13vh,170px)}
+body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
+@media (max-width:640px){.join{grid-template-columns:1fr}.next{grid-template-columns:1fr}
+  .board li{grid-template-columns:2.2em 1fr auto;row-gap:6px}.board li .st{display:none}.board li button{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Atom<i>schmiede</i> · Lehrkraft</h1>
+    <span class="tools"><button class="chip" id="beam" type="button" hidden aria-pressed="false">Beameransicht</button><button class="chip" id="logout" type="button" hidden>Abmelden</button><a href="./">Zum Spiel</a></span>
+  </header>
+
+  <section class="box" id="setup" hidden>
+    <h2>Die gemeinsame Rangliste ist nicht eingerichtet</h2>
+    <p>Das Spiel läuft trotzdem. Jedes Gerät zeigt dann nur die eigenen Punkte. Für die Rangliste der Klasse müssen in <code>config.js</code> die Adresse der Datenbank und der Schlüssel stehen. Die Anleitung steht in <code>README.md</code>.</p>
+  </section>
+
+  <section class="box" id="login" hidden>
+    <h2>Anmelden</h2>
+    <p>Die Rangliste ist geschützt. Nur das Lehrer-Konto kann sie sehen. Es ist dasselbe Konto wie beim Spiel „Abwehr“.</p>
+    <form id="login-form" class="fields" autocomplete="on">
+      <div class="field"><label for="email">E-Mail-Adresse</label><input type="email" id="email" autocomplete="username" required></div>
+      <div class="field"><label for="password">Passwort</label><input type="password" id="password" autocomplete="current-password" required></div>
+      <div class="tools" style="flex-basis:100%"><button class="btn" id="login-go" type="submit">Anmelden</button></div>
+    </form>
+    <p class="msg err" id="login-msg" role="alert"></p>
+  </section>
+
+  <section class="box" id="denied" hidden>
+    <h2>Dieses Konto darf die Rangliste nicht sehen</h2>
+    <p>Die Anmeldung hat geklappt, aber die Datenbank lässt dieses Konto nicht zu. In den Regeln der Datenbank muss genau diese Kennung als Lehrkraft eingetragen sein:</p>
+    <p><code id="uid" style="font-size:1.1em;user-select:all;-webkit-user-select:all"></code></p>
+  </section>
+
+  <section class="box" id="closed" hidden>
+    <h2>Neuen Spielraum öffnen</h2>
+    <p>Du bekommst einen Spielcode mit 6 Ziffern. Die Klasse gibt ihn im Spiel ein und wählt eigene Spielernamen. Die Rangliste erscheint nur hier bei dir. Die Kinder sehen auf ihrem Gerät die eigenen Punkte und ihren Rang.</p>
+    <div class="tools"><button class="btn" id="open" type="button">Spielraum öffnen</button></div>
+    <p class="msg err" id="closed-msg" role="alert"></p>
+  </section>
+
+  <section class="box" id="join" hidden>
+    <div class="join">
+      <div>
+        <div class="eyebrow">So kommt die Klasse ins Spiel</div>
+        <ol class="steps"><li>Diese Adresse öffnen oder den QR-Code scannen:</li></ol>
+        <p class="url" id="url"></p>
+        <ol class="steps" start="2"><li>Spielernamen ausdenken und diesen Spielcode eintragen:</li></ol>
+        <div class="code" id="code"></div>
+      </div>
+      <div id="qr" role="img" aria-label="QR-Code zum Spiel. Der Spielcode ist darin schon eingetragen."></div>
+    </div>
+  </section>
+
+  <section class="box" id="live" hidden>
+    <div class="board-head"><b>Rangliste: die besten 5</b><span class="dim" id="count"></span></div>
+    <div class="podium" id="podium"></div>
+    <div class="next" id="next"></div>
+    <p class="dim small" id="live-msg">Gespeichert werden Spielername, Punkte, die Zahl der geschafften Aufträge und die Hilfe-Stufe. Die Rangliste sieht nur dieses Konto. Beim Schließen wird alles gelöscht.</p>
+  </section>
+
+  <section class="box" id="admin" hidden>
+    <details id="admin-box">
+      <summary>Alle Kinder sehen, Einträge entfernen, Spielraum schließen</summary>
+      <ol class="board" id="board"></ol>
+      <div class="tools">
+        <button class="btn ghost" id="clear" type="button">Alle Einträge löschen</button>
+        <button class="btn danger" id="close" type="button">Spielraum schließen und alles löschen</button>
+      </div>
+      <p class="dim small">Zum Löschen zweimal tippen: Der Knopf wird rot und fragt nach.</p>
+      <p class="msg err" id="admin-msg" role="alert"></p>
+    </details>
+  </section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="net.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)},NET=window.AtomNet,KEY='atom-lehrer',AUFTRAEGE=9;
+var RANKS=[[0,'Neuling'],[400,'Laborassistenz'],[900,'Schmiedeprofi'],[1500,'Laborleitung']];
+function rang(s){var r=RANKS[0][1];for(var i=0;i<RANKS.length;i++){if(s>=RANKS[i][0])r=RANKS[i][1]}return r}
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+function get(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
+function set(v){try{if(v){localStorage.setItem(KEY,v)}else{localStorage.removeItem(KEY)}}catch(e){}}
+var code=get(),timer=null,armed=null,armT=0;
+var gameUrl=location.href.replace(/[?#].*$/,'').replace(/lehrer\.html$/,'');
+function say(id,text,kind){var el=$(id);el.textContent=text||'';el.className='msg'+(kind?' '+kind:'')}
+var NETERR='Das hat nicht geklappt. Prüfe die Internetverbindung und versuch es noch einmal.';
+
+if(!NET||!NET.on){$('setup').hidden=false;return}
+
+function view(name){
+  clearInterval(timer);
+  ['login','denied','closed','join','live','admin'].forEach(function(id){$(id).hidden=true});
+  $('logout').hidden=!NET.teacherUid();$('beam').hidden=name!=='room';
+  if(name!=='room')beam(false);
+  if(name==='login'){$('login').hidden=false}
+  else if(name==='denied'){$('denied').hidden=false;$('uid').textContent=NET.teacherUid()||''}
+  else if(name==='closed'){$('closed').hidden=false}
+  else{['join','live','admin'].forEach(function(id){$(id).hidden=false})}
+}
+// Beameransicht: nur Adresse, Code, QR und die besten 5. Die Verwaltung bleibt verborgen.
+function beam(on){document.body.classList.toggle('beam',on);$('beam').textContent=on?'Beameransicht beenden':'Beameransicht';$('beam').setAttribute('aria-pressed',on)}
+$('beam').addEventListener('click',function(){beam(!document.body.classList.contains('beam'))});
+// Nach der Anmeldung: Darf dieses Konto lesen? Gibt es schon einen offenen Spielraum?
+function enter(){
+  if(!NET.teacherUid()){view('login');return}
+  NET.listRooms().then(function(codes){
+    if(codes.indexOf(code)<0){code=codes.length?codes[codes.length-1]:'';set(code)}
+    show();
+  }).catch(function(e){
+    if(e.code==='DENIED'){view('denied')}
+    else if(e.code==='OFFLINE'){view('login');say('login-msg','Keine Internetverbindung.','err')}
+    else{NET.logout();view('login')}
+  });
+}
+function show(){
+  if(!code){view('closed');return}
+  view('room');
+  $('code').textContent=code;$('url').textContent=gameUrl.replace(/^https?:\/\//,'').replace(/\/$/,'');
+  $('qr').innerHTML='';
+  if(window.QRCode){new QRCode($('qr'),{text:gameUrl+'?code='+code,width:190,height:190,correctLevel:QRCode.CorrectLevel.M})}
+  refresh();timer=setInterval(refresh,2500);
+}
+function refresh(){
+  var c=code;
+  NET.getRoom(c).then(function(r){
+    if(c!==code)return;
+    var rows=NET.rank(r.players||{}),done=rows.filter(function(x){return x.done}).length,i,p;
+    $('count').textContent=rows.length+' angemeldet · '+done+' fertig';
+    var pod='';for(i=0;i<3;i++){p=rows[i];pod+='<div class="p'+(i+1)+'"><span class="rk">'+(i+1)+'.</span><span class="nm">'+(p?esc(p.name):'–')+'</span><span class="pt">'+(p?p.score+' Punkte · '+rang(p.score):'')+'</span></div>'}
+    $('podium').innerHTML=pod;
+    var nx='';for(i=3;i<5;i++){p=rows[i];nx+='<div><span class="rk">'+(i+1)+'.</span><span class="nm">'+(p?esc(p.name):'–')+'</span><span class="pt">'+(p?p.score+' Punkte':'')+'</span></div>'}
+    $('next').innerHTML=nx;
+    // Die Liste wird alle paar Sekunden neu gebaut. Welcher Knopf gerade nachfragt, merkt sich "armed" über die Kennung, nicht über das Element.
+    $('board').innerHTML=rows.map(function(x,i){var k='rm:'+x.id,on=armed===k,lv=Math.max(0,Math.min(3,x.lv));
+      return '<li><span class="pos">'+(i+1)+'.</span><span class="who">'+esc(x.name)+'<small>'+(x.done?'fertig':'Auftrag '+Math.min(x.a+1,AUFTRAEGE)+' von '+AUFTRAEGE)+' · '+rang(x.score)+'</small></span><span class="st" title="Hilfe-Stufe">'+'★'.repeat(lv)+'</span><span class="sc">'+x.score+'</span><button type="button" data-key="'+esc(k)+'" class="'+(on?'armed':'')+'">'+(on?'Wirklich entfernen?':'Entfernen')+'</button></li>'}).join('')||'<li class="gap">Noch niemand angemeldet.</li>';
+  }).catch(function(e){
+    if(e.code==='NO_SESSION'||e.code==='DENIED'){enter()}else{$('count').textContent='Keine Verbindung zur Datenbank'}
+  });
+}
+
+/* ----- Löschen: erst scharf schalten, dann bestätigen ----- */
+var LABEL={clear:['Alle Einträge löschen','Wirklich alle löschen? Noch einmal tippen'],close:['Spielraum schließen und alles löschen','Wirklich schließen? Noch einmal tippen']};
+function paint(){
+  ['clear','close'].forEach(function(id){var on=armed===id;$(id).textContent=LABEL[id][on?1:0];$(id).classList.toggle('armed',on)});
+  [].forEach.call(document.querySelectorAll('#board button'),function(b){var on=armed===b.getAttribute('data-key');b.textContent=on?'Wirklich entfernen?':'Entfernen';b.classList.toggle('armed',on)});
+}
+function twice(key,run){
+  var now=Date.now();
+  if(armed===key){
+    if(now-armT<700)return;               // Doppeltipp aus Versehen zählt nicht als Bestätigung
+    armed=null;paint();say('admin-msg','');
+    run().then(refresh,function(){say('admin-msg',NETERR,'err')});return;
+  }
+  armed=key;armT=now;paint();
+  setTimeout(function(){if(armed===key&&Date.now()-armT>=5000){armed=null;paint()}},5100);
+}
+$('board').addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;var k=b.getAttribute('data-key');
+  twice(k,function(){return NET.removePlayer(code,k.slice(3))});
+});
+$('clear').addEventListener('click',function(){twice('clear',function(){return NET.clearPlayers(code)})});
+$('close').addEventListener('click',function(){twice('close',function(){return NET.closeRoom(code).then(function(){code='';set('');show()})})});
+
+$('login-form').addEventListener('submit',function(e){
+  e.preventDefault();say('login-msg','');$('login-go').disabled=true;
+  NET.login($('email').value.trim(),$('password').value).then(function(){
+    $('password').value='';$('login-go').disabled=false;enter();
+  }).catch(function(err){
+    $('login-go').disabled=false;var c=err.code||'';
+    say('login-msg',c==='OFFLINE'?'Keine Internetverbindung.':
+      /TOO_MANY/.test(c)?'Zu viele Versuche. Warte ein paar Minuten und versuch es dann noch einmal.':
+      /INVALID|NOT_FOUND|MISSING/.test(c)?'E-Mail-Adresse oder Passwort stimmen nicht.':
+      'Die Anmeldung hat nicht geklappt ('+c+').','err');
+  });
+});
+$('logout').addEventListener('click',function(){NET.logout();view('login')});
+$('open').addEventListener('click',function(){
+  var c=String(Math.floor(100000+Math.random()*900000));$('open').disabled=true;say('closed-msg','');
+  NET.listRooms().then(function(codes){if(codes.indexOf(c)>=0)throw new Error('belegt');return NET.createRoom(c)})
+    .then(function(){code=c;set(c);$('open').disabled=false;show()})
+    .catch(function(){$('open').disabled=false;say('closed-msg',NETERR,'err')});
+});
+enter();
+})();
+</script>
+</body>
+</html>

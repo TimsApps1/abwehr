@@ -217,6 +217,7 @@ $('beam').addEventListener('click',function(){beam(!document.body.classList.cont
 function enter(){
   if(!NET.teacherUid()){view('login');return}
   NET.listRooms().then(function(codes){
+    codes=codes.filter(NET.okCode);   // nur Räume mit 5 Ziffern: Die 6-stelligen gehören zur Atomschmiede (Ordner atom)
     if(codes.indexOf(code)<0){code=codes.length?codes[codes.length-1]:'';set(code)}
     show();
   }).catch(function(e){
