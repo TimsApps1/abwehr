@@ -484,7 +484,7 @@ function exMsg(){
 function exDraw(){
   var R=[58,100,142,184],h='<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">',i,j;
   for(i=0;i<4;i++){h+='<circle cx="200" cy="200" r="'+R[i]+'" fill="none" stroke="'+(EX.s[i]>(i===0?2:8)?'#ff6b6b':'#86d6ff')+'" stroke-opacity="'+(EX.s[i]?0.9:0.3)+'" stroke-width="2"'+(EX.s[i]?'':' stroke-dasharray="3 7"')+'/>'}
-  h+='<circle cx="200" cy="200" r="30" fill="#ff7a3c"/><text x="200" y="194" text-anchor="middle" font-size="18" font-weight="700" fill="#1a1208">'+EX.p+'</text><text x="200" y="207" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a1208">Protonen</text><text x="200" y="218" text-anchor="middle" font-size="7.5" fill="#1a1208">+ Neutronen</text>';
+  h+='<circle cx="200" cy="200" r="30" fill="#ff7a3c"/><text x="200" y="194" text-anchor="middle" font-size="18" font-weight="700" fill="#1a1208">'+EX.p+'</text><text x="200" y="207" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a1208">Protonen</text><text x="200" y="218" text-anchor="middle" font-size="7.5" fill="#1a1208">(dazu Neutronen)</text>';
   for(i=0;i<4;i++){for(j=0;j<EX.s[i];j++){var a=(-90+360*j/EX.s[i])*Math.PI/180;h+='<circle cx="'+(200+R[i]*Math.cos(a)).toFixed(1)+'" cy="'+(200+R[i]*Math.sin(a)).toFixed(1)+'" r="9" fill="#86d6ff" stroke="#0e1219" stroke-width="2"/>'}}
   $('ex-svg').innerHTML=h+'</svg>';
   var c='<div class="exrow kern"><span>Kern: Protonen</span><button type="button" data-x="p" data-d="-1" aria-label="Ein Proton weniger">−</button><b>'+EX.p+'</b><button type="button" data-x="p" data-d="1" aria-label="Ein Proton mehr">+</button></div>';

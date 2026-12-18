@@ -51,7 +51,8 @@ button.chip:active{transform:scale(.97)}
 <header id="top">
   <div class="brand"><b>Atom<i>schmiede</i></b><span>Chemie 9</span></div>
   <div class="hudrow">
-    <span class="chip" id="h-auftrag">Testversion</span>
+    <button class="chip" id="b-hub" type="button" hidden>Zur Übersicht</button>
+    <span class="chip" id="h-auftrag">Lehrling</span>
     <span class="chip">Rang <b id="h-rang">Lehrling</b></span>
     <span class="chip"><b id="h-score">0</b> Punkte</span>
     <button class="chip" id="b-album" type="button">Album <b id="h-album">0</b></button>
@@ -220,6 +221,9 @@ button.rc:active{background:var(--fach)}
 #gold{position:absolute;inset:0;width:100%;height:100%;z-index:4;touch-action:none}
 .goldon #readout,.goldon #tools,.goldon #legend,.goldon #fps,.goldon #scale-note,.goldon #tray,.goldon #rings{display:none!important}
 .tools2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tools2 .btn{min-height:52px;padding:8px}
+@media (max-aspect-ratio:1/1){.rl small{display:inline!important;font-size:12px}}
+#fps{display:none}body.test #fps{display:block}
+.rl button{width:44px!important;height:44px!important}
 .ans.sel{border-color:var(--glut);background:rgba(255,122,60,.16)}
 .btn.armed{background:var(--funke)}
 .satz{font-size:19px;line-height:2.1}
@@ -310,7 +314,7 @@ function iso(p,n){return EL[p][1]+'-'+(p+n)}
 function fill(e){return [Math.min(e,2),Math.min(Math.max(e-2,0),8),Math.min(Math.max(e-10,0),8),Math.max(e-18,0)]}
 function used(s){var a=[];for(var i=0;i<4;i++){if(s[i]>0)a.push(s[i])}return a}
 var RULES='<ul><li>Die Ordnungszahl ist die Zahl der Protonen.</li><li>Ein Atom ist ungeladen. Es hat gleich viele Elektronen wie Protonen.</li><li>Die erste Schale fasst 2 Elektronen, die zweite 8, die dritte bis zum Calcium ebenfalls 8.</li><li>Erst wenn eine Schale voll ist, wird die nächste besetzt.</li><li>Außenelektronen sind die Elektronen in der äußersten besetzten Schale.</li></ul>';
-function pl(n,w){return n+' '+(n===1?w:w+(w==='Proton'||w==='Neutron'||w==='Elektron'?'en':''))}
+function pl(n,w){return n+' '+(n===1?w:w+(/on$/.test(w)?'en':''))}
 // So verhält sich der Stoff. Die Kinder sollen daran selbst das Muster finden: gleich viele Außenelektronen, ähnliches Verhalten.
 var VERH={2:'Gas. Reagiert fast nie.',3:'Weiches Metall. Reagiert mit Wasser.',6:'Fester Stoff. Reagiert bei Raumtemperatur kaum.',9:'Giftiges Gas. Reagiert heftig mit Metallen.',10:'Gas. Reagiert fast nie.',11:'Weiches Metall. Reagiert heftig mit Wasser.',12:'Metall. Reagiert mit Wasser, aber nur langsam.',17:'Giftiges Gas. Reagiert heftig mit Metallen.',18:'Gas. Reagiert fast nie.',19:'Weiches Metall. Reagiert sehr heftig mit Wasser.',20:'Metall. Reagiert mit Wasser, aber ruhiger als Natrium.'};
 // Energie in eV, um einem Natrium-Atom nacheinander alle 11 Elektronen abzureißen
@@ -644,7 +648,9 @@ function ringsOn(on){
 }
 function placeRings(){
   var box=$('rings');if(box.hidden)return;var st=$('stage'),cx=st.clientWidth/2,cy=st.clientHeight/2,c=box.children;
-  for(var i=0;i<4;i++){c[i].style.left=cx+'px';c[i].style.top=(cy-rpx(RAD[i]))+'px';c[i].getElementsByTagName('b')[0].textContent=A.shells[i]}
+  var last=-1,i,prev=1e9;for(i=0;i<4;i++){if(A.shells[i]>0)last=i}
+  for(i=0;i<4;i++){var on=i<=last+1,y=Math.min(cy-rpx(RAD[i]),prev-50);if(on)prev=y;
+    c[i].style.display=on?'':'none';c[i].style.left=cx+'px';c[i].style.top=Math.max(24,y)+'px';c[i].getElementsByTagName('b')[0].textContent=A.shells[i]}
 }
 function setMode(m){mode=m;A.ghost=m==='plan';hoverShell=-1;if(m!=='plan'){ringsOn(false)}if(m==='idle'){tray([]);onTray=null}}
 
@@ -653,7 +659,7 @@ var toastT=null;
 function toast(msg,ms){var t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},ms||1500)}
 function hud(){
   $('h-score').textContent=G.score;$('h-rang').textContent=rank(G.score);$('h-album').textContent=G.cards.length;
-  $('h-auftrag').textContent=G.phase==='play'?'Auftrag '+Math.min(G.i+1,MISSIONS.length)+' von '+MISSIONS.length:(G.phase==='start'?'Lehrling':'Welt 1');
+  $('h-auftrag').textContent=G.phase==='play'?'Auftrag '+Math.min(G.i+1,MISSIONS.length)+' von '+MISSIONS.length:(G.phase==='start'?'Lehrling':G.phase==='hub'?'Übersicht':'Atomschmiede');
 }
 function award(n){var before=rank(G.score);G.score+=n;hud();toast('+'+n+' Punkte');push(false).catch(function(){});var after=rank(G.score);if(after!==before){setTimeout(function(){var fl=$('flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');toast('Neuer Rang: '+after);tone(392,1175,0.5,'triangle',0.1)},1100)}}
 function panel(html){$('panel-body').innerHTML=html;$('panel').scrollTop=0}
@@ -729,7 +735,7 @@ function missionsEntry(){
       var miss=[];MISSIONS.forEach(function(mm,ix){if((a.stars||{})[mm.z]!==3)miss.push(ix)});
       panel('<div class="eyebrow">Willkommen zurück</div><h2>'+esc(G.name||'Lehrling')+', deine Schmiede wartet</h2><p class="lead">Du hast '+(MISSIONS.length-miss.length)+' von '+MISSIONS.length+' Glanzkarten.</p>'+
         (miss.length?'<button class="btn" type="button" data-act="hunt0">Glanzjagd: Dir fehlen noch '+miss.length+'</button>':'')+
-        '<button class="btn'+(miss.length?' ghost':'')+'" type="button" data-act="quick">Alle Aufträge neu spielen</button><button class="btn ghost" type="button" data-act="fresh">Mit der Einführung von vorn</button>');
+        '<button class="btn'+(miss.length?' ghost':'')+'" type="button" data-act="quick">Alle Aufträge neu spielen</button><button class="btn ghost" type="button" data-act="fresh">Zurück zur Übersicht</button>');
       actions.hunt0=function(){G.score=a.score||0;G.cards=a.cards.slice();G.stars=JSON.parse(JSON.stringify(a.stars||{}));G.sorted=true;for(var i=0;i<MISSIONS.length;i++){MISSIONS[i].preDone=MISSIONS[i].postDone=MISSIONS[i].post2Done=MISSIONS[i].profiDone=MISSIONS[i].modelDone=true}
         G.hunt=miss.slice();G.huntDone=true;G.phase='play';G.i=G.hunt.shift();hud();startMission()};
       actions.quick=function(){G.phase='play';G.i=0;startMission()};
@@ -741,7 +747,7 @@ function barsHTML(k){var h='<span class="bars">';for(var i=0;i<11;i++){h+='<span
 function renderRip(){
   setMode('idle');setAtom(11,12,[0,0,0,11]);var k=0,left=11,guess='';
   panel('<div class="eyebrow">Versuch in der Schmiede</div><h2>Sitzen alle Elektronen gleich fest?</h2>'+
-    '<p>Im Bild ist ein Natrium-Atom mit 11 Elektronen. Gleich reißt du sie einzeln ab. Was vermutest du?</p>'+
+    '<p>Im Bild ist ein Natrium-Atom mit 11 Elektronen. Alle sind auf einem Ring gezeichnet. Ob das stimmt, prüfst du jetzt: Du reißt sie einzeln ab. Was vermutest du?</p>'+
     '<div class="answers"><button class="ans" type="button" data-act="guess" data-g="Alle sitzen gleich fest.">Alle sitzen gleich fest.</button><button class="ans" type="button" data-act="guess" data-g="Manche sitzen fester als andere.">Manche sitzen fester als andere.</button></div>');
   actions.guess=function(b){guess=b.getAttribute('data-g');Q_RIP3.ok='Richtig. Außen 1, dann 8, ganz innen 2. Diese Gruppen heißen Schalen. Je näher am Kern, desto fester sitzt ein Elektron. Deine Vermutung war: „'+guess+'“ '+(guess.indexOf('Manche')===0?'Sie stimmt.':'Die Balken zeigen etwas anderes.');
     panel('<div class="eyebrow">Versuch in der Schmiede</div><h2>Reiß die Elektronen ab</h2>'+
@@ -772,12 +778,12 @@ function renderShellInfo(){
 var MODS=[['gold','Der Goldfolien-Versuch','Schieß Teilchen auf eine Goldfolie. Was steckt im Atom?'],['probier','Kern und Hülle','Setz Protonen, Neutronen und Elektronen zusammen.'],['isotop','Isotope','Hat Chlor wirklich 18,5 Neutronen? Lös das Rätsel.'],['abreiss','Elektronen abreißen','Wie fest sitzen die Elektronen? Finde die Schalen.'],['auftraege','Aufträge der Schmiede','Bau 11 Atome für deine Kunden.'],['pruefung','Meisterprüfung','Ordne deine Karten und finde das Muster.'],['pse','Das Periodensystem füllen','Neun Elemente fehlen noch. Wohin gehören sie?']];
 function isOpen(id){return !G.open||!!G.open[id]}
 function hub(){
-  if(GF)goldOff();$('stage').classList.remove('isoon');G.phase='hub';G.hunt=null;setMode('idle');setAtom(11,12,[0,0,0,11]);hud();saved.score=G.score;saved.scoreName=G.name;store('atomschmiede-w1',saved);
+  if(GF)goldOff();$('stage').classList.remove('isoon');G.phase='hub';G.hunt=null;setMode('idle');setAtom(2,2,[2,0,0,0]);hud();saved.score=G.score;saved.scoreName=G.name;store('atomschmiede-w1',saved);
   var d=saved.done||{},h='<div class="eyebrow">Deine Schmiede</div><h2>Was machst du heute?</h2><div class="mods">',any=false;
   MODS.forEach(function(m,i){var o=isOpen(m[0]);any=any||o;
     h+='<button class="mod'+(o?'':' zu')+(d[m[0]]?' fertig':'')+'" type="button" data-act="mod" data-m="'+m[0]+'"'+(o?'':' disabled')+'><b>'+(i+1)+'. '+m[1]+'</b><span>'+(o?m[2]:'Noch gesperrt. Deine Lehrkraft schaltet das frei.')+'</span><i>'+(o?(d[m[0]]?'Geschafft ✓':'Los'):'gesperrt')+'</i></button>'});
   panel(h+'</div>'+(any?'':'<p class="dim">Im Moment ist nichts freigeschaltet. Warte auf deine Lehrkraft.</p>'));
-  actions.mod=function(b){var id=b.getAttribute('data-m');if(!isOpen(id))return;tone(330,660,0.2,'triangle',0.08);
+  actions.mod=function(b){var id=b.getAttribute('data-m');if(!isOpen(id))return;G.phase='mod';tone(330,660,0.2,'triangle',0.08);
     if(id==='gold'){renderGold()}else if(id==='probier'){X={p:1,n:0,e:1,q1:false,ch:{p:false,n:false,e:false}};renderExplore()}
     else if(id==='isotop'){renderIso()}else if(id==='abreiss'){renderRip()}else if(id==='auftraege'){missionsEntry()}else if(id==='pse'){renderPse()}else{renderRaster()}};
 }
@@ -798,7 +804,7 @@ function goldOn(){
   GF.raf=requestAnimationFrame(goldFrame);return GF;
 }
 // Nach dem Drehen des iPads passt sich das Bild an
-window.addEventListener('resize',function(){if(!GF)return;var r=$('stage').getBoundingClientRect();GF.W=r.width;GF.H=r.height;GF.c.width=Math.round(r.width*GF.d);GF.c.height=Math.round(r.height*GF.d);GF.marks=[];GF.trails=[]});
+window.addEventListener('resize',function(){if(!GF)return;var r=$('stage').getBoundingClientRect();GF.W=r.width;GF.H=r.height;GF.c.width=Math.round(r.width*GF.d);GF.c.height=Math.round(r.height*GF.d);GF.trails=[]});   // Treffer sind relativ gespeichert und bleiben
 // Punkte regelmäßig sichern, damit beim Neuladen nichts verloren geht
 setInterval(function(){if(G.phase!=='start'&&saved.score!==G.score){saved.score=G.score;saved.scoreName=G.name;store('atomschmiede-w1',saved)}},5000);
 function goldOff(){if(!GF)return;cancelAnimationFrame(GF.raf);GF.c.hidden=true;$('stage').classList.remove('goldon');GF=null}
@@ -832,10 +838,10 @@ function goldFrame(){
     g.fillStyle='rgba(143,227,138,.8)';g.font='600 13px sans-serif';g.fillText('Leuchtschirm: Jeder Punkt ist ein Treffer',26,36);
     g.fillStyle='#2a3344';g.fillRect(W*0.05,H*0.5-34,W*0.07,68);g.fillStyle='#b8c2d6';g.fillText('Strahler',W*0.05,H*0.5-42);
     g.fillStyle='rgba(255,214,107,.9)';g.fillRect(W*0.5-4,H*0.2,8,H*0.6);g.fillStyle='#ffd66b';g.fillText('Goldfolie',W*0.5-28,H*0.2-10);
-    for(i=0;i<GF.marks.length;i++){var m=GF.marks[i];g.fillStyle=m[2]==='b'?'#ff7a3c':m[2]==='d'?'#ffd66b':'rgba(134,214,255,.75)';g.beginPath();g.arc(m[0],m[1],m[2]==='t'?2.2:4,0,7);g.fill()}
+    for(i=0;i<GF.marks.length;i++){var m=GF.marks[i];g.fillStyle=m[2]==='b'?'#ff7a3c':m[2]==='d'?'#ffd66b':'rgba(134,214,255,.75)';g.beginPath();g.arc(m[0]*W,m[1]*H,m[2]==='t'?2.2:4,0,7);g.fill()}
     for(i=GF.parts.length-1;i>=0;i--){p=GF.parts[i];var dt=t-p.s;if(dt<0)continue;var x0=W*0.12,xf=W*0.5,e=goldEnd2(p),x,y;
       if(dt<260){x=x0+(xf-x0)*dt/260;y=p.y}else{var u=Math.min(1,(dt-260)/420);x=xf+(e[0]-xf)*u;y=p.y+(e[1]-p.y)*u;
-        if(u>=1){GF.marks.push([e[0],e[1],p.k]);GF.shots++;if(p.k==='b'){GF.back++;shake=0.5;tone(180,90,0.25,'sawtooth',0.07)}else if(p.k==='d'){GF.defl++}else{GF.thru++}GF.parts.splice(i,1);goldCount();continue}}
+        if(u>=1){GF.marks.push([e[0]/W,e[1]/H,p.k]);GF.shots++;if(p.k==='b'){GF.back++;shake=0.5;tone(180,90,0.25,'sawtooth',0.07)}else if(p.k==='d'){GF.defl++}else{GF.thru++}GF.parts.splice(i,1);goldCount();continue}}
       g.fillStyle=p.k==='b'&&dt>260?'#ff7a3c':'#ffffff';g.beginPath();g.arc(x,y,3,0,7);g.fill()}
   }else if(GF.mode==='atom'){
     var cx=W*0.55,cy=H*0.5,Ra=Math.min(W,H)*0.42,K=200;
@@ -856,7 +862,7 @@ function goldFrame(){
   }
   GF.raf=requestAnimationFrame(goldFrame);
 }
-var Q_G1={title:'Was hast du beobachtet?',text:'Schau auf den Leuchtschirm im Bild.',
+var Q_G1={title:'Was hast du beobachtet?',text:'Schau auf den Leuchtschirm im Bild. Er leuchtet dort, wo ein Teilchen auftrifft.',
   opts:[{t:'Fast alle fliegen gerade durch. Wenige werden abgelenkt. Ganz wenige prallen zurück.',ok:true},{t:'Die meisten Teilchen prallen an der Folie ab.',why:'Zähl die blauen Punkte rechts. Das sind die Teilchen, die gerade durchgeflogen sind.'},{t:'Alle Teilchen fliegen gerade durch.',why:'Schau auf die gelben und orangen Punkte am Rand.'}],
   ok:'Richtig. Genau das sah man 1909 auch.'};
 var Q_G2={title:'Fast alle Teilchen fliegen gerade durch die Folie. Was sagt das über die Gold-Atome?',text:'Die Folie ist etwa 1000 Atome dick.',
@@ -963,7 +969,7 @@ function isoMix(){
     if(hit)return;if(v>=35.45&&v<35.55){hit=true;award(isoPts(tries===0?100:tries<3?60:30));tone(392,784,0.35,'triangle',0.1);fxForge();planMsg('Geschafft. Durchschnitt 35,5 u.','ok');
       $('i-done').innerHTML='<div class="merk"><b>Rätsel gelöst</b>Kein Chlor-Atom wiegt 35,5 u. Etwa 3 von 4 Atomen sind Chlor-35, das vierte ist Chlor-37. Im Durchschnitt ergibt das 35,5 u. In der Natur sind es 75,8 % Chlor-35 und 24,2 % Chlor-37, also etwa 76 und 24 von 100.</div><button class="btn" type="button" data-act="iend" id="i-end">Weiter</button>';if($('i-end').scrollIntoView)$('i-end').scrollIntoView({block:'nearest'});
       actions.iend=isoEnd}
-    else{tries++;tone(240,180,0.18,'sine',0.08);planMsg('Der Durchschnitt ist '+v.toFixed(2).replace('.',',')+' u, gesucht ist 35,5 u. Das ist zu '+(v>35.5?'schwer. Du brauchst mehr leichte Atome.':'leicht. Du brauchst mehr schwere Atome.'))}};
+    else{tries++;tone(240,180,0.18,'sine',0.08);planMsg('Der Durchschnitt ist '+v.toFixed(1).replace('.',',')+' u, gesucht ist 35,5 u. Das ist zu '+(v>35.5?'schwer. Du brauchst mehr leichte Atome.':'leicht. Du brauchst mehr schwere Atome.'))}};
 }
 function isoEnd(){
   setMode('idle');setAtom(17,20,fill(17));
@@ -976,7 +982,7 @@ function isoEnd(){
 
 /* ---------- Periodensystem füllen ---------- */
 var PSE_NEU=[1,4,5,7,8,13,14,15,16],PSE_ALT=[2,3,6,9,10,11,12,17,18,19,20],ROEM=['I','II','III','IV','V','VI','VII','VIII'];
-var PSE_WO={1:'Raketentreibstoff. Steckt in jedem Wassertropfen.',4:'Steckt im Edelstein Smaragd.',5:'Macht Glas feuerfest, zum Beispiel bei Auflaufformen.',7:'Fast 80 % der Luft.',8:'Den brauchst du zum Atmen.',13:'Alufolie und Getränkedosen.',14:'Computerchips. Steckt auch im Sand.',15:'Reibfläche der Streichholzschachtel.',16:'Streichholzkopf und Autoreifen.'};
+var PSE_WO={1:'Als Gas: Raketentreibstoff. Gebunden: in jedem Wassertropfen.',4:'Gebunden im Edelstein Smaragd.',5:'Gebunden im Glas: macht es hitzebeständig, zum Beispiel bei Auflaufformen.',7:'Fast 80 % der Luft.',8:'Den brauchst du zum Atmen.',13:'Alufolie und Getränkedosen.',14:'Elementar: Computerchips. Gebunden: im Sand.',15:'Reibfläche der Streichholzschachtel.',16:'Streichholzkopf und Autoreifen.'};
 var Q_P1={title:'Welches Element verhält sich am ehesten wie Schwefel?',text:'',
   opts:[{t:'Sauerstoff. Er steht direkt darüber.',ok:true},{t:'Phosphor. Er steht links daneben.',why:'Phosphor hat 5 Außenelektronen, Schwefel 6.'},{t:'Chlor. Es steht rechts daneben.',why:'Chlor hat 7 Außenelektronen, Schwefel 6.'}],
   ok:'Richtig. Elemente, die untereinander stehen, haben gleich viele Außenelektronen. Sie bilden eine Gruppe.'};
@@ -984,8 +990,8 @@ var Q_P2={title:'Unter Silicium ließ Mendelejew eine Lücke. Was konnte er übe
   opts:[{t:'Es ähnelt Silicium und gehört in dieselbe Gruppe.',ok:true},{t:'Nichts. Eine Lücke bedeutet, dass dort nichts sein kann.',why:'Die Lücke entsteht, weil ein Element mit passenden Eigenschaften noch fehlte.'},{t:'Es muss ein Gas wie Argon sein.',why:'Argon steht in einer anderen Gruppe, ganz rechts.'}],
   ok:'Richtig. Er sagte sogar Masse und Aussehen vorher. 1886 wurde das Element gefunden: Germanium. Seine Vorhersage stimmte.'};
 var Q_P3={title:'Tellur hat 52 Protonen, Iod 53. Tellur-Atome sind aber im Durchschnitt schwerer. Welches Element kommt zuerst?',text:'Tellur: 127,6 u. Iod: 126,9 u.',
-  opts:[{t:'Tellur. Die Zahl der Protonen entscheidet.',ok:true},{t:'Iod. Das leichtere Element kommt zuerst.',why:'Dann stünde Iod bei Sauerstoff und Schwefel. Es verhält sich aber wie Chlor.'},{t:'Das ist egal.',why:'Nein. Nur in einer Reihenfolge stehen beide bei den Elementen, zu denen sie passen.'}],
-  ok:'Richtig. Das Periodensystem ist nach der Zahl der Protonen geordnet, also nach der Ordnungszahl. Nicht nach der Masse.'};
+  opts:[{t:'Tellur. Es hat weniger Protonen.',ok:true},{t:'Iod. Das leichtere Element kommt zuerst.',why:'Dann stünde Iod bei Sauerstoff und Schwefel. Es verhält sich aber wie Chlor.'},{t:'Das ist egal.',why:'Nein. Nur in einer Reihenfolge stehen beide bei den Elementen, zu denen sie passen.'}],
+  ok:'Richtig. Mendelejew stellte Tellur wegen seiner Eigenschaften vor Iod, obwohl es schwerer ist. Heute wissen wir: Das Periodensystem ist nach der Zahl der Protonen geordnet, nicht nach der Masse.'};
 function pseHTML(placed,live,mark){
   var h='<span class="raster pse"><span class="rh"></span>',r,c,j;for(c=0;c<8;c++){h+='<span class="rh">'+ROEM[c]+'</span>'}
   for(r=1;r<=4;r++){h+='<span class="rh">'+r+'</span>';for(c=1;c<=8;c++){var z=0;for(j=0;j<placed.length;j++){var t=cellOf(placed[j],true);if(t[0]===r&&t[1]===c)z=placed[j]}
@@ -994,7 +1000,7 @@ function pseHTML(placed,live,mark){
 function renderPse(){
   var q=PSE_NEU.slice(),placed=PSE_ALT.slice(),tries=0,first=!(saved.done&&saved.done.pse);G.phase='pse';setMode('idle');
   panel('<div class="eyebrow">Sankt Petersburg, 1869</div><h2>Bring Ordnung in die Elemente</h2>'+
-    '<p class="lead">Dmitri Mendelejew suchte ein Muster in den Elementen. Du kennst es schon aus deiner Meisterprüfung.</p>'+
+    '<p class="lead">Dmitri Mendelejew suchte ein Muster in den Elementen. Vielleicht hast du es schon entdeckt.</p>'+
     '<p>Elf Elemente liegen bereits. Neun fehlen noch. Von jedem erfährst du nur die Zahl der Protonen. Den Rest findest du selbst heraus.</p>'+
     '<div>'+pseHTML(placed,false,0)+'</div><button class="btn" type="button" data-act="pgo">Los</button><button class="btn ghost" type="button" data-act="tohub2">Zur Übersicht</button>');
   actions.tohub2=hub;
@@ -1164,7 +1170,7 @@ function renderRaster(){
 }
 
 /* ---------- Merksatz und Ergebnis ---------- */
-var SATZ=['Die Zahl der ',['Protonen','Neutronen','Elektronen'],' legt fest, welches Element es ist. Ein Atom ist ungeladen: Es hat gleich viele Elektronen wie Protonen. Die erste Schale fasst ',['2','8','18'],' Elektronen, die zweite 8, die dritte bis zum Calcium ebenfalls ',['8','18','2'],'. Erst wenn eine Schale ',['voll','halb voll','leer'],' ist, wird die nächste besetzt. Elemente mit gleich vielen ',['Außenelektronen','Neutronen','Schalen'],' verhalten sich ähnlich.'];
+var SATZ=['Die Zahl der ',['Protonen','Neutronen','Elektronen'],' legt fest, welches Element es ist. Ein Atom ist ungeladen: Es hat gleich viele Elektronen wie Protonen. Die erste Schale fasst ',['2','8','4'],' Elektronen, die zweite 8, die dritte bis zum Calcium ebenfalls ',['8','6','2'],'. Erst wenn eine Schale ',['voll','halb voll','leer'],' ist, wird die nächste besetzt. Elemente mit gleich vielen ',['Außenelektronen','Neutronen','Schalen'],' verhalten sich ähnlich.'];
 function renderSatz(){
   var h='<div class="eyebrow">Sicherung</div><h2>Dein Meisterbrief: Bau den Merksatz</h2>',n=0,tries=0;
   if(G.level===3)h+='<p>Schreib zuerst selbst ins Heft: Was legt fest, welches Element ein Atom ist? Wie werden die Schalen besetzt? Woran erkennst du Elemente, die sich ähnlich verhalten? Vergleiche dann hier.</p>';
@@ -1297,6 +1303,10 @@ function pollMeta(){
     if(m){var op=m.open===undefined?null:(m.open||{});if(JSON.stringify(op)!==JSON.stringify(G.open)){G.open=op;if(G.phase==='hub')hub()}}
     onRound(m&&m.r?m.r:null)},function(){rdFail++;var n=$('rd-net');if(n&&rdFail>=2)n.hidden=false})}
 setInterval(pollMeta,2000);
+// Hat die Verbindung beim Start nicht geklappt, versucht das Spiel es alle 10 Sekunden wieder
+var PEND='';
+setInterval(function(){if(room||!PEND||G.phase==='start'||document.hidden)return;var c=PEND;
+  NET.join().then(function(){return NET.roomExists(c)}).then(function(ok){if(!ok||room)return;PEND='';room=c;roomBest=saved.roomBest||0;G.open={};toast('Verbunden mit deiner Klasse');push(false).catch(function(){});pollMeta()},function(){})},10000);
 function onRound(r){
   if(!r){if(G.phase==='round'){RD.active=false;rdKeep();rdLeave()}return}
   if(r.id!==RD.id){RD={id:r.id,sent:-1,n:0,c:0,p:0,shown:0,lastOk:false,a:'',active:true,left:false,dirty:false};rdKeep();rdView=''}
@@ -1307,7 +1317,7 @@ function onRound(r){
 function rdHead(r){return '<div class="eyebrow">Klassenrunde · Aufgabe '+(r.k+1)+' von '+r.tasks.length+'</div>'}
 function rdFoot(){return '<p class="fb no" id="rd-net" hidden>Keine Verbindung. Prüf dein WLAN oder melde dich bei deiner Lehrkraft.</p>'}
 function rdShow(r){
-  var t=TASKS[r.tasks[r.k]];if(GF)goldOff();$('stage').classList.remove('isoon');G.phase='round';$('album').hidden=true;$('h-auftrag').textContent='Klassenrunde';$('h-score').textContent=RD.shown||0;
+  var t=TASKS[r.tasks[r.k]];if(G.phase!=='round')RD_PREV=G.phase;if(GF)goldOff();$('stage').classList.remove('isoon');G.phase='round';$('album').hidden=true;$('h-auftrag').textContent='Klassenrunde';$('h-score').textContent=RD.shown||0;
   if(r.st==='end'){rdEnd(r);return}
   if(!t){setMode('idle');panel(rdHead(r)+'<h2>Diese Aufgabe kennt dein Gerät noch nicht.</h2><p>Lade die Seite neu.</p>');return}
   // Wer beim Auflösen noch baut oder gewählt hat, dessen Stand zählt als abgegeben
@@ -1334,7 +1344,7 @@ function rdBuild(r,t){
   planShow();
 }
 function rdPick(r,t){
-  setMode('idle');setAtom(2,2,[2,0,0,0]);var sel=-1,o=window.ATOM_ORDER(r.id,r.k),h=rdHead(r)+'<h2>'+t.text+'</h2><div class="answers">';
+  setMode('idle');setAtom(2,2,[2,0,0,0]);$('stage').classList.add('isoon');var sel=-1,o=window.ATOM_ORDER(r.id,r.k),h=rdHead(r)+'<h2>'+t.text+'</h2><div class="answers">';
   for(var j=0;j<3;j++){h+='<button class="ans" type="button" data-act="rpick" data-i="'+o[j]+'">'+t.opts[o[j]]+'</button>'}
   panel(h+'</div><p class="dim">Wähle eine Antwort. Du kannst nur einmal abgeben.</p><button class="btn" type="button" data-act="rsend" id="rsend" disabled>Abgeben</button>'+rdFoot());
   actions.rpick=function(b){sel=parseInt(b.getAttribute('data-i'),10);[].forEach.call(document.querySelectorAll('.ans'),function(x){x.classList.toggle('sel',x===b)});$('rsend').disabled=false};
@@ -1379,7 +1389,10 @@ function rdEnd(r){
   actions.rback=function(){RD.left=true;RD.active=false;rdKeep();rdLeave()};
 }
 // Zurück ins Einzelspiel: Wer mitten in einem Auftrag war, macht dort ohne Nachfrage weiter
-function rdLeave(){rdView='';setMode('idle');hub()}
+// Zurück: Wer mitten in den Aufträgen war, macht dort weiter. Sonst geht es zur Übersicht.
+var RD_PREV='';
+function rdLeave(){rdView='';setMode('idle');$('stage').classList.remove('isoon');var pv=RD_PREV;RD_PREV='';
+  if(pv==='play'&&saved.run){actions.resume=null;missionsEntry();if(actions.resume){actions.resume();return}}hub()}
 
 // Gedrückt halten zählt weiter: spart Tipper bei großen Atomen
 (function(){var tm=null,iv=null;function stop(){clearTimeout(tm);clearInterval(iv);tm=iv=null}
@@ -1396,6 +1409,12 @@ function rdLeave(){rdView='';setMode('idle');hub()}
   document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});
   document.addEventListener('touchend',function(e){var n=Date.now();if(n-last<350&&!(e.target.closest&&e.target.closest('input,select,textarea'))){e.preventDefault();var b=e.target.closest?e.target.closest('button'):null;if(b&&!b.disabled)b.click()}last=n},{passive:false});
 })();
+
+// Knopf zurück zur Übersicht, in jedem Baustein
+$('b-hub').addEventListener('click',function(){if(G.phase==='round'||G.phase==='hub'||G.phase==='start')return;if(GF)goldOff();$('stage').classList.remove('isoon');$('album').hidden=true;hub()});
+setInterval(function(){var b=$('b-hub');if(b)b.hidden=['start','hub','round'].indexOf(G.phase)>=0},400);
+// Die Testanzeige oben rechts sieht nur, wer ?test an die Adresse hängt
+if(/[?&]test/.test(location.search))document.body.classList.add('test');
 
 /* ---------- Start ---------- */
 actions.go=function(b){
@@ -1416,7 +1435,7 @@ actions.go=function(b){
     if(!ok){msg('Diesen Spielcode gibt es nicht. Frag deine Lehrkraft nach dem neuen Code.');$('code').focus();return}
     if(fresh){saved.code=code;saved.roomName=name;saved.roomBest=0;saved.roomDone=false;saved.roomA=0}
     room=code;roomBest=saved.roomBest||0;start();push(false).catch(function(){});
-  }).catch(function(){b.disabled=false;room=null;start('Keine Verbindung zur Rangliste. Du spielst ohne sie.')});
+  }).catch(function(){b.disabled=false;room=null;PEND=code;start('Gerade keine Verbindung. Du spielst erst einmal allein. Das Spiel verbindet sich von selbst mit deiner Klasse.')});
 };
 function boot(d){
   d=d||{};
