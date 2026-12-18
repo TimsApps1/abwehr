@@ -171,7 +171,7 @@ body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
       <ul class="ropts" id="r-opts"></ul>
       <div class="rsol" id="r-sol" hidden></div>
       <div class="podium" id="r-pod" hidden></div>
-      <ol class="board" id="r-list" hidden></ol>
+      <ol class="board nobeam" id="r-list" hidden></ol>
       <p class="rstat" id="r-stat"></p>
       <p class="dim nobeam" id="r-miss"></p>
       <div class="tools"><button class="btn" id="r-next" type="button">Auflösen</button><button class="btn ghost" id="r-stop" type="button">Runde abbrechen</button></div>
@@ -288,10 +288,10 @@ function inRound(rd){return RROWS.filter(function(x){return x.r&&x.r.id===rd.id}
 function parts(rd){return RROWS.filter(function(x){return (x.r&&x.r.id===rd.id)||x.t>=rd.id-3600000})}
 // Gleiche Punktzahl, gleicher Platz. Innerhalb eines Platzes nach dem Alphabet.
 function places(rd){var rk=inRound(rd).sort(function(a,b){return b.r.p-a.r.p||a.name.localeCompare(b.name)}),pl=0,last=null;
-  return rk.map(function(x,i){if(x.r.p!==last){pl=i+1;last=x.r.p}return {pl:pl,x:x}})}
+  return rk.map(function(x){if(x.r.p!==last){pl++;last=x.r.p}return {pl:pl,x:x}})}
 function topOf(rd){var gs=[];places(rd).forEach(function(e){if(e.pl>3||!e.x.r.p)return;var g=gs[gs.length-1];if(!g||g.r!==e.pl){g={r:e.pl,n:[],c:e.x.r.c};gs.push(g)}g.n.push(e.x.name)});
-  return gs.map(function(g){return {r:g.r,n:g.n.join(', ').slice(0,120),c:g.c}})}
-function sumOf(rd){var inr=inRound(rd),c=0;inr.forEach(function(x){c+=x.r.c||0});return {c:c,n:inr.length*rd.tasks.length}}
+  return gs.map(function(g){return {r:g.r,n:g.n.length>6?g.n.slice(0,6).join(', ')+' und '+(g.n.length-6)+' weitere':g.n.join(', '),c:g.c}})}
+function sumOf(rd){var c=0,n=0;inRound(rd).forEach(function(x){c+=x.r.c||0;n+=x.r.n||0});return {c:c,n:n}}
 function hull(a){var x=String(a).split(':'),s=(x[1]||'').split(',').map(Number).filter(function(v){return v>0});return (s.length?s.join(' | '):'leere Hülle')+' bei '+x[0]+' Protonen'}
 function roundPaint(rd,rows){
   RND=rd||null;RROWS=rows;$('r-idle').hidden=!!rd;$('r-run').hidden=!rd;document.body.classList.toggle('inround',!!rd);if(!rd)return;
@@ -316,7 +316,7 @@ function roundPaint(rd,rows){
   if(end&&sm.n){var q=sm.c/sm.n,st={q:0,id:0,prev:0};try{st=JSON.parse(localStorage.getItem(RKEY+':'+code)||'null')||st}catch(e){}
     var old=st.id===rd.id?st.prev:st.q;if(st.id!==rd.id){try{localStorage.setItem(RKEY+':'+code,JSON.stringify({q:Math.max(q,st.q),id:rd.id,prev:st.q}))}catch(e){}}
     rec=old?(q>old?' Neuer Klassenrekord!':' Euer Rekord liegt bei '+Math.round(old*100)+' %.'):''}
-  $('r-stat').textContent=end?'Zusammen '+sm.c+' von '+sm.n+' richtig ('+(sm.n?Math.round(sm.c/sm.n*100):0)+' %).'+rec:rd.st==='q'?(all.length-miss.length)+' von '+all.length+' haben abgegeben':right+' von '+here.length+' richtig';
+  $('r-stat').textContent=end?'Zusammen '+sm.c+' von '+sm.n+' Antworten richtig ('+(sm.n?Math.round(sm.c/sm.n*100):0)+' %).'+rec:rd.st==='q'?(all.length-miss.length)+' von '+all.length+' haben abgegeben':right+' von '+here.length+' richtig';
   $('r-miss').textContent=!end&&rd.st==='q'&&miss.length?(miss.length<=8?'Es fehlen: '+miss.join(', '):'Es fehlen noch '+miss.length+' Kinder.'):end?'Gleiche Punktzahl heißt gleicher Platz. Tempo zählt nicht.':'';
   $('r-next').style.visibility=end?'hidden':'visible';$('r-next').textContent=rd.st==='q'?'Auflösen':last?'Die besten 3 zeigen':'Nächste Aufgabe';
   var on=armed==='r-stop';$('r-stop').textContent=on?(end?'Wirklich schließen? Noch einmal tippen':'Wirklich abbrechen? Noch einmal tippen'):end?'Runde schließen, zurück zu Welt 1':'Runde abbrechen';$('r-stop').classList.toggle('armed',on);
@@ -335,13 +335,14 @@ $('r-next').addEventListener('click',function(){
   else if(rd.k>=rd.tasks.length-1){roundSet({id:rd.id,k:rd.k,st:'end',tasks:rd.tasks,top:topOf(rd),sum:sumOf(rd)})}
   else{roundSet({id:rd.id,k:rd.k+1,st:'q',tasks:rd.tasks})}
 });
-$('r-stop').addEventListener('click',function(){if(Date.now()<lockT)return;twice('r-stop',function(){return NET.clearRound(code)});roundPaint(RND,RROWS)});
+$('r-stop').addEventListener('click',function(){if(Date.now()<lockT)return;twice('r-stop',function(){return NET.clearRound(code).catch(function(e){say('r-msg',NETERR,'err');throw e})});roundPaint(RND,RROWS)});
 
 /* ----- Löschen: erst scharf schalten, dann bestätigen ----- */
 var LABEL={clear:['Alle Einträge löschen','Wirklich alle löschen? Noch einmal tippen'],close:['Spielraum schließen und alles löschen','Wirklich schließen? Noch einmal tippen']};
 function paint(){
   ['clear','close'].forEach(function(id){var on=armed===id;$(id).textContent=LABEL[id][on?1:0];$(id).classList.toggle('armed',on)});
   [].forEach.call(document.querySelectorAll('#board button'),function(b){var on=armed===b.getAttribute('data-key');b.textContent=on?'Wirklich entfernen?':'Entfernen';b.classList.toggle('armed',on)});
+  if(RND)roundPaint(RND,RROWS);
 }
 function twice(key,run){
   var now=Date.now();

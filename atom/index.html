@@ -98,7 +98,7 @@ button.chip:active{transform:scale(.97)}
   #main{grid-template-columns:1fr;grid-template-rows:minmax(230px,40%) 1fr}
   #stage{order:0}
   #ro-sym{font-size:40px}#ro-name{font-size:21px}#ro-count{font-size:14px}
-  #legend{display:none}#readout{max-width:calc(100% - 32px)}#tools{top:100px}#scale-note{bottom:96px;font-size:14px;width:min(calc(100% - 32px),280px)}.rl small{display:none}.rl button{width:26px;height:26px}.orb{width:50px;height:50px}.orb.e{width:40px;height:40px}
+  #legend{display:none}#readout{max-width:calc(100% - 32px)}#tools{top:100px}#scale-note{bottom:96px;font-size:14px;width:min(calc(100% - 32px),280px)}.rl small{display:none}.rl button{width:38px;height:38px}.orb{width:50px;height:50px}.orb.e{width:40px;height:40px}
 }
 </style>
 <main id="main">
@@ -1004,11 +1004,12 @@ function frame(nowMs){
 // Die Lehrkraft startet eine Runde. Alle Geräte zeigen dieselbe Aufgabe. Jedes Kind gibt genau einmal ab.
 // Es zählt nur, ob die Lösung stimmt. Tempo bringt keine Punkte.
 var TASKS={};(window.ATOM_TASKS||[]).forEach(function(t){TASKS[t.id]=t});
-var RD=saved.rd||{id:0},rdView='',rdFail=0;
+var RD=saved.rd||{id:0},rdView='',rdFail=0,rdAuto=null,pollN=0,pollOk=0;
 function rdKeep(){saved.rd=RD;keep()}
-function rdSync(){if(!RD.dirty||!room)return;push(false).then(function(){RD.dirty=false;rdKeep();var w=$('rd-wait');if(w){w.textContent='Abgegeben ✓'}},function(){})}
+function rdSync(){if(!RD.dirty||!room)return;var was=RD.id+':'+RD.sent;push(false).then(function(){if(was!==RD.id+':'+RD.sent)return;RD.dirty=false;rdKeep();var w=$('rd-wait');if(w){w.textContent='Abgegeben ✓'}},function(){})}
 function pollMeta(){if(!room||document.hidden)return;rdSync();
-  NET.getMeta(room).then(function(m){rdFail=0;var n=$('rd-net');if(n)n.hidden=true;onRound(m&&m.r?m.r:null)},function(){rdFail++;var n=$('rd-net');if(n&&rdFail>=2)n.hidden=false})}
+  var seq=++pollN;
+  NET.getMeta(room).then(function(m){if(seq<pollOk)return;pollOk=seq;rdFail=0;var n=$('rd-net');if(n)n.hidden=true;onRound(m&&m.r?m.r:null)},function(){rdFail++;var n=$('rd-net');if(n&&rdFail>=2)n.hidden=false})}
 setInterval(pollMeta,2000);
 function onRound(r){
   if(!r){if(G.phase==='round'){RD.active=false;rdKeep();rdLeave()}return}
@@ -1023,8 +1024,9 @@ function rdShow(r){
   var t=TASKS[r.tasks[r.k]];G.phase='round';$('album').hidden=true;$('h-auftrag').textContent='Klassenrunde';$('h-score').textContent=RD.shown||0;
   if(r.st==='end'){rdEnd(r);return}
   if(!t){setMode('idle');panel(rdHead(r)+'<h2>Diese Aufgabe kennt dein Gerät noch nicht.</h2><p>Lade die Seite neu.</p>');return}
-  if(r.st==='a'){rdSolve(r,t);return}
-  if(RD.sent>=r.k){rdWait(r);return}
+  // Wer beim Auflösen noch baut oder gewählt hat, dessen Stand zählt als abgegeben
+  if(r.st==='a'){if(RD.sent<r.k&&rdAuto&&rdAuto.k===r.k){var x=rdAuto.f();if(x){rdMark(r,x[0],x[1]);rdSync()}}rdAuto=null;rdSolve(r,t);return}
+  rdAuto=null;if(RD.sent>=r.k){rdWait(r);return}
   tone(440,880,0.18,'triangle',0.09);
   if(t.typ==='bau'){rdBuild(r,t)}else{rdPick(r,t)}
 }
@@ -1042,6 +1044,7 @@ function rdBuild(r,t){
     if(!armT||n-armT>6000){armT=n;b.textContent='Wirklich abgeben? Noch einmal tippen';b.classList.add('armed');setTimeout(function(){if(Date.now()-armT>=6000&&document.body.contains(b)){armT=0;b.textContent='Abgeben';b.classList.remove('armed')}},6100);return}
     if(n-armT<600)return;
     rdSent(r,P.p===t.z&&P.s.join()===fill(t.z).join(),P.p+':'+P.s.join(','))};
+  rdAuto={k:r.k,f:function(){return [P.p===t.z&&P.s.join()===fill(t.z).join(),P.p+':'+P.s.join(',')]}};
   planShow();
 }
 function rdPick(r,t){
@@ -1050,19 +1053,24 @@ function rdPick(r,t){
   panel(h+'</div><p class="dim">Wähle eine Antwort. Du kannst nur einmal abgeben.</p><button class="btn" type="button" data-act="rsend" id="rsend" disabled>Abgeben</button>'+rdFoot());
   actions.rpick=function(b){sel=parseInt(b.getAttribute('data-i'),10);[].forEach.call(document.querySelectorAll('.ans'),function(x){x.classList.toggle('sel',x===b)});$('rsend').disabled=false};
   actions.rsend=function(){if(sel<0)return;rdSent(r,sel===0,String(sel))};
+  rdAuto={k:r.k,f:function(){return sel<0?null:[sel===0,String(sel)]}};
 }
+function rdMark(r,ok,a){RD.sent=r.k;RD.n++;RD.lastOk=ok;RD.a=a;if(ok){RD.c++;RD.p+=100}RD.dirty=true;rdKeep()}
 function rdSent(r,ok,a){
-  RD.sent=r.k;RD.n++;RD.lastOk=ok;RD.a=a;if(ok){RD.c++;RD.p+=100}RD.dirty=true;
-  rdKeep();tone(520,700,0.12,'triangle',0.08);rdView=r.id+':'+r.k+':'+r.st+':true';rdWait(r);rdSync();
+  rdAuto=null;rdMark(r,ok,a);tone(520,700,0.12,'triangle',0.08);rdView=r.id+':'+r.k+':'+r.st+':true';rdWait(r);rdSync();
 }
 function rdWait(r){setMode('idle');panel(rdHead(r)+'<h2 id="rd-wait">'+(RD.dirty?'Wird gesendet …':'Abgegeben ✓')+'</h2><p class="lead">Gleich siehst du die Lösung. Schau nach vorn.</p>'+rdFoot())}
 // Sagt dem Kind, was an seiner eigenen Antwort nicht gestimmt hat
 function rdMine(t){
   if(t.typ==='wahl'){var i=parseInt(RD.a,10);return 'Deine Antwort: „'+t.opts[i]+'“. '+((t.fehl||[])[i-1]||'')}
   var x=String(RD.a).split(':'),p=parseInt(x[0],10),s=(x[1]||'').split(',').map(Number),e=s[0]+s[1]+s[2]+s[3],f=fill(t.z);
-  if(p!==t.z)return 'Dein Atom hatte '+pl(p,'Proton')+'. Das ist '+EL[p][1]+'.';
+  var last=-1,i,n=0;for(i=0;i<4;i++){if(s[i]>0){last=i;n++}}var hl=last<0?'leer':s.slice(0,last+1).join(' | ');
   if(e!==p)return 'Dein Atom hatte '+pl(p,'Proton')+', aber '+pl(e,'Elektron')+'. Ein Atom ist ungeladen.';
-  return 'Deine Hülle war '+used(s).join(' | ')+'. Richtig ist '+used(f).join(' | ')+'.';
+  if(s[0]>2)return 'Deine Hülle war '+hl+'. Die erste Schale fasst nur 2 Elektronen.';
+  for(i=1;i<4;i++){if(s[i]>8)return 'Deine Hülle war '+hl+'. Die '+(i+1)+'. Schale fasst hier nur 8 Elektronen.'}
+  for(i=0;i<3;i++){if(s[i]<(i===0?2:8)&&(s[i+1]+(s[i+2]||0)+(s[i+3]||0))>0)return 'Deine Hülle war '+hl+'. Die '+(i+1)+'. Schale war noch nicht voll. Erst dann wird die nächste besetzt.'}
+  if(p!==t.z)return t.text.indexOf('Gesucht')===0?'Dein Atom hatte '+(last+1)+(last===0?' Schale':' Schalen')+' und außen '+pl(s[last],'Elektron')+'. Das passt nicht zum Gesuchten.':'Dein Atom hatte '+pl(p,'Proton')+'. Das ist '+EL[p][1]+'.';
+  return 'Deine Hülle war '+hl+'. Richtig ist '+used(f).join(' | ')+'.';
 }
 function rdSolve(r,t){
   setMode('idle');var did=RD.sent>=r.k,ok=did&&RD.lastOk;RD.shown=RD.p;rdKeep();$('h-score').textContent=RD.shown;
@@ -1074,12 +1082,12 @@ function rdSolve(r,t){
 }
 function rdEnd(r){
   setMode('idle');RD.shown=RD.p;$('h-score').textContent=RD.shown;var n=r.tasks.length,last=saved.rdLast,top=r.top||[];
-  if(!RD.done){RD.done=true;saved.rdPrev=last||null;saved.rdLast={c:RD.c,n:n};rdKeep()}
+  if(!RD.done&&RD.n>0){RD.done=true;saved.rdPrev=last||null;saved.rdLast={c:RD.c,n:n};rdKeep()}
   var prev=saved.rdPrev,h='<div class="eyebrow">Klassenrunde beendet</div><h2>'+RD.c+' von '+n+' richtig</h2>';
   if(prev&&prev.n){var a=RD.c/n,b=prev.c/prev.n;h+='<p class="lead">Letztes Mal: '+prev.c+' von '+prev.n+'. '+(a>b?'Du hast dich verbessert!':a===b?'Du hast dein Ergebnis gehalten.':'Diesmal war es schwerer. Beim nächsten Mal wieder.')+'</p>'}
   if(RD.c===n)fxForge();
   if(top.length){h+='<div class="group"><h3>Die besten 3</h3>';top.forEach(function(x){h+='<p class="live"><b>'+x.r+'. '+esc(x.n)+'</b> · '+x.c+' richtig</p>'});h+='</div>'}
-  if(r.sum){h+='<p>Eure Klasse zusammen: <b>'+r.sum.c+' von '+r.sum.n+'</b> richtig.</p>'}
+  if(r.sum){h+='<p>Eure Klasse zusammen: <b>'+r.sum.c+' von '+r.sum.n+'</b> Antworten richtig.</p>'}
   panel(h+'<button class="btn" type="button" data-act="rback">Zurück zu Welt 1</button>'+rdFoot());
   actions.rback=function(){RD.left=true;RD.active=false;rdKeep();rdLeave()};
 }
