@@ -1034,7 +1034,7 @@ function rdShow(r){
 function rdBuild(r,t){
   P={p:t.start?t.z:1,s:t.start?t.start.slice():[0,0,0,0],tries:0,tip:false,tipUsed:false,shown:false};var armT=0;
   panel(rdHead(r)+'<h2>'+t.text+'</h2><div class="group"><h3>Dein Atom</h3><p class="live" id="p-live"></p><p class="live" id="s-live"></p></div>'+
-    (G.level===1?'<div class="merk"><b>Merkhilfe</b>'+RULES+'</div>':'')+
+    ((r.kurs==='G'||(!r.kurs&&G.level===1))?'<div class="merk"><b>Merkhilfe</b>'+RULES+'</div>':'')+
     '<p class="dim">Du kannst nur einmal abgeben. Prüf dein Atom vorher in Ruhe. Tempo bringt keine Punkte.</p>'+
     '<button class="btn" type="button" data-act="rsend" id="rsend">Abgeben</button>'+rdFoot());
   setMode('plan');setAtom(P.p,EL[P.p][2],P.s.slice());tray(['p','e']);ringsOn(true);
