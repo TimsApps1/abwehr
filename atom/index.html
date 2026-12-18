@@ -421,6 +421,7 @@ function push(done){
   keep();
   var o={name:G.name,score:sc,a:saved.roomA,lv:G.level,done:!!saved.roomDone,t:Date.now()};
   if(typeof RD!=='undefined'&&RD&&RD.id){o.r={id:RD.id,n:RD.n,c:RD.c,p:RD.p,k:RD.sent,ok:!!RD.lastOk,a:String(RD.a||'').slice(0,24)}}
+  o.h=(saved.rdHist||[]).slice(-6);o.d=(saved.days||[]).slice(-20);o.w=(saved.wins||[]).slice(-8);
   return NET.putPlayer(room,o);
 }
 function sendFinal(){
@@ -1266,6 +1267,20 @@ function frame(nowMs){
     acc=0;nfr=0}
 }
 
+/* ---------- Verlauf für die Belohnungen ---------- */
+// Gezählt wird ein Spieltag nur, wenn das Kind an diesem Tag mindestens eine Aufgabe richtig gelöst hat.
+function today(){var d=new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function dayMark(){var t=today(),d=saved.days||[];if(d.indexOf(t)<0){d.push(t);saved.days=d.slice(-30);store('atomschmiede-w1',saved);return true}return false}
+var lastSc=null;
+setInterval(function(){
+  if(G.phase==='start')return;var ch=false;
+  if(lastSc!==null&&G.score>lastSc)ch=dayMark()||ch;lastSc=G.score;
+  var seen=saved.winSeen||{},w=saved.wins||[],dn=saved.done||{};
+  Object.keys(dn).forEach(function(k){if(!seen[k]){seen[k]=1;w.push({t:Date.now(),m:k});ch=true}});
+  saved.winSeen=seen;saved.wins=w.slice(-12);
+  if(ch){store('atomschmiede-w1',saved);if(room)push(false).catch(function(){})}
+},3000);
+
 /* ---------- Klassenrunde ---------- */
 // Die Lehrkraft startet eine Runde. Alle Geräte zeigen dieselbe Aufgabe. Jedes Kind gibt genau einmal ab.
 // Es zählt nur, ob die Lösung stimmt. Tempo bringt keine Punkte.
@@ -1326,7 +1341,7 @@ function rdPick(r,t){
   actions.rsend=function(){if(sel<0)return;rdSent(r,sel===0,String(sel))};
   rdAuto={k:r.k,f:function(){return sel<0?null:[sel===0,String(sel)]}};
 }
-function rdMark(r,ok,a){RD.sent=r.k;RD.n++;RD.lastOk=ok;RD.a=a;if(ok){RD.c++;RD.p+=100}RD.dirty=true;rdKeep()}
+function rdMark(r,ok,a){RD.sent=r.k;RD.n++;RD.lastOk=ok;RD.a=a;if(ok){RD.c++;RD.p+=100;dayMark()}RD.dirty=true;rdKeep()}
 function rdSent(r,ok,a){
   rdAuto=null;rdMark(r,ok,a);tone(520,700,0.12,'triangle',0.08);rdView=r.id+':'+r.k+':'+r.st+':true';rdWait(r);rdSync();
 }
@@ -1353,11 +1368,12 @@ function rdSolve(r,t){
 }
 function rdEnd(r){
   setMode('idle');RD.shown=RD.p;$('h-score').textContent=RD.shown;var n=r.tasks.length,last=saved.rdLast,top=r.top||[];
-  if(!RD.done&&RD.n>0){RD.done=true;saved.rdPrev=last||null;saved.rdLast={c:RD.c,n:n};rdKeep()}
+  if(!RD.done&&RD.n>0){RD.done=true;saved.rdPrev=last||null;saved.rdLast={c:RD.c,n:n};var hh=(saved.rdHist||[]).filter(function(x){return x.id!==r.id});hh.push({id:r.id,c:RD.c,n:n});saved.rdHist=hh.slice(-10);rdKeep();push(false).catch(function(){})}
   var prev=saved.rdPrev,h='<div class="eyebrow">Klassenrunde beendet</div><h2>'+RD.c+' von '+n+' richtig</h2>';
   if(prev&&prev.n){var a=RD.c/n,b=prev.c/prev.n;h+='<p class="lead">Letztes Mal: '+prev.c+' von '+prev.n+'. '+(a>b?'Du hast dich verbessert!':a===b?'Du hast dein Ergebnis gehalten.':'Diesmal war es schwerer. Beim nächsten Mal wieder.')+'</p>'}
   if(RD.c===n)fxForge();
   if(top.length){h+='<div class="group"><h3>Die besten 3</h3>';top.forEach(function(x){h+='<p class="live"><b>'+x.r+'. '+esc(x.n)+'</b> · '+x.c+' richtig</p>'});h+='</div>'}
+  if(r.up&&r.up.length){h+='<p>Größte Steigerung: <b>'+r.up.map(function(x){return esc(x.n)}).join(', ')+'</b></p>'}
   if(r.sum){h+='<p>Eure Klasse zusammen: <b>'+r.sum.c+' von '+r.sum.n+'</b> Antworten richtig.</p>'}
   panel(h+'<button class="btn" type="button" data-act="rback">Zurück zur Übersicht</button>'+rdFoot());
   actions.rback=function(){RD.left=true;RD.active=false;rdKeep();rdLeave()};

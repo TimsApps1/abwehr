@@ -74,6 +74,7 @@ body.explain #explain .rtext{font-size:clamp(20px,2.3vw,30px)}
 body.explain #explain{gap:10px;padding:14px 20px}
 body.explain main{padding-top:10px;gap:10px}body.explain header h1{font-size:22px}
 @media (max-width:720px){.exgrid{grid-template-columns:1fr}}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.rgrid h3{font-family:var(--f-display);font-size:20px;margin:0}.rgrid ol{margin:8px 0 0;padding-left:22px;display:grid;gap:6px}.rgrid li span{color:var(--asche)}
 .locks{display:grid;gap:8px}.lock{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:2px solid var(--rand);background:var(--fach);min-height:56px;cursor:pointer}
 .lock input{width:26px;height:26px;accent-color:var(--gut)}.lock span{color:var(--asche)}.lock i{font-style:normal;font-weight:700;color:var(--asche);min-width:76px;text-align:right}.lock.on{border-color:var(--gut)}.lock.on i{color:var(--gut)}
 body.inround #unlock{display:none}
@@ -178,6 +179,17 @@ body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
     </div>
   </section>
 
+  <section class="box nobeam" id="reward" hidden>
+    <div class="eyebrow">Belohnungen</div>
+    <p>Rechnet das Spiel selbst aus. Nur hier bei dir, nicht in der Beameransicht. Wen du belohnst, entscheidest du.</p>
+    <div class="rgrid">
+      <div><h3>Größte Steigerung</h3><p class="dim">Letzte Klassenrunde gegen die Runden davor</p><ol id="rw-up"></ol></div>
+      <div><h3>Dranbleiben</h3><p class="dim">Spieltage in den letzten 14 Tagen, nur Tage mit gelöster Aufgabe</p><ol id="rw-days"></ol></div>
+      <div><h3>Neu geschafft</h3><p class="dim">Bausteine, in den letzten 7 Tagen abgeschlossen</p><ol id="rw-new"></ol></div>
+    </div>
+    <div class="tools"><button class="btn ghost" id="rw-csv" type="button">Als Tabelle herunterladen</button></div>
+  </section>
+
   <section class="box nobeam" id="unlock" hidden>
     <div class="eyebrow">Freischalten</div>
     <p>Die Kinder sehen alle Bausteine in ihrer Übersicht. Öffnen können sie nur, was hier eingeschaltet ist. Eine Änderung kommt nach etwa zwei Sekunden auf den iPads an.</p>
@@ -270,13 +282,13 @@ if(!NET||!NET.on){$('setup').hidden=false;return}
 
 function view(name){
   clearInterval(timer);
-  ['login','denied','closed','join','unlock','round','explain','live','admin'].forEach(function(id){$(id).hidden=true});document.body.classList.remove('explain');
+  ['login','denied','closed','join','reward','unlock','round','explain','live','admin'].forEach(function(id){$(id).hidden=true});document.body.classList.remove('explain');
   $('logout').hidden=!NET.teacherUid();$('beam').hidden=name!=='room';$('switch').hidden=name!=='room';
   if(name!=='room')beam(false);
   if(name==='login'){$('login').hidden=false}
   else if(name==='denied'){$('denied').hidden=false;$('uid').textContent=NET.teacherUid()||''}
   else if(name==='closed'){$('closed').hidden=false}
-  else{['join','unlock','round','live','admin'].forEach(function(id){$(id).hidden=false})}
+  else{['join','reward','unlock','round','live','admin'].forEach(function(id){$(id).hidden=false})}
 }
 // Beameransicht: nur Adresse, Code, QR und die besten 5. Die Verwaltung bleibt verborgen.
 function beam(on){document.body.classList.toggle('beam',on);$('beam').textContent=on?'Beameransicht beenden':'Beameransicht';$('beam').setAttribute('aria-pressed',on)}
@@ -317,7 +329,7 @@ function refresh(){
     if(c!==code)return;
     $('r-start').disabled=false;locksPaint(r.meta?r.meta.open:undefined);KURS=(r.meta&&r.meta.kurs)||'';$('join-head').textContent='Raum '+kname(KURS)+' · So kommt die Klasse ins Spiel';$('r-kurs').textContent=KURS?'Aufgaben für den '+kname(KURS)+'.':'Dieser Raum hat keinen Kurs. Die Aufgaben kommen aus beiden Niveaus.';
     if($('r-msg').textContent.indexOf('Keine Verbindung')===0)say('r-msg','');
-    roundPaint(r.meta&&r.meta.r,NET.rank(r.players||{}));
+    roundPaint(r.meta&&r.meta.r,NET.rank(r.players||{}));rewardPaint(NET.rank(r.players||{}));
     var rows=NET.rank(r.players||{}),done=rows.filter(function(x){return x.done}).length,i,p;
     $('count').textContent=rows.length+' angemeldet · '+done+' fertig';
     var pod='';for(i=0;i<3;i++){p=rows[i];pod+='<div class="p'+(i+1)+'"><span class="rk">'+(i+1)+'.</span><span class="nm">'+(p?esc(p.name):'–')+'</span><span class="pt">'+(p?p.score+' Punkte · '+rang(p.score):'')+'</span></div>'}
@@ -344,6 +356,43 @@ $('locks').addEventListener('change',function(e){
   var o={};[].forEach.call($('locks').querySelectorAll('input'),function(c){if(c.checked)o[c.getAttribute('data-m')]=true});
   lockBusy=Date.now()+3000;say('unlock-msg','');
   NET.setOpen(code,Object.keys(o).length?o:{keins:true}).then(function(){lockBusy=0;locksPaint(Object.keys(o).length?o:{keins:true})},function(){lockBusy=0;say('unlock-msg',NETERR,'err');refresh()});
+});
+
+/* ----- Belohnungen ----- */
+var MODNAME={gold:'Goldfolie',probier:'Kern und Hülle',isotop:'Isotope',abreiss:'Elektronen abreißen',auftraege:'Aufträge',pruefung:'Meisterprüfung',pse:'Periodensystem'};
+// Gleicher Spitzname im selben Raum gilt als dasselbe Kind, auch wenn es ein neues Gerät hat
+function byKid(rows){var m={};rows.forEach(function(x){var k=x.name.toLowerCase(),o=m[k];
+  if(!o){m[k]={name:x.name,score:x.score,h:x.h.slice(),d:x.d.slice(),w:x.w.slice()};return}
+  o.score=Math.max(o.score,x.score);x.h.forEach(function(e){if(!o.h.some(function(f){return f.id===e.id}))o.h.push(e)});
+  x.d.forEach(function(e){if(o.d.indexOf(e)<0)o.d.push(e)});o.w=o.w.concat(x.w)});
+  return Object.keys(m).map(function(k){var o=m[k];o.h.sort(function(a,b){return a.id-b.id});return o})}
+function q(e){return e&&e.n?e.c/e.n:0}
+function steig(o){if(o.h.length<2)return null;var l=o.h[o.h.length-1],pr=o.h.slice(-4,-1),av=0;pr.forEach(function(e){av+=q(e)});av/=pr.length;return {d:q(l)-av,l:l}}
+function dayStr(ms){var d=new Date(ms);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
+function days14(o){var lim=dayStr(Date.now()-13*864e5);return o.d.filter(function(x){return x>=lim}).length}
+function rewardPaint(rows){
+  var kids=byKid(rows),wk=Date.now()-7*864e5;
+  var up=kids.map(function(o){return {o:o,s:steig(o)}}).filter(function(x){return x.s&&x.s.d>0}).sort(function(a,b){return b.s.d-a.s.d}).slice(0,5);
+  $('rw-up').innerHTML=up.length?up.map(function(x){return '<li><b>'+esc(x.o.name)+'</b> <span>+'+Math.round(x.s.d*100)+' Prozentpunkte · zuletzt '+x.s.l.c+' von '+x.s.l.n+'</span></li>'}).join(''):'<li class="dim">Noch zu wenig Klassenrunden. Ab der zweiten Runde steht hier etwas.</li>';
+  var dy=kids.map(function(o){return {o:o,n:days14(o)}}).filter(function(x){return x.n>0}).sort(function(a,b){return b.n-a.n||a.o.name.localeCompare(b.o.name)}).slice(0,8);
+  $('rw-days').innerHTML=dy.length?dy.map(function(x){return '<li><b>'+esc(x.o.name)+'</b> <span>'+x.n+(x.n===1?' Tag':' Tage')+'</span></li>'}).join(''):'<li class="dim">Noch keine Spieltage.</li>';
+  var nw=[];kids.forEach(function(o){var ms=o.w.filter(function(e){return e.t>=wk}).map(function(e){return MODNAME[e.m]||e.m});if(ms.length)nw.push({o:o,ms:ms})});
+  nw.sort(function(a,b){return b.ms.length-a.ms.length});
+  $('rw-new').innerHTML=nw.length?nw.slice(0,8).map(function(x){return '<li><b>'+esc(x.o.name)+'</b> <span>'+esc(x.ms.join(', '))+'</span></li>'}).join(''):'<li class="dim">Diese Woche noch nichts.</li>';
+  REWROWS=kids;
+}
+var REWROWS=[];
+// Größte Steigerung für das Ende der Klassenrunde: diese Runde gegen die Runden davor
+function upOf(rd){var best=[],bd=0;byKid(inRound(rd)).forEach(function(o){var prev=o.h.filter(function(e){return e.id!==rd.id}).slice(-3);if(!prev.length)return;var av=0;prev.forEach(function(e){av+=q(e)});av/=prev.length;
+  var r=inRound(rd).filter(function(x){return x.name.toLowerCase()===o.name.toLowerCase()})[0];if(!r)return;var d=r.r.c/rd.tasks.length-av;
+  if(d>bd+1e-9){bd=d;best=[o.name]}else if(d>0&&Math.abs(d-bd)<1e-9){best.push(o.name)}});
+  return best.slice(0,4).map(function(n){return {n:n}})}
+$('rw-csv').addEventListener('click',function(){
+  var L=[['Spitzname','Punkte','Spieltage 14 Tage','Klassenrunden','Letzte Runde richtig','Steigerung Prozentpunkte','Bausteine geschafft'].join(';')];
+  REWROWS.forEach(function(o){var s=steig(o),l=o.h[o.h.length-1];
+    L.push([o.name.replace(/;/g,','),o.score,days14(o),o.h.length,l?l.c+' von '+l.n:'',s?Math.round(s.d*100):'',o.w.map(function(e){return MODNAME[e.m]||e.m}).join(', ')].join(';'))});
+  var blob=new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='Atomschmiede '+kname(KURS)+' '+dayStr(Date.now())+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
 });
 
 /* ----- Klassenrunde ----- */
@@ -393,6 +442,7 @@ function roundPaint(rd,rows){
     var old=st.id===rd.id?st.prev:st.q;if(st.id!==rd.id){try{localStorage.setItem(RKEY+':'+code,JSON.stringify({q:Math.max(q,st.q),id:rd.id,prev:st.q}))}catch(e){}}
     rec=old?(q>old?' Neuer Klassenrekord!':' Euer Rekord liegt bei '+Math.round(old*100)+' %.'):''}
   $('r-stat').textContent=end?'Zusammen '+sm.c+' von '+sm.n+' Antworten richtig ('+(sm.n?Math.round(sm.c/sm.n*100):0)+' %).'+rec:rd.st==='q'?(all.length-miss.length)+' von '+all.length+' haben abgegeben':right+' von '+here.length+' richtig';
+  if(end&&rd.up&&rd.up.length)$('r-stat').textContent+=' Größte Steigerung: '+rd.up.map(function(x){return x.n}).join(', ')+'.';
   $('r-miss').textContent=!end&&rd.st==='q'&&miss.length?(miss.length<=8?'Es fehlen: '+miss.join(', '):'Es fehlen noch '+miss.length+' Kinder.'):end?'Gleiche Punktzahl heißt gleicher Platz. Tempo zählt nicht.':'';
   $('r-explain').hidden=rd.st!=='a';if(EX.on&&EX.key!==rd.id+':'+rd.k+':'+rd.st)exClose();
   $('r-next').style.visibility=end?'hidden':'visible';$('r-next').textContent=rd.st==='q'?'Auflösen':last?'Die besten 3 zeigen':'Nächste Aufgabe';
@@ -409,7 +459,7 @@ $('r-start').addEventListener('click',function(){
 $('r-next').addEventListener('click',function(){
   var rd=RND;if(!rd||Date.now()<lockT)return;lockT=Date.now()+1500;
   if(rd.st==='q'){roundSet({id:rd.id,k:rd.k,st:'a',tasks:rd.tasks,kurs:rd.kurs||''})}
-  else if(rd.k>=rd.tasks.length-1){roundSet({id:rd.id,k:rd.k,st:'end',tasks:rd.tasks,kurs:rd.kurs||'',top:topOf(rd),sum:sumOf(rd)})}
+  else if(rd.k>=rd.tasks.length-1){roundSet({id:rd.id,k:rd.k,st:'end',tasks:rd.tasks,kurs:rd.kurs||'',top:topOf(rd),sum:sumOf(rd),up:upOf(rd)})}
   else{roundSet({id:rd.id,k:rd.k+1,st:'q',tasks:rd.tasks,kurs:rd.kurs||''})}
 });
 $('r-stop').addEventListener('click',function(){if(Date.now()<lockT)return;twice('r-stop',function(){return NET.clearRound(code).catch(function(e){say('r-msg',NETERR,'err');throw e})});roundPaint(RND,RROWS)});
