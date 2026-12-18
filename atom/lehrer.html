@@ -60,13 +60,19 @@ code{background:rgba(243,239,230,.1);border-radius:6px;padding:2px 6px;font-size
 .rooms{display:grid;gap:10px}.room{display:flex;align-items:center;gap:14px;text-align:left;padding:14px 16px;border-radius:14px;border:2px solid var(--rand);background:var(--fach);color:inherit;font:inherit;min-height:60px}
 .room b{font-family:var(--f-display);font-size:22px;min-width:110px}.room span{flex:1;font-variant-numeric:tabular-nums}.room i{font-style:normal;color:var(--stahl);font-weight:700}
 .exgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,300px);gap:18px;align-items:center}
-#ex-svg svg{display:block;width:100%;max-width:520px;margin:0 auto}
+#ex-svg svg{display:block;width:auto;max-width:100%;height:min(460px,40vh);margin:0 auto}
+.excount{font-family:var(--f-display);font-size:clamp(20px,2.2vw,30px);text-align:center}
+.exrow.kern{color:var(--glut);padding-bottom:12px;margin-bottom:4px;border-bottom:1px solid var(--rand)}
+#ex-box{display:grid;gap:12px}
 .exctl{display:grid;gap:10px}.exrow{display:grid;grid-template-columns:1fr 56px 48px 56px;align-items:center;gap:8px;font-weight:700;font-size:clamp(17px,1.8vw,22px)}
 .exrow b{text-align:center;font-family:var(--f-display);font-size:clamp(24px,2.6vw,34px);font-variant-numeric:tabular-nums}
-.exrow button{height:56px;border-radius:14px;border:2px solid var(--rand);background:var(--fach);color:inherit;font-size:28px;font-weight:700}
+.exrow button{height:48px;border-radius:14px;border:2px solid var(--rand);background:var(--fach);color:inherit;font-size:28px;font-weight:700}
 .exopt{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:0}
 .exopt small{display:block;margin-top:6px;font-size:.82em;color:var(--asche)}.ropts li.no{border-color:#ff6b6b}
-body.explain #round{display:none}
+body.explain #round,body.explain #admin{display:none}
+body.explain #explain .rtext{font-size:clamp(20px,2.3vw,30px)}
+body.explain #explain{gap:10px;padding:14px 20px}
+body.explain main{padding-top:10px;gap:10px}body.explain header h1{font-size:22px}
 @media (max-width:720px){.exgrid{grid-template-columns:1fr}}
 .rkurs{font-family:var(--f-display);font-size:20px;color:var(--funke)}
 .rtext{font-family:var(--f-display);font-size:clamp(26px,3.6vw,46px);line-height:1.2}
@@ -150,7 +156,7 @@ body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
 
   <section class="box" id="closed" hidden>
     <h2>Deine Spielräume</h2>
-    <p>Jeder Kurs bekommt einen eigenen Raum mit eigenem Spielcode. Der Raum bleibt offen, bis du ihn schließt. In der Klassenrunde bekommt der E-Kurs deutlich schwierigere Aufgaben als der G-Kurs.</p>
+    <p>Jeder Kurs bekommt einen eigenen Raum mit eigenem Spielcode. Der Raum bleibt offen, bis du ihn schließt. In der Klassenrunde bekommt jeder Kurs eigene Aufgaben.</p>
     <div class="rooms" id="rooms"></div>
     <div class="tools"><button class="btn" id="open" type="button" data-k="G">Raum für den G-Kurs öffnen</button><button class="btn" id="open-e" type="button" data-k="E">Raum für den E-Kurs öffnen</button></div>
     <p class="msg err" id="closed-msg" role="alert"></p>
@@ -195,16 +201,19 @@ body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
   </section>
 
   <section class="box" id="explain" hidden>
-    <div class="eyebrow">Gemeinsam klären</div>
+    <div class="eyebrow" id="ex-head">Gemeinsam klären</div>
     <h2 class="rtext" id="ex-text"></h2>
     <ul class="ropts" id="ex-opts" hidden></ul>
     <p class="dim nobeam" id="ex-hint"></p>
-    <div class="exgrid">
-      <div id="ex-svg" role="img" aria-label="Atommodell mit Schalen"></div>
-      <div class="exctl" id="ex-ctl"></div>
+    <div class="tools"><button class="btn" id="ex-close" type="button">Zurück zur Runde</button><button class="btn ghost" id="ex-model" type="button">Atommodell einblenden</button><button class="btn ghost" id="ex-rule" type="button">Regel zeigen</button><button class="btn ghost" id="ex-err" type="button">Häufigen Fehler laden</button><button class="btn ghost" id="ex-sol" type="button">Lösung zeigen</button><button class="btn ghost" id="ex-clear" type="button">Hülle leeren</button></div>
+    <div id="ex-box">
+      <div class="exgrid">
+        <div id="ex-svg" role="img" aria-label="Atommodell mit Schalen"></div>
+        <div class="exctl" id="ex-ctl"></div>
+      </div>
+      <p class="excount" id="ex-count"></p>
+      <p class="rstat" id="ex-stat" role="status" hidden></p>
     </div>
-    <p class="rstat" id="ex-stat" role="status"></p>
-    <div class="tools"><button class="btn ghost" id="ex-err" type="button">Häufigsten Fehler laden</button><button class="btn ghost" id="ex-sol" type="button">Lösung zeigen</button><button class="btn ghost" id="ex-clear" type="button">Hülle leeren</button><button class="btn" id="ex-close" type="button">Zurück zur Runde</button></div>
   </section>
 
   <section class="box" id="live" hidden>
@@ -286,7 +295,7 @@ function overview(){
 $('rooms').addEventListener('click',function(e){var b=e.target.closest('.room');if(!b)return;code=b.getAttribute('data-c');set(code);show()});
 function show(){
   if(!code){overview();return}
-  view('room');KURS='';$('join-head').textContent='So kommt die Klasse ins Spiel';
+  view('room');KURS='';$('join-head').textContent='So kommt die Klasse ins Spiel';$('r-start').disabled=true;
   $('code').textContent=code;$('url').textContent=gameUrl.replace(/^https?:\/\//,'').replace(/\/$/,'');
   $('qr').innerHTML='';
   if(window.QRCode){new QRCode($('qr'),{text:gameUrl+'?code='+code,width:190,height:190,correctLevel:QRCode.CorrectLevel.M})}
@@ -296,7 +305,7 @@ function refresh(){
   var c=code;
   NET.getRoom(c).then(function(r){
     if(c!==code)return;
-    KURS=(r.meta&&r.meta.kurs)||'';$('join-head').textContent='Raum '+kname(KURS)+' · So kommt die Klasse ins Spiel';$('r-kurs').textContent=KURS?'Aufgaben für den '+kname(KURS)+'.':'Dieser Raum hat keinen Kurs. Die Aufgaben kommen aus beiden Niveaus.';
+    $('r-start').disabled=false;KURS=(r.meta&&r.meta.kurs)||'';$('join-head').textContent='Raum '+kname(KURS)+' · So kommt die Klasse ins Spiel';$('r-kurs').textContent=KURS?'Aufgaben für den '+kname(KURS)+'.':'Dieser Raum hat keinen Kurs. Die Aufgaben kommen aus beiden Niveaus.';
     if($('r-msg').textContent.indexOf('Keine Verbindung')===0)say('r-msg','');
     roundPaint(r.meta&&r.meta.r,NET.rank(r.players||{}));
     var rows=NET.rank(r.players||{}),done=rows.filter(function(x){return x.done}).length,i,p;
@@ -340,7 +349,7 @@ function roundPaint(rd,rows){
   RND=rd||null;RROWS=rows;$('r-idle').hidden=!!rd;$('r-run').hidden=!rd;document.body.classList.toggle('inround',!!rd);if(!rd){if(EX.on)exClose();return}
   var t=TASKS[rd.tasks[rd.k]]||{text:'Unbekannte Aufgabe',opts:['','',''],warum:'',typ:'wahl'},inr=inRound(rd),end=rd.st==='end',last=rd.k>=rd.tasks.length-1,i;
   var here=inr.filter(function(x){return x.r.k===rd.k}),right=here.filter(function(x){return x.r.ok}).length,all=parts(rd);
-  $('r-head').textContent=end?'Klassenrunde · Ergebnis':'Klassenrunde · Aufgabe '+(rd.k+1)+' von '+rd.tasks.length;
+  $('r-head').textContent=(rd.kurs?kname(rd.kurs)+' · ':'')+(end?'Klassenrunde · Ergebnis':'Klassenrunde · Aufgabe '+(rd.k+1)+' von '+rd.tasks.length);
   $('r-text').textContent=end?'Die besten 3':t.text;
   var o='';if(!end&&t.typ==='wahl'){var ord=window.ATOM_ORDER(rd.id,rd.k);for(i=0;i<3;i++){var j=ord[i],n=here.filter(function(x){return String(x.r.a)===String(j)}).length;
     o+='<li class="'+(rd.st==='a'&&j===0?'ok':'')+'">'+esc(t.opts[j])+(rd.st==='a'?'<span class="cnt">'+n+' ×</span>':'')+'</li>'}}
@@ -348,7 +357,7 @@ function roundPaint(rd,rows){
   $('r-sol').hidden=rd.st!=='a';
   if(rd.st==='a'){
     var d='';if(t.typ==='bau'){var m={};here.forEach(function(x){if(!x.r.ok&&x.r.a)m[x.r.a]=(m[x.r.a]||0)+1});
-      d=Object.keys(m).sort(function(a,b){return m[b]-m[a]}).slice(0,3).map(function(a){return m[a]+' × '+esc(hull(a))}).join(' · ');if(d)d='<br><b>Häufige Fehler</b> '+d}
+      d=Object.keys(m).filter(function(a){return m[a]>=2}).sort(function(a,b){return m[b]-m[a]}).slice(0,3).map(function(a){return m[a]+' × '+esc(hull(a))}).join(' · ');if(d)d='<br><b>Häufige Fehler</b> '+d}
     $('r-sol').innerHTML='<b>Lösung</b> '+esc(t.typ==='bau'?t.lsg:t.opts[0])+'<br><b>Warum?</b> '+esc(t.warum)+d+
       (here.length>=2&&right*2<here.length?'<br><b>Tipp</b> Weniger als die Hälfte richtig. Erst 30 Sekunden mit dem Nachbarn klären, dann weiter.':'')}
   $('r-pod').hidden=$('r-list').hidden=!end;
@@ -389,38 +398,42 @@ function exMsg(){
   var s=EX.s,p=EX.p,e=s[0]+s[1]+s[2]+s[3],i;
   if(!e)return ELN[p]+': '+p+(p===1?' Proton':' Protonen')+'. Die Hülle ist noch leer.';
   if(s[0]>2)return 'Die erste Schale fasst nur 2 Elektronen.';
-  for(i=1;i<4;i++){if(s[i]>8)return 'Die '+(i+1)+'. Schale fasst hier nur 8 Elektronen.'}
-  for(i=0;i<3;i++){if(s[i]<(i===0?2:8)&&(s[i+1]+(s[i+2]||0)+(s[i+3]||0))>0)return 'Die '+(i+1)+'. Schale ist noch nicht voll. Erst dann wird die nächste besetzt.'}
-  if(e!==p)return p+(p===1?' Proton':' Protonen')+', aber '+e+(e===1?' Elektron':' Elektronen')+': Das Teilchen ist '+(e<p?'positiv':'negativ')+' geladen. Ein Atom ist ungeladen.';
+  for(i=1;i<3;i++){if(s[i]>8)return 'Die '+(i+1)+'. Schale fasst hier nur 8 Elektronen.'}
+  if(s[3]>2)return 'In die 4. Schale kommen bis zum Calcium höchstens 2 Elektronen.';
+  for(i=0;i<3;i++){if(s[i]<(i===0?2:8)&&(s[i+1]+(s[i+2]||0)+(s[i+3]||0))>0)return 'Erst wenn die '+(i+1)+'. Schale voll ist, wird die nächste besetzt.'}
+  if(e<p)return 'Bis hierher richtig besetzt. Es fehlen noch Elektronen: Ein Atom ist ungeladen.';
+  if(e>p)return 'Das sind mehr Elektronen als Protonen. Dann wäre das Teilchen negativ geladen. Ein Atom ist ungeladen.';
   var last=0;for(i=0;i<4;i++){if(s[i]>0)last=i}
-  if(EX.t&&EX.t.typ==='bau'&&p!==EX.t.z)return 'Richtig gebaut ist es: '+ELN[p]+', '+s.slice(0,last+1).join(' | ')+'. Es passt aber nicht zur Aufgabe.';
-  return 'Stimmt: '+ELN[p]+', '+s.slice(0,last+1).join(' | ')+'. '+(last+1)+(last===0?' Schale':' Schalen')+', '+s[last]+(s[last]===1?' Außenelektron':' Außenelektronen')+'.';
+  if(EX.t&&EX.t.typ==='bau'&&p!==EX.t.z)return 'Das ist ein richtig gebautes '+ELN[p]+'-Atom. Es passt aber nicht zur Aufgabe.';
+  return 'Stimmt: '+ELN[p]+'. Hülle '+s.slice(0,last+1).join(' | ')+': '+(last+1)+(last===0?' besetzte Schale':' besetzte Schalen')+', '+s[last]+(s[last]===1?' Außenelektron':' Außenelektronen')+'.';
 }
 function exDraw(){
   var R=[58,100,142,184],h='<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">',i,j;
-  for(i=0;i<4;i++){h+='<circle cx="200" cy="200" r="'+R[i]+'" fill="none" stroke="'+(EX.s[i]>(i===0?2:8)?'#ff6b6b':'#86d6ff')+'" stroke-opacity="'+(EX.s[i]?0.9:0.35)+'" stroke-width="2"/>'}
-  h+='<circle cx="200" cy="200" r="30" fill="#ff7a3c"/><text x="200" y="196" text-anchor="middle" font-size="19" font-weight="700" fill="#1a1208">'+EX.p+'</text><text x="200" y="213" text-anchor="middle" font-size="11" font-weight="700" fill="#1a1208">Protonen</text>';
+  for(i=0;i<4;i++){h+='<circle cx="200" cy="200" r="'+R[i]+'" fill="none" stroke="'+(EX.s[i]>(i===0?2:8)?'#ff6b6b':'#86d6ff')+'" stroke-opacity="'+(EX.s[i]?0.9:0.3)+'" stroke-width="2"'+(EX.s[i]?'':' stroke-dasharray="3 7"')+'/>'}
+  h+='<circle cx="200" cy="200" r="30" fill="#ff7a3c"/><text x="200" y="194" text-anchor="middle" font-size="18" font-weight="700" fill="#1a1208">'+EX.p+'</text><text x="200" y="207" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a1208">Protonen</text><text x="200" y="218" text-anchor="middle" font-size="7.5" fill="#1a1208">+ Neutronen</text>';
   for(i=0;i<4;i++){for(j=0;j<EX.s[i];j++){var a=(-90+360*j/EX.s[i])*Math.PI/180;h+='<circle cx="'+(200+R[i]*Math.cos(a)).toFixed(1)+'" cy="'+(200+R[i]*Math.sin(a)).toFixed(1)+'" r="9" fill="#86d6ff" stroke="#0e1219" stroke-width="2"/>'}}
   $('ex-svg').innerHTML=h+'</svg>';
-  var c='<div class="exrow"><span>Kern</span><button type="button" data-x="p" data-d="-1" aria-label="Ein Proton weniger">−</button><b>'+EX.p+'</b><button type="button" data-x="p" data-d="1" aria-label="Ein Proton mehr">+</button></div>';
+  var c='<div class="exrow kern"><span>Kern: Protonen</span><button type="button" data-x="p" data-d="-1" aria-label="Ein Proton weniger">−</button><b>'+EX.p+'</b><button type="button" data-x="p" data-d="1" aria-label="Ein Proton mehr">+</button></div>';
   for(i=3;i>=0;i--){c+='<div class="exrow"><span>'+(i+1)+'. Schale</span><button type="button" data-x="'+i+'" data-d="-1" aria-label="Ein Elektron weniger in Schale '+(i+1)+'">−</button><b>'+EX.s[i]+'</b><button type="button" data-x="'+i+'" data-d="1" aria-label="Ein Elektron mehr in Schale '+(i+1)+'">+</button></div>'}
-  $('ex-ctl').innerHTML=c;$('ex-stat').textContent=exMsg();
+  var el=EX.s[0]+EX.s[1]+EX.s[2]+EX.s[3];
+  $('ex-ctl').innerHTML=c;$('ex-stat').textContent=exMsg();$('ex-count').textContent='Protonen: '+EX.p+' · Elektronen: '+el;
 }
 function exOpen(){
   var rd=RND;if(!rd)return;var t=TASKS[rd.tasks[rd.k]];if(!t)return;
   var here=inRound(rd).filter(function(x){return x.r.k===rd.k}),i;
   EX.on=true;EX.key=rd.id+':'+rd.k+':'+rd.st;EX.t=t;EX.err='';$('ex-text').textContent=t.text;
   if(t.typ==='bau'){
-    var m={};here.forEach(function(x){if(!x.r.ok&&x.r.a)m[x.r.a]=(m[x.r.a]||0)+1});EX.err=Object.keys(m).sort(function(a,b){return m[b]-m[a]})[0]||'';
-    $('ex-opts').hidden=true;$('ex-hint').textContent=EX.err?'Geladen ist der häufigste Fehler der Klasse ('+m[EX.err]+' ×). Lass die Kinder sagen, was nicht stimmt, und baue es mit ihnen um.':'Kein Kind hat falsch gebaut. Du kannst das Atom trotzdem mit der Klasse aufbauen.';
-    if(EX.err){exLoad(EX.err)}else{EX.p=t.z;EX.s=t.start?t.start.slice():[0,0,0,0]}
+    var m={};here.forEach(function(x){if(!x.r.ok&&x.r.a)m[x.r.a]=(m[x.r.a]||0)+1});EX.err=Object.keys(m).filter(function(a){return m[a]>=2}).sort(function(a,b){return m[b]-m[a]})[0]||'';   // erst ab zwei Kindern, damit sich niemand wiedererkennt
+    $('ex-opts').hidden=true;$('ex-hint').textContent=EX.err?'Geladen ist ein häufiger Fehler der Klasse ('+m[EX.err]+' ×). Lass die Kinder sagen, was nicht stimmt, und baue es nach ihren Ansagen um. „Regel zeigen“ deckt die Begründung erst auf, wenn du es willst.':'Kein Fehler kam mehrfach vor. Bau das Atom nach den Ansagen der Kinder auf.';
+    if(EX.err){exLoad(EX.err)}else{EX.p=t.start?t.z:1;EX.s=t.start?t.start.slice():[0,0,0,0]}
   }else{
     var ord=window.ATOM_ORDER(rd.id,rd.k),o='';
     for(i=0;i<3;i++){var j=ord[i],n=here.filter(function(x){return String(x.r.a)===String(j)}).length;o+='<li><button type="button" class="exopt" data-j="'+j+'"><span class="cnt">'+n+' ×</span>'+esc(t.opts[j])+'<small hidden>'+esc(j===0?'Richtig. '+t.warum:(t.fehl||[])[j-1]||'')+'</small></button></li>'}
     $('ex-opts').innerHTML=o;$('ex-opts').hidden=false;$('ex-hint').textContent='Tippe eine Antwort an, um die Begründung aufzudecken. Darunter kannst du ein Atom frei aufbauen.';
     EX.p=1;EX.s=[0,0,0,0];
   }
-  $('ex-err').hidden=!EX.err;$('ex-sol').hidden=t.typ!=='bau';
+  $('ex-err').hidden=!EX.err;$('ex-sol').hidden=t.typ!=='bau';$('ex-stat').hidden=true;$('ex-rule').textContent='Regel zeigen';
+  var mod=t.typ==='bau';$('ex-box').hidden=!mod;$('ex-model').hidden=mod;$('ex-rule').hidden=$('ex-clear').hidden=!mod;$('ex-head').textContent=(KURS?kname(KURS)+' · ':'')+'Gemeinsam klären';
   $('explain').hidden=false;document.body.classList.add('explain');exDraw();
 }
 function exLoad(a){var x=String(a).split(':');EX.p=Math.max(1,Math.min(20,parseInt(x[0],10)||1));EX.s=(x[1]||'0,0,0,0').split(',').map(function(v){return Math.max(0,Math.min(10,parseInt(v,10)||0))});while(EX.s.length<4)EX.s.push(0)}
@@ -430,6 +443,8 @@ $('ex-close').addEventListener('click',exClose);
 $('ex-err').addEventListener('click',function(){if(EX.err){exLoad(EX.err);exDraw()}});
 $('ex-sol').addEventListener('click',function(){if(EX.t&&EX.t.z){EX.p=EX.t.z;EX.s=fillS(EX.t.z);exDraw()}});
 $('ex-clear').addEventListener('click',function(){EX.s=[0,0,0,0];exDraw()});
+$('ex-rule').addEventListener('click',function(){var h=!$('ex-stat').hidden;$('ex-stat').hidden=h;$('ex-rule').textContent=h?'Regel zeigen':'Regel verbergen'});
+$('ex-model').addEventListener('click',function(){$('ex-box').hidden=false;$('ex-model').hidden=true;$('ex-rule').hidden=$('ex-clear').hidden=false});
 $('ex-ctl').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var x=b.getAttribute('data-x'),d=parseInt(b.getAttribute('data-d'),10);
   if(x==='p'){EX.p=Math.max(1,Math.min(20,EX.p+d))}else{x=parseInt(x,10);EX.s[x]=Math.max(0,Math.min(10,EX.s[x]+d))}exDraw()});
 $('ex-opts').addEventListener('click',function(e){var b=e.target.closest('.exopt');if(!b)return;var sm=b.querySelector('small');sm.hidden=!sm.hidden;b.parentNode.className=sm.hidden?'':(b.getAttribute('data-j')==='0'?'ok':'no')});
@@ -478,7 +493,7 @@ function openRoom(ev){
     .catch(function(){b.disabled=false;say('closed-msg',NETERR,'err')});
 }
 $('open').addEventListener('click',openRoom);$('open-e').addEventListener('click',openRoom);
-$('switch').addEventListener('click',function(){beam(false);code='';set('');overview()});
+$('switch').addEventListener('click',function(){if(RND&&RND.st!=='end'&&!window.confirm('In diesem Raum läuft noch eine Klassenrunde. Trotzdem den Raum wechseln? Die Runde bleibt dort offen.'))return;beam(false);code='';set('');overview()});
 enter();
 })();
 </script>
