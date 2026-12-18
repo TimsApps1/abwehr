@@ -214,6 +214,7 @@ button.rc:active{background:var(--fach)}
 .mod{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;padding:14px 16px;border-radius:16px;border:2px solid var(--rand);background:var(--fach);color:inherit;font:inherit;min-height:64px}
 .mod b{font-family:var(--f-display);font-size:19px}.mod span{grid-column:1;color:var(--asche);font-size:15.5px}.mod i{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-weight:700;color:var(--glut)}
 .mod.fertig{border-color:var(--gut)}.mod.fertig i{color:var(--gut)}.mod.zu{opacity:.55;border-style:dashed}.mod.zu i{color:var(--asche)}
+.raster.pse .rc{position:relative;font-size:14px}.raster.pse .rc small{position:absolute;left:3px;top:1px;font-size:9px;font-weight:400;color:var(--asche);font-family:var(--f-text,inherit)}
 #i-dots{display:grid;grid-template-columns:repeat(20,1fr);gap:4px}#i-dots i{aspect-ratio:1;border-radius:50%;background:var(--stahl)}#i-dots i.s{background:var(--glut)}
 .isoon #readout{display:none!important}
 #gold{position:absolute;inset:0;width:100%;height:100%;z-index:4;touch-action:none}
@@ -767,7 +768,7 @@ function renderShellInfo(){
 }
 
 /* ---------- Übersicht: Bausteine, die die Lehrkraft einzeln freischaltet ---------- */
-var MODS=[['gold','Der Goldfolien-Versuch','Schieß Teilchen auf eine Goldfolie. Was steckt im Atom?'],['probier','Kern und Hülle','Setz Protonen, Neutronen und Elektronen zusammen.'],['isotop','Isotope','Hat Chlor wirklich 18,5 Neutronen? Lös das Rätsel.'],['abreiss','Elektronen abreißen','Wie fest sitzen die Elektronen? Finde die Schalen.'],['auftraege','Aufträge der Schmiede','Bau 11 Atome für deine Kunden.'],['pruefung','Meisterprüfung','Ordne deine Karten und finde das Muster.']];
+var MODS=[['gold','Der Goldfolien-Versuch','Schieß Teilchen auf eine Goldfolie. Was steckt im Atom?'],['probier','Kern und Hülle','Setz Protonen, Neutronen und Elektronen zusammen.'],['isotop','Isotope','Hat Chlor wirklich 18,5 Neutronen? Lös das Rätsel.'],['abreiss','Elektronen abreißen','Wie fest sitzen die Elektronen? Finde die Schalen.'],['auftraege','Aufträge der Schmiede','Bau 11 Atome für deine Kunden.'],['pruefung','Meisterprüfung','Ordne deine Karten und finde das Muster.'],['pse','Das Periodensystem füllen','Neun Elemente fehlen noch. Wohin gehören sie?']];
 function isOpen(id){return !G.open||!!G.open[id]}
 function hub(){
   if(GF)goldOff();$('stage').classList.remove('isoon');G.phase='hub';G.hunt=null;setMode('idle');setAtom(11,12,[0,0,0,11]);hud();saved.score=G.score;saved.scoreName=G.name;store('atomschmiede-w1',saved);
@@ -777,7 +778,7 @@ function hub(){
   panel(h+'</div>'+(any?'':'<p class="dim">Im Moment ist nichts freigeschaltet. Warte auf deine Lehrkraft.</p>'));
   actions.mod=function(b){var id=b.getAttribute('data-m');if(!isOpen(id))return;tone(330,660,0.2,'triangle',0.08);
     if(id==='gold'){renderGold()}else if(id==='probier'){X={p:1,n:0,e:1,q1:false,ch:{p:false,n:false,e:false}};renderExplore()}
-    else if(id==='isotop'){renderIso()}else if(id==='abreiss'){renderRip()}else if(id==='auftraege'){missionsEntry()}else{renderRaster()}};
+    else if(id==='isotop'){renderIso()}else if(id==='abreiss'){renderRip()}else if(id==='auftraege'){missionsEntry()}else if(id==='pse'){renderPse()}else{renderRaster()}};
 }
 function modDone(id){saved.done=saved.done||{};var first=!saved.done[id];saved.done[id]=true;if(first)award(50);hub()}
 function begin(){
@@ -914,57 +915,108 @@ var Q_I3={title:'Kohlenstoff-14 hat 6 Protonen. Wie viele Neutronen hat es?',tex
   opts:[{t:'8',ok:true},{t:'14',why:'14 sind alle Teilchen im Kern.'},{t:'6',why:'6 ist die Zahl der Protonen.'}],
   ok:'Richtig: 14 − 6 = 8. Kohlenstoff-14 ist ein Isotop von Kohlenstoff.'};
 function isoStage(on){$('stage').classList.toggle('isoon',!!on)}
+function isoPts(x){return (saved.done&&saved.done.isotop)?Math.min(10,x):x}   // beim Wiederholen nur noch wenige Punkte
+var Q_I0={title:'Bei 50 Chlor-35 und 50 Chlor-37 wäre der Durchschnitt 36 u. Chlor hat aber 35,5 u. Wovon gibt es mehr?',text:'Durchschnitt kennst du von Noten: Drei Kinder haben eine 2, eins hat eine 4. Der Durchschnitt ist 2,5. Niemand hat eine 2,5.',
+  opts:[{t:'Mehr Chlor-35',ok:true},{t:'Mehr Chlor-37',why:'Dann läge der Durchschnitt über 36 u, näher an 37.'},{t:'Von beiden gleich viel',why:'Dann wäre der Durchschnitt genau 36 u.'}],
+  ok:'Richtig. 35,5 liegt näher an 35. Also gibt es mehr von den leichten Atomen. Wie viele genau? Finde es heraus.'};
 function renderIso(){
-  setMode('idle');isoStage(false);setAtom(17,18,fill(17));IGUESS='';
+  setMode('idle');isoStage(true);setAtom(17,18,fill(17));IGUESS='';
   panel('<div class="eyebrow">Ein Rätsel</div><h2>Hat Chlor 18,5 Neutronen?</h2>'+
     '<p class="lead">Chlor hat 17 Protonen. Seine Atommasse ist 35,5 u. Ein Proton wiegt etwa 1 u, ein Neutron auch.</p>'+
-    '<p>Dann blieben für die Neutronen 35,5 − 17 = 18,5. Was vermutest du?</p>'+
+    '<p>Rechnung: 35,5 − 17 = 18,5 Neutronen? Was vermutest du?</p>'+
     '<div class="answers"><button class="ans" type="button" data-act="iguess">Ja. Es gibt halbe Neutronen.</button><button class="ans" type="button" data-act="iguess">Nein. Es gibt verschiedene Chlor-Atome.</button><button class="ans" type="button" data-act="iguess">Nein. Die 35,5 ist falsch gemessen.</button></div>'+
     '<button class="btn ghost" type="button" data-act="tohub2">Zur Übersicht</button>');
   actions.tohub2=function(){isoStage(false);hub()};
-  actions.iguess=function(b){IGUESS=b.textContent;isoBuild(35)};
+  actions.iguess=function(b){IGUESS=b.textContent;toast('Vermutung gespeichert');isoBuild(35)};
 }
 function isoBuild(mass){
-  var n=mass===35?10:18,tries=0;
+  var n=mass===35?10:12,tries=0;
   panel('<div class="eyebrow">Kern bauen · '+(mass===35?'1':'2')+' von 2</div><h2>Bau ein Chlor-'+mass+'-Atom</h2>'+
     '<p>Die Zahl hinter dem Namen zählt alle Teilchen im Kern. Die 17 Protonen sind schon da. Setz unten im Bild die Neutronen dazu.</p>'+
     '<div class="facts"><div><b>17</b>Protonen</div><div><b id="i-n">'+n+'</b>Neutronen</div></div>'+
     '<p class="fb" id="fb" role="status"></p><button class="btn" type="button" data-act="icheck">Kern prüfen</button>'+
     '<button class="btn ghost" type="button" data-act="tohub2">Zur Übersicht</button>');
   setMode('explore');isoStage(true);setAtom(17,n,fill(17));tray(['n']);if($('tc-n'))$('tc-n').textContent=n;
-  onTray=function(k,d){if(k!=='n')return;var v=clamp(n+d,0,24);if(v===n)return;n=v;A.n=n;if(T)buildNucleus(false);pulseT=now();tone(d>0?300:240,d>0?430:180,0.08,'triangle',0.07);$('i-n').textContent=n;if($('tc-n'))$('tc-n').textContent=n};
+  onTray=function(k,d){if(k!=='n')return;var v=clamp(n+d,0,24);if(v===n)return;n=v;A.n=n;if(T)buildNucleus(false);pulseT=now();tone(d>0?300:240,d>0?430:180,0.08,'triangle',0.07);$('i-n').textContent=n;if($('tc-n'))$('tc-n').textContent=n;planMsg('','')};
   actions.icheck=function(){
-    if(n===mass-17){award(tries===0?60:20);tone(392,784,0.3,'triangle',0.1);fxForge();setMode('idle');isoStage(false);setAtom(17,n,fill(17));
+    if(n===mass-17){award(isoPts(tries===0?60:20));tone(392,784,0.3,'triangle',0.1);fxForge();setMode('idle');isoStage(false);setAtom(17,n,fill(17));
       panel('<div class="eyebrow">Stimmt</div><h2>Chlor-'+mass+': 17 Protonen und '+n+' Neutronen</h2><p class="lead">17 + '+n+' = '+mass+' Teilchen im Kern.</p><button class="btn" type="button" data-act="inext">Weiter</button>');
-      actions.inext=function(){if(mass===35){isoBuild(37)}else{ask(Q_I1,'Vergleiche',function(){ask(Q_I2,'Vergleiche',isoMix)})}}}
+      actions.inext=function(){if(mass===35){isoBuild(37)}else{ask(Q_I1,'Vergleiche',function(){ask(Q_I2,'Vergleiche',function(){ask(Q_I0,'Erst überlegen',isoMix)})})}}}
     else{tries++;shake=0.6;tone(200,110,0.25,'sawtooth',0.07);planMsg('Im Kern sind jetzt 17 + '+n+' = '+(17+n)+' Teilchen. Gesucht sind '+mass+'.')}};
 }
 function isoMix(){
-  setMode('idle');isoStage(false);setAtom(17,18,fill(17));var a=50,tries=0;
+  setMode('idle');isoStage(false);setAtom(17,18,fill(17));var a=50,tries=0,hit=false;
   function avg(){return (35*a+37*(100-a))/100}
   function dots(){var h='';for(var i=0;i<100;i++){h+='<i class="'+(i<a?'l':'s')+'"></i>'}return h}
-  function upd(){$('i-dots').innerHTML=dots();$('i-a').textContent=a;$('i-b').textContent=100-a;$('i-avg').textContent=avg().toFixed(2).replace('.',',')+' u'}
+  function upd(){$('i-dots').innerHTML=dots();$('i-a').textContent=a;$('i-b').textContent=100-a;$('i-avg').textContent=avg().toFixed(1).replace('.',',')+' u'}
   panel('<div class="eyebrow">Das Rätsel lösen</div><h2>Misch 100 Chlor-Atome</h2>'+
-    '<p>In der Natur kommen beide Isotope gemischt vor. Stell ein, wie viele von 100 Atomen Chlor-35 sind. Triff die Durchschnittsmasse 35,5 u.</p>'+
+    '<p>In der Natur kommen beide Isotope gemischt vor. Stell ein, wie viele von 100 Atomen Chlor-35 sind. Triff den Durchschnitt 35,5 u.</p>'+
     '<div id="i-dots" aria-hidden="true"></div>'+
     '<div class="facts" style="grid-template-columns:repeat(3,1fr)"><div><b id="i-a"></b>Chlor-35</div><div><b id="i-b"></b>Chlor-37</div><div><b id="i-avg"></b>Durchschnitt</div></div>'+
     '<div class="tools2" style="grid-template-columns:repeat(4,1fr)"><button class="btn ghost" type="button" data-act="imix" data-d="-10">−10</button><button class="btn ghost" type="button" data-act="imix" data-d="-1">−1</button><button class="btn ghost" type="button" data-act="imix" data-d="1">+1</button><button class="btn ghost" type="button" data-act="imix" data-d="10">+10</button></div>'+
-    '<p class="dim">Plus heißt: mehr Chlor-35, also mehr leichte Atome.</p><p class="fb" id="fb" role="status"></p><div id="i-done"><button class="btn" type="button" data-act="imixcheck">Mischung prüfen</button></div>');
+    '<p class="dim">Plus heißt: mehr Chlor-35, also mehr leichte Atome.</p><p class="fb" id="fb" role="status"></p><div id="i-done"><button class="btn" type="button" data-act="imixcheck">Mischung prüfen</button><button class="btn ghost" type="button" data-act="tohub2">Zur Übersicht</button></div>');
+  actions.tohub2=hub;
   upd();
-  actions.imix=function(b){a=clamp(a+parseInt(b.getAttribute('data-d'),10),0,100);tone(500+a*3,520+a*3,0.04,'triangle',0.04);upd()};
+  actions.imix=function(b){if(hit)return;planMsg('','');a=clamp(a+parseInt(b.getAttribute('data-d'),10),0,100);tone(500+a*3,520+a*3,0.04,'triangle',0.04);upd()};
   actions.imixcheck=function(){var v=avg();
-    if(Math.abs(v-35.5)<=0.021){award(tries===0?100:tries<3?60:30);tone(392,784,0.35,'triangle',0.1);fxForge();planMsg('Geschafft. Durchschnitt 35,5 u.','ok');
-      $('i-done').innerHTML='<div class="merk"><b>Rätsel gelöst</b>Kein Chlor-Atom wiegt 35,5 u. Etwa 3 von 4 Atomen sind Chlor-35, das vierte ist Chlor-37. Im Durchschnitt ergibt das 35,5 u. In der Natur sind es genau 76 und 24 von 100.</div><button class="btn" type="button" data-act="iend">Weiter</button>';
+    if(hit)return;if(v>=35.45&&v<35.55){hit=true;award(isoPts(tries===0?100:tries<3?60:30));tone(392,784,0.35,'triangle',0.1);fxForge();planMsg('Geschafft. Durchschnitt 35,5 u.','ok');
+      $('i-done').innerHTML='<div class="merk"><b>Rätsel gelöst</b>Kein Chlor-Atom wiegt 35,5 u. Etwa 3 von 4 Atomen sind Chlor-35, das vierte ist Chlor-37. Im Durchschnitt ergibt das 35,5 u. In der Natur sind es 75,8 % Chlor-35 und 24,2 % Chlor-37, also etwa 76 und 24 von 100.</div><button class="btn" type="button" data-act="iend" id="i-end">Weiter</button>';if($('i-end').scrollIntoView)$('i-end').scrollIntoView({block:'nearest'});
       actions.iend=isoEnd}
-    else{tries++;tone(240,180,0.18,'sine',0.08);planMsg('Der Durchschnitt ist '+v.toFixed(2).replace('.',',')+' u. Das ist zu '+(v>35.5?'schwer. Du brauchst mehr leichte Atome.':'leicht. Du brauchst mehr schwere Atome.'))}};
+    else{tries++;tone(240,180,0.18,'sine',0.08);planMsg('Der Durchschnitt ist '+v.toFixed(2).replace('.',',')+' u, gesucht ist 35,5 u. Das ist zu '+(v>35.5?'schwer. Du brauchst mehr leichte Atome.':'leicht. Du brauchst mehr schwere Atome.'))}};
 }
 function isoEnd(){
   setMode('idle');setAtom(17,20,fill(17));
   panel('<div class="eyebrow">Das hast du herausgefunden</div><h2>Ein Element, verschiedene Atome</h2>'+
-    '<div class="merk"><b>Merk dir</b><ul><li>Isotope sind Atome desselben Elements mit verschieden vielen Neutronen.</li><li>Sie haben gleich viele Protonen. Deshalb gehören sie zum selben Element.</li><li>Die Atommasse im Periodensystem ist ein Mittelwert über alle Isotope.</li></ul></div>'+
-    '<p>Deine Vermutung am Anfang: „'+esc(IGUESS)+'“ '+(IGUESS.indexOf('halbe')>0?'Halbe Neutronen gibt es nicht. Die 35,5 ist ein Mittelwert.':IGUESS.indexOf('verschiedene')>0?'Genau so ist es.':'Die Messung stimmt. Sie ist ein Mittelwert über sehr viele Atome.')+'</p>'+
+    '<div class="merk"><b>Merk dir</b><ul><li>Isotope sind Atome desselben Elements mit verschieden vielen Neutronen.</li><li>Sie haben gleich viele Protonen. Deshalb gehören sie zum selben Element.</li><li>Die Atommasse im Periodensystem ist ein Durchschnitt. Häufige Isotope zählen dabei stärker.</li></ul></div>'+
+    '<p>Deine Vermutung am Anfang: „'+esc(IGUESS)+'“ '+(IGUESS.indexOf('halbe')>0?'Halbe Neutronen gibt es nicht. Die 35,5 ist ein Durchschnitt.':IGUESS.indexOf('verschiedene')>0?'Genau so ist es.':'Die Messung stimmt. Sie ist ein Durchschnitt über sehr viele Atome.')+'</p>'+
     '<button class="btn" type="button" data-act="ilast">Eine letzte Frage</button>');
   actions.ilast=function(){ask(Q_I3,'Übertragen',function(){modDone('isotop')})};
+}
+
+/* ---------- Periodensystem füllen ---------- */
+var PSE_NEU=[1,4,5,7,8,13,14,15,16],PSE_ALT=[2,3,6,9,10,11,12,17,18,19,20],ROEM=['I','II','III','IV','V','VI','VII','VIII'];
+var PSE_WO={1:'Raketentreibstoff. Steckt in jedem Wassertropfen.',4:'Steckt im Edelstein Smaragd.',5:'Macht Glas feuerfest, zum Beispiel bei Auflaufformen.',7:'Fast 80 % der Luft.',8:'Den brauchst du zum Atmen.',13:'Alufolie und Getränkedosen.',14:'Computerchips. Steckt auch im Sand.',15:'Reibfläche der Streichholzschachtel.',16:'Streichholzkopf und Autoreifen.'};
+var Q_P1={title:'Welches Element verhält sich am ehesten wie Schwefel?',text:'',
+  opts:[{t:'Sauerstoff. Er steht direkt darüber.',ok:true},{t:'Phosphor. Er steht links daneben.',why:'Phosphor hat 5 Außenelektronen, Schwefel 6.'},{t:'Chlor. Es steht rechts daneben.',why:'Chlor hat 7 Außenelektronen, Schwefel 6.'}],
+  ok:'Richtig. Elemente, die untereinander stehen, haben gleich viele Außenelektronen. Sie bilden eine Gruppe.'};
+var Q_P2={title:'Unter Silicium ließ Mendelejew eine Lücke. Was konnte er über das fehlende Element sagen?',text:'Dmitri Mendelejew ordnete alle damals bekannten Elemente. Manche Plätze blieben leer.',
+  opts:[{t:'Es ähnelt Silicium und gehört in dieselbe Gruppe.',ok:true},{t:'Nichts. Eine Lücke bedeutet, dass dort nichts sein kann.',why:'Die Lücke entsteht, weil ein Element mit passenden Eigenschaften noch fehlte.'},{t:'Es muss ein Gas wie Argon sein.',why:'Argon steht in einer anderen Gruppe, ganz rechts.'}],
+  ok:'Richtig. Er sagte sogar Masse und Aussehen vorher. 1886 wurde das Element gefunden: Germanium. Seine Vorhersage stimmte.'};
+var Q_P3={title:'Tellur hat 52 Protonen, Iod 53. Tellur-Atome sind aber im Durchschnitt schwerer. Welches Element kommt zuerst?',text:'Tellur: 127,6 u. Iod: 126,9 u.',
+  opts:[{t:'Tellur. Die Zahl der Protonen entscheidet.',ok:true},{t:'Iod. Das leichtere Element kommt zuerst.',why:'Dann stünde Iod bei Sauerstoff und Schwefel. Es verhält sich aber wie Chlor.'},{t:'Das ist egal.',why:'Nein. Nur in einer Reihenfolge stehen beide bei den Elementen, zu denen sie passen.'}],
+  ok:'Richtig. Das Periodensystem ist nach der Zahl der Protonen geordnet, also nach der Ordnungszahl. Nicht nach der Masse.'};
+function pseHTML(placed,live,mark){
+  var h='<span class="raster pse"><span class="rh"></span>',r,c,j;for(c=0;c<8;c++){h+='<span class="rh">'+ROEM[c]+'</span>'}
+  for(r=1;r<=4;r++){h+='<span class="rh">'+r+'</span>';for(c=1;c<=8;c++){var z=0;for(j=0;j<placed.length;j++){var t=cellOf(placed[j],true);if(t[0]===r&&t[1]===c)z=placed[j]}
+    h+=z?'<span class="rc on'+(z===mark?' gold':'')+'"><small>'+z+'</small>'+EL[z][0]+'</span>':(live?'<button class="rc" type="button" data-act="pcell" data-r="'+r+'" data-c="'+c+'" aria-label="Periode '+r+', Hauptgruppe '+ROEM[c-1]+'"></button>':'<span class="rc"></span>')}}
+  return h+'</span><span class="rleg">Zeile: Periode · Spalte: Hauptgruppe</span>'}
+function renderPse(){
+  var q=PSE_NEU.slice(),placed=PSE_ALT.slice(),tries=0,first=!(saved.done&&saved.done.pse);G.phase='pse';setMode('idle');
+  panel('<div class="eyebrow">Sankt Petersburg, 1869</div><h2>Bring Ordnung in die Elemente</h2>'+
+    '<p class="lead">Dmitri Mendelejew suchte ein Muster in den Elementen. Du kennst es schon aus deiner Meisterprüfung.</p>'+
+    '<p>Elf Elemente liegen bereits. Neun fehlen noch. Von jedem erfährst du nur die Zahl der Protonen. Den Rest findest du selbst heraus.</p>'+
+    '<div>'+pseHTML(placed,false,0)+'</div><button class="btn" type="button" data-act="pgo">Los</button><button class="btn ghost" type="button" data-act="tohub2">Zur Übersicht</button>');
+  actions.tohub2=hub;
+  function draw(msg,cls,last){var z=q[0];if(z===undefined){fin();return}
+    var show=tries>=2||G.level===1;$('stage').classList.toggle('isoon',!show);setAtom(z,EL[z][2],show?fill(z):[0,0,0,0]);   // ohne Hülle auch keine Ladungsanzeige
+    panel('<div class="eyebrow">Periodensystem · noch '+q.length+'</div><h2>'+EL[z][1]+': '+pl(z,'Proton')+'</h2>'+
+      '<p>Wie viele Elektronen hat das Atom? Wie verteilen sie sich auf die Schalen? Tippe dann das passende Feld an.</p><div>'+pseHTML(placed,true,last||0)+'</div>'+
+      '<p class="fb '+(cls||'')+'" id="fb" role="status">'+(msg||'')+'</p><button class="btn ghost" type="button" data-act="tohub2">Zur Übersicht</button>')}
+  actions.pgo=function(){draw('','')};
+  actions.pcell=function(b){var z=q[0],t=cellOf(z,true),r=parseInt(b.getAttribute('data-r'),10),c=parseInt(b.getAttribute('data-c'),10),f=used(fill(z));
+    if(r===t[0]&&c===t[1]){placed.push(z);q.shift();var p=tries===0?30:10;award(first?p:Math.min(5,p));tries=0;tone(520,1040,0.15,'triangle',0.09);
+      draw(EL[z][1]+' passt: '+f.join(' | ')+'. '+PSE_WO[z],'ok',z)}
+    else{tries++;tone(240,180,0.18,'sine',0.08);
+      if(tries>=2){$('stage').classList.remove('isoon');setAtom(z,EL[z][2],fill(z))}
+      planMsg(tries>=2?'Schau ins Bild: '+f.join(' | ')+'. '+f.length+(f.length===1?' Schale':' Schalen')+' heißt Periode '+f.length+'. '+pl(f[f.length-1],'Außenelektron')+' heißt Hauptgruppe '+ROEM[t[1]-1]+'.':
+        r!==t[0]?'Noch nicht. Verteile die '+z+' Elektronen: erst 2, dann 8. Wie viele Schalen brauchst du? Das ist die Periode.':'Die Periode stimmt. Wie viele Elektronen sind in der äußersten Schale? Das ist die Hauptgruppe.')}};
+  function fin(){
+    $('stage').classList.remove('isoon');setAtom(14,14,fill(14));var full=pseHTML(placed,false,0);Q_P1.text=full;Q_P2.text=full;
+    panel('<div class="eyebrow">Geschafft</div><h2>Die ersten 20 Elemente liegen richtig</h2><div>'+full+'</div>'+
+      '<div class="merk"><b>Merk dir</b><ul><li>Die Elemente sind nach der Zahl der Protonen geordnet.</li><li>Die Periode ist die Zahl der besetzten Schalen.</li><li>Die Hauptgruppe ist die Zahl der Außenelektronen. Helium ist die Ausnahme: Seine Schale ist mit 2 voll.</li></ul></div>'+
+      '<button class="btn" type="button" data-act="pq">Jetzt wie Mendelejew: vorhersagen</button>');
+    actions.pq=function(){ask(Q_P1,'Vorhersagen',function(){ask(Q_P2,'Vorhersagen',function(){ask(Q_P3,'Ein Streitfall',function(){modDone('pse')})})})};
+  }
 }
 
 /* ---------- Aufträge ---------- */
@@ -1315,9 +1367,9 @@ function rdLeave(){rdView='';setMode('idle');hub()}
 
 // Gedrückt halten zählt weiter: spart Tipper bei großen Atomen
 (function(){var tm=null,iv=null;function stop(){clearTimeout(tm);clearInterval(iv);tm=iv=null}
-  function down(ev){var b=ev.target.closest?ev.target.closest('button'):null;if(!b||mode!=='plan')return;
-    if(!(b.getAttribute('data-t')==='p'||b.parentNode.className==='rl'))return;stop();
-    tm=setTimeout(function(){iv=setInterval(function(){if(!document.body.contains(b)||mode!=='plan'){stop();return}b.click()},130)},420)}
+  function down(ev){var b=ev.target.closest?ev.target.closest('button'):null;if(!b||(mode!=='plan'&&mode!=='explore'))return;
+    if(!(b.getAttribute('data-t')||b.parentNode.className==='rl'))return;if(b.getAttribute('data-t')==='e'&&mode==='plan')return;stop();
+    tm=setTimeout(function(){iv=setInterval(function(){if(!document.body.contains(b)||(mode!=='plan'&&mode!=='explore')){stop();return}b.click()},130)},420)}
   ['tray','rings'].forEach(function(id){var el=$(id);el.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(function(n){el.addEventListener(n,stop)})});
 })();
 
