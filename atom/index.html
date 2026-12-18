@@ -20,7 +20,8 @@
   --f-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;touch-action:manipulation;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+button,select,.orb,.rl,.ans{touch-action:manipulation}
 body{background:var(--kohle);color:var(--papier);font-family:var(--f-body);font-size:18px;line-height:1.45;overflow:hidden;-webkit-tap-highlight-color:transparent}
 h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.1;text-wrap:balance}
 p{margin:0}
@@ -1100,6 +1101,14 @@ function rdLeave(){rdView='';G.phase='start';setMode('idle');hud();actions.resum
     if(!(b.getAttribute('data-t')==='p'||b.parentNode.className==='rl'))return;stop();
     tm=setTimeout(function(){iv=setInterval(function(){if(!document.body.contains(b)||mode!=='plan'){stop();return}b.click()},130)},420)}
   ['tray','rings'].forEach(function(id){var el=$(id);el.addEventListener('pointerdown',down);['pointerup','pointercancel','pointerleave'].forEach(function(n){el.addEventListener(n,stop)})});
+})();
+
+// Kein Zoomen auf dem iPad: Schnelles Tippen auf Plus und Minus hat sonst die Ansicht vergrößert, und man kam nicht mehr an den Abgeben-Knopf
+(function(){var last=0;
+  ['gesturestart','gesturechange','gestureend'].forEach(function(n){document.addEventListener(n,function(e){e.preventDefault()},{passive:false})});
+  document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});
+  document.addEventListener('dblclick',function(e){e.preventDefault()},{passive:false});
+  document.addEventListener('touchend',function(e){var n=Date.now();if(n-last<350&&!(e.target.closest&&e.target.closest('input,select,textarea'))){e.preventDefault();var b=e.target.closest?e.target.closest('button'):null;if(b&&!b.disabled)b.click()}last=n},{passive:false});
 })();
 
 /* ---------- Start ---------- */
