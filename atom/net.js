@@ -5,7 +5,8 @@
 //   Schüler-Gerät (unsichtbare, anonyme Anmeldung): nur den eigenen Eintrag schreiben, keine Rangliste lesen.
 //
 // Datenaufbau:  /rooms/<code>/meta            = { t: Zeitstempel, g: "atom" }
-//               /rooms/<code>/players/<uid>   = { name, score, a: geschaffte Aufträge, lv: Hilfe-Stufe, done, t }
+//               /rooms/<code>/players/<uid>   = { name, score, a: geschaffte Aufträge, lv: Hilfe-Stufe, done, t, r: Stand in der Klassenrunde }
+//               /rooms/<code>/meta/r          = { id, k: Nummer der Aufgabe, st: q | a | end, tasks: [Kennungen], top: Treppchen }
 //
 // Spielcodes der Atomschmiede haben 6 Ziffern, die von „Abwehr“ 5. So kommen sich die Räume nicht in die Quere.
 window.AtomNet = (function () {
@@ -74,6 +75,7 @@ window.AtomNet = (function () {
     },
     forget: function () { setS('anon', null); },      // neues Kind am Gerät: neue Kennung, der alte Eintrag bleibt stehen
     roomExists: function (code) { return req('anon', 'GET', '/rooms/' + code + '/meta').then(function (m) { return !!m; }); },
+    getMeta: function (code) { return req('anon', 'GET', '/rooms/' + code + '/meta'); },      // enthält auch die laufende Klassenrunde
     putPlayer: function (code, data) { return req('anon', 'PUT', '/rooms/' + code + '/players/' + getS('anon').uid, data); },
 
     /* ----- Lehrkraft ----- */
@@ -88,13 +90,16 @@ window.AtomNet = (function () {
     getRoom: function (code) { return req('lehrer', 'GET', '/rooms/' + code).then(function (r) { return r || {}; }); },
     removePlayer: function (code, pid) { return req('lehrer', 'DELETE', '/rooms/' + code + '/players/' + pid); },
     clearPlayers: function (code) { return req('lehrer', 'DELETE', '/rooms/' + code + '/players'); },
+    // Klassenrunde: steht in meta, damit die Schüler-Geräte sie lesen dürfen
+    setRound: function (code, r) { return req('lehrer', 'PUT', '/rooms/' + code + '/meta/r', r); },
+    clearRound: function (code) { return req('lehrer', 'DELETE', '/rooms/' + code + '/meta/r'); },
     closeRoom: function (code) { return req('lehrer', 'DELETE', '/rooms/' + code); },
 
     // Spielerliste sortieren: höchste Punktzahl zuerst, bei Gleichstand der frühere Eintrag
     rank: function (players) {
       return Object.keys(players).map(function (id) {
         var p = players[id] || {};
-        return { id: id, name: String(p.name || '?').slice(0, 16), score: +p.score || 0, a: +p.a || 0, lv: +p.lv || 0, done: !!p.done, t: +p.t || 0 };
+        return { id: id, name: String(p.name || '?').slice(0, 16), score: +p.score || 0, a: +p.a || 0, lv: +p.lv || 0, done: !!p.done, t: +p.t || 0, r: p.r || null };
       }).sort(function (a, b) { return b.score - a.score || a.t - b.t; });
     }
   };

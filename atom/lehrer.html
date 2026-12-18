@@ -56,6 +56,14 @@ code{background:rgba(243,239,230,.1);border-radius:6px;padding:2px 6px;font-size
 #qr{background:#fff;padding:12px;border-radius:16px;line-height:0}
 .board-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
 .board-head b{font-family:var(--f-display);font-size:22px}
+.rtext{font-family:var(--f-display);font-size:clamp(26px,3.6vw,46px);line-height:1.2}
+.ropts{list-style:none;display:grid;gap:10px;padding:0}.ropts li{border:2px solid var(--rand);border-radius:14px;padding:12px 16px;font-size:clamp(19px,2.2vw,28px);background:var(--fach)}
+.ropts li.ok{border-color:var(--gut);color:var(--gut)}
+.rsol{border-left:4px solid var(--funke);background:var(--fach);border-radius:0 14px 14px 0;padding:14px 16px;font-size:clamp(19px,2.4vw,34px);line-height:1.45}
+.ropts .cnt{float:right;font-family:var(--f-display);color:var(--funke)}
+body.beam .nobeam{display:none}
+.rstat{font-family:var(--f-display);font-size:clamp(20px,2.4vw,30px);color:var(--funke)}
+.sel{display:flex;align-items:center;gap:8px;font-weight:700}.sel select{font:inherit;min-height:52px;padding:8px 12px;border-radius:14px;background:var(--fach);color:inherit;border:2px solid var(--rand)}
 .podium{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end;min-height:150px}
 .podium div{border-radius:16px 16px 0 0;background:var(--fach);border:1px solid var(--rand);border-bottom:0;padding:14px 10px;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;overflow:hidden}
 .podium .p1{order:2;min-height:150px;background:rgba(255,214,107,.14);border-color:var(--funke)}
@@ -83,6 +91,7 @@ details>*:not(summary){margin-top:10px}
 .board li .sc{font-family:var(--f-display);font-weight:700;font-variant-numeric:tabular-nums}
 .board li button{border:1px solid var(--rand);border-radius:10px;padding:8px 14px;font-size:16px;min-height:46px}
 .board li.gap{display:block;background:none;color:var(--asche);font-size:16px}
+body.inround #join,body.inround #live{display:none}
 body.beam #admin,body.beam #live-msg,body.beam header a,body.beam #logout{display:none}
 body.beam main{max-width:1400px;gap:12px;padding:12px 20px 16px}
 body.beam .box{padding:14px 22px;gap:8px}
@@ -146,6 +155,30 @@ body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
     </div>
   </section>
 
+  <section class="box" id="round" hidden>
+    <div id="r-idle">
+      <div class="eyebrow">Klassenrunde</div>
+      <p>Alle Kinder bekommen gleichzeitig dieselbe Aufgabe und geben einmal ab. Du löst vorn auf und schaltest weiter. Es zählt nur, ob die Lösung stimmt. Gleiche Punktzahl heißt gleicher Platz. Welt 1 wird dafür unterbrochen, der Spielstand bleibt. Kinder auf dem Startbild müssen erst „Schmiede öffnen“ tippen.</p>
+      <div class="tools">
+        <label class="sel">Stoff bis <select id="r-ds"><option value="2">DS 2: Kern und Hülle</option><option value="3">DS 3: Isotope</option><option value="4" selected>DS 4: Schalenmodell</option><option value="5">DS 5: Periodensystem</option></select></label>
+        <label class="sel">Aufgaben <select id="r-n"><option>4</option><option selected>6</option><option>8</option></select></label>
+        <button class="btn" id="r-start" type="button">Klassenrunde starten</button>
+      </div>
+    </div>
+    <div id="r-run" hidden>
+      <div class="eyebrow" id="r-head"></div>
+      <h2 class="rtext" id="r-text"></h2>
+      <ul class="ropts" id="r-opts"></ul>
+      <div class="rsol" id="r-sol" hidden></div>
+      <div class="podium" id="r-pod" hidden></div>
+      <ol class="board" id="r-list" hidden></ol>
+      <p class="rstat" id="r-stat"></p>
+      <p class="dim nobeam" id="r-miss"></p>
+      <div class="tools"><button class="btn" id="r-next" type="button">Auflösen</button><button class="btn ghost" id="r-stop" type="button">Runde abbrechen</button></div>
+    </div>
+    <p class="msg err" id="r-msg" role="alert"></p>
+  </section>
+
   <section class="box" id="live" hidden>
     <div class="board-head"><b>Rangliste: die besten 5</b><span class="dim" id="count"></span></div>
     <div class="podium" id="podium"></div>
@@ -170,6 +203,7 @@ body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="config.js"></script>
 <script src="net.js"></script>
+<script src="tasks.js"></script>
 <script>
 (function(){
 'use strict';
@@ -188,13 +222,13 @@ if(!NET||!NET.on){$('setup').hidden=false;return}
 
 function view(name){
   clearInterval(timer);
-  ['login','denied','closed','join','live','admin'].forEach(function(id){$(id).hidden=true});
+  ['login','denied','closed','join','round','live','admin'].forEach(function(id){$(id).hidden=true});
   $('logout').hidden=!NET.teacherUid();$('beam').hidden=name!=='room';
   if(name!=='room')beam(false);
   if(name==='login'){$('login').hidden=false}
   else if(name==='denied'){$('denied').hidden=false;$('uid').textContent=NET.teacherUid()||''}
   else if(name==='closed'){$('closed').hidden=false}
-  else{['join','live','admin'].forEach(function(id){$(id).hidden=false})}
+  else{['join','round','live','admin'].forEach(function(id){$(id).hidden=false})}
 }
 // Beameransicht: nur Adresse, Code, QR und die besten 5. Die Verwaltung bleibt verborgen.
 function beam(on){document.body.classList.toggle('beam',on);$('beam').textContent=on?'Beameransicht beenden':'Beameransicht';$('beam').setAttribute('aria-pressed',on)}
@@ -223,6 +257,8 @@ function refresh(){
   var c=code;
   NET.getRoom(c).then(function(r){
     if(c!==code)return;
+    if($('r-msg').textContent.indexOf('Keine Verbindung')===0)say('r-msg','');
+    roundPaint(r.meta&&r.meta.r,NET.rank(r.players||{}));
     var rows=NET.rank(r.players||{}),done=rows.filter(function(x){return x.done}).length,i,p;
     $('count').textContent=rows.length+' angemeldet · '+done+' fertig';
     var pod='';for(i=0;i<3;i++){p=rows[i];pod+='<div class="p'+(i+1)+'"><span class="rk">'+(i+1)+'.</span><span class="nm">'+(p?esc(p.name):'–')+'</span><span class="pt">'+(p?p.score+' Punkte · '+rang(p.score):'')+'</span></div>'}
@@ -233,9 +269,73 @@ function refresh(){
     $('board').innerHTML=rows.map(function(x,i){var k='rm:'+x.id,on=armed===k,lv=Math.max(0,Math.min(3,x.lv));
       return '<li><span class="pos">'+(i+1)+'.</span><span class="who">'+esc(x.name)+'<small>'+(x.done?'fertig':'Auftrag '+Math.min(x.a+1,AUFTRAEGE)+' von '+AUFTRAEGE)+' · '+rang(x.score)+'</small></span><span class="st" title="Hilfe-Stufe">'+'★'.repeat(lv)+'</span><span class="sc">'+x.score+'</span><button type="button" data-key="'+esc(k)+'" class="'+(on?'armed':'')+'">'+(on?'Wirklich entfernen?':'Entfernen')+'</button></li>'}).join('')||'<li class="gap">Noch niemand angemeldet.</li>';
   }).catch(function(e){
-    if(e.code==='NO_SESSION'||e.code==='DENIED'){enter()}else{$('count').textContent='Keine Verbindung zur Datenbank'}
+    if(e.code==='NO_SESSION'||e.code==='DENIED'){enter()}else{$('count').textContent='Keine Verbindung zur Datenbank';say('r-msg','Keine Verbindung zur Datenbank. Die Anzeige ist nicht aktuell.','err')}
   });
 }
+
+/* ----- Klassenrunde ----- */
+var TASKS={},RND=null,RROWS=[],lockT=0,RKEY='atom-lehrer-rekord';(window.ATOM_TASKS||[]).forEach(function(t){TASKS[t.id]=t});
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
+// Etwa zwei Drittel der Aufgaben kommen aus der gewählten Doppelstunde, der Rest wiederholt Älteres. Kein Atom kommt doppelt vor.
+function pick(ds,n){
+  var neu=shuffle((window.ATOM_TASKS||[]).filter(function(t){return t.ds===ds})),alt=shuffle((window.ATOM_TASKS||[]).filter(function(t){return t.ds<ds}));
+  var k=alt.length?Math.ceil(n*2/3):n,cand=neu.slice(0,k).concat(alt,neu.slice(k)),out=[],seen={};
+  cand.forEach(function(t){if(out.length>=n||(t.z&&seen[t.z]))return;if(t.z)seen[t.z]=1;out.push(t)});
+  return shuffle(out).map(function(t){return t.id});
+}
+function inRound(rd){return RROWS.filter(function(x){return x.r&&x.r.id===rd.id})}
+// Wer macht mit: alle, die in dieser Runde schon abgegeben haben, und alle, die in der letzten Stunde im Raum aktiv waren
+function parts(rd){return RROWS.filter(function(x){return (x.r&&x.r.id===rd.id)||x.t>=rd.id-3600000})}
+// Gleiche Punktzahl, gleicher Platz. Innerhalb eines Platzes nach dem Alphabet.
+function places(rd){var rk=inRound(rd).sort(function(a,b){return b.r.p-a.r.p||a.name.localeCompare(b.name)}),pl=0,last=null;
+  return rk.map(function(x,i){if(x.r.p!==last){pl=i+1;last=x.r.p}return {pl:pl,x:x}})}
+function topOf(rd){var gs=[];places(rd).forEach(function(e){if(e.pl>3||!e.x.r.p)return;var g=gs[gs.length-1];if(!g||g.r!==e.pl){g={r:e.pl,n:[],c:e.x.r.c};gs.push(g)}g.n.push(e.x.name)});
+  return gs.map(function(g){return {r:g.r,n:g.n.join(', ').slice(0,120),c:g.c}})}
+function sumOf(rd){var inr=inRound(rd),c=0;inr.forEach(function(x){c+=x.r.c||0});return {c:c,n:inr.length*rd.tasks.length}}
+function hull(a){var x=String(a).split(':'),s=(x[1]||'').split(',').map(Number).filter(function(v){return v>0});return (s.length?s.join(' | '):'leere Hülle')+' bei '+x[0]+' Protonen'}
+function roundPaint(rd,rows){
+  RND=rd||null;RROWS=rows;$('r-idle').hidden=!!rd;$('r-run').hidden=!rd;document.body.classList.toggle('inround',!!rd);if(!rd)return;
+  var t=TASKS[rd.tasks[rd.k]]||{text:'Unbekannte Aufgabe',opts:['','',''],warum:'',typ:'wahl'},inr=inRound(rd),end=rd.st==='end',last=rd.k>=rd.tasks.length-1,i;
+  var here=inr.filter(function(x){return x.r.k===rd.k}),right=here.filter(function(x){return x.r.ok}).length,all=parts(rd);
+  $('r-head').textContent=end?'Klassenrunde · Ergebnis':'Klassenrunde · Aufgabe '+(rd.k+1)+' von '+rd.tasks.length;
+  $('r-text').textContent=end?'Die besten 3':t.text;
+  var o='';if(!end&&t.typ==='wahl'){var ord=window.ATOM_ORDER(rd.id,rd.k);for(i=0;i<3;i++){var j=ord[i],n=here.filter(function(x){return String(x.r.a)===String(j)}).length;
+    o+='<li class="'+(rd.st==='a'&&j===0?'ok':'')+'">'+esc(t.opts[j])+(rd.st==='a'?'<span class="cnt">'+n+' ×</span>':'')+'</li>'}}
+  $('r-opts').innerHTML=o;$('r-opts').hidden=!o;
+  $('r-sol').hidden=rd.st!=='a';
+  if(rd.st==='a'){
+    var d='';if(t.typ==='bau'){var m={};here.forEach(function(x){if(!x.r.ok&&x.r.a)m[x.r.a]=(m[x.r.a]||0)+1});
+      d=Object.keys(m).sort(function(a,b){return m[b]-m[a]}).slice(0,3).map(function(a){return m[a]+' × '+esc(hull(a))}).join(' · ');if(d)d='<br><b>Häufige Fehler</b> '+d}
+    $('r-sol').innerHTML='<b>Lösung</b> '+esc(t.typ==='bau'?t.lsg:t.opts[0])+'<br><b>Warum?</b> '+esc(t.warum)+d+
+      (here.length>=2&&right*2<here.length?'<br><b>Tipp</b> Weniger als die Hälfte richtig. Erst 30 Sekunden mit dem Nachbarn klären, dann weiter.':'')}
+  $('r-pod').hidden=$('r-list').hidden=!end;
+  if(end){var top=rd.top||topOf(rd),pod='';for(i=0;i<3;i++){var g=top.filter(function(x){return x.r===i+1})[0];pod+='<div class="p'+(i+1)+'"><span class="rk">'+(i+1)+'.</span><span class="nm">'+(g?esc(g.n):'–')+'</span><span class="pt">'+(g?g.c+' von '+rd.tasks.length+' richtig':'')+'</span></div>'}
+    $('r-pod').innerHTML=pod;
+    $('r-list').innerHTML=places(rd).map(function(e){return '<li><span class="pos">'+e.pl+'.</span><span class="who">'+esc(e.x.name)+'</span><span class="sc">'+e.x.r.c+' von '+rd.tasks.length+'</span></li>'}).join('')}
+  var miss=all.filter(function(x){return !(x.r&&x.r.id===rd.id&&x.r.k>=rd.k)}).map(function(x){return x.name}),sm=rd.sum||sumOf(rd),rec='';
+  if(end&&sm.n){var q=sm.c/sm.n,st={q:0,id:0,prev:0};try{st=JSON.parse(localStorage.getItem(RKEY+':'+code)||'null')||st}catch(e){}
+    var old=st.id===rd.id?st.prev:st.q;if(st.id!==rd.id){try{localStorage.setItem(RKEY+':'+code,JSON.stringify({q:Math.max(q,st.q),id:rd.id,prev:st.q}))}catch(e){}}
+    rec=old?(q>old?' Neuer Klassenrekord!':' Euer Rekord liegt bei '+Math.round(old*100)+' %.'):''}
+  $('r-stat').textContent=end?'Zusammen '+sm.c+' von '+sm.n+' richtig ('+(sm.n?Math.round(sm.c/sm.n*100):0)+' %).'+rec:rd.st==='q'?(all.length-miss.length)+' von '+all.length+' haben abgegeben':right+' von '+here.length+' richtig';
+  $('r-miss').textContent=!end&&rd.st==='q'&&miss.length?(miss.length<=8?'Es fehlen: '+miss.join(', '):'Es fehlen noch '+miss.length+' Kinder.'):end?'Gleiche Punktzahl heißt gleicher Platz. Tempo zählt nicht.':'';
+  $('r-next').style.visibility=end?'hidden':'visible';$('r-next').textContent=rd.st==='q'?'Auflösen':last?'Die besten 3 zeigen':'Nächste Aufgabe';
+  var on=armed==='r-stop';$('r-stop').textContent=on?(end?'Wirklich schließen? Noch einmal tippen':'Wirklich abbrechen? Noch einmal tippen'):end?'Runde schließen, zurück zu Welt 1':'Runde abbrechen';$('r-stop').classList.toggle('armed',on);
+}
+function roundSet(rd){say('r-msg','');return NET.setRound(code,rd).then(function(){roundPaint(rd,RROWS);refresh()},function(){say('r-msg',NETERR,'err')})}
+$('r-start').addEventListener('click',function(){
+  if(Date.now()<lockT)return;lockT=Date.now()+1500;
+  var ids=pick(parseInt($('r-ds').value,10),parseInt($('r-n').value,10));
+  if(!ids.length){say('r-msg','Für diese Auswahl gibt es keine Aufgaben.','err');return}
+  roundSet({id:Date.now(),k:0,st:'q',tasks:ids});
+});
+// Nach jedem Schritt ist der Knopf kurz gesperrt: Ein Doppeltipp überspringt dann nichts
+$('r-next').addEventListener('click',function(){
+  var rd=RND;if(!rd||Date.now()<lockT)return;lockT=Date.now()+1500;
+  if(rd.st==='q'){roundSet({id:rd.id,k:rd.k,st:'a',tasks:rd.tasks})}
+  else if(rd.k>=rd.tasks.length-1){roundSet({id:rd.id,k:rd.k,st:'end',tasks:rd.tasks,top:topOf(rd),sum:sumOf(rd)})}
+  else{roundSet({id:rd.id,k:rd.k+1,st:'q',tasks:rd.tasks})}
+});
+$('r-stop').addEventListener('click',function(){if(Date.now()<lockT)return;twice('r-stop',function(){return NET.clearRound(code)});roundPaint(RND,RROWS)});
 
 /* ----- Löschen: erst scharf schalten, dann bestätigen ----- */
 var LABEL={clear:['Alle Einträge löschen','Wirklich alle löschen? Noch einmal tippen'],close:['Spielraum schließen und alles löschen','Wirklich schließen? Noch einmal tippen']};
