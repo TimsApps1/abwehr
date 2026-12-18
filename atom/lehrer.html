@@ -74,6 +74,9 @@ body.explain #explain .rtext{font-size:clamp(20px,2.3vw,30px)}
 body.explain #explain{gap:10px;padding:14px 20px}
 body.explain main{padding-top:10px;gap:10px}body.explain header h1{font-size:22px}
 @media (max-width:720px){.exgrid{grid-template-columns:1fr}}
+.locks{display:grid;gap:8px}.lock{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:2px solid var(--rand);background:var(--fach);min-height:56px;cursor:pointer}
+.lock input{width:26px;height:26px;accent-color:var(--gut)}.lock span{color:var(--asche)}.lock i{font-style:normal;font-weight:700;color:var(--asche);min-width:76px;text-align:right}.lock.on{border-color:var(--gut)}.lock.on i{color:var(--gut)}
+body.inround #unlock{display:none}
 .rkurs{font-family:var(--f-display);font-size:20px;color:var(--funke)}
 .rtext{font-family:var(--f-display);font-size:clamp(26px,3.6vw,46px);line-height:1.2}
 .ropts{list-style:none;display:grid;gap:10px;padding:0}.ropts li{border:2px solid var(--rand);border-radius:14px;padding:12px 16px;font-size:clamp(19px,2.2vw,28px);background:var(--fach)}
@@ -175,11 +178,18 @@ body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
     </div>
   </section>
 
+  <section class="box nobeam" id="unlock" hidden>
+    <div class="eyebrow">Freischalten</div>
+    <p>Die Kinder sehen alle Bausteine in ihrer Übersicht. Öffnen können sie nur, was hier eingeschaltet ist. Eine Änderung kommt nach etwa zwei Sekunden auf den iPads an.</p>
+    <div class="locks" id="locks"></div>
+    <p class="msg" id="unlock-msg" role="status"></p>
+  </section>
+
   <section class="box" id="round" hidden>
     <div id="r-idle">
       <div class="eyebrow">Klassenrunde</div>
       <p class="rkurs" id="r-kurs"></p>
-      <p>Alle Kinder bekommen gleichzeitig dieselbe Aufgabe und geben einmal ab. Du löst vorn auf und schaltest weiter. Es zählt nur, ob die Lösung stimmt. Gleiche Punktzahl heißt gleicher Platz. Welt 1 wird dafür unterbrochen, der Spielstand bleibt. Kinder auf dem Startbild müssen erst „Schmiede öffnen“ tippen.</p>
+      <p>Alle Kinder bekommen gleichzeitig dieselbe Aufgabe und geben einmal ab. Du löst vorn auf und schaltest weiter. Es zählt nur, ob die Lösung stimmt. Gleiche Punktzahl heißt gleicher Platz. Das Einzelspiel wird dafür unterbrochen, der Spielstand bleibt. Kinder auf dem Startbild müssen erst „Schmiede öffnen“ tippen.</p>
       <div class="tools">
         <label class="sel">Stoff bis <select id="r-ds"><option value="2">DS 2: Kern und Hülle</option><option value="3">DS 3: Isotope</option><option value="4" selected>DS 4: Schalenmodell</option><option value="5">DS 5: Periodensystem</option></select></label>
         <label class="sel">Aufgaben <select id="r-n"><option>4</option><option selected>6</option><option>8</option></select></label>
@@ -260,13 +270,13 @@ if(!NET||!NET.on){$('setup').hidden=false;return}
 
 function view(name){
   clearInterval(timer);
-  ['login','denied','closed','join','round','explain','live','admin'].forEach(function(id){$(id).hidden=true});document.body.classList.remove('explain');
+  ['login','denied','closed','join','unlock','round','explain','live','admin'].forEach(function(id){$(id).hidden=true});document.body.classList.remove('explain');
   $('logout').hidden=!NET.teacherUid();$('beam').hidden=name!=='room';$('switch').hidden=name!=='room';
   if(name!=='room')beam(false);
   if(name==='login'){$('login').hidden=false}
   else if(name==='denied'){$('denied').hidden=false;$('uid').textContent=NET.teacherUid()||''}
   else if(name==='closed'){$('closed').hidden=false}
-  else{['join','round','live','admin'].forEach(function(id){$(id).hidden=false})}
+  else{['join','unlock','round','live','admin'].forEach(function(id){$(id).hidden=false})}
 }
 // Beameransicht: nur Adresse, Code, QR und die besten 5. Die Verwaltung bleibt verborgen.
 function beam(on){document.body.classList.toggle('beam',on);$('beam').textContent=on?'Beameransicht beenden':'Beameransicht';$('beam').setAttribute('aria-pressed',on)}
@@ -305,7 +315,7 @@ function refresh(){
   var c=code;
   NET.getRoom(c).then(function(r){
     if(c!==code)return;
-    $('r-start').disabled=false;KURS=(r.meta&&r.meta.kurs)||'';$('join-head').textContent='Raum '+kname(KURS)+' · So kommt die Klasse ins Spiel';$('r-kurs').textContent=KURS?'Aufgaben für den '+kname(KURS)+'.':'Dieser Raum hat keinen Kurs. Die Aufgaben kommen aus beiden Niveaus.';
+    $('r-start').disabled=false;locksPaint(r.meta?r.meta.open:undefined);KURS=(r.meta&&r.meta.kurs)||'';$('join-head').textContent='Raum '+kname(KURS)+' · So kommt die Klasse ins Spiel';$('r-kurs').textContent=KURS?'Aufgaben für den '+kname(KURS)+'.':'Dieser Raum hat keinen Kurs. Die Aufgaben kommen aus beiden Niveaus.';
     if($('r-msg').textContent.indexOf('Keine Verbindung')===0)say('r-msg','');
     roundPaint(r.meta&&r.meta.r,NET.rank(r.players||{}));
     var rows=NET.rank(r.players||{}),done=rows.filter(function(x){return x.done}).length,i,p;
@@ -321,6 +331,20 @@ function refresh(){
     if(e.code==='NO_SESSION'||e.code==='DENIED'){enter()}else{$('count').textContent='Keine Verbindung zur Datenbank';say('r-msg','Keine Verbindung zur Datenbank. Die Anzeige ist nicht aktuell.','err')}
   });
 }
+
+/* ----- Freischalten: Bausteine einzeln öffnen und sperren ----- */
+var MODS=[['gold','1. Der Goldfolien-Versuch','DS 2'],['probier','2. Kern und Hülle','DS 2'],['abreiss','3. Elektronen abreißen','DS 4'],['auftraege','4. Aufträge der Schmiede','DS 4'],['pruefung','5. Meisterprüfung','DS 5']];
+var OPEN=null,lockBusy=0;
+function locksPaint(o){
+  if(Date.now()<lockBusy)return;OPEN=o===undefined?null:(o||{});
+  $('locks').innerHTML=MODS.map(function(m){var on=!OPEN||!!OPEN[m[0]];return '<label class="lock'+(on?' on':'')+'"><input type="checkbox" data-m="'+m[0]+'"'+(on?' checked':'')+'><b>'+m[1]+'</b><span>'+m[2]+'</span><i>'+(on?'frei':'gesperrt')+'</i></label>'}).join('');
+  if(!OPEN)say('unlock-msg','Dieser Raum ist älter: Im Moment ist alles frei. Sobald du einen Schalter änderst, gilt deine Auswahl.');
+}
+$('locks').addEventListener('change',function(e){
+  var o={};[].forEach.call($('locks').querySelectorAll('input'),function(c){if(c.checked)o[c.getAttribute('data-m')]=true});
+  lockBusy=Date.now()+3000;say('unlock-msg','');
+  NET.setOpen(code,Object.keys(o).length?o:{keins:true}).then(function(){lockBusy=0;locksPaint(Object.keys(o).length?o:{keins:true})},function(){lockBusy=0;say('unlock-msg',NETERR,'err');refresh()});
+});
 
 /* ----- Klassenrunde ----- */
 var TASKS={},RND=null,RROWS=[],lockT=0,RKEY='atom-lehrer-rekord';(window.ATOM_TASKS||[]).forEach(function(t){TASKS[t.id]=t});
@@ -372,7 +396,7 @@ function roundPaint(rd,rows){
   $('r-miss').textContent=!end&&rd.st==='q'&&miss.length?(miss.length<=8?'Es fehlen: '+miss.join(', '):'Es fehlen noch '+miss.length+' Kinder.'):end?'Gleiche Punktzahl heißt gleicher Platz. Tempo zählt nicht.':'';
   $('r-explain').hidden=rd.st!=='a';if(EX.on&&EX.key!==rd.id+':'+rd.k+':'+rd.st)exClose();
   $('r-next').style.visibility=end?'hidden':'visible';$('r-next').textContent=rd.st==='q'?'Auflösen':last?'Die besten 3 zeigen':'Nächste Aufgabe';
-  var on=armed==='r-stop';$('r-stop').textContent=on?(end?'Wirklich schließen? Noch einmal tippen':'Wirklich abbrechen? Noch einmal tippen'):end?'Runde schließen, zurück zu Welt 1':'Runde abbrechen';$('r-stop').classList.toggle('armed',on);
+  var on=armed==='r-stop';$('r-stop').textContent=on?(end?'Wirklich schließen? Noch einmal tippen':'Wirklich abbrechen? Noch einmal tippen'):end?'Runde schließen':'Runde abbrechen';$('r-stop').classList.toggle('armed',on);
 }
 function roundSet(rd){say('r-msg','');return NET.setRound(code,rd).then(function(){roundPaint(rd,RROWS);refresh()},function(){say('r-msg',NETERR,'err')})}
 $('r-start').addEventListener('click',function(){

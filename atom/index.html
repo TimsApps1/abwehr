@@ -210,6 +210,13 @@ button.rc:active{background:var(--fach)}
 .brief{border:2px solid var(--stahl);border-radius:18px;padding:16px;text-align:center;background:var(--fach);display:flex;flex-direction:column;gap:2px}
 .brief small{letter-spacing:.14em;text-transform:uppercase;color:var(--stahl);font-weight:700}
 .brief.gold{border-color:var(--funke);background:linear-gradient(160deg,rgba(255,214,107,.3),var(--fach));box-shadow:0 0 34px rgba(255,214,107,.5)}.brief.gold small{color:var(--funke)}.brief b{font-family:var(--f-display);font-size:30px}.brief span{color:var(--asche)}
+.mods{display:grid;gap:10px}
+.mod{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;padding:14px 16px;border-radius:16px;border:2px solid var(--rand);background:var(--fach);color:inherit;font:inherit;min-height:64px}
+.mod b{font-family:var(--f-display);font-size:19px}.mod span{grid-column:1;color:var(--asche);font-size:15.5px}.mod i{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-weight:700;color:var(--glut)}
+.mod.fertig{border-color:var(--gut)}.mod.fertig i{color:var(--gut)}.mod.zu{opacity:.55;border-style:dashed}.mod.zu i{color:var(--asche)}
+#gold{position:absolute;inset:0;width:100%;height:100%;z-index:4;touch-action:none}
+.goldon #readout,.goldon #tools,.goldon #legend,.goldon #fps,.goldon #scale-note,.goldon #tray,.goldon #rings{display:none!important}
+.tools2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tools2 .btn{min-height:52px;padding:8px}
 .ans.sel{border-color:var(--glut);background:rgba(255,122,60,.16)}
 .btn.armed{background:var(--funke)}
 .satz{font-size:19px;line-height:2.1}
@@ -695,7 +702,7 @@ function renderExplore(){
     tone(k==='p'?330:k==='n'?260:620,k==='p'?440:k==='n'?300:760,0.07,'triangle',0.06);show();
   };
   actions.xdone=function(){
-    function second(){X.q1=true;ask(Q_NEUTRON,'Noch eine Beobachtung',renderRip)}
+    function second(){X.q1=true;ask(Q_NEUTRON,'Noch eine Beobachtung',function(){modDone('probier')})}
     if(X.q1){second()}else{ask(Q_EXPLORE,'Deine Beobachtung',second)}};
   show();
 }
@@ -704,17 +711,17 @@ function weg(){var h='<div class="weg" aria-hidden="true">';for(var i=0;i<MISSIO
 function saveRun(nx){if(G.phase!=='play'||G.hunt)return;nx=nx||0;saved.run={i:G.i+nx,score:G.score,serie:G.serie,cards:G.cards,firstTry:G.firstTry,name:G.name,stars:G.stars,pre:!nx&&!!(MISSIONS[G.i]&&MISSIONS[G.i].preDone)};store('atomschmiede-w1',saved)}
 // Das Album bleibt auf dem Gerät, auch nach dem Ende und nach einem Neustart
 function keepAlbum(){var a=saved.album;if(!a||(a.name||'').toLowerCase()!==G.name.toLowerCase()){a={cards:[],stars:{},name:G.name}}G.cards.forEach(function(z){if(a.cards.indexOf(z)<0)a.cards.push(z);a.stars[z]=Math.max(a.stars[z]||0,G.stars[z]||1)});if(G.sorted)a.sorted=true;a.score=Math.max(a.score||0,G.score);saved.album=a;store('atomschmiede-w1',saved)}
-function begin(){
+function missionsEntry(){
   var r=saved.run;
   if(r&&typeof r.i==='number'&&r.i>=0&&r.i<=MISSIONS.length&&(r.name||'').toLowerCase()===G.name.toLowerCase()){var ex=r.i>=MISSIONS.length;
     panel('<div class="eyebrow">Willkommen zurück</div><h2>Weiterspielen?</h2><p class="lead">Du warst '+(ex?'in der Meisterprüfung':'bei Auftrag '+(r.i+1)+' von '+MISSIONS.length)+' und hast '+(r.score||0)+' Punkte.</p>'+
       '<button class="btn" type="button" data-act="resume">Weiterspielen</button><button class="btn ghost" type="button" data-act="fresh">Neu anfangen</button>');
     actions.resume=function(){G.i=r.i;G.score=r.score||0;G.serie=r.serie||0;G.firstTry=r.firstTry||0;G.stars=r.stars||{};G.cards=(r.cards||[]).filter(function(z){return EL[z]});
       for(var i=0;i<Math.min(G.i,MISSIONS.length);i++){MISSIONS[i].preDone=MISSIONS[i].postDone=MISSIONS[i].post2Done=true}hud();if(ex){renderRaster();return}if(r.pre)MISSIONS[G.i].preDone=true;startMission()};
-    actions.fresh=function(){delete saved.run;store('atomschmiede-w1',saved);renderExplore()};
+    actions.fresh=function(){delete saved.run;store('atomschmiede-w1',saved);G.phase='play';G.i=0;G.cards=[];G.serie=0;startMission()};
   }else{
     var a=saved.album;
-    if(a&&a.sorted&&a.cards&&a.cards.length&&(a.name||'').toLowerCase()===G.name.toLowerCase()){
+    if(a&&a.cards&&a.cards.length>=MISSIONS.length&&(a.name||'').toLowerCase()===G.name.toLowerCase()){
       var miss=[];MISSIONS.forEach(function(mm,ix){if((a.stars||{})[mm.z]!==3)miss.push(ix)});
       panel('<div class="eyebrow">Willkommen zurück</div><h2>'+esc(G.name||'Lehrling')+', deine Schmiede wartet</h2><p class="lead">Du hast '+(MISSIONS.length-miss.length)+' von '+MISSIONS.length+' Glanzkarten.</p>'+
         (miss.length?'<button class="btn" type="button" data-act="hunt0">Glanzjagd: Dir fehlen noch '+miss.length+'</button>':'')+
@@ -722,8 +729,8 @@ function begin(){
       actions.hunt0=function(){G.score=a.score||0;G.cards=a.cards.slice();G.stars=JSON.parse(JSON.stringify(a.stars||{}));G.sorted=true;for(var i=0;i<MISSIONS.length;i++){MISSIONS[i].preDone=MISSIONS[i].postDone=MISSIONS[i].post2Done=MISSIONS[i].profiDone=MISSIONS[i].modelDone=true}
         G.hunt=miss.slice();G.huntDone=true;G.phase='play';G.i=G.hunt.shift();hud();startMission()};
       actions.quick=function(){G.phase='play';G.i=0;startMission()};
-      actions.fresh=function(){renderExplore()};
-    }else{renderExplore()}
+      actions.fresh=function(){hub()};
+    }else{G.phase='play';G.i=0;startMission()}
   }
 }
 function barsHTML(k){var h='<span class="bars">';for(var i=0;i<11;i++){h+='<span class="bar'+(i<k?' on':'')+'"><i style="height:'+(i<k?Math.max(5,Math.sqrt(ION[i]/1649)*100):0)+'%"></i><small>'+(i+1)+'</small></span>'}return h+'</span>'}
@@ -750,11 +757,140 @@ function renderRip(){
 function renderShellInfo(){
   setMode('idle');setAtom(11,12,[2,8,1,0]);
   panel('<div class="eyebrow">Du hast die Schalen gefunden</div><h2>So zeigt das Schalenmodell dein Natrium-Atom</h2>'+
-    '<p class="lead">2 Elektronen innen, dann 8, außen 1. Ab jetzt baust du Atome für Kunden aus der ganzen Stadt.</p>'+
+    '<p class="lead">2 Elektronen innen, dann 8, außen 1. Mit diesem Wissen kannst du Atome für die Kunden der Schmiede bauen.</p>'+
     '<div class="merk"><b>Merk dir</b><ul><li>Die erste Schale fasst 2 Elektronen, die zweite 8.</li><li>Erst wenn eine Schale voll ist, wird die nächste besetzt.</li><li>Ein Atom ist ungeladen. Es hat gleich viele Elektronen wie Protonen.</li></ul></div>'+
     '<p class="dim">Im Bild kreisen die Elektronen. In echt fahren sie nicht auf festen Bahnen. Das Bild ist ein Modell.</p>'+
-    '<button class="btn" type="button" data-act="first">Erster Auftrag</button>');
-  actions.first=function(){G.phase='play';G.i=0;startMission()};
+    '<button class="btn" type="button" data-act="first">Zurück zur Übersicht</button>');
+  actions.first=function(){modDone('abreiss')};
+}
+
+/* ---------- Übersicht: Bausteine, die die Lehrkraft einzeln freischaltet ---------- */
+var MODS=[['gold','Der Goldfolien-Versuch','Schieß Teilchen auf eine Goldfolie. Was steckt im Atom?'],['probier','Kern und Hülle','Setz Protonen, Neutronen und Elektronen zusammen.'],['abreiss','Elektronen abreißen','Wie fest sitzen die Elektronen? Finde die Schalen.'],['auftraege','Aufträge der Schmiede','Bau 11 Atome für deine Kunden.'],['pruefung','Meisterprüfung','Ordne deine Karten und finde das Muster.']];
+function isOpen(id){return !G.open||!!G.open[id]}
+function hub(){
+  if(GF)goldOff();G.phase='hub';G.hunt=null;setMode('idle');setAtom(11,12,[0,0,0,11]);hud();saved.score=G.score;saved.scoreName=G.name;store('atomschmiede-w1',saved);
+  var d=saved.done||{},h='<div class="eyebrow">Deine Schmiede</div><h2>Was machst du heute?</h2><div class="mods">',any=false;
+  MODS.forEach(function(m,i){var o=isOpen(m[0]);any=any||o;
+    h+='<button class="mod'+(o?'':' zu')+(d[m[0]]?' fertig':'')+'" type="button" data-act="mod" data-m="'+m[0]+'"'+(o?'':' disabled')+'><b>'+(i+1)+'. '+m[1]+'</b><span>'+(o?m[2]:'Noch gesperrt. Deine Lehrkraft schaltet das frei.')+'</span><i>'+(o?(d[m[0]]?'Geschafft ✓':'Los'):'gesperrt')+'</i></button>'});
+  panel(h+'</div>'+(any?'':'<p class="dim">Im Moment ist nichts freigeschaltet. Warte auf deine Lehrkraft.</p>'));
+  actions.mod=function(b){var id=b.getAttribute('data-m');if(!isOpen(id))return;tone(330,660,0.2,'triangle',0.08);
+    if(id==='gold'){renderGold()}else if(id==='probier'){X={p:1,n:0,e:1,q1:false,ch:{p:false,n:false,e:false}};renderExplore()}
+    else if(id==='abreiss'){renderRip()}else if(id==='auftraege'){missionsEntry()}else{renderRaster()}};
+}
+function modDone(id){saved.done=saved.done||{};var first=!saved.done[id];saved.done[id]=true;if(first)award(50);hub()}
+function begin(){
+  if(saved.scoreName===G.name&&saved.score>G.score){G.score=saved.score}
+  var a=saved.album;if(a&&a.cards&&(a.name||'').toLowerCase()===G.name.toLowerCase()){a.cards.forEach(function(z){if(EL[z]&&G.cards.indexOf(z)<0)G.cards.push(z);G.stars[z]=Math.max(G.stars[z]||0,(a.stars||{})[z]||1)});if(a.sorted)G.sorted=true}
+  hub();
+}
+
+/* ---------- Goldfolien-Versuch ---------- */
+var GF=null,GGUESS='';
+function goldOn(){
+  var st=$('stage'),c=$('gold');if(!c){c=document.createElement('canvas');c.id='gold';st.appendChild(c);c.addEventListener('pointerdown',goldTap)}
+  c.hidden=false;st.classList.add('goldon');var r=st.getBoundingClientRect(),d=Math.min(2,window.devicePixelRatio||1);c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);
+  if(GF)cancelAnimationFrame(GF.raf);
+  GF={c:c,x:c.getContext('2d'),W:r.width,H:r.height,d:d,parts:[],marks:[],trails:[],mode:'',thru:0,defl:0,back:0,shots:0,fired:0,forced:false,won:false};
+  GF.raf=requestAnimationFrame(goldFrame);return GF;
+}
+function goldOff(){if(!GF)return;cancelAnimationFrame(GF.raf);GF.c.hidden=true;$('stage').classList.remove('goldon');GF=null}
+function goldCount(){var s=function(id,v){var e=$(id);if(e)e.textContent=v};if(!GF)return;s('g-n',GF.shots);s('g-t',GF.thru);s('g-d',GF.defl);s('g-b',GF.back);
+  var nx=$('g-next');if(nx&&GF.mode==='foil'){var ok=GF.shots>=100&&GF.back>=1;nx.hidden=!ok;var w=$('g-wait');if(w)w.hidden=ok}}
+// Folie: Die allermeisten Teilchen fliegen gerade durch, wenige werden abgelenkt, ganz wenige prallen zurück.
+// In echt prallt nur etwa 1 von 8000 zurück. Hier sind es mehr, sonst sähe man es nie.
+function goldFire(n){
+  if(!GF||GF.mode!=='foil')return;var W=GF.W,H=GF.H,t=performance.now(),i;
+  for(i=0;i<n;i++){var r=Math.random(),th,kind,sg=Math.random()<0.5?-1:1;GF.fired++;
+    if(GF.fired>=70&&!GF.forced&&GF.back===0){r=0;}
+    if(r<0.014){th=Math.PI-sg*(0.12+Math.random()*0.8);kind='b';GF.forced=true}
+    else if(r<0.12){th=sg*(0.16+Math.random()*0.85);kind='d'}
+    else{th=sg*Math.random()*0.025;kind='t'}
+    GF.parts.push({s:t+i*(n>20?14:45),y:H*(0.5+(Math.random()-0.5)*0.5),th:th,k:kind,done:false})}
+  tone(700,900,0.05,'square',0.03);
+}
+function goldEnd2(p){ // Auftreffpunkt auf dem Leuchtschirm
+  var W=GF.W,H=GF.H,x0=W*0.5,y0=p.y,dx=Math.cos(p.th),dy=Math.sin(p.th),m=16,tx=dx>0?(W-m-x0)/dx:dx<0?(m-x0)/dx:1e9,ty=dy>0?(H-m-y0)/dy:dy<0?(m-y0)/dy:1e9,tt=Math.min(tx,ty);
+  return [x0+dx*tt,y0+dy*tt];
+}
+function goldTap(ev){
+  if(!GF||GF.mode!=='atom'||GF.won)return;if(GF.parts.length)return;
+  var r=GF.c.getBoundingClientRect(),y=ev.clientY-r.top;GF.shots++;
+  GF.parts.push({x:GF.W*0.04,y:y,vx:5,vy:0,pts:[[GF.W*0.04,y]],n:0});tone(700,900,0.05,'square',0.03);goldCount();
+}
+function goldFrame(){
+  if(!GF)return;var g=GF.x,W=GF.W,H=GF.H,t=performance.now(),i,p;g.setTransform(GF.d,0,0,GF.d,0,0);g.fillStyle='#0b0f16';g.fillRect(0,0,W,H);
+  if(GF.mode==='foil'){
+    g.strokeStyle='rgba(143,227,138,.35)';g.lineWidth=3;g.strokeRect(16,16,W-32,H-32);
+    g.fillStyle='rgba(143,227,138,.8)';g.font='600 13px sans-serif';g.fillText('Leuchtschirm: Jeder Punkt ist ein Treffer',26,36);
+    g.fillStyle='#2a3344';g.fillRect(W*0.05,H*0.5-34,W*0.07,68);g.fillStyle='#b8c2d6';g.fillText('Strahler',W*0.05,H*0.5-42);
+    g.fillStyle='rgba(255,214,107,.9)';g.fillRect(W*0.5-4,H*0.2,8,H*0.6);g.fillStyle='#ffd66b';g.fillText('Goldfolie',W*0.5-28,H*0.2-10);
+    for(i=0;i<GF.marks.length;i++){var m=GF.marks[i];g.fillStyle=m[2]==='b'?'#ff7a3c':m[2]==='d'?'#ffd66b':'rgba(134,214,255,.75)';g.beginPath();g.arc(m[0],m[1],m[2]==='t'?2.2:4,0,7);g.fill()}
+    for(i=GF.parts.length-1;i>=0;i--){p=GF.parts[i];var dt=t-p.s;if(dt<0)continue;var x0=W*0.12,xf=W*0.5,e=goldEnd2(p),x,y;
+      if(dt<260){x=x0+(xf-x0)*dt/260;y=p.y}else{var u=Math.min(1,(dt-260)/420);x=xf+(e[0]-xf)*u;y=p.y+(e[1]-p.y)*u;
+        if(u>=1){GF.marks.push([e[0],e[1],p.k]);GF.shots++;if(p.k==='b'){GF.back++;shake=0.5;tone(180,90,0.25,'sawtooth',0.07)}else if(p.k==='d'){GF.defl++}else{GF.thru++}GF.parts.splice(i,1);goldCount();continue}}
+      g.fillStyle=p.k==='b'&&dt>260?'#ff7a3c':'#ffffff';g.beginPath();g.arc(x,y,3,0,7);g.fill()}
+  }else if(GF.mode==='atom'){
+    var cx=W*0.55,cy=H*0.5,Ra=Math.min(W,H)*0.42,K=200;
+    g.strokeStyle='rgba(134,214,255,.35)';g.lineWidth=2;g.setLineDash([4,8]);g.beginPath();g.arc(cx,cy,Ra,0,7);g.stroke();g.setLineDash([]);
+    g.fillStyle='rgba(134,214,255,.8)';g.font='600 13px sans-serif';g.fillText('Hülle: fast leer',cx-Ra*0.7,cy-Ra*0.72);
+    g.fillStyle='#ff7a3c';g.beginPath();g.arc(cx,cy,3.5,0,7);g.fill();g.fillStyle='#ffb28a';g.fillText('Kern',cx+10,cy-8);
+    g.fillStyle='rgba(255,255,255,.5)';g.fillText('Tippe hier links: Dort startet dein Teilchen.',W*0.04,28);
+    g.strokeStyle='rgba(255,255,255,.18)';g.beginPath();g.moveTo(W*0.04,40);g.lineTo(W*0.04,H-20);g.stroke();
+    for(i=0;i<GF.trails.length;i++){var tr=GF.trails[i];g.strokeStyle=tr.b?'#ff7a3c':'rgba(134,214,255,'+(0.25+0.5*(i+1)/GF.trails.length)+')';g.lineWidth=tr.b?3:1.6;g.beginPath();for(var j=0;j<tr.p.length;j++){if(j)g.lineTo(tr.p[j][0],tr.p[j][1]);else g.moveTo(tr.p[j][0],tr.p[j][1])}g.stroke()}
+    if(GF.parts.length){p=GF.parts[0];
+      for(var s=0;s<10;s++){var rx=p.x-cx,ry=p.y-cy,r2=Math.max(9,rx*rx+ry*ry),rr=Math.sqrt(r2),a=K/r2;p.vx+=a*rx/rr*0.5;p.vy+=a*ry/rr*0.5;p.x+=p.vx*0.5;p.y+=p.vy*0.5;p.n++;if(p.n%3===0)p.pts.push([p.x,p.y])}
+      g.strokeStyle='#ffffff';g.lineWidth=2;g.beginPath();for(j=0;j<p.pts.length;j++){if(j)g.lineTo(p.pts[j][0],p.pts[j][1]);else g.moveTo(p.pts[j][0],p.pts[j][1])}g.stroke();
+      g.fillStyle='#fff';g.beginPath();g.arc(p.x,p.y,4,0,7);g.fill();
+      if(p.x<0||p.x>W||p.y<0||p.y>H||p.n>4000){var bk=p.vx<0;GF.trails.push({p:p.pts,b:bk});if(GF.trails.length>14)GF.trails.shift();GF.parts.length=0;
+        if(bk){GF.won=true;GF.back++;shake=0.8;tone(180,90,0.3,'sawtooth',0.08);goldWon()}else{var off=Math.abs(Math.atan2(p.vy,p.vx));var l=$('g-live');if(l)l.textContent=off>0.5?'Stark abgelenkt. Du warst nah am Kern.':off>0.12?'Leicht abgelenkt. Ziel näher an den Kern.':'Gerade durch. Das Teilchen hat vom Kern nichts gemerkt.'}}
+    }
+  }
+  GF.raf=requestAnimationFrame(goldFrame);
+}
+var Q_G1={title:'Was hast du beobachtet?',text:'Schau auf den Leuchtschirm im Bild.',
+  opts:[{t:'Fast alle fliegen gerade durch. Wenige werden abgelenkt. Ganz wenige prallen zurück.',ok:true},{t:'Die meisten Teilchen prallen an der Folie ab.',why:'Zähl die blauen Punkte rechts. Das sind die Teilchen, die gerade durchgeflogen sind.'},{t:'Alle Teilchen fliegen gerade durch.',why:'Schau auf die gelben und roten Punkte am Rand.'}],
+  ok:'Richtig. Genau das sah man 1909 auch.'};
+var Q_G2={title:'Fast alle Teilchen fliegen ungestört durch die Folie. Was sagt das über die Gold-Atome?',text:'Die Folie ist etwa 1000 Atome dick.',
+  opts:[{t:'Ein Atom ist fast leer.',ok:true},{t:'Ein Atom ist eine volle, harte Kugel.',why:'Dann wären fast alle Teilchen abgeprallt.'},{t:'Die Folie hat Löcher.',why:'Die Folie ist dicht. Die Teilchen fliegen durch die Atome hindurch.'}],
+  ok:'Richtig. Die Teilchen fliegen durch die Atome, als wäre dort fast nichts.'};
+var Q_G3={title:'Ganz wenige Teilchen prallen zurück. Worauf sind sie getroffen?',text:'Die Teilchen sind positiv geladen und ziemlich schwer.',
+  opts:[{t:'Auf etwas Winziges, das schwer und positiv geladen ist.',ok:true},{t:'Auf ein Elektron',why:'Ein Elektron ist viel zu leicht. Es könnte das schwere Teilchen nicht zurückwerfen.'},{t:'Auf die Luft hinter der Folie',why:'Luft wirft die Teilchen nicht zurück. Der Versuch lief außerdem ohne Luft.'}],
+  ok:'Richtig. Gleiche Ladungen stoßen sich ab. Dieses winzige, schwere Etwas ist der Atomkern.'};
+function renderGold(){
+  setMode('idle');GGUESS='';
+  panel('<div class="eyebrow">Manchester, 1909</div><h2>Sind Atome volle Kugeln?</h2>'+
+    '<p class="lead">Damals dachte man: Ein Atom ist eine gleichmäßig gefüllte Kugel. Im Labor von Ernest Rutherford wird das geprüft.</p>'+
+    '<p>Winzige, schnelle, positiv geladene Teilchen werden auf eine hauchdünne Goldfolie geschossen. Was vermutest du?</p>'+
+    '<div class="answers"><button class="ans" type="button" data-act="gguess">Alle Teilchen fliegen durch.</button><button class="ans" type="button" data-act="gguess">Alle Teilchen prallen ab.</button><button class="ans" type="button" data-act="gguess">Die meisten bleiben in der Folie stecken.</button></div>');
+  actions.gguess=function(b){GGUESS=b.textContent;goldFoil()};
+}
+function goldFoil(){
+  goldOn();GF.mode='foil';
+  panel('<div class="eyebrow">Der Versuch</div><h2>Schieß auf die Goldfolie</h2><p>Deine Vermutung: „'+esc(GGUESS)+'“ Prüf sie. Beobachte genau, wo die Teilchen auf dem Leuchtschirm landen.</p>'+
+    '<div class="facts"><div><b id="g-n">0</b>Schüsse</div><div><b id="g-t">0</b>gerade durch</div><div><b id="g-d">0</b>abgelenkt</div><div><b id="g-b">0</b>zurück</div></div>'+
+    '<div class="tools2"><button class="btn" type="button" data-act="gshoot" data-n="1">1 Teilchen</button><button class="btn" type="button" data-act="gshoot" data-n="10">10 Teilchen</button><button class="btn" type="button" data-act="gshoot" data-n="50">50 Teilchen</button></div>'+
+    '<p class="dim" id="g-wait">Schieß mindestens 100 Teilchen. Achte auf seltene Treffer.</p>'+
+    '<button class="btn" type="button" data-act="gnext" id="g-next" hidden>Versuch auswerten</button>');
+  actions.gshoot=function(b){goldFire(parseInt(b.getAttribute('data-n'),10))};
+  actions.gnext=function(){ask(Q_G1,'Deine Beobachtung',function(){ask(Q_G2,'Was bedeutet das?',function(){ask(Q_G3,'Was bedeutet das?',goldAim)})})};
+}
+function goldAim(){
+  goldOn();GF.mode='atom';
+  panel('<div class="eyebrow">Ganz nah dran</div><h2>Blick in ein einziges Gold-Atom</h2>'+
+    '<p>Jetzt darfst du zielen. Tippe links ins Bild, dort startet dein Teilchen. Schaffst du es, dass eines zurückprallt?</p>'+
+    '<div class="facts"><div><b id="g-n">0</b>Schüsse</div></div><p class="live" id="g-live">Der orange Punkt in der Mitte ist der Kern.</p><div id="g-won"></div>');
+}
+function goldWon(){
+  award(100);var n=GF.shots;
+  $('g-live').textContent='Zurückgeprallt!';
+  $('g-won').innerHTML='<div class="merk"><b>Geschafft nach '+pl(n,'Schuss').replace('Schuss',n===1?'Schuss':'Schüssen')+'</b>Du konntest zielen. Im echten Versuch ging das nicht: Dort prallte nur etwa 1 von 8000 Teilchen zurück. So winzig ist der Kern.</div><button class="btn" type="button" data-act="gend">Weiter</button>';
+  actions.gend=function(){goldOff();setAtom(2,2,[2,0,0,0]);
+    panel('<div class="eyebrow">Das hast du herausgefunden</div><h2>Ein Atom ist keine volle Kugel</h2>'+
+      '<div class="merk"><b>Merk dir</b><ul><li>Ein Atom hat einen winzigen Kern. Er ist positiv geladen.</li><li>Im Kern sitzt fast die ganze Masse des Atoms.</li><li>Der Rest ist fast leer. Dort sind die Elektronen: die Hülle.</li></ul></div>'+
+      '<p>Deine Vermutung am Anfang: „'+esc(GGUESS)+'“ Vergleiche sie mit dem, was du gesehen hast.</p>'+
+      '<p class="dim">Im Spiel ist der Kern viel zu groß gezeichnet. Wäre das Atom so groß wie ein Fußballstadion, wäre der Kern eine Erbse am Anstoßpunkt.</p>'+
+      '<button class="btn" type="button" data-act="gdone">Zurück zur Übersicht</button>');
+    actions.gdone=function(){modDone('gold')}};
 }
 
 /* ---------- Aufträge ---------- */
@@ -855,14 +991,14 @@ function renderCard(m,pts,bonus,st){if(G.phase==='round')return;
     '<div id="after" hidden><div class="merk"><b>Warum '+f.join(' | ')+'?</b>'+warum(m.z)+(full?' Die äußerste Schale ist damit voll.':'')+'</div>'+
     '<details class="heftd"><summary>Fürs Heft: So zeichnest du es</summary><div class="heftbox">'+heft(m.z)+'<div><p>Volle Schalen zeichnest du als Paare. Außen stehen die ersten vier Elektronen einzeln, ab dem fünften als Paare.</p></div></div></details>'+
     (m.extra?'<div class="merk"><b>'+(m.extraT||'Zum Weiterdenken')+'</b>'+m.extra+'</div>':'')+
-    '<button class="btn" type="button" data-act="next">'+(G.i===MISSIONS.length-1?'Weiter zur Meisterprüfung':'Nächster Auftrag')+'</button></div>');
+    '<button class="btn" type="button" data-act="next">'+(G.i===MISSIONS.length-1?'Aufträge abschließen':'Nächster Auftrag')+'</button></div>');
   actions.au=function(b){if(solved)return;var k=parseInt(b.getAttribute('data-k'),10);
     if(k===au){solved=true;$('au-dd').textContent=au+(full?' · Schale voll':'');$('sch-dd').textContent=f.join(' | ');$('au-box').hidden=true;$('after').hidden=false;tone(520,1040,0.2,'triangle',0.1);award(tries===0?20:5)}
     else{tries++;b.disabled=true;planMsg('Noch nicht. Zähl die Elektronen in der äußersten besetzten Schale.');tone(240,180,0.18,'sine',0.08)}};
   if(m.skipAu||G.hunt){solved=true;$('au-dd').textContent=au+(full?' · Schale voll':'');$('sch-dd').textContent=f.join(' | ');$('au-box').hidden=true;$('after').hidden=false}
   actions.next=function(){
     function go(){if(G.hunt){if(!G.hunt.length){G.hunt=null;renderResult();return}G.i=G.hunt.shift();startMission();return}
-      G.i++;if(G.i>=MISSIONS.length){renderRaster()}else{startMission()}}
+      G.i++;if(G.i>=MISSIONS.length){delete saved.run;keepAlbum();modDone('auftraege')}else{startMission()}}
     function mod(){if(m.model&&!m.modelDone){m.modelDone=true;ask(Q_MODEL,'Modell-Check',go)}else{go()}}
     function prof(){if(m.profi&&G.level>=m.profi.min&&!m.profiDone){m.profiDone=true;ask(m.profi,'Profi-Frage',mod)}else{mod()}}
     function p2(){if(m.post2&&!m.post2Done){m.post2Done=true;ask(m.post2,'Deine Regel',prof)}else{prof()}}
@@ -877,7 +1013,9 @@ function rasterHTML(placed,he8,live){
     h+=z?'<span class="rc on'+(G.stars[z]===3?' gold':'')+'">'+EL[z][0]+'</span>':(live?'<button class="rc" type="button" data-act="cell" data-r="'+r+'" data-c="'+c+'" aria-label="Zeile '+r+', Spalte '+c+'"></button>':'<span class="rc"></span>')}}
   return h+'</span><span class="rleg">Zeile: Zahl der Schalen · Spalte: Zahl der Außenelektronen'+(he8?'. Ausnahme Helium: Seine Schale ist mit 2 voll.':'')+'</span>'}
 function renderRaster(){
-  G.phase='play';G.i=MISSIONS.length;saveRun();G.phase='end';hud();setMode('idle');
+  var a0=saved.album;if(a0&&a0.cards&&(a0.name||'').toLowerCase()===G.name.toLowerCase()){a0.cards.forEach(function(z){if(G.cards.indexOf(z)<0)G.cards.push(z);G.stars[z]=Math.max(G.stars[z]||0,(a0.stars||{})[z]||1)})}
+  if(G.cards.length<6){setMode('idle');panel('<div class="eyebrow">Meisterprüfung</div><h2>Dir fehlen noch Karten</h2><p class="lead">Für die Meisterprüfung brauchst du mindestens 6 Karten in deinem Album. Du hast '+G.cards.length+'.</p><p>Die Karten bekommst du bei den Aufträgen der Schmiede.</p><button class="btn" type="button" data-act="tohub">Zurück zur Übersicht</button>');actions.tohub=hub;return}
+  G.phase='end';hud();setMode('idle');
   var all=G.cards.slice().sort(function(a,b){return a-b}),placed=all.filter(function(z){return z<=10&&G.stars[z]===3}),q=all.filter(function(z){return placed.indexOf(z)<0}),tries=0,pre=placed.length;if(pre&&!G.rasterPaid){G.rasterPaid=true;award(pre*20)}
   function draw(msg,cls){var z=q[0];if(z===undefined){fin();return}
     setAtom(z,EL[z][2],fill(z));var so=shOf(fill(z));A.hi=so[0]-1;A.hiFull=false;
@@ -915,19 +1053,20 @@ function renderSatz(){
   actions.res=function(){renderResult()};
 }
 function renderResult(){
-  G.phase='done';hud();setAtom(20,20,fill(20));delete saved.run;keepAlbum();
+  G.phase='done';hud();setAtom(20,20,fill(20));keepAlbum();saved.done=saved.done||{};saved.done.pruefung=true;
   var miss=[];MISSIONS.forEach(function(mm,ix){if(G.stars[mm.z]!==3)miss.push(ix)});if(!G.huntDone||!miss.length)fxForge();
   var best=Math.max(saved.best||0,G.score),neu=G.score>(saved.best||0);saved.best=best;saved.name=G.name;saved.level=G.level;keep();
   var nr=nextRank(G.score);
-  panel('<div class="eyebrow">Welt 1 geschafft'+(neu&&best>0?' · Neuer Rekord':'')+'</div><h2 id="r-title"></h2>'+
+  panel('<div class="eyebrow">Meisterprüfung geschafft'+(neu&&best>0?' · Neuer Rekord':'')+'</div><h2 id="r-title"></h2>'+
     '<div class="facts"><div><b>'+G.score+'</b>Punkte</div><div><b>'+G.cards.filter(function(z){return G.stars[z]===3}).length+' von '+G.cards.length+'</b>Glanzkarten</div><div><b>'+G.firstTry+' von '+MISSIONS.length+'</b>sofort richtig</div></div>'+
     (nr?'<p class="dim">Bis zum Rang '+nr[1]+' fehlen dir '+(nr[0]-G.score)+' Punkte.</p>':'<p class="dim">Das ist der höchste Rang.</p>')+
     '<div class="brief'+(miss.length?'':' gold')+'"><small>'+(miss.length?'Meisterbrief':'Goldener Meisterbrief')+'</small><b>'+esc(G.name||'Lehrling')+'</b><span>'+rank(G.score)+' · '+(MISSIONS.length-miss.length)+' Glanzkarten</span></div>'+
     (miss.length?'<button class="btn" type="button" data-act="hunt">Glanzjagd: Dir fehlen noch '+miss.length+'</button><p class="dim">Bau nur diese Atome noch einmal. Die Punkte kommen dazu.</p>':'<p class="fb ok">Alle '+MISSIONS.length+' Glanzkarten! Dein Meisterbrief ist jetzt golden. Zeig ihn deiner Lehrkraft.</p>')+
-    '<div class="merk"><b>So geht es weiter</b>Dein Raster ist der Anfang des Periodensystems. In Welt 2 füllst du es weiter. Schau jetzt in dein Album.</div>'+
+    '<div class="merk"><b>So geht es weiter</b>Dein Raster ist der Anfang des Periodensystems. Schau jetzt in dein Album.</div>'+
     (room?'<p class="dim" id="net-note"></p>':'')+
     '<p class="dim">Rekord auf diesem iPad: '+best+' Punkte</p>'+
-    '<button class="btn ghost" type="button" data-act="again">Ganz von vorn spielen</button>');
+    '<button class="btn" type="button" data-act="tohub">Zurück zur Übersicht</button>');
+  actions.tohub=hub;
   actions.hunt=function(){G.hunt=miss.slice();G.huntDone=true;G.phase='play';G.i=G.hunt.shift();startMission()};
   $('r-title').textContent=(G.name?G.name+': ':'')+'Dein Rang ist '+rank(G.score);
   tone(392,1175,0.6,'triangle',0.1);sendFinal();
@@ -1006,11 +1145,16 @@ function frame(nowMs){
 // Es zählt nur, ob die Lösung stimmt. Tempo bringt keine Punkte.
 var TASKS={};(window.ATOM_TASKS||[]).forEach(function(t){TASKS[t.id]=t});
 var RD=saved.rd||{id:0},rdView='',rdFail=0,rdAuto=null,pollN=0,pollOk=0;
+G.open={};   // mit Spielcode: erst einmal alles gesperrt, bis der Raum sagt, was frei ist
 function rdKeep(){saved.rd=RD;keep()}
 function rdSync(){if(!RD.dirty||!room)return;var was=RD.id+':'+RD.sent;push(false).then(function(){if(was!==RD.id+':'+RD.sent)return;RD.dirty=false;rdKeep();var w=$('rd-wait');if(w){w.textContent='Abgegeben ✓'}},function(){})}
-function pollMeta(){if(!room||document.hidden)return;rdSync();
+function pollMeta(){
+  if(!room){if(G.phase!=='start'&&G.open&&!Object.keys(G.open).length){G.open=null;if(G.phase==='hub')hub()}return}   // ohne Spielcode ist alles frei
+  if(document.hidden)return;rdSync();
   var seq=++pollN;
-  NET.getMeta(room).then(function(m){if(seq<pollOk)return;pollOk=seq;rdFail=0;var n=$('rd-net');if(n)n.hidden=true;onRound(m&&m.r?m.r:null)},function(){rdFail++;var n=$('rd-net');if(n&&rdFail>=2)n.hidden=false})}
+  NET.getMeta(room).then(function(m){if(seq<pollOk)return;pollOk=seq;rdFail=0;var n=$('rd-net');if(n)n.hidden=true;
+    if(m){var op=m.open===undefined?null:(m.open||{});if(JSON.stringify(op)!==JSON.stringify(G.open)){G.open=op;if(G.phase==='hub')hub()}}
+    onRound(m&&m.r?m.r:null)},function(){rdFail++;var n=$('rd-net');if(n&&rdFail>=2)n.hidden=false})}
 setInterval(pollMeta,2000);
 function onRound(r){
   if(!r){if(G.phase==='round'){RD.active=false;rdKeep();rdLeave()}return}
@@ -1022,7 +1166,7 @@ function onRound(r){
 function rdHead(r){return '<div class="eyebrow">Klassenrunde · Aufgabe '+(r.k+1)+' von '+r.tasks.length+'</div>'}
 function rdFoot(){return '<p class="fb no" id="rd-net" hidden>Keine Verbindung. Prüf dein WLAN oder melde dich bei deiner Lehrkraft.</p>'}
 function rdShow(r){
-  var t=TASKS[r.tasks[r.k]];G.phase='round';$('album').hidden=true;$('h-auftrag').textContent='Klassenrunde';$('h-score').textContent=RD.shown||0;
+  var t=TASKS[r.tasks[r.k]];if(GF)goldOff();G.phase='round';$('album').hidden=true;$('h-auftrag').textContent='Klassenrunde';$('h-score').textContent=RD.shown||0;
   if(r.st==='end'){rdEnd(r);return}
   if(!t){setMode('idle');panel(rdHead(r)+'<h2>Diese Aufgabe kennt dein Gerät noch nicht.</h2><p>Lade die Seite neu.</p>');return}
   // Wer beim Auflösen noch baut oder gewählt hat, dessen Stand zählt als abgegeben
@@ -1089,11 +1233,11 @@ function rdEnd(r){
   if(RD.c===n)fxForge();
   if(top.length){h+='<div class="group"><h3>Die besten 3</h3>';top.forEach(function(x){h+='<p class="live"><b>'+x.r+'. '+esc(x.n)+'</b> · '+x.c+' richtig</p>'});h+='</div>'}
   if(r.sum){h+='<p>Eure Klasse zusammen: <b>'+r.sum.c+' von '+r.sum.n+'</b> Antworten richtig.</p>'}
-  panel(h+'<button class="btn" type="button" data-act="rback">Zurück zu Welt 1</button>'+rdFoot());
+  panel(h+'<button class="btn" type="button" data-act="rback">Zurück zur Übersicht</button>'+rdFoot());
   actions.rback=function(){RD.left=true;RD.active=false;rdKeep();rdLeave()};
 }
 // Zurück ins Einzelspiel: Wer mitten in einem Auftrag war, macht dort ohne Nachfrage weiter
-function rdLeave(){rdView='';G.phase='start';setMode('idle');hud();actions.resume=null;begin();if(actions.resume&&saved.run){actions.resume()}}
+function rdLeave(){rdView='';setMode('idle');hub()}
 
 // Gedrückt halten zählt weiter: spart Tipper bei großen Atomen
 (function(){var tm=null,iv=null;function stop(){clearTimeout(tm);clearInterval(iv);tm=iv=null}

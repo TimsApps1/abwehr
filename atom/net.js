@@ -86,12 +86,14 @@ window.AtomNet = (function () {
     teacherUid: function () { var s = getS('lehrer'); return s ? s.uid : null; },
     // nur die Räume der Atomschmiede (6 Ziffern)
     listRooms: function () { return req('lehrer', 'GET', '/rooms', undefined, '&shallow=true').then(function (r) { return Object.keys(r || {}).filter(okCode); }); },
-    createRoom: function (code, kurs) { return req('lehrer', 'PUT', '/rooms/' + code + '/meta', { t: Date.now(), g: 'atom', kurs: kurs || '' }); },   // kurs: 'G' oder 'E'
+    createRoom: function (code, kurs) { return req('lehrer', 'PUT', '/rooms/' + code + '/meta', { t: Date.now(), g: 'atom', kurs: kurs || '', open: { gold: true } }); },   // kurs: 'G' oder 'E'
     roomMeta: function (code) { return req('lehrer', 'GET', '/rooms/' + code + '/meta'); },
     getRoom: function (code) { return req('lehrer', 'GET', '/rooms/' + code).then(function (r) { return r || {}; }); },
     removePlayer: function (code, pid) { return req('lehrer', 'DELETE', '/rooms/' + code + '/players/' + pid); },
     clearPlayers: function (code) { return req('lehrer', 'DELETE', '/rooms/' + code + '/players'); },
     // Klassenrunde: steht in meta, damit die Schüler-Geräte sie lesen dürfen
+    // Freigeschaltete Bausteine: { gold: true, probier: true, ... }
+    setOpen: function (code, o) { return req('lehrer', 'PUT', '/rooms/' + code + '/meta/open', o); },
     setRound: function (code, r) { return req('lehrer', 'PUT', '/rooms/' + code + '/meta/r', r); },
     clearRound: function (code) { return req('lehrer', 'DELETE', '/rooms/' + code + '/meta/r'); },
     closeRoom: function (code) { return req('lehrer', 'DELETE', '/rooms/' + code); },
