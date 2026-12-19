@@ -187,7 +187,15 @@ input[type=text]{font:inherit;font-size:19px;width:100%;margin-top:6px;padding:1
 .heft .el circle{fill:var(--stahl)}
 .heft .kern{fill:var(--glut)}
 .heft text{font-family:var(--f-display);font-size:12px;font-weight:700;fill:#2a0f02}
-.bars{display:flex;align-items:flex-end;gap:4px;height:120px;padding:6px 8px 0;border:1px solid var(--rand);border-radius:12px;background:var(--fach)}
+body,#stage,#stage *,button,.panel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea{-webkit-user-select:text;user-select:text}
+canvas{touch-action:none}
+.bar em{font-style:normal;font-size:11px;line-height:1;color:var(--asche);white-space:nowrap}.bar em.big{color:var(--glut);font-weight:800;font-size:13px}
+.bar.g1 i{background:linear-gradient(#bfe8ff,#86d6ff)}.bar.g2 i{background:linear-gradient(#ffe3a0,#ffd66b)}.bar.g3 i{background:linear-gradient(#ffb08a,#ff7a3c)}
+.grps{display:flex;gap:4px;padding:4px 8px 0;font-size:13px;font-weight:700;text-align:center}.grps span{border-top:3px solid;padding-top:3px}.grps .g1{flex:1;border-color:#86d6ff;color:#86d6ff}.grps .g2{flex:8;border-color:#ffd66b;color:#ffd66b}.grps .g3{flex:2;border-color:#ff7a3c;color:#ff9a6a}
+.minis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}.mini{border:1px solid var(--rand);border-radius:12px;background:var(--fach);padding:8px 10px;font-size:14px;line-height:1.35}.mini b{font-family:var(--f-display);font-size:20px;color:var(--glut);margin-right:6px}.mini .sh{display:block;font-weight:700;margin:2px 0}.mini .vh{color:var(--asche)}
+.tteil{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:start;border:1px solid var(--rand);border-radius:14px;background:var(--fach);padding:10px 12px;margin:8px 0;font-size:16px;line-height:1.4}.tteil i{display:flex;width:40px;height:40px;border-radius:50%;align-items:center;justify-content:center;font-style:normal;font-weight:800;font-size:20px;color:#111}
+.bars{display:flex;align-items:flex-end;gap:4px;height:150px;padding:6px 8px 0;border:1px solid var(--rand);border-radius:12px;background:var(--fach)}
 .bar{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px}
 .bar i{display:block;width:100%;border-radius:5px 5px 0 0;background:linear-gradient(var(--funke),var(--glut));transition:height .35s cubic-bezier(.2,1.4,.4,1)}
 .bar small{font-size:12px;color:var(--asche);font-variant-numeric:tabular-nums}
@@ -330,7 +338,7 @@ var MISSIONS=[
  {z:2,auftrag:'Auftrag vom Jahrmarkt: Die Ballons brauchen Helium. Bau ein Helium-Atom.',alltag:'Heliumballon. Helium hat eine kleinere Dichte als Luft.',form:'Elementar (nicht mit anderen Atomen verbunden): einzelne Atome.',dank:'Jahrmarkt: „Die Ballons steigen!“',
   extraT:'Was heißt Helium-4?',extra:'Die Neutronen setzt die Schmiede für dich in den Kern. Sie baut die Sorte, die in der Natur am häufigsten ist. Solche Sorten heißen Isotope. Helium-4 hat 2 Protonen und 2 Neutronen: zusammen 4 Teilchen im Kern. Die Atommasse auf der Karte ist ein Mittelwert über alle Isotope.'},
  {z:3,auftrag:'Auftrag aus der Handy-Werkstatt: Der Akku braucht Lithium. Bau ein Lithium-Atom.',alltag:'Handy-Akku.',form:'Gebunden (fest mit anderen Atomen verbunden). Nicht als Lithium-Metall.',
-  pre:{title:'Wohin kommt das dritte Elektron?',text:'Du hast gesehen: Ganz innen sitzen 2 Elektronen. Lithium hat 3 Elektronen.',
+  pre:{title:'Wohin kommt das dritte Elektron?',text:'Beim Abreißen hast du es herausgefunden: Ganz innen passen nur 2 Elektronen hin. Dann kommt ein großer Sprung. Lithium hat 3 Elektronen.',
    opts:[{t:'In eine neue, 2. Schale',ok:true},{t:'Auch in die 1. Schale',why:'Die 1. Schale fasst nur 2 Elektronen.'},{t:'In den Kern',why:'Im Kern sind nur Protonen und Neutronen.'}],
    ok:'Richtig. Das dritte Elektron braucht eine neue Schale, weiter weg vom Kern.'}},
  {z:6,auftrag:'Auftrag aus der Stiftefabrik: Die Bleistiftmine braucht Kohlenstoff. Bau ein Kohlenstoff-Atom.',alltag:'Bleistiftmine. Sie besteht aus Graphit und Ton.',form:'Elementar: Graphit ist reiner Kohlenstoff.',dank:'Stiftefabrik: „Schreibt wie neu.“',
@@ -352,9 +360,9 @@ var MISSIONS=[
    ok:'Richtig. Merk dir das. Du brauchst es noch.'}},
  {z:12,steck:'3 Schalen und 2 Außenelektronen',auftrag:'Geheimauftrag aus dem Schreibwarenladen. Der Kunde verrät nur einen Steckbrief (eine kurze Beschreibung): 3 Schalen und 2 Außenelektronen. Bau das Atom.',alltag:'Anspitzer aus Metall, Magnesiumfackel, Mineralwasser.',form:'Im Anspitzer elementar als Metall. Im Mineralwasser gebunden.',dank:'Schreibwarenladen: „Genau das war gemeint.“'},
  {z:17,auftrag:'Noch ein Auftrag aus der Pommesbude: Im Kochsalz steckt auch Chlor. Bau ein Chlor-Atom.',alltag:'Kochsalz.',form:'Gebunden im Salz. Nicht als giftiges Chlor-Gas.',hideV:true,skipAu:true,
-  post:{title:'Welche Karte in deinem Album verhält sich wie Chlor?',text:'Chlor: 2 | 8 | 7. Schau auf dein Atom und in dein Album.',
+  post:{title:'Welches Element verhält sich wie Chlor?',text:'Chlor: 2 | 8 | 7. Diese Atome hast du schon gebaut. Vergleiche die äußerste Schale.',cards:[9,10,12],
    opts:[{t:'Fluor: 2 | 7',ok:true},{t:'Neon: 2 | 8',why:'Neon reagiert fast nie. Chlor reagiert heftig.'},{t:'Magnesium: 2 | 8 | 2',why:'Magnesium hat 3 Schalen wie Chlor. Aber es ist ein Metall, Chlor ein Gas.'}],
-   ok:'Richtig. Fluor und Chlor sind beide giftige Gase und reagieren heftig mit Metallen. Vergleiche im Album ihre äußerste Schale.'},
+   ok:'Richtig. Fluor und Chlor haben beide 7 Außenelektronen. Beide sind giftige Gase und reagieren heftig mit Metallen.'},
   pre:{title:'Chlor hat 17 Elektronen. Wie viele davon sind Außenelektronen?',text:'Zum Vergleich: Fluor hat 9 Elektronen, verteilt auf 2 | 7.',
    opts:[{t:'7',ok:true},{t:'5',why:'Rechne nach: 2 in der ersten Schale, 8 in der zweiten. Wie viele bleiben von 17?'},{t:'9',why:'Rechne nach: 2 in der ersten Schale, 8 in der zweiten. Wie viele bleiben von 17?'}],
    ok:'Richtig: 17 − 2 − 8 = 7. So viele wie bei Fluor. Bau es und prüf, ob es stimmt.'},
@@ -362,30 +370,30 @@ var MISSIONS=[
    opts:[{t:'35',ok:true},{t:'17',why:'Das ist nur die Zahl der Protonen.'},{t:'52',why:'Elektronen zählen nicht mit. Sie sind nicht im Kern.'}],
    ok:'Richtig: 17 + 18 = 35. Dieses Atom heißt deshalb Chlor-35.'}},
  {z:18,steck:'3 Schalen, die äußerste hat 8 Elektronen',auftrag:'Geheimauftrag aus der Schweißerei. Der Steckbrief: 3 Schalen, in der äußersten 8 Elektronen. Bau das Atom.',alltag:'Füllgas in Glühlampen, Schutzgas beim Schweißen. Fast 1 % der Luft.',form:'Elementar: einzelne Atome.',hideV:true,dank:'Schweißerei: „Passt. Weiter geht es.“',
-  post:{title:'Sag vorher: Wie verhält sich der Stoff aus deinem Atom?',text:'Dein Atom: 2 | 8 | 8. Schau in dein Album.',
+  post:{title:'Sag vorher: Wie verhält sich der Stoff aus deinem Atom?',text:'Dein Atom: 2 | 8 | 8. Diese Atome hast du schon gebaut. Welche haben eine ähnliche äußerste Schale?',cards:[2,10,11,17],
    opts:[{t:'Gas. Reagiert fast nie.',ok:true},{t:'Weiches Metall. Reagiert mit Wasser.',why:'So verhalten sich Lithium und Natrium. Schau auf deren äußerste Schale.'},{t:'Giftiges Gas. Reagiert heftig mit Metallen.',why:'So verhalten sich Fluor und Chlor. Schau auf deren äußerste Schale.'}],
    ok:'Richtig. Es ist Argon. Helium, Neon, Argon: Diese Gase reagieren fast nie. Sie heißen Edelgase.'}},
  {z:19,hideV:true,skipAu:true,dank:'Obststand: „Bananen sind gerettet.“',auftrag:'Auftrag vom Obststand: In Bananen steckt Kalium. Bau ein Kalium-Atom.',alltag:'Bananen, Kartoffeln, Dünger.',form:'Gebunden. Nicht als Kalium-Metall.',
   pre:{title:'Kalium hat 19 Elektronen. Wie viele davon sind Außenelektronen?',text:'Die dritte Schale fasst bis zum Calcium 8 Elektronen.',
    opts:[{t:'1',ok:true},{t:'9',why:'Die dritte Schale fasst hier nur 8. Das 19. Elektron braucht eine neue Schale.'},{t:'3',why:'Rechne nach: 2 + 8 + 8 = 18. Wie viele bleiben von 19?'}],
    ok:'Richtig: 2 | 8 | 8 | 1. Bau es und prüf, ob es stimmt.'},
-  post:{title:'Sag vorher: Wie verhält sich Kalium?',text:'Schau auf dein Atom und in dein Album.',
+  post:{title:'Sag vorher: Wie verhält sich Kalium?',text:'Kalium: 2 | 8 | 8 | 1. Diese Atome hast du schon gebaut. Welche haben eine ähnliche äußerste Schale?',cards:[3,11,18,17],
    opts:[{t:'Weiches Metall. Reagiert heftig mit Wasser.',ok:true},{t:'Gas. Reagiert fast nie.',why:'So verhalten sich Helium, Neon und Argon. Deren äußerste Schale ist voll.'},{t:'Giftiges Gas. Reagiert heftig mit Metallen.',why:'So verhalten sich Fluor und Chlor. Die haben 7 Außenelektronen.'}],
    ok:'Richtig. Kalium reagiert sogar noch heftiger als Natrium. Du hast das Verhalten aus dem Bau des Atoms vorhergesagt.'},
   post2:{title:'Woran hast du das erkannt?',text:'Lithium, Natrium und Kalium verhalten sich ähnlich. Schreib zuerst deine Regel in einem Satz ins Heft. Vergleiche dann.',
    opts:[{t:'An der Zahl der Außenelektronen',ok:true},{t:'An der Zahl der Schalen',why:'Lithium hat 2 Schalen, Natrium 3, Kalium 4. Trotzdem verhalten sie sich ähnlich.'},{t:'An der Zahl der Protonen',why:'Jedes Element hat eine andere Protonenzahl.'}],
    ok:'Richtig. Gleich viele Außenelektronen, ähnliches Verhalten. Das ist deine Regel.'}},
  {z:20,auftrag:'Letzter Auftrag, eine Reklamation vom Getränkemarkt: Dieses Calcium-Atom ist falsch gebaut. Finde den Fehler und bau es richtig.',rekl:[2,8,9,1],dank:'Getränkemarkt: „Jetzt stimmt es.“',alltag:'Mineralwasser, Knochen, Zähne.',form:'Gebunden. Im Wasser gelöst, im Knochen fest.',
-  post:{title:'Zu welcher Karte passt Calcium?',text:'Calcium: 2 | 8 | 8 | 2. Es ist ein Metall und reagiert mit Wasser, aber ruhiger als Natrium.',
+  post:{title:'Zu welcher Karte passt Calcium?',text:'Calcium: 2 | 8 | 8 | 2. Es ist ein Metall und reagiert mit Wasser, aber ruhiger als Natrium.',cards:[12,19,18],
    opts:[{t:'Zu Magnesium: auch 2 Außenelektronen',ok:true},{t:'Zu Kalium: der direkte Nachbar',why:'Kalium hat nur 1 Außenelektron und reagiert viel heftiger.'},{t:'Zu Argon: auch 8 in der dritten Schale',why:'Bei Argon ist die dritte Schale die äußerste. Bei Calcium nicht.'}],
    ok:'Richtig. Gleich ordnest du alle deine Karten.'}}
 ];
-var Q_RIP1={title:'Wo sind die großen Sprünge?',text:'',
+var Q_RIP1={title:'Bei welchen Balken springt die Energie stark nach oben?',text:'',
   opts:[{t:'Nach dem 1. und nach dem 9. Elektron',ok:true},{t:'Nirgends. Alle Balken sind fast gleich.',why:'Vergleiche Balken 1 mit Balken 2. Und Balken 9 mit Balken 10.'},{t:'Nur ganz am Anfang',why:'Schau auch auf die letzten beiden Balken.'}],
-  ok:'Richtig. Es gibt genau zwei große Sprünge.'};
-var Q_RIP2={title:'Was sagt dir das über die Hülle?',text:'',
-  opts:[{t:'Die Elektronen bilden drei Gruppen: 1, 8 und 2.',ok:true},{t:'Alle Elektronen sind gleich weit vom Kern weg.',why:'Dann wären alle Balken etwa gleich hoch.'},{t:'Jedes Elektron hat seine eigene Schale.',why:'Dann gäbe es 10 große Sprünge. Es sind aber nur 2.'}],
-  ok:'Richtig. Drei Gruppen.'};
+  ok:'Richtig. Vom 1. zum 2. Elektron braucht es 9-mal so viel Energie. Vom 9. zum 10. noch einmal 5-mal so viel. Dazwischen wird es jedes Mal nur ein bisschen mehr.'};
+var Q_RIP2={title:'Die zwei Sprünge teilen die 11 Elektronen in Gruppen. Wie viele sind in jeder Gruppe?',text:'',
+  opts:[{t:'Erst 1, dann 8, dann 2',ok:true},{t:'Erst 1, dann 9, dann 1',why:'Zähl noch einmal. Der zweite Sprung kommt nach dem 9. Elektron. Von Elektron 2 bis Elektron 9 sind es 8 Elektronen.'},{t:'Alle 11 sind eine Gruppe.',why:'Dann gäbe es keinen großen Sprung. Es gibt aber zwei.'}],
+  ok:'Richtig. Innerhalb einer Gruppe steigt die Energie nur ein bisschen. Zwischen den Gruppen springt sie stark. Die Elektronen sitzen also in drei Gruppen.'};
 var Q_RIP3={title:'Das erste Elektron ging am leichtesten ab. Wo sitzt es?',text:'',
   opts:[{t:'Ganz außen, weit weg vom Kern',ok:true},{t:'Ganz innen, nah am Kern',why:'Nah am Kern wird ein Elektron stark festgehalten. Dann wäre der Balken hoch.'},{t:'Im Kern',why:'Im Kern sind nur Protonen und Neutronen.'}],
   ok:''};
@@ -678,10 +686,12 @@ $('panel-body').addEventListener('click',function(ev){
 function markLevel(){var bs=document.querySelectorAll('.lvl');for(var i=0;i<bs.length;i++){bs[i].setAttribute('aria-pressed',String(parseInt(bs[i].getAttribute('data-lvl'),10)===G.level))}}
 
 /* ---------- Fragen ---------- */
+function miniCards(zs){var h='<div class="minis">';zs.forEach(function(z){var e=EL[z];h+='<div class="mini"><b>'+e[0]+'</b>'+e[1]+'<span class="sh">'+used(fill(z)).join(' | ')+'</span><span class="vh">'+VERH[z]+'</span></div>'});return h+'</div>'}
 function ask(q,eyebrow,done){
   setMode('idle');
   var tries=0,solved=false,order=[0,1,2].sort(function(){return Math.random()-.5}),h='<div class="eyebrow">'+eyebrow+'</div><h2>'+q.title+'</h2>';
   if(q.text)h+='<p class="lead">'+q.text+'</p>';
+  if(q.cards)h+=miniCards(q.cards);
   h+='<div class="answers">';for(var i=0;i<3;i++){h+='<button class="ans" type="button" data-act="ans" data-k="'+order[i]+'">'+q.opts[order[i]].t+'</button>'}
   h+='</div><p class="fb" id="fb" role="status"></p><button class="btn" type="button" data-act="qnext" id="qnext" hidden>Weiter</button>';
   if(q.back)h+='<button class="btn ghost" type="button" data-act="back" id="qback" hidden>Noch einmal ausprobieren</button>';
@@ -691,6 +701,22 @@ function ask(q,eyebrow,done){
     else{tries++;b.classList.add('wrong');b.disabled=true;fb.className='fb no';fb.textContent='Noch nicht. '+o.why;if($('qback'))$('qback').hidden=false;tone(240,180,0.18,'sine',0.08)}};
   actions.qnext=function(){done()};
   actions.back=function(){renderExplore()};
+}
+
+/* ---------- Die drei Teilchen ---------- */
+var Q_PARTS={title:'Warum fliegen die Elektronen nicht einfach weg?',text:'',
+  opts:[{t:'Der positive Kern zieht die negativen Elektronen an.',ok:true},{t:'Die Elektronen kleben am Kern fest.',why:'Zwischen Kern und Elektronen ist fast nur leerer Raum. Denk an Plus und Minus.'},{t:'Die Neutronen halten sie fest.',why:'Neutronen sind ungeladen. Sie ziehen nichts an.'}],
+  ok:'Richtig. Plus und Minus ziehen sich an. Wie fest, prüfst du später im Baustein Elektronen abreißen.'};
+function renderParts(){
+  setMode('idle');setAtom(2,2,[2,0,0,0]);
+  panel('<div class="eyebrow">Kern und Hülle</div><h2>Die drei Teilchen im Atom</h2>'+
+    '<p class="lead">Beim Goldfolien-Versuch hast du gesehen: Ein Atom hat einen winzigen, positiven Kern und eine fast leere Hülle. Darin stecken drei Sorten Teilchen. Im Bild siehst du ein Helium-Atom.</p>'+
+    '<div class="tteil"><i style="background:#ff7a3c">+</i><div><b>Proton</b>: sitzt im Kern. Es ist <b>positiv</b> geladen.</div></div>'+
+    '<div class="tteil"><i style="background:#b8c2d6">0</i><div><b>Neutron</b>: sitzt auch im Kern. Es ist <b>ungeladen</b> und etwa so schwer wie ein Proton.</div></div>'+
+    '<div class="tteil"><i style="background:#86d6ff">−</i><div><b>Elektron</b>: saust durch die Hülle. Es ist <b>negativ</b> geladen und etwa 2000-mal leichter als ein Proton. Fast die ganze Masse steckt also im Kern.</div></div>'+
+    '<div class="merk"><b>Plus und Minus</b>Ein bisschen wie bei Magneten: Plus und Minus ziehen sich an. Zwei Plus stoßen sich ab, zwei Minus auch. Das kennst du vom Luftballon: Reib ihn an den Haaren, dann wandern Elektronen. Der Ballon zieht danach die Haare an.</div>'+
+    '<button class="btn" type="button" data-act="pgo">Weiter</button><button class="btn ghost" type="button" data-act="tohub2">Zur Übersicht</button>');
+  actions.tohub2=hub;actions.pgo=function(){ask(Q_PARTS,'Kurz nachgedacht',renderExplore)};
 }
 
 /* ---------- Ausprobieren ---------- */
@@ -746,19 +772,20 @@ function missionsEntry(){
     }else{G.phase='play';G.i=0;startMission()}
   }
 }
-function barsHTML(k){var h='<span class="bars">';for(var i=0;i<11;i++){h+='<span class="bar'+(i<k?' on':'')+'"><i style="height:'+(i<k?Math.max(5,Math.sqrt(ION[i]/1649)*100):0)+'%"></i><small>'+(i+1)+'</small></span>'}return h+'</span>'}
+function ripF(i){var f=ION[i]/ION[i-1];return f>=3?'<em class="big">×'+Math.round(f)+'</em>':'<em>×'+f.toFixed(1).replace('.',',')+'</em>'}
+function barsHTML(k,grp){var h='<span class="bars">';for(var i=0;i<11;i++){var gc=grp?(i===0?' g1':i<9?' g2':' g3'):'';h+='<span class="bar'+(i<k?' on':'')+gc+'">'+(i>0&&i<k?ripF(i):'<em>&nbsp;</em>')+'<i style="height:'+(i<k?Math.max(4,Math.sqrt(ION[i]/1649)*88):0)+'%"></i><small>'+(i+1)+'</small></span>'}h+='</span>';if(grp)h+='<div class="grps"><span class="g1">1</span><span class="g2">8</span><span class="g3">2</span></div>';return h+'<p class="dim">Die Zahl über einem Balken sagt: So viel mal mehr Energie als beim Elektron davor. ×1,5 heißt anderthalbmal so viel, ×9 heißt neunmal so viel.</p>'}
 function renderRip(){
   setMode('idle');setAtom(11,12,[0,0,0,11]);var k=0,left=11,guess='';
   panel('<div class="eyebrow">Versuch in der Schmiede</div><h2>Sitzen alle Elektronen gleich fest?</h2>'+
     '<p>Im Bild ist ein Natrium-Atom mit 11 Elektronen. Alle sind auf einem Ring gezeichnet. Ob das stimmt, prüfst du jetzt: Du reißt sie einzeln ab. Was vermutest du?</p>'+
     '<div class="answers"><button class="ans" type="button" data-act="guess" data-g="Alle sitzen gleich fest.">Alle sitzen gleich fest.</button><button class="ans" type="button" data-act="guess" data-g="Manche sitzen fester als andere.">Manche sitzen fester als andere.</button></div>');
-  actions.guess=function(b){guess=b.getAttribute('data-g');Q_RIP3.ok='Richtig. Außen 1, dann 8, ganz innen 2. Diese Gruppen heißen Schalen. Je näher am Kern, desto fester sitzt ein Elektron. Deine Vermutung war: „'+guess+'“ '+(guess.indexOf('Manche')===0?'Sie stimmt.':'Die Balken zeigen etwas anderes.');
+  actions.guess=function(b){guess=b.getAttribute('data-g');Q_RIP3.ok='Richtig. Außen 1, dann 8, ganz innen 2. Diese Gruppen heißen Schalen. Das Elektron ganz außen ist weit weg vom positiven Kern. Darum geht es so leicht ab. Je näher am Kern, desto fester sitzt ein Elektron. Deine Vermutung war: „'+guess+'“ '+(guess.indexOf('Manche')===0?'Sie stimmt.':'Die Balken zeigen etwas anderes.');
     panel('<div class="eyebrow">Versuch in der Schmiede</div><h2>Reiß die Elektronen ab</h2>'+
       '<p>Deine Vermutung: „'+guess+'“ Prüf sie. Jeder Balken zeigt, wie viel Energie du brauchst.</p>'+
       '<div id="barbox">'+barsHTML(0)+'</div><p class="live" id="rip-live">Noch <b>11</b> Elektronen in der Hülle.</p>'+
       '<button class="btn" type="button" data-act="rip" id="ripbtn">Elektron abreißen</button>')};
   actions.rip=function(b){
-    if(k>=11){var bh=barsHTML(11);Q_RIP1.text=bh;Q_RIP2.text=bh;Q_RIP3.text=bh;
+    if(k>=11){var bh=barsHTML(11);Q_RIP1.text=bh;Q_RIP2.text=bh;Q_RIP3.text=barsHTML(11,true);
       ask(Q_RIP1,'Deine Beobachtung',function(){ask(Q_RIP2,'Was bedeutet das?',function(){ask(Q_RIP3,'Was bedeutet das?',renderShellInfo)})});return}
     var E=ION[k],f=E/1649;left--;A.shells=[0,0,0,left];remE3d(3);readout();k++;
     $('barbox').innerHTML=barsHTML(k);shake=Math.min(1,0.12+f);tone(180+k*45,90+k*30,0.1+f*0.5,'sawtooth',0.05+f*0.09);
@@ -770,8 +797,9 @@ function renderRip(){
 function renderShellInfo(){
   setMode('idle');setAtom(11,12,[2,8,1,0]);
   panel('<div class="eyebrow">Du hast die Schalen gefunden</div><h2>So zeigt das Schalenmodell dein Natrium-Atom</h2>'+
-    '<p class="lead">2 Elektronen innen, dann 8, außen 1. Mit diesem Wissen kannst du Atome für die Kunden der Schmiede bauen.</p>'+
-    '<div class="merk"><b>Merk dir</b><ul><li>Die erste Schale fasst 2 Elektronen, die zweite 8.</li><li>Erst wenn eine Schale voll ist, wird die nächste besetzt.</li><li>Ein Atom ist ungeladen. Es hat gleich viele Elektronen wie Protonen.</li></ul></div>'+
+    '<p class="lead">2 Elektronen innen, dann 8, außen 1. Mit diesem Wissen kannst du Atome für die Kunden der Schmiede bauen.</p>'+barsHTML(11,true)+
+    '<p>Warum sitzt das 11. Elektron allein ganz außen? Weil in die beiden inneren Schalen nicht mehr hineinpassen: in die erste 2, in die zweite 8. So ist es bei allen Atomen.</p>'+
+    '<div class="merk"><b>Merk dir</b><ul><li>Die erste Schale fasst 2 Elektronen, die zweite 8, die dritte bis zum Calcium ebenfalls 8.</li><li>Erst wenn eine Schale voll ist, wird die nächste besetzt.</li><li>Ein Atom ist ungeladen. Es hat gleich viele Elektronen wie Protonen.</li></ul></div>'+
     '<p class="dim">Im Bild kreisen die Elektronen. In echt fahren sie nicht auf festen Bahnen. Das Bild ist ein Modell.</p>'+
     '<button class="btn" type="button" data-act="first">Zurück zur Übersicht</button>');
   actions.first=function(){modDone('abreiss')};
@@ -787,7 +815,7 @@ function hub(){
     h+='<button class="mod'+(o?'':' zu')+(d[m[0]]?' fertig':'')+'" type="button" data-act="mod" data-m="'+m[0]+'"'+(o?'':' disabled')+'><b>'+(i+1)+'. '+m[1]+'</b><span>'+(o?m[2]:'Noch gesperrt. Deine Lehrkraft schaltet das frei.')+'</span><i>'+(o?(d[m[0]]?'Geschafft ✓':'Los'):'gesperrt')+'</i></button>'});
   panel(h+'</div>'+(any?'':'<p class="dim">Im Moment ist nichts freigeschaltet. Warte auf deine Lehrkraft.</p>'));
   actions.mod=function(b){var id=b.getAttribute('data-m');if(!isOpen(id))return;G.phase='mod';tone(330,660,0.2,'triangle',0.08);
-    if(id==='gold'){renderGold()}else if(id==='probier'){X={p:1,n:0,e:1,q1:false,ch:{p:false,n:false,e:false}};renderExplore()}
+    if(id==='gold'){renderGold()}else if(id==='probier'){X={p:1,n:0,e:1,q1:false,ch:{p:false,n:false,e:false}};renderParts()}
     else if(id==='isotop'){renderIso()}else if(id==='abreiss'){renderRip()}else if(id==='auftraege'){missionsEntry()}else if(id==='pse'){renderPse()}else{renderRaster()}};
 }
 function modDone(id){saved.done=saved.done||{};var first=!saved.done[id];saved.done[id]=true;if(first)award(50);hub()}
@@ -1284,7 +1312,7 @@ function renderCard(m,pts,bonus,st){if(G.phase==='round')return;
     '<div class="karte'+(st===3?' glanz':'')+'"><div class="sym">'+e[0]+'</div><div class="nm">'+e[4]+' '+e[1]+' '+stars(st)+'</div><div class="oz">Ordnungszahl '+m.z+' · Atommasse '+e[3]+' u</div>'+
     '<dl><dt>Dein Isotop</dt><dd>'+iso(m.z,e[2])+': '+pl(m.z,'Proton')+', '+pl(e[2],'Neutron')+'</dd><dt>Schalen</dt><dd id="sch-dd">?</dd><dt>Außenelektronen</dt><dd id="au-dd">?</dd>'+
     '<dt>Im Alltag</dt><dd>'+m.alltag+'</dd><dt>Dort</dt><dd>'+m.form+'</dd><dt>Als Stoff</dt><dd>'+(m.hideV?'Das sagst du gleich selbst vorher.':VERH[m.z])+'</dd></dl></div>'+
-    (m.dank&&!G.hunt?'<p class="dank">'+m.dank+'</p>':'')+'<p><b>+'+pts+' Punkte</b>'+(bonus?' und <b>+'+bonus+'</b> für '+G.serie+' Treffer in Folge':'')+(st<3?'. Drei Sterne gibt es beim ersten Versuch.':'')+'</p>'+
+    (G.cards.length===1&&!G.hunt?'<p class="dim">Jede Karte kommt in dein Album. Du öffnest es oben mit dem Knopf Album.</p>':'')+(m.dank&&!G.hunt?'<p class="dank">'+m.dank+'</p>':'')+'<p><b>+'+pts+' Punkte</b>'+(bonus?' und <b>+'+bonus+'</b> für '+G.serie+' Treffer in Folge':'')+(st<3?'. Drei Sterne gibt es beim ersten Versuch.':'')+'</p>'+
     '<div class="group" id="au-box"><h3>Wie viele Außenelektronen hat dein Atom?</h3><p class="dim">Außenelektronen sind die Elektronen in der äußersten besetzten Schale. Zähl im Bild nach.</p><div class="aus">'+ab+'</div><p class="fb" id="fb" role="status"></p></div>'+
     '<div id="after" hidden><div class="merk"><b>Warum '+f.join(' | ')+'?</b>'+warum(m.z)+(full?' Die äußerste Schale ist damit voll.':'')+'</div>'+
     '<details class="heftd"><summary>Fürs Heft: So zeichnest du es</summary><div class="heftbox">'+heft(m.z)+'<div><p>Volle Schalen zeichnest du als Paare. Außen stehen die ersten vier Elektronen einzeln, ab dem fünften als Paare.</p></div></div></details>'+
@@ -1631,5 +1659,6 @@ if(hot&&hot.snapshot){hot.snapshot(function(){return {name:G.phase==='start'?($(
 if(hot&&hot.ready){hot.ready(boot)}else{boot(hot&&hot.data?hot.data:{})}
 })();
 </script>
+<script>document.addEventListener('selectstart',function(e){var t=e.target;if(!(t&&t.closest&&t.closest('input,textarea')))e.preventDefault()});document.addEventListener('contextmenu',function(e){if(e.target&&e.target.closest&&e.target.closest('#stage'))e.preventDefault()});</script>
 </body>
 </html>
