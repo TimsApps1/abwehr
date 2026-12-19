@@ -345,7 +345,7 @@ function refresh(){
 }
 
 /* ----- Freischalten: Bausteine einzeln öffnen und sperren ----- */
-var MODS=[['gold','1. Der Goldfolien-Versuch','DS 2'],['probier','2. Kern und Hülle','DS 2'],['isotop','3. Isotope','DS 3'],['abreiss','4. Elektronen abreißen','DS 4'],['auftraege','5. Aufträge der Schmiede','DS 4'],['pruefung','6. Meisterprüfung','DS 5'],['pse','7. Das Periodensystem füllen','DS 5']];
+var MODS=[['gold','1. Der Goldfolien-Versuch','DS 2'],['probier','2. Kern und Hülle','DS 2'],['isotop','3. Isotope','DS 3'],['abreiss','4. Elektronen abreißen','DS 4'],['auftraege','5. Aufträge der Schmiede','DS 4'],['pruefung','6. Meisterprüfung','DS 5'],['pse','7. Ordnung wie Mendelejew','DS 5']];
 var OPEN=null,lockBusy=0;
 function locksPaint(o){
   if(Date.now()<lockBusy)return;OPEN=o===undefined?null:(o||{});

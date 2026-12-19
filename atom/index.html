@@ -215,6 +215,8 @@ button.rc:active{background:var(--fach)}
 .mod{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;padding:14px 16px;border-radius:16px;border:2px solid var(--rand);background:var(--fach);color:inherit;font:inherit;min-height:64px}
 .mod b{font-family:var(--f-display);font-size:19px}.mod span{grid-column:1;color:var(--asche);font-size:15.5px}.mod i{grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-weight:700;color:var(--glut)}
 .mod.fertig{border-color:var(--gut)}.mod.fertig i{color:var(--gut)}.mod.zu{opacity:.55;border-style:dashed}.mod.zu i{color:var(--asche)}
+.raster.md{grid-template-columns:24px repeat(5,1fr)}.raster.md .rc{position:relative;font-size:15px;min-height:46px}.raster.md .rc.gray{border-style:solid;opacity:.25}.raster.md .rc.gap{border-color:var(--funke);color:var(--funke)}.raster.md .rc small{position:absolute;left:3px;top:1px;font-size:9px;font-weight:400;color:var(--asche)}
+.mdcard{display:flex;gap:14px;align-items:center;padding:12px 14px;border:2px solid var(--rand);border-radius:16px;background:var(--fach);line-height:1.45}.mdcard .sym{font-family:var(--f-display);font-size:38px;font-weight:700;color:var(--glut);min-width:56px;text-align:center}
 .raster.pse .rc{position:relative;font-size:14px}.raster.pse .rc small{position:absolute;left:3px;top:1px;font-size:9px;font-weight:400;color:var(--asche);font-family:var(--f-text,inherit)}
 #i-dots{display:grid;grid-template-columns:repeat(20,1fr);gap:4px}#i-dots i{aspect-ratio:1;border-radius:50%;background:var(--stahl)}#i-dots i.s{background:var(--glut)}
 .isoon #readout{display:none!important}
@@ -387,14 +389,14 @@ var Q_RIP3={title:'Das erste Elektron ging am leichtesten ab. Wo sitzt es?',text
   opts:[{t:'Ganz außen, weit weg vom Kern',ok:true},{t:'Ganz innen, nah am Kern',why:'Nah am Kern wird ein Elektron stark festgehalten. Dann wäre der Balken hoch.'},{t:'Im Kern',why:'Im Kern sind nur Protonen und Neutronen.'}],
   ok:''};
 var Q_HE={title:'Ein Feld passt nicht ins Muster. Wohin gehört Helium?',text:'',
-  opts:[{t:'Zu Neon und Argon. Bei allen dreien ist die äußerste Schale voll.',ok:true},{t:'Es bleibt bei Magnesium und Calcium. Nur die Zahl zählt.',why:'Dann stünde ein Gas, das fast nie reagiert, bei zwei Metallen.'},{t:'Zu Lithium und Natrium',why:'Die haben 1 Außenelektron und sind Metalle.'}],
+  opts:[{t:'Zu Neon und Argon. Bei allen dreien ist die äußerste Schale voll.',ok:true},{t:'Zu Magnesium und Calcium. Nur die Zahl zählt.',why:'Dann stünde ein Gas, das fast nie reagiert, bei zwei Metallen.'},{t:'Zu Lithium und Natrium',why:'Die haben 1 Außenelektron und sind Metalle.'}],
   ok:'Richtig. Die erste Schale ist mit 2 Elektronen voll. Deshalb steht Helium bei den Edelgasen.'};
 var Q_RB={title:'Sag vorher: Wie verhält sich Rubidium?',text:'',
   opts:[{t:'Weiches Metall. Reagiert heftig mit Wasser.',ok:true},{t:'Gas. Reagiert fast nie.',why:'So verhalten sich die Elemente ganz rechts mit voller Außenschale.'},{t:'Giftiges Gas. Reagiert heftig mit Metallen.',why:'So verhalten sich Fluor und Chlor mit 7 Außenelektronen.'}],
   ok:'Richtig. Rubidium reagiert noch heftiger als Kalium. Du hast das vorhergesagt, ohne Rubidium je gesehen zu haben.'};
 var Q_BR={title:'Brom steht unter Chlor. Wie viele Außenelektronen hat Brom?',text:'',
   opts:[{t:'7',ok:true},{t:'8',why:'Dann stünde Brom unter Argon.'},{t:'1',why:'Dann stünde Brom unter Kalium.'}],
-  ok:'Richtig. Gleiche Spalte, gleich viele Außenelektronen, ähnliches Verhalten. Dein Raster ist ein Ausschnitt aus dem Periodensystem.'};
+  ok:'Richtig. Gleiche Spalte, gleich viele Außenelektronen, ähnliches Verhalten. Deine Karten, geordnet nach Schalen und Außenelektronen.'};
 var Q_EXPLORE={title:'Welches Teilchen legt fest, welches Element es ist?',text:'',back:true,
   opts:[{t:'Die Protonen',ok:true},{t:'Die Neutronen',why:'Probier es aus: Ändere nur die Neutronen. Bleibt der Name gleich?'},{t:'Die Elektronen',why:'Probier es aus: Ändere nur die Elektronen. Es ändert sich die Ladung, nicht der Name.'}],
   ok:'Richtig. Jedes Element hat seine eigene Protonenzahl. Diese Zahl heißt Ordnungszahl.'};
@@ -775,7 +777,7 @@ function renderShellInfo(){
 }
 
 /* ---------- Übersicht: Bausteine, die die Lehrkraft einzeln freischaltet ---------- */
-var MODS=[['gold','Der Goldfolien-Versuch','Schieß Teilchen auf eine Goldfolie. Was steckt im Atom?'],['probier','Kern und Hülle','Setz Protonen, Neutronen und Elektronen zusammen.'],['isotop','Isotope','Hat Chlor wirklich 18,5 Neutronen? Lös das Rätsel.'],['abreiss','Elektronen abreißen','Wie fest sitzen die Elektronen? Finde die Schalen.'],['auftraege','Aufträge der Schmiede','Bau 11 Atome für deine Kunden.'],['pruefung','Meisterprüfung','Ordne deine Karten und finde das Muster.'],['pse','Das Periodensystem füllen','Neun Elemente fehlen noch. Wohin gehören sie?']];
+var MODS=[['gold','Der Goldfolien-Versuch','Schieß Teilchen auf eine Goldfolie. Was steckt im Atom?'],['probier','Kern und Hülle','Setz Protonen, Neutronen und Elektronen zusammen.'],['isotop','Isotope','Hat Chlor wirklich 18,5 Neutronen? Lös das Rätsel.'],['abreiss','Elektronen abreißen','Wie fest sitzen die Elektronen? Finde die Schalen.'],['auftraege','Aufträge der Schmiede','Bau 11 Atome für deine Kunden.'],['pruefung','Meisterprüfung','Ordne deine Karten und finde das Muster.'],['pse','Ordnung wie Mendelejew','Bring Ordnung in die Elemente, nur mit Masse und Verhalten.']];
 function isOpen(id){return !G.open||!!G.open[id]}
 function hub(){
   if(GF)goldOff();$('stage').classList.remove('isoon');G.phase='hub';G.hunt=null;setMode('idle');setAtom(2,2,[2,0,0,0]);hud();saved.score=G.score;saved.scoreName=G.name;store('atomschmiede-w1',saved);
@@ -980,49 +982,78 @@ function isoEnd(){
   actions.ilast=function(){ask(Q_I3,'Übertragen',function(){modDone('isotop')})};
 }
 
-/* ---------- Periodensystem füllen ---------- */
-var PSE_NEU=[1,4,5,7,8,13,14,15,16],PSE_ALT=[2,3,6,9,10,11,12,17,18,19,20],ROEM=['I','II','III','IV','V','VI','VII','VIII'];
-var PSE_WO={1:'Als Gas: Raketentreibstoff. Gebunden: in jedem Wassertropfen.',4:'Gebunden im Edelstein Smaragd.',5:'Gebunden im Glas: macht es hitzebeständig, zum Beispiel bei Auflaufformen.',7:'Fast 80 % der Luft.',8:'Den brauchst du zum Atmen.',13:'Alufolie und Getränkedosen.',14:'Elementar: Computerchips. Gebunden: im Sand.',15:'Reibfläche der Streichholzschachtel.',16:'Streichholzkopf und Autoreifen.'};
-var Q_P1={title:'Welches Element verhält sich am ehesten wie Schwefel?',text:'',
-  opts:[{t:'Sauerstoff. Er steht direkt darüber.',ok:true},{t:'Phosphor. Er steht links daneben.',why:'Phosphor hat 5 Außenelektronen, Schwefel 6.'},{t:'Chlor. Es steht rechts daneben.',why:'Chlor hat 7 Außenelektronen, Schwefel 6.'}],
-  ok:'Richtig. Elemente, die untereinander stehen, haben gleich viele Außenelektronen. Sie bilden eine Gruppe.'};
-var Q_P2={title:'Unter Silicium ließ Mendelejew eine Lücke. Was konnte er über das fehlende Element sagen?',text:'Dmitri Mendelejew ordnete alle damals bekannten Elemente. Manche Plätze blieben leer.',
-  opts:[{t:'Es ähnelt Silicium und gehört in dieselbe Gruppe.',ok:true},{t:'Nichts. Eine Lücke bedeutet, dass dort nichts sein kann.',why:'Die Lücke entsteht, weil ein Element mit passenden Eigenschaften noch fehlte.'},{t:'Es muss ein Gas wie Argon sein.',why:'Argon steht in einer anderen Gruppe, ganz rechts.'}],
-  ok:'Richtig. Er sagte sogar Masse und Aussehen vorher. 1886 wurde das Element gefunden: Germanium. Seine Vorhersage stimmte.'};
-var Q_P3={title:'Tellur hat 52 Protonen, Iod 53. Tellur-Atome sind aber im Durchschnitt schwerer. Welches Element kommt zuerst?',text:'Tellur: 127,6 u. Iod: 126,9 u.',
-  opts:[{t:'Tellur. Es hat weniger Protonen.',ok:true},{t:'Iod. Das leichtere Element kommt zuerst.',why:'Dann stünde Iod bei Sauerstoff und Schwefel. Es verhält sich aber wie Chlor.'},{t:'Das ist egal.',why:'Nein. Nur in einer Reihenfolge stehen beide bei den Elementen, zu denen sie passen.'}],
-  ok:'Richtig. Mendelejew stellte Tellur wegen seiner Eigenschaften vor Iod, obwohl es schwerer ist. Heute wissen wir: Das Periodensystem ist nach der Zahl der Protonen geordnet, nicht nach der Masse.'};
-function pseHTML(placed,live,mark){
-  var h='<span class="raster pse"><span class="rh"></span>',r,c,j;for(c=0;c<8;c++){h+='<span class="rh">'+ROEM[c]+'</span>'}
-  for(r=1;r<=4;r++){h+='<span class="rh">'+r+'</span>';for(c=1;c<=8;c++){var z=0;for(j=0;j<placed.length;j++){var t=cellOf(placed[j],true);if(t[0]===r&&t[1]===c)z=placed[j]}
-    h+=z?'<span class="rc on'+(z===mark?' gold':'')+'"><small>'+z+'</small>'+EL[z][0]+'</span>':(live?'<button class="rc" type="button" data-act="pcell" data-r="'+r+'" data-c="'+c+'" aria-label="Periode '+r+', Hauptgruppe '+ROEM[c-1]+'"></button>':'<span class="rc"></span>')}}
-  return h+'</span><span class="rleg">Zeile: Periode · Spalte: Hauptgruppe</span>'}
+/* ---------- Ordnung wie Mendelejew (DS 5) ---------- */
+// Die Kinder ordnen Elementkarten nach Masse und Verhalten, wie Mendelejew 1869. Schalen kommen erst ganz am Ende.
+// Spalten: Hauptgruppen I, II, IV, VI, VII. Zeilen: Perioden 2 bis 5. Leere graue Felder: damals noch unbekannt oder hier weggelassen.
+var MD_COLS=['I','II','IV','VI','VII'];
+var MD={
+ Li:{n:'Lithium',m:'6,9',r:0,c:0,a:'Metall · fest',t:'Weich. Reagiert mit Wasser.',f:'LiCl'},
+ Na:{n:'Natrium',m:'23,0',r:1,c:0,a:'Metall · fest',t:'Weich. Reagiert heftig mit Wasser.',f:'NaCl'},
+ K:{n:'Kalium',m:'39,1',r:2,c:0,a:'Metall · fest',t:'Weich. Reagiert sehr heftig mit Wasser.',f:'KCl'},
+ Rb:{n:'Rubidium',m:'85,5',r:3,c:0,a:'Metall · fest',t:'Sehr weich. Reagiert explosionsartig mit Wasser.',f:'RbCl'},
+ Mg:{n:'Magnesium',m:'24,3',r:1,c:1,a:'Metall · fest',t:'Reagiert kaum mit kaltem Wasser. Brennt grell weiß.',f:'MgCl₂'},
+ Ca:{n:'Calcium',m:'40,1',r:2,c:1,a:'Metall · fest',t:'Reagiert langsam mit Wasser. Ruhiger als Natrium.',f:'CaCl₂'},
+ C:{n:'Kohlenstoff',m:'12,0',r:0,c:2,a:'Nichtmetall · fest',t:'Schwarz, zum Beispiel als Graphit in der Bleistiftmine.',f:'CH₄'},
+ Si:{n:'Silicium',m:'28,1',r:1,c:2,a:'Halbmetall · fest',t:'Grau glänzend und spröde.',f:'SiH₄'},
+ O:{n:'Sauerstoff',m:'16,0',r:0,c:3,a:'Nichtmetall · Gas',t:'Farblos. Ohne ihn brennt eine Kerze nicht.',f:'H₂O'},
+ S:{n:'Schwefel',m:'32,1',r:1,c:3,a:'Nichtmetall · fest',t:'Gelbes Pulver.',f:'H₂S'},
+ Te:{n:'Tellur',m:'127,6',r:3,c:3,a:'Halbmetall · fest',t:'Silbrig und spröde.',f:'H₂Te'},
+ F:{n:'Fluor',m:'19,0',r:0,c:4,a:'Nichtmetall · Gas',t:'Giftig. Reagiert heftig mit Metallen.',f:'HF'},
+ Cl:{n:'Chlor',m:'35,5',r:1,c:4,a:'Nichtmetall · Gas',t:'Giftig. Reagiert heftig mit Metallen.',f:'HCl'},
+ Br:{n:'Brom',m:'79,9',r:2,c:4,a:'Nichtmetall · flüssig',t:'Giftig. Reagiert heftig mit Metallen.',f:'HBr'},
+ I:{n:'Iod',m:'126,9',r:3,c:4,a:'Nichtmetall · fest',t:'Violette Kristalle. Reagiert mit Metallen.',f:'HI'}};
+var MD_START=['Li','C','O','F','Mg'],MD_ORDER=['Na','Si','S','Cl','K','Ca','Br','Rb','I','Te'];
+var Q_M1={title:'Iod war leichter als Tellur und kam deshalb vor Tellur dran. Trotzdem steht Iod jetzt rechts von Tellur. Wem hast du geglaubt?',text:'Tellur: 127,6 u. Iod: 126,9 u.',
+  opts:[{t:'Dem Verhalten. Iod verhält sich wie Chlor und Brom.',ok:true},{t:'Der Waage. Das leichtere Element kommt zuerst.',why:'Dann stünde Iod unter Schwefel. Es verhält sich aber nicht wie Schwefel, sondern wie Brom.'},{t:'Keinem. Das war Zufall.',why:'Kein Zufall: Iod passt nur in eine Spalte, die von Chlor und Brom.'}],
+  ok:'Richtig. Genau so entschied auch Mendelejew. Er vertraute dem Verhalten mehr als der Waage.'};
+var Q_M2={title:'Unter Silicium ist ein Platz leer. Was sagst du über das fehlende Element voraus?',text:'Darüber: Silicium, 28,1 u, grau glänzend und spröde. Links daneben: Calcium, 40,1 u. Rechts weiter: Brom, 79,9 u.',
+  opts:[{t:'Grau glänzend und spröde wie Silicium. Masse zwischen 40 und 80 u.',ok:true},{t:'Ein farbloses Gas wie Sauerstoff. Masse etwa 20 u.',why:'Sauerstoff steht in einer anderen Spalte. Und in dieser Zeile liegen die Massen zwischen 39 und 80 u.'},{t:'Ein weiches Metall wie Kalium. Masse etwa 130 u.',why:'Kalium steht in einer anderen Spalte. Und 130 u wäre schwerer als alles in dieser Zeile.'}],
+  ok:'Richtig. Mendelejew sagte 1871 genau so ein Element voraus. 1886 wurde es gefunden: Germanium, 72,6 u, grau glänzend und spröde. Seine Vorhersage stimmte.'};
+var Q_M3={title:'Was haben die Elemente in einer Spalte gemeinsam?',text:'Schau auf die Karten untereinander, zum Beispiel Lithium, Natrium, Kalium, Rubidium.',
+  opts:[{t:'Sie verhalten sich ähnlich.',ok:true},{t:'Sie sind gleich schwer.',why:'Lithium hat 6,9 u, Rubidium 85,5 u.'},{t:'Sie haben dieselbe Farbe.',why:'Brom ist rotbraun, Chlor gelbgrün. Trotzdem stehen sie in einer Spalte.'}],
+  ok:'Richtig. Elemente in einer Spalte bilden eine Familie.'};
+function mdGrid(placed,live,hl,heads){
+  var h='<span class="raster md"><span class="rh"></span>',r,c,k;
+  for(c=0;c<5;c++)h+='<span class="rh">'+(heads?MD_COLS[c]:'')+'</span>';
+  for(r=0;r<4;r++){h+='<span class="rh">'+(r+2)+'</span>';for(c=0;c<5;c++){var sym='';for(k in MD){if(MD[k].r===r&&MD[k].c===c&&placed.indexOf(k)>=0)sym=k}
+    if(sym)h+='<span class="rc on'+(sym===hl?' gold':'')+'"><small>'+MD[sym].m+'</small>'+sym+'</span>';
+    else if(r===2&&c===2)h+=placed.indexOf('Ge')>=0?'<span class="rc on gold"><small>72,6</small>Ge</span>':'<span class="rc gap">?</span>';
+    else{var free=false;for(k in MD){if(MD[k].r===r&&MD[k].c===c)free=true}
+      h+=free&&live?'<button class="rc" type="button" data-act="mdcell" data-r="'+r+'" data-c="'+c+'" aria-label="Zeile '+(r+2)+', Spalte '+(c+1)+'"></button>':'<span class="rc gray"></span>'}}}
+  return h+'</span>'}
+function mdCard(k){var d=MD[k];return '<div class="mdcard"><div class="sym">'+k+'</div><div><b>'+d.n+'</b> · '+d.m+' u<br><span class="dim">'+d.a+'</span><br>'+d.t+(G.kurs==='E'?'<br><span class="dim">Verbindung: '+d.f+'</span>':'')+'</div></div>'}
 function renderPse(){
-  var q=PSE_NEU.slice(),placed=PSE_ALT.slice(),tries=0,first=!(saved.done&&saved.done.pse);G.phase='pse';setMode('idle');
+  var placed=MD_START.slice(),q=MD_ORDER.slice(),tries=0,first=!(saved.done&&saved.done.pse);G.phase='pse';setMode('idle');
+  $('stage').classList.add('isoon');setAtom(1,0,[0,0,0,0]);$('h-auftrag').textContent='Mendelejew';
   panel('<div class="eyebrow">Sankt Petersburg, 1869</div><h2>Bring Ordnung in die Elemente</h2>'+
-    '<p class="lead">Dmitri Mendelejew suchte ein Muster in den Elementen. Vielleicht hast du es schon entdeckt.</p>'+
-    '<p>Elf Elemente liegen bereits. Neun fehlen noch. Von jedem erfährst du nur die Zahl der Protonen. Den Rest findest du selbst heraus.</p>'+
-    '<div>'+pseHTML(placed,false,0)+'</div><button class="btn" type="button" data-act="pgo">Los</button><button class="btn ghost" type="button" data-act="tohub2">Zur Übersicht</button>');
-  actions.tohub2=hub;
-  function draw(msg,cls,last){var z=q[0];if(z===undefined){fin();return}
-    var show=tries>=2||G.level===1;$('stage').classList.toggle('isoon',!show);setAtom(z,EL[z][2],show?fill(z):[0,0,0,0]);   // ohne Hülle auch keine Ladungsanzeige
-    panel('<div class="eyebrow">Periodensystem · noch '+q.length+'</div><h2>'+EL[z][1]+': '+pl(z,'Proton')+'</h2>'+
-      '<p>Wie viele Elektronen hat das Atom? Wie verteilen sie sich auf die Schalen? Tippe dann das passende Feld an.</p><div>'+pseHTML(placed,true,last||0)+'</div>'+
+    '<p class="lead">Dmitri Mendelejew kannte etwa 60 Elemente. Er wusste nichts über Protonen oder Schalen. Er kannte nur ihre Masse und ihr Verhalten.</p>'+
+    '<p>Er schrieb jedes Element auf eine Karte und suchte nach einer Ordnung. Fünf Karten liegen schon. Du bekommst die übrigen nacheinander, von leicht nach schwer. Leg jede unter die Karten, die sich ähnlich verhalten.</p>'+
+    '<div class="mdcard"><div class="sym">H</div><div><b>Wasserstoff</b> · 1,0 u<br>Das leichteste Element. Es passt in keine Familie. Mendelejew stellte es an den Anfang.</div></div>'+
+    '<div>'+mdGrid(placed,false,'',false)+'</div><button class="btn" type="button" data-act="mdgo">Los</button><button class="btn ghost" type="button" data-act="tohub2">Zur Übersicht</button>');
+  actions.tohub2=function(){$('stage').classList.remove('isoon');hub()};
+  function draw(msg,cls,last){var k=q[0];if(k===undefined){fin();return}
+    panel('<div class="eyebrow">Mendelejew · noch '+q.length+(q.length===1?' Karte':' Karten')+'</div><h2>Wohin gehört '+MD[k].n+'?</h2>'+mdCard(k)+
+      '<div>'+mdGrid(placed,true,last||'',false)+'</div><p class="dim">Oben leicht, unten schwer. Ähnliches Verhalten steht untereinander.</p>'+
       '<p class="fb '+(cls||'')+'" id="fb" role="status">'+(msg||'')+'</p><button class="btn ghost" type="button" data-act="tohub2">Zur Übersicht</button>')}
-  actions.pgo=function(){draw('','')};
-  actions.pcell=function(b){var z=q[0],t=cellOf(z,true),r=parseInt(b.getAttribute('data-r'),10),c=parseInt(b.getAttribute('data-c'),10),f=used(fill(z));
-    if(r===t[0]&&c===t[1]){placed.push(z);q.shift();var p=tries===0?30:10;award(first?p:Math.min(5,p));tries=0;tone(520,1040,0.15,'triangle',0.09);
-      draw(EL[z][1]+' passt: '+f.join(' | ')+'. '+PSE_WO[z],'ok',z)}
+  actions.mdgo=function(){draw('','')};
+  actions.mdcell=function(b){var k=q[0],d=MD[k],r=parseInt(b.getAttribute('data-r'),10),c=parseInt(b.getAttribute('data-c'),10);
+    if(r===d.r&&c===d.c){placed.push(k);q.shift();var p=tries===0?30:10;award(first?p:Math.min(5,p));tries=0;tone(520,1040,0.15,'triangle',0.09);draw(d.n+' passt.','ok',k)}
     else{tries++;tone(240,180,0.18,'sine',0.08);
-      if(tries>=2){$('stage').classList.remove('isoon');setAtom(z,EL[z][2],fill(z))}
-      planMsg(tries>=2?'Schau ins Bild: '+f.join(' | ')+'. '+f.length+(f.length===1?' Schale':' Schalen')+' heißt Periode '+f.length+'. '+pl(f[f.length-1],'Außenelektron')+' heißt Hauptgruppe '+ROEM[t[1]-1]+'.':
-        r!==t[0]?'Noch nicht. Verteile die '+z+' Elektronen: erst 2, dann 8. Wie viele Schalen brauchst du? Das ist die Periode.':'Die Periode stimmt. Wie viele Elektronen sind in der äußersten Schale? Das ist die Hauptgruppe.')}};
+      planMsg(c!==d.c?(tries>=2?'Tipp: '+d.n+' verhält sich wie '+MD[MD_START.concat(placed).filter(function(x){return MD[x].c===d.c})[0]].n+'. Leg es in diese Spalte.':'Schau auf das Verhalten. Welche Karten verhalten sich ähnlich wie '+d.n+'?'):
+        'Die Spalte stimmt. Schau auf die Masse: Leichtere Elemente stehen weiter oben.')}};
   function fin(){
-    $('stage').classList.remove('isoon');setAtom(14,14,fill(14));var full=pseHTML(placed,false,0);Q_P1.text=full;Q_P2.text=full;
-    panel('<div class="eyebrow">Geschafft</div><h2>Die ersten 20 Elemente liegen richtig</h2><div>'+full+'</div>'+
-      '<div class="merk"><b>Merk dir</b><ul><li>Die Elemente sind nach der Zahl der Protonen geordnet.</li><li>Die Periode ist die Zahl der besetzten Schalen.</li><li>Die Hauptgruppe ist die Zahl der Außenelektronen. Helium ist die Ausnahme: Seine Schale ist mit 2 voll.</li></ul></div>'+
-      '<button class="btn" type="button" data-act="pq">Jetzt wie Mendelejew: vorhersagen</button>');
-    actions.pq=function(){ask(Q_P1,'Vorhersagen',function(){ask(Q_P2,'Vorhersagen',function(){ask(Q_P3,'Ein Streitfall',function(){modDone('pse')})})})};
+    ask(Q_M1,'Ein Streitfall',function(){ask(Q_M2,'Vorhersagen wie Mendelejew',function(){placed.push('Ge');
+      Q_M3.text=mdGrid(placed,false,'',false)+'<br>Schau auf die Karten untereinander, zum Beispiel Lithium, Natrium, Kalium, Rubidium.';
+      ask(Q_M3,'Was steckt dahinter?',mdEnd)})});
+  }
+  function mdEnd(){
+    $('stage').classList.remove('isoon');setAtom(11,12,fill(11));
+    panel('<div class="eyebrow">Heute wissen wir mehr</div><h2>Warum die Ordnung funktioniert</h2><div>'+mdGrid(placed,false,'',true)+'</div>'+
+      '<p>Mendelejew konnte nicht ins Atom schauen. Du schon: Beim Abreißen der Elektronen von Natrium hast du die Schalen gefunden.</p>'+
+      '<div class="merk"><b>Merk dir</b><ul><li>In einer Spalte haben alle Atome gleich viele Außenelektronen. Lithium: 2 | 1. Natrium: 2 | 8 | 1. Kalium: 2 | 8 | 8 | 1. Rubidium: auch 1 außen.</li><li>Deshalb verhalten sie sich ähnlich. Die Spalten heißen Hauptgruppen, ihre Nummer ist die Zahl der Außenelektronen.</li><li>Geordnet wird heute nach der Zahl der Protonen, nicht nach der Masse. Tellur hat 52 Protonen, Iod 53. Mendelejew hatte also recht.</li></ul></div>'+
+      '<p class="dim">Die Hauptgruppen III, V und VIII fehlen hier. Die Edelgase der Gruppe VIII waren 1869 noch gar nicht entdeckt.</p>'+
+      '<button class="btn" type="button" data-act="mdfin">Geschafft</button>');
+    actions.mdfin=function(){modDone('pse')};
   }
 }
 
@@ -1148,25 +1179,31 @@ function rasterHTML(placed,he8,live){
 function renderRaster(){
   var a0=saved.album;if(a0&&a0.cards&&(a0.name||'').toLowerCase()===G.name.toLowerCase()){a0.cards.forEach(function(z){if(G.cards.indexOf(z)<0)G.cards.push(z);G.stars[z]=Math.max(G.stars[z]||0,(a0.stars||{})[z]||1)})}
   if(G.cards.length<6){setMode('idle');panel('<div class="eyebrow">Meisterprüfung</div><h2>Dir fehlen noch Karten</h2><p class="lead">Für die Meisterprüfung brauchst du mindestens 6 Karten in deinem Album. Du hast '+G.cards.length+'.</p><p>Die Karten bekommst du bei den Aufträgen der Schmiede.</p><button class="btn" type="button" data-act="tohub">Zurück zur Übersicht</button>');actions.tohub=hub;return}
-  G.phase='end';hud();setMode('idle');
-  var all=G.cards.slice().sort(function(a,b){return a-b}),placed=all.filter(function(z){return z<=10&&G.stars[z]===3}),q=all.filter(function(z){return placed.indexOf(z)<0}),tries=0,pre=placed.length;if(pre&&!G.rasterPaid){G.rasterPaid=true;award(pre*20)}
-  function draw(msg,cls){var z=q[0];if(z===undefined){fin();return}
-    setAtom(z,EL[z][2],fill(z));var so=shOf(fill(z));A.hi=so[0]-1;A.hiFull=false;
-    panel('<div class="eyebrow">Meisterprüfung · Ordne dein Album</div><h2>Wohin gehört '+EL[z][1]+'?</h2>'+
-      '<p>'+(pre&&placed.length===pre?'Deine '+pre+' Glanzkarten aus den ersten Zeilen liegen schon. Finde das Muster und lege die übrigen. ':'')+'Zähl im Bild nach und tippe das passende Feld an.</p><div>'+rasterHTML(placed,false,true)+'</div>'+
-      '<p class="fb '+(cls||'')+'" id="fb" role="status">'+(msg||'')+'</p><p class="dim">Noch '+pl(q.length,'Karte')+(q.length===1?'':'n')+'.</p>')}
-  actions.cell=function(b){var z=q[0],t=cellOf(z,false),r=parseInt(b.getAttribute('data-r'),10),c=parseInt(b.getAttribute('data-c'),10);
-    if(r===t[0]&&c===t[1]){placed.push(z);q.shift();award(tries===0?20:5);tries=0;tone(520,1040,0.15,'triangle',0.09);draw('Passt.','ok')}
-    else{tries++;tone(240,180,0.18,'sine',0.08);planMsg(r!==t[0]?'Noch nicht. Zähl die Schalen von '+EL[z][1]+' im Bild. Das ist die Zeile.':'Die Zeile stimmt. Zähl jetzt die Elektronen in der äußersten Schale. Das ist die Spalte.')}};
-  function fin(){
+  G.phase='end';hud();setMode('idle');setAtom(2,2,[2,0,0,0]);
+  panel('<div class="eyebrow">Meisterprüfung</div><h2>Zeig, was du kannst</h2><p class="lead">Drei Teile, dann bekommst du deinen Meisterbrief.</p>'+
+    '<div class="merk"><ul><li>Ein Atom, das du noch nie gebaut hast. Ohne Merkhilfe.</li><li>Zwei Rätsel zu deinen Karten.</li><li>Dein Merksatz.</li></ul></div><button class="btn" type="button" data-act="mgo">Los</button>');
+  actions.mgo=function(){meisterBuild(15,function(){
+    Q_HE.title='Wohin gehört Helium?';Q_HE.text='Helium: 2. Neon: 2 | 8. Argon: 2 | 8 | 8. Magnesium: 2 | 8 | 2.<br>Helium hat 2 Außenelektronen, genau wie Magnesium. Magnesium ist aber ein Metall. Helium ist ein Gas und reagiert fast nie.';
     setAtom(2,2,[2,0,0,0]);
-    Q_HE.text=rasterHTML(placed,false,false)+'<br>Helium steht in Spalte 2 bei Magnesium und Calcium. Die sind Metalle. Helium ist ein Gas und reagiert fast nie.';
-    ask(Q_HE,'Meisterprüfung',function(){G.sorted=true;setAtom(19,20,fill(19));
-      Q_RB.text=rasterHTML(placed,true,false)+'<br>Im echten Periodensystem steht direkt unter Kalium das Element Rubidium.';
-      ask(Q_RB,'Meisterprüfung',function(){setAtom(17,18,fill(17));Q_BR.text=rasterHTML(placed,true,false);
-        ask(Q_BR,'Meisterprüfung',function(){G.sorted=true;keepAlbum();renderSatz()})})});
-  }
-  draw('','');
+    ask(Q_HE,'Meisterprüfung · Teil 2',function(){setAtom(19,20,fill(19));
+      Q_RB.text='Rubidium hat 37 Elektronen. In seiner äußersten Schale sitzt 1 Elektron. Du hast es noch nie gesehen.';
+      ask(Q_RB,'Meisterprüfung · Teil 2',function(){G.sorted=true;keepAlbum();renderSatz()})})})};
+}
+// Übertragung: ein Atom bauen, das in den Aufträgen nicht vorkam, ohne Merkhilfe
+function meisterBuild(z,done){
+  var m={z:z},tries=0;P={p:1,s:[0,0,0,0],tries:0,tip:false,tipUsed:false,shown:false};
+  panel('<div class="eyebrow">Meisterprüfung · Teil 1</div><h2>Bau ein Atom mit '+pl(z,'Proton')+'</h2>'+
+    '<p>So eines hast du noch nie gebaut. Diesmal ohne Merkhilfe.</p><div class="group"><h3>Dein Atom</h3><p class="live" id="p-live"></p><p class="live" id="s-live"></p></div>'+
+    '<p class="fb" id="fb" role="status"></p><button class="btn" type="button" data-act="mcheck">Atom prüfen</button>');
+  setMode('plan');setAtom(1,0,[0,0,0,0]);tray(['p','e']);ringsOn(true);
+  onTray=function(k,d){if(k!=='p')return;var v=clamp(P.p+d,1,20);if(v===P.p)return;
+    P.p=v;A.p=v;A.n=EL[v][2];if(T)buildNucleus(false);pulseT=now();tone(d>0?300:240,d>0?430:180,0.08,'triangle',0.07);planShow()};
+  actions.mcheck=function(){var msg=check(m);
+    if(msg){tries++;planMsg(msg);shake=1;tone(200,110,0.25,'sawtooth',0.07);return}
+    setMode('idle');award(tries===0?100:tries<3?50:20);fxForge();tone(392,784,0.35,'triangle',0.1);
+    panel('<div class="eyebrow">Meisterprüfung · Teil 1</div><h2>Stimmt: '+EL[z][1]+'</h2><p class="lead">'+used(fill(z)).join(' | ')+'. '+warum(z)+'</p><button class="btn" type="button" data-act="mnext">Weiter</button>');
+    actions.mnext=done};
+  planShow();
 }
 
 /* ---------- Merksatz und Ergebnis ---------- */
@@ -1195,7 +1232,7 @@ function renderResult(){
     (nr?'<p class="dim">Bis zum Rang '+nr[1]+' fehlen dir '+(nr[0]-G.score)+' Punkte.</p>':'<p class="dim">Das ist der höchste Rang.</p>')+
     '<div class="brief'+(miss.length?'':' gold')+'"><small>'+(miss.length?'Meisterbrief':'Goldener Meisterbrief')+'</small><b>'+esc(G.name||'Lehrling')+'</b><span>'+rank(G.score)+' · '+(MISSIONS.length-miss.length)+' Glanzkarten</span></div>'+
     (miss.length?'<button class="btn" type="button" data-act="hunt">Glanzjagd: Dir fehlen noch '+miss.length+'</button><p class="dim">Bau nur diese Atome noch einmal. Die Punkte kommen dazu.</p>':'<p class="fb ok">Alle '+MISSIONS.length+' Glanzkarten! Dein Meisterbrief ist jetzt golden. Zeig ihn deiner Lehrkraft.</p>')+
-    '<div class="merk"><b>So geht es weiter</b>Dein Raster ist der Anfang des Periodensystems. Schau jetzt in dein Album.</div>'+
+    '<div class="merk"><b>So geht es weiter</b>Im Baustein Ordnung wie Mendelejew siehst du, wie das Periodensystem entstanden ist. Schau jetzt in dein Album.</div>'+
     (room?'<p class="dim" id="net-note"></p>':'')+
     '<p class="dim">Rekord auf diesem iPad: '+best+' Punkte</p>'+
     '<button class="btn" type="button" data-act="tohub">Zurück zur Übersicht</button>');
@@ -1212,7 +1249,7 @@ $('b-album').addEventListener('click',function(){
   var g=$('album-grid'),a=saved.album||{cards:[],stars:{}},cards=a.cards.slice(),sorted=G.sorted||a.sorted;g.innerHTML='';
   G.cards.forEach(function(z){if(cards.indexOf(z)<0)cards.push(z)});function st(z){return Math.max(a.stars[z]||0,G.stars[z]||0)||1}
   $('album-empty').hidden=cards.length>0;var gl=cards.filter(function(z){return st(z)===3}).length;
-  $('album-note').textContent=sorted?'Dein Raster ist ein Ausschnitt aus dem Periodensystem. '+gl+' von '+cards.length+' sind Glanzkarten.':cards.length+' von '+MISSIONS.length+' Karten, davon '+gl+' Glanzkarten. In der Meisterprüfung ordnest du sie. Dann zeigt sich ein Muster.';
+  $('album-note').textContent=sorted?'Deine Karten, geordnet nach Schalen und Außenelektronen. '+gl+' von '+cards.length+' sind Glanzkarten.':cards.length+' von '+MISSIONS.length+' Karten, davon '+gl+' Glanzkarten. In der Meisterprüfung ordnest du sie. Dann zeigt sich ein Muster.';
   if(sorted){var o=G.stars;G.stars=a.stars;g.innerHTML='<div style="grid-column:1/-1">'+rasterHTML(cards,true,false)+'</div>';G.stars=o}
   cards.sort(function(x,y){return x-y}).forEach(function(z){var d=document.createElement('div');d.className='mini'+(st(z)===3?' glanz':'');
     var hid=MISSIONS.some(function(mm){return mm.z===z&&mm.hideV&&!mm.postDone&&!sorted&&!a.sorted});
@@ -1300,7 +1337,7 @@ function pollMeta(){
   if(document.hidden)return;rdSync();
   var seq=++pollN;
   NET.getMeta(room).then(function(m){if(seq<pollOk)return;pollOk=seq;rdFail=0;var n=$('rd-net');if(n)n.hidden=true;
-    if(m){var op=m.open===undefined?null:(m.open||{});if(JSON.stringify(op)!==JSON.stringify(G.open)){G.open=op;if(G.phase==='hub')hub()}}
+    if(m){G.kurs=m.kurs||'';var op=m.open===undefined?null:(m.open||{});if(JSON.stringify(op)!==JSON.stringify(G.open)){G.open=op;if(G.phase==='hub')hub()}}
     onRound(m&&m.r?m.r:null)},function(){rdFail++;var n=$('rd-net');if(n&&rdFail>=2)n.hidden=false})}
 setInterval(pollMeta,2000);
 // Hat die Verbindung beim Start nicht geklappt, versucht das Spiel es alle 10 Sekunden wieder
