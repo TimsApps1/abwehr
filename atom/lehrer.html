@@ -242,7 +242,7 @@ body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
     <div class="board-head"><b>Rangliste: die besten 5</b><span class="dim" id="count"></span></div>
     <div class="podium" id="podium"></div>
     <div class="next" id="next"></div>
-    <p class="dim small" id="live-msg">Gespeichert werden Spielername, Punkte, die Zahl der geschafften Aufträge und die Hilfe-Stufe. Die Rangliste sieht nur dieses Konto. Beim Schließen wird alles gelöscht.</p>
+    <p class="dim small" id="live-msg">Gespeichert werden Spielername, Punkte, die Zahl der geschafften Aufträge, die Hilfe-Stufe und die Schmiede-Wertung. Die Rangliste sieht nur dieses Konto. Beim Schließen wird alles gelöscht.</p>
   </section>
 
   <section class="box" id="admin" hidden>
@@ -338,7 +338,7 @@ function refresh(){
     $('next').innerHTML=nx;
     // Die Liste wird alle paar Sekunden neu gebaut. Welcher Knopf gerade nachfragt, merkt sich "armed" über die Kennung, nicht über das Element.
     $('board').innerHTML=rows.map(function(x,i){var k='rm:'+x.id,on=armed===k,lv=Math.max(0,Math.min(3,x.lv));
-      return '<li><span class="pos">'+(i+1)+'.</span><span class="who">'+esc(x.name)+'<small>'+(x.done?'fertig':'Auftrag '+Math.min(x.a+1,AUFTRAEGE)+' von '+AUFTRAEGE)+' · '+rang(x.score)+'</small></span><span class="st" title="Hilfe-Stufe">'+'★'.repeat(lv)+'</span><span class="sc">'+x.score+'</span><button type="button" data-key="'+esc(k)+'" class="'+(on?'armed':'')+'">'+(on?'Wirklich entfernen?':'Entfernen')+'</button></li>'}).join('')||'<li class="gap">Noch niemand angemeldet.</li>';
+      return '<li><span class="pos">'+(i+1)+'.</span><span class="who">'+esc(x.name)+'<small>'+(x.done?'fertig':'Auftrag '+Math.min(x.a+1,AUFTRAEGE)+' von '+AUFTRAEGE)+' · '+rang(x.score)+'</small></span><span class="st" title="Hilfe-Stufe und Schmiede-Wertung: bestes Ergebnis pro Atom als Anteil an der Höchstpunktzahl">'+['','Merkhilfe','Normal','Profi'][lv]+(x.sw?'<br><b>Schmiede '+x.sp+' %</b>':'')+'</span><span class="sc">'+x.score+'</span><button type="button" data-key="'+esc(k)+'" class="'+(on?'armed':'')+'">'+(on?'Wirklich entfernen?':'Entfernen')+'</button></li>'}).join('')||'<li class="gap">Noch niemand angemeldet.</li>';
   }).catch(function(e){
     if(e.code==='NO_SESSION'||e.code==='DENIED'){enter()}else{$('count').textContent='Keine Verbindung zur Datenbank';say('r-msg','Keine Verbindung zur Datenbank. Die Anzeige ist nicht aktuell.','err')}
   });
@@ -388,9 +388,9 @@ function upOf(rd){var best=[],bd=0;byKid(inRound(rd)).forEach(function(o){var pr
   if(d>bd+1e-9){bd=d;best=[o.name]}else if(d>0&&Math.abs(d-bd)<1e-9){best.push(o.name)}});
   return best.slice(0,4).map(function(n){return {n:n}})}
 $('rw-csv').addEventListener('click',function(){
-  var L=[['Spitzname','Punkte','Spieltage 14 Tage','Klassenrunden','Letzte Runde richtig','Steigerung Prozentpunkte','Bausteine geschafft'].join(';')];
+  var L=[['Spitzname','Punkte','Hilfe-Stufe','Schmiede-Wertung Punkte','Schmiede-Wertung Prozent','Spieltage 14 Tage','Klassenrunden','Letzte Runde richtig','Steigerung Prozentpunkte','Bausteine geschafft'].join(';')];
   REWROWS.forEach(function(o){var s=steig(o),l=o.h[o.h.length-1];
-    L.push([o.name.replace(/;/g,','),o.score,days14(o),o.h.length,l?l.c+' von '+l.n:'',s?Math.round(s.d*100):'',o.w.map(function(e){return MODNAME[e.m]||e.m}).join(', ')].join(';'))});
+    L.push([o.name.replace(/;/g,','),o.score,['','Merkhilfe','Normal','Profi'][o.lv]||'',o.sw||0,(o.sp||0)+' %',days14(o),o.h.length,l?l.c+' von '+l.n:'',s?Math.round(s.d*100):'',o.w.map(function(e){return MODNAME[e.m]||e.m}).join(', ')].join(';'))});
   var blob=new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download='Atomschmiede '+kname(KURS)+' '+dayStr(Date.now())+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
 });

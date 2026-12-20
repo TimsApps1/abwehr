@@ -434,7 +434,7 @@ function push(done){
   saved.roomA=Math.max(saved.roomA||0,G.cards.length);
   if(done){roomBest=sc;saved.roomBest=sc;saved.roomDone=true}
   keep();
-  var o={name:G.name,score:sc,a:saved.roomA,lv:G.level,done:!!saved.roomDone,t:Date.now()};
+  var sw=schmiedeWert(),o={name:G.name,score:sc,a:saved.roomA,lv:G.level,done:!!saved.roomDone,t:Date.now(),sw:sw,sp:Math.min(100,Math.round(sw/SWMAX*100))};
   if(typeof RD!=='undefined'&&RD&&RD.id){o.r={id:RD.id,n:RD.n,c:RD.c,p:RD.p,k:RD.sent,ok:!!RD.lastOk,a:String(RD.a||'').slice(0,24)}}
   o.h=(saved.rdHist||[]).slice(-6);o.d=(saved.days||[]).slice(-20);o.w=(saved.wins||[]).slice(-8);
   return NET.putPlayer(room,o);
@@ -688,6 +688,10 @@ function hud(){
   $('h-score').textContent=G.score;$('h-rang').textContent=rank(G.score);$('h-album').textContent=G.cards.length;
   $('h-auftrag').textContent=G.phase==='play'?'Auftrag '+Math.min(G.i+1,MISSIONS.length)+' von '+MISSIONS.length:(G.phase==='start'?'Lehrling':G.phase==='hub'?'Übersicht':'Atomschmiede');
 }
+function bestOf(){var k=(G.name||'').toLowerCase();saved.best=saved.best||{};if(!saved.best[k])saved.best[k]={};return saved.best[k]}
+function awardK(key,n){var b=bestOf(),old=b[key]||0;if(n<=old){toast('Schon geschafft. Es zählt dein bestes Ergebnis.');return 0}b[key]=n;store('atomschmiede-w1',saved);award(n-old);return n-old}
+var SWMAX=(function(){var t=0;for(var i=0;i<11;i++)t+=130+Math.round(Math.min(100,20*i)*1.3);return t})();
+function schmiedeWert(){var b=bestOf(),t=0;for(var k in b)if(k.charAt(0)==='m'&&k.charAt(1)!=='b')t+=b[k];return t}
 function award(n){var before=rank(G.score);G.score+=n;hud();toast('+'+n+' Punkte');push(false).catch(function(){});var after=rank(G.score);if(after!==before){setTimeout(function(){var fl=$('flash');fl.classList.remove('on');void fl.offsetWidth;fl.classList.add('on');toast('Neuer Rang: '+after);tone(392,1175,0.5,'triangle',0.1)},1100)}}
 function panel(html){$('panel-body').innerHTML=html;$('panel').scrollTop=0}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -713,7 +717,7 @@ function ask(q,eyebrow,done){
   if(q.back)h+='<button class="btn ghost" type="button" data-act="back" id="qback" hidden>Noch einmal ausprobieren</button>';
   panel(h);
   actions.ans=function(b){if(solved)return;var o=q.opts[parseInt(b.getAttribute('data-k'),10)],fb=$('fb');
-    if(o.ok){solved=true;b.classList.add('right');fb.className='fb ok';fb.textContent=q.ok;$('qnext').hidden=false;if($('qback'))$('qback').hidden=true;tone(520,1040,0.2,'triangle',0.1);if(tries<2)award(tries===0?50:20)}
+    if(o.ok){solved=true;b.classList.add('right');fb.className='fb ok';fb.textContent=q.ok;$('qnext').hidden=false;if($('qback'))$('qback').hidden=true;tone(520,1040,0.2,'triangle',0.1);if(tries<2)awardK('q'+q.title,tries===0?50:20)}
     else{tries++;b.classList.add('wrong');b.disabled=true;fb.className='fb no';fb.textContent='Noch nicht. '+o.why;if($('qback'))$('qback').hidden=false;tone(240,180,0.18,'sine',0.08)}};
   actions.qnext=function(){done()};
   actions.back=function(){renderExplore()};
@@ -1076,7 +1080,7 @@ function goldAim(){
   actions.tohub2=hub;
 }
 function goldWon(){
-  var n=GF.shots,first=!(saved.done&&saved.done.gold);award(first?100:10);if(!saved.goldBest||n<saved.goldBest){saved.goldBest=n}
+  var n=GF.shots,first=!(saved.done&&saved.done.gold);awardK('gold',100);if(!saved.goldBest||n<saved.goldBest){saved.goldBest=n}
   $('g-live').textContent='Zurückgeworfen! Das Teilchen hat den Kern nicht berührt. Der Kern hat es abgestoßen.';
   $('g-won').innerHTML='<div class="merk"><b>Geschafft nach '+pl(n,'Schuss').replace('Schuss',n===1?'Schuss':'Schüssen')+'</b>Du konntest zielen. Im echten Versuch ging das nicht: Dort kam nur etwa 1 von 8000 Teilchen zurück. So winzig ist der Kern.</div><button class="btn" type="button" data-act="gend">Weiter</button>';
   actions.gend=function(){goldOff();setAtom(2,2,[2,0,0,0]);
@@ -1125,7 +1129,7 @@ function isoBuild(mass){
   setMode('explore');isoStage(true);setAtom(17,n,fill(17));tray(['n']);if($('tc-n'))$('tc-n').textContent=n;
   onTray=function(k,d){if(k!=='n')return;var v=clamp(n+d,0,24);if(v===n)return;n=v;A.n=n;if(T)buildNucleus(false);pulseT=now();tone(d>0?300:240,d>0?430:180,0.08,'triangle',0.07);$('i-n').textContent=n;if($('tc-n'))$('tc-n').textContent=n;planMsg('','')};
   actions.icheck=function(){
-    if(n===mass-17){award(isoPts(tries===0?60:20));tone(392,784,0.3,'triangle',0.1);fxForge();setMode('idle');isoStage(false);setAtom(17,n,fill(17));
+    if(n===mass-17){awardK('iso1',tries===0?60:20);tone(392,784,0.3,'triangle',0.1);fxForge();setMode('idle');isoStage(false);setAtom(17,n,fill(17));
       panel('<div class="eyebrow">Stimmt</div><h2>Chlor-'+mass+': 17 Protonen und '+n+' Neutronen</h2><p class="lead">17 + '+n+' = '+mass+' Teilchen im Kern.</p><button class="btn" type="button" data-act="inext">Weiter</button>');
       actions.inext=function(){if(mass===35){isoBuild(37)}else{ask(Q_I1,'Vergleiche',function(){ask(Q_I2,'Vergleiche',function(){ask(Q_I0,'Erst überlegen',isoMix)})})}}}
     else{tries++;shake=0.6;tone(200,110,0.25,'sawtooth',0.07);planMsg('Im Kern sind jetzt 17 + '+n+' = '+(17+n)+' Teilchen. Gesucht sind '+mass+'.')}};
@@ -1145,7 +1149,7 @@ function isoMix(){
   upd();
   actions.imix=function(b){if(hit)return;planMsg('','');a=clamp(a+parseInt(b.getAttribute('data-d'),10),0,100);tone(500+a*3,520+a*3,0.04,'triangle',0.04);upd()};
   actions.imixcheck=function(){var v=avg();
-    if(hit)return;if(v>=35.45&&v<35.55){hit=true;award(isoPts(tries===0?100:tries<3?60:30));tone(392,784,0.35,'triangle',0.1);fxForge();planMsg('Geschafft. Durchschnitt 35,5 u.','ok');
+    if(hit)return;if(v>=35.45&&v<35.55){hit=true;awardK('iso2',tries===0?100:tries<3?60:30);tone(392,784,0.35,'triangle',0.1);fxForge();planMsg('Geschafft. Durchschnitt 35,5 u.','ok');
       $('i-done').innerHTML='<div class="merk"><b>Rätsel gelöst</b>Kein Chlor-Atom wiegt 35,5 u. Etwa 3 von 4 Atomen sind Chlor-35, das vierte ist Chlor-37. Im Durchschnitt ergibt das 35,5 u. In der Natur sind es 75,8 % Chlor-35 und 24,2 % Chlor-37, also etwa 76 und 24 von 100.</div><button class="btn" type="button" data-act="iend" id="i-end">Weiter</button>';if($('i-end').scrollIntoView)$('i-end').scrollIntoView({block:'nearest'});
       actions.iend=isoEnd}
     else{tries++;tone(240,180,0.18,'sine',0.08);planMsg('Der Durchschnitt ist '+v.toFixed(1).replace('.',',')+' u, gesucht ist 35,5 u. Das ist zu '+(v>35.5?'schwer. Du brauchst mehr leichte Atome.':'leicht. Du brauchst mehr schwere Atome.'))}};
@@ -1217,7 +1221,7 @@ function renderPse(){
   actions.mdgo=function(){draw('','')};
   actions.mdinfo=function(b){var k=b.getAttribute('data-k'),x=$('mdcmp');if(x){x.innerHTML=mdCard(k,'Zum Vergleich: diese Karte liegt schon');try{x.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}};
   actions.mdcell=function(b){var k=q[0],d=MD[k],r=parseInt(b.getAttribute('data-r'),10),c=parseInt(b.getAttribute('data-c'),10);
-    if(r===d.r&&c===d.c){placed.push(k);q.shift();var p=tries===0?30:10;award(first?p:Math.min(5,p));tries=0;tone(520,1040,0.15,'triangle',0.09);draw(d.n+' passt.','ok',k)}
+    if(r===d.r&&c===d.c){placed.push(k);q.shift();var p=tries===0?30:10;awardK('md'+k,p);tries=0;tone(520,1040,0.15,'triangle',0.09);draw(d.n+' passt.','ok',k)}
     else{tries++;tone(240,180,0.18,'sine',0.08);
       planMsg(c!==d.c?(tries>=2?'Tipp: '+d.n+' verhält sich wie '+MD[MD_START.concat(placed).filter(function(x){return MD[x].c===d.c})[0]].n+'. Leg es in diese Spalte.':'Diese Spalte passt nicht. Tippe auf gelegte Karten und vergleiche. Welche bindet gleich viele Partner-Atome wie '+d.n+'?'):
         'Die Spalte stimmt. Schau auf die Masse: Leichtere Elemente stehen weiter oben.')}};
@@ -1311,7 +1315,7 @@ function forge(m){
   if(P.tries===0&&!P.shown){G.serie++;if(!G.hunt)G.firstTry++;bonus=Math.round(Math.min(100,20*(G.serie-1))*base/100)}
   setMode('idle');var so=shOf(fill(m.z));A.hiFull=so[1]===(so[0]===1?2:8);A.hi=(A.hiFull||G.level===1||G.i<2)?so[0]-1:-1;
   planMsg('Passt. Dein Atom wird geschmiedet.','ok');fxForge();
-  setTimeout(function(){tone(392,784,0.35,'triangle',0.1);if(G.cards.indexOf(m.z)<0)G.cards.push(m.z);keepAlbum();award(pts+bonus);saveRun(1);renderCard(m,pts,bonus,st)},calm?300:1350);
+  setTimeout(function(){tone(392,784,0.35,'triangle',0.1);if(G.cards.indexOf(m.z)<0)G.cards.push(m.z);keepAlbum();var got=awardK('m'+m.z,pts+bonus);saveRun(1);renderCard(m,pts,bonus,st);if(got<pts+bonus){var pb=$('panel-body');if(pb)pb.insertAdjacentHTML('afterbegin','<p class="dim">Wiederholung: Es zählt dein bestes Ergebnis für dieses Atom. '+(got?'Du hast dich verbessert: '+got+' Punkte kommen dazu.':'Diesmal kommen keine Punkte dazu.')+'</p>')}},calm?300:1350);
 }
 // Heft-Ansicht nach der Zeichenregel: volle Schalen als Paare, außen die ersten vier Elektronen einzeln, ab dem fünften Paare.
 function heft(z){
@@ -1338,7 +1342,7 @@ function renderCard(m,pts,bonus,st){if(G.phase==='round')return;
     (m.extra?'<div class="merk"><b>'+(m.extraT||'Zum Weiterdenken')+'</b>'+m.extra+'</div>':'')+
     '<button class="btn" type="button" data-act="next">'+(G.i===MISSIONS.length-1?'Aufträge abschließen':'Nächster Auftrag')+'</button></div>');
   actions.au=function(b){if(solved)return;var k=parseInt(b.getAttribute('data-k'),10);
-    if(k===au){solved=true;$('au-dd').textContent=au+(full?' · Schale voll':'');$('sch-dd').textContent=f.join(' | ');$('au-box').hidden=true;$('after').hidden=false;tone(520,1040,0.2,'triangle',0.1);award(tries===0?20:5)}
+    if(k===au){solved=true;$('au-dd').textContent=au+(full?' · Schale voll':'');$('sch-dd').textContent=f.join(' | ');$('au-box').hidden=true;$('after').hidden=false;tone(520,1040,0.2,'triangle',0.1);awardK('au'+m.z,tries===0?20:5)}
     else{tries++;b.disabled=true;planMsg('Noch nicht. Zähl die Elektronen in der äußersten besetzten Schale.');tone(240,180,0.18,'sine',0.08)}};
   if(m.skipAu||G.hunt){solved=true;$('au-dd').textContent=au+(full?' · Schale voll':'');$('sch-dd').textContent=f.join(' | ');$('au-box').hidden=true;$('after').hidden=false}
   actions.next=function(){
@@ -1381,7 +1385,7 @@ function meisterBuild(z,done){
     P.p=v;A.p=v;A.n=EL[v][2];if(T)buildNucleus(false);pulseT=now();tone(d>0?300:240,d>0?430:180,0.08,'triangle',0.07);planShow()};
   actions.mcheck=function(){var msg=check(m);
     if(msg){tries++;planMsg(msg);shake=1;tone(200,110,0.25,'sawtooth',0.07);return}
-    setMode('idle');award(tries===0?100:tries<3?50:20);fxForge();tone(392,784,0.35,'triangle',0.1);
+    setMode('idle');awardK('mb'+z,tries===0?100:tries<3?50:20);fxForge();tone(392,784,0.35,'triangle',0.1);
     panel('<div class="eyebrow">Meisterprüfung · Teil 1</div><h2>Stimmt: '+EL[z][1]+'</h2><p class="lead">'+used(fill(z)).join(' | ')+'. '+warum(z)+'</p><button class="btn" type="button" data-act="mnext">Weiter</button>');
     actions.mnext=done};
   planShow();
@@ -1400,7 +1404,7 @@ function renderSatz(){
   panel(h);
   actions.satz=function(){var k=0,bad=0;for(var i=0;i<SATZ.length;i++){if(typeof SATZ[i]!=='string'){var s=$('gap'+k);if(s.value===SATZ[i][0]){s.className='good'}else{s.className='bad';bad++}k++}}
     var fb=$('fb');if(bad){tries++;fb.className='fb no';fb.textContent=bad===1?'Eine Lücke stimmt noch nicht. Sie ist gelb umrandet.':bad+' Lücken stimmen noch nicht. Sie sind gelb umrandet.';tone(240,180,0.18,'sine',0.08)}
-    else{fb.className='fb ok';fb.textContent='Stimmt. Schreib den Merksatz jetzt in dein Heft.';for(k=0;k<n;k++){$('gap'+k).disabled=true}$('satzbtn').hidden=true;$('resbtn').hidden=false;award(tries===0?100:50)}};
+    else{fb.className='fb ok';fb.textContent='Stimmt. Schreib den Merksatz jetzt in dein Heft.';for(k=0;k<n;k++){$('gap'+k).disabled=true}$('satzbtn').hidden=true;$('resbtn').hidden=false;awardK('satz',tries===0?100:50)}};
   actions.res=function(){renderResult()};
 }
 function renderResult(){

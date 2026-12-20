@@ -103,7 +103,7 @@ window.AtomNet = (function () {
       return Object.keys(players).map(function (id) {
         var p = players[id] || {};
         return { id: id, name: String(p.name || '?').slice(0, 16), score: +p.score || 0, a: +p.a || 0, lv: +p.lv || 0, done: !!p.done, t: +p.t || 0, r: p.r || null,
-          h: Array.isArray(p.h) ? p.h : [], d: Array.isArray(p.d) ? p.d : [], w: Array.isArray(p.w) ? p.w : [] };   // h: Klassenrunden, d: Spieltage, w: Erfolge
+          h: Array.isArray(p.h) ? p.h : [], d: Array.isArray(p.d) ? p.d : [], w: Array.isArray(p.w) ? p.w : [], sw: +p.sw || 0, sp: +p.sp || 0 };   // h: Klassenrunden, d: Spieltage, w: Erfolge
       }).sort(function (a, b) { return b.score - a.score || a.t - b.t; });
     }
   };
