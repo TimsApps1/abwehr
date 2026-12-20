@@ -541,7 +541,7 @@ function eSlot(i,j,k){if(i===0){if(k<=2)return [0,k>1?(j===0?1:-1):0];return [j%
 function pairDirs(){if(PSH)return PSH;var q=new THREE.Quaternion().setFromEuler(new THREE.Euler(0.4,0.3,0.2)),ax=new THREE.Vector3(0.2,1,0.1).normalize();PSH=[];for(var i=0;i<4;i++){PSH.push({q:q,ax:ax,w:0.25})}return PSH}
 var _v1=null,_v2=null,_q1=null;
 function pairTarget(i,j,k,t,out){
-  var ps=pairDirs()[i],sl=eSlot(i,j,k),d=(i===0&&k<=2)?[0,1,0]:TETRA[sl[0]%4];if(i%2===0&&!(i===0&&k<=2))d=[-d[0],-d[1],-d[2]];
+  var ps=pairDirs()[i],sl=eSlot(i,j,k),d=(i===0&&k<=2)?[-1,-1,-1]:TETRA[sl[0]%4];if(i%2===0&&!(i===0&&k<=2))d=[-d[0],-d[1],-d[2]];
   if(!_v1){_v1=new THREE.Vector3();_v2=new THREE.Vector3();_q1=new THREE.Quaternion()}
   _v1.set(d[0],d[1],d[2]).normalize();
   if(sl[1]){_v2.set(0,0,1);if(Math.abs(_v1.z)>0.9)_v2.set(1,0,0);_v2.cross(_v1).normalize();_v1.addScaledVector(_v2,(sl[1]===2?0.9:sl[1]*0.2)/RAD[i]).normalize()}
@@ -623,7 +623,7 @@ function render3d(dt,t){
     ch.position.lerpVectors(ud.from,ud.to,e);ch.scale.setScalar(Math.max(0.001,e))}
   var outer=-1;
   for(i=0;i<4;i++){var on=A.shells[i]>0&&(!A.anim||t-A.t0>=A.delays[i]),tg=on?1:(A.ghost?0.3:0),u=o.shells[i].material.uniforms.o;
-    var hi=A.hi===i&&mode==='idle';o.shells[i].material.uniforms.c.value.setHex(hi?(A.hiFull?0xffd66b:0xffa05c):0x86d6ff);if(hi)tg=A.hiFull?2.4:1.6;
+    var hi=A.hi===i&&mode==='idle';o.shells[i].material.uniforms.c.value.setHex(hi?(A.hiFull?0xffd66b:0xffa05c):0x86d6ff);if(hi)tg=A.hiFull?1.05:0.9;
     if(hoverShell===i)tg=1.7;u.value+=(tg-u.value)*Math.min(1,dt*6);if(A.shells[i]>0)outer=i}
   var cnt=[0,0,0,0],tot=[0,0,0,0];if(EPAIR){for(i=0;i<o.elec.children.length;i++)tot[o.elec.children[i].userData.sh]++}
   for(i=0;i<o.elec.children.length;i++){ch=o.elec.children[i];ud=ch.userData;
