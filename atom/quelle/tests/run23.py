@@ -1,0 +1,208 @@
+import asyncio
+from playwright.async_api import async_playwright
+def fill(e): return [min(e,2),min(max(e-2,0),8),min(max(e-10,0),8),max(e-18,0)]
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'])
+        pg=await b.new_page(viewport={'width':1180,'height':820}); errs=[]
+        pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
+        pg.on('pageerror',lambda e: errs.append('PAGEERROR '+str(e)))
+        await pg.goto('file:///home/claude/atomtest/test.html'); await pg.wait_for_timeout(3000); await pg.screenshot(path='s0_start.jpg',type='jpeg',quality=80)
+        async def tap(sel): await pg.evaluate("s=>{var e=document.querySelector(s);if(e)e.click()}",sel)
+        async def has(sel): return await pg.evaluate("s=>{var e=document.querySelector(s);return !!e&&!e.hidden&&e.offsetParent!==null}",sel)
+        async def txt(sel): return await pg.evaluate("s=>{var e=document.querySelector(s);return e?e.innerText:''}",sel)
+        async def answer():
+            n=await pg.evaluate("()=>document.querySelectorAll('.ans').length")
+            for i in range(n):
+                if await has('#qnext'): break
+                await pg.evaluate("i=>{var b=document.querySelectorAll('.ans')[i];if(!b.disabled)b.click()}",i)
+            t=await txt('h2'); await tap('#qnext'); return t
+        async def hubline(): return (await pg.evaluate("()=>[].map.call(document.querySelectorAll('.mod'),function(m){return m.querySelector('i').innerText}).join(' / ')"))
+        await pg.fill('#code',''); await pg.fill('#nick','Funkenflug'); await tap('[data-lvl="2"]'); await tap('#go'); await pg.wait_for_timeout(400)
+        print('Übersicht sofort:',await hubline()); await pg.wait_for_timeout(2500); print('nach 2,5 s:',await hubline())
+        await pg.screenshot(path='k0_hub.jpg',type='jpeg',quality=80)
+        # Goldfolie
+        await tap('.mod[data-m="gold"]'); print('gold:',await txt('h2')); await tap('[data-act="gguess"]'); await pg.wait_for_timeout(300)
+        for i in range(10): await tap('[data-act="gshoot"][data-n="1"]'); await pg.wait_for_timeout(120)
+        await pg.wait_for_timeout(900)
+        for i in range(3): await tap('[data-act="gshoot"][data-n="50"]'); await pg.wait_for_timeout(1700)
+        await tap('[data-act="gshoot"][data-n="10"]'); await pg.wait_for_timeout(420); await pg.screenshot(path='k0_flug.jpg',type='jpeg',quality=80); await pg.wait_for_timeout(900)
+        await pg.screenshot(path='k1_folie.jpg',type='jpeg',quality=80)
+        print(' Zähler:',await txt('#g-n'),await txt('#g-t'),await txt('#g-d'),await txt('#g-b'),'| weiter sichtbar:',await has('#g-next'))
+        await tap('#g-next'); await pg.wait_for_timeout(200)
+        while await has('.ans'): print(' Q:',(await answer())[:60]); await pg.wait_for_timeout(200)
+        await pg.wait_for_timeout(700); await pg.screenshot(path='k15_zoom.jpg',type='jpeg',quality=80); await pg.wait_for_timeout(1200)
+        print(' zielen:',await txt('h2')); bx=await pg.locator('#gold').bounding_box()
+        await pg.mouse.click(bx['x']+bx['width']*0.04,bx['y']+bx['height']*0.3); await pg.wait_for_timeout(2500); print(' Schuss daneben:',await txt('#g-live'))
+        await pg.mouse.click(bx['x']+bx['width']*0.04,bx['y']+bx['height']*0.5-25); await pg.wait_for_timeout(2500); print(' Schuss nah:',await txt('#g-live'))
+        await pg.mouse.click(bx['x']+bx['width']*0.04,bx['y']+bx['height']*0.5+2); await pg.wait_for_timeout(1500); await pg.screenshot(path='k3_treffer.jpg',type='jpeg',quality=80); await pg.wait_for_timeout(2000); print(' Schuss Mitte:',await txt('#g-live'),'|',(await txt('#g-won'))[:60])
+        await pg.screenshot(path='k2_atom.jpg',type='jpeg',quality=80)
+        await tap('[data-act="gend"]'); print(' ende:',await txt('h2')); await tap('[data-act="gdone"]'); await pg.wait_for_timeout(300); print('Übersicht:',await hubline(),'| Punkte',await txt('#h-score'))
+        # Kern und Hülle
+        await tap('.mod[data-m="probier"]'); await pg.wait_for_timeout(300); await pg.screenshot(path='p1_teilchen.jpg',type='jpeg',quality=80); await tap('[data-act="pgo"]'); await pg.wait_for_timeout(200)
+        while await has('.ans'): print(' Q:',(await answer())[:60]); await pg.wait_for_timeout(200)
+        for k in ['p','n','e']: await tap(f'#tray [data-t="{k}"][data-d="1"]')
+        await tap('#xdone'); await pg.wait_for_timeout(200)
+        while await has('.ans'): await answer(); await pg.wait_for_timeout(200)
+        print('nach Kern und Hülle:',await hubline())
+        # Abreißen
+        await tap('.mod[data-m="abreiss"]'); await tap('[data-act="guess"]')
+        for i in range(11): await tap('#ripbtn'); await pg.wait_for_timeout(50)
+        await pg.wait_for_timeout(500); await pg.screenshot(path='a1_balken.jpg',type='jpeg',quality=80); await tap('#ripbtn'); await pg.wait_for_timeout(200)
+        while await has('.ans'):
+            print(' Q:',(await answer())[:60]); await pg.wait_for_timeout(200)
+            if not await has('.ans'): await pg.screenshot(path='a2_schalen.jpg',type='jpeg',quality=80)
+        await tap('[data-act="first"]'); await pg.wait_for_timeout(300); print('nach Abreißen:',await hubline())
+        await tap('.mod[data-m="isotop"]'); print('iso:',await txt('h2')); await tap('[data-act="iguess"]'); await pg.wait_for_timeout(300)
+        for mass,start in ((35,10),(37,12)):
+            print(' bauen:',await txt('h2'),'| Readout sichtbar:',await has('#readout'))
+            await tap('[data-act="icheck"]'); print('  falsch:',await txt('#fb'))
+            for _ in range(mass-17-start): await tap('#tray [data-t="n"][data-d="1"]')
+            if mass==35: await pg.screenshot(path='m1_iso_bau.jpg',type='jpeg',quality=80)
+            await tap('[data-act="icheck"]'); await pg.wait_for_timeout(300); print('  richtig:',await txt('h2')); await tap('[data-act="inext"]'); await pg.wait_for_timeout(300)
+        while await has('.ans'): print(' Q:',(await answer())[:60]); await pg.wait_for_timeout(200)
+        print(' mischen:',await txt('h2'),'|',await txt('#i-avg')); await tap('[data-act="imixcheck"]'); print('  falsch:',await txt('#fb'))
+        for d in ('10','10','1','1','1','1','1'): await tap('[data-act="imix"][data-d="%s"]'%d)
+        print('  jetzt:',await txt('#i-a'),await txt('#i-avg')); await pg.screenshot(path='m2_iso_mix.jpg',type='jpeg',quality=80)
+        await tap('[data-act="imixcheck"]'); await pg.wait_for_timeout(200); print('  ',await txt('#fb')); await tap('[data-act="iend"]'); print(' ende:',await txt('h2'),'|',(await txt('#panel-body p'))[:90])
+        await tap('[data-act="ilast"]'); await pg.wait_for_timeout(200)
+        while await has('.ans'): print(' Q:',(await answer())[:60]); await pg.wait_for_timeout(200)
+        await pg.wait_for_timeout(300); print('Übersicht:',await hubline(),'| Punkte',await txt('#h-score'))
+        await tap('.mod[data-m="pse"]'); print('pse:',await txt('h2')); await tap('[data-act="mdgo"]'); await pg.wait_for_timeout(200)
+        print(' erste Karte:',await txt('h2'),'|',(await txt('.mdcard'))[:90].replace('\n',' '))
+        await tap('[data-act="mdinfo"][data-k="C"]'); await pg.wait_for_timeout(200); await pg.screenshot(path='m0_vergleich.jpg',type='jpeg',quality=80)
+        await tap('.raster button[data-r="1"][data-c="4"]'); print(' falsch Spalte:',await txt('#fb')); await tap('.raster button[data-r="1"][data-c="3"]'); print(' falsch 2:',await txt('#fb'))
+        await tap('.raster button[data-r="2"][data-c="0"]'); print(' falsche Zeile:',await txt('#fb'))
+        pos={'Na':(1,0),'Si':(1,2),'S':(1,3),'Cl':(1,4),'K':(2,0),'Ca':(2,1),'Br':(2,4),'Rb':(3,0),'I':(3,4),'Te':(3,3)}
+        for k in ['Na','Si','S','Cl','K','Ca','Br','Rb','I','Te']:
+            h=await txt('h2'); await tap('.raster button[data-r="%d"][data-c="%d"]'%pos[k]); await pg.wait_for_timeout(120)
+            if k=='Br': await pg.screenshot(path='r1_mendelejew.jpg',type='jpeg',quality=80)
+        while await has('.ans'): print(' Q:',(await answer())[:80]); await pg.wait_for_timeout(200)
+        print(' ende:',await txt('h2')); await pg.screenshot(path='r2_mendelejew_ende.jpg',type='jpeg',quality=80); await tap('[data-act="mdfin"]'); await pg.wait_for_timeout(300)
+        print('Übersicht:',await hubline(),'| Punkte',await txt('#h-score'))
+        # Aufträge
+        await tap('.mod[data-m="auftraege"]'); await pg.wait_for_timeout(500)
+        if await has('[data-act="quick"]'): print(' Willkommen zurück -> neu spielen'); await tap('[data-act="quick"]'); await pg.wait_for_timeout(500)
+        for step in range(11):
+            k=0
+            while not await has('#forge') and k<10: k+=1; await answer(); await pg.wait_for_timeout(250)
+            if not await has('#forge'): print('HÄNGT vor Auftrag',step,(await txt('#panel-body'))[:150]); break
+            z=[2,3,6,9,10,11,12,17,18,19,20][step]; f=fill(z)
+            cur=await pg.evaluate("()=>[parseInt(document.querySelector('#tc-p').textContent,10)].concat([].map.call(document.querySelectorAll('.rl b'),function(b){return parseInt(b.textContent,10)}))")
+            for _ in range(z-cur[0]): await tap('#tray [data-t="p"][data-d="1"]')
+            for i in range(4):
+                for _ in range(cur[1+i]-f[i]): await tap('.rl[data-i="%d"] button[data-d="-1"]'%i)
+                for _ in range(f[i]-cur[1+i]): await tap('.rl[data-i="%d"] button[data-d="1"]'%i)
+            await tap('#forge')
+            try: await pg.wait_for_selector('.karte',timeout=6000)
+            except Exception: print('FEHLER',z,await txt('#fb')); break
+            au=f[[i for i in range(4) if f[i]>0][-1]]; await tap('.au[data-k="%d"]'%au); await pg.wait_for_timeout(80)
+            await tap('[data-act="next"]'); await pg.wait_for_timeout(200)
+            while await has('.ans') and not await has('#forge') and not await has('.mod'): await answer(); await pg.wait_for_timeout(200)
+        await pg.wait_for_timeout(300); print('nach Aufträgen:',await hubline(),'| Punkte',await txt('#h-score'),'| Album',await txt('#h-album'))
+        # Prüfung
+        await tap('.mod[data-m="pruefung"]'); print('Prüfung:',await txt('h2')); await tap('[data-act="mgo"]'); await pg.wait_for_timeout(300)
+        print(' Teil 1:',await txt('h2')); await tap('[data-act="mcheck"]'); print('  leer prüfen:',await txt('#fb'))
+        for _ in range(14): await tap('#tray [data-t="p"][data-d="1"]')
+        for i,n in enumerate([2,8,5]):
+            for _ in range(n): await tap('.rl[data-i="%d"] button[data-d="1"]'%i)
+        await tap('[data-act="mcheck"]'); await pg.wait_for_timeout(300); print('  ',await txt('h2'),'|',(await txt('.lead'))[:80]); await tap('[data-act="mnext"]'); await pg.wait_for_timeout(200)
+        while await has('.ans'): print(' Q:',(await answer())[:70]); await pg.wait_for_timeout(200)
+        await pg.evaluate("()=>{[].forEach.call(document.querySelectorAll('.satz select'),function(s,i){s.value=['Protonen','2','8','voll','Außenelektronen'][i]})}")
+        await tap('#satzbtn'); await tap('#resbtn'); await pg.wait_for_timeout(500); print('Ergebnis:',(await txt('#panel-body')).replace('\n',' | ')[:120])
+        await tap('[data-act="tohub"]'); await pg.wait_for_timeout(300); print('am Ende:',await hubline(),'| Punkte',await txt('#h-score'))
+        print('===== ZWEITER DURCHGANG mit altem Spielstand =====')
+        await pg.evaluate("()=>{var s=JSON.parse(localStorage.getItem('atomschmiede-w1'));s.best=4395;localStorage.setItem('atomschmiede-w1',JSON.stringify(s))}")
+        await pg.reload(); await pg.wait_for_timeout(2500); await pg.fill('#code',''); await pg.fill('#nick','Funkenflug'); await tap('#go'); await pg.wait_for_timeout(2600); print('nach Neuladen:',await hubline())
+        # Goldfolie
+        await tap('.mod[data-m="gold"]'); print('gold:',await txt('h2')); await tap('[data-act="gguess"]'); await pg.wait_for_timeout(300)
+        for i in range(10): await tap('[data-act="gshoot"][data-n="1"]'); await pg.wait_for_timeout(120)
+        await pg.wait_for_timeout(900)
+        for i in range(3): await tap('[data-act="gshoot"][data-n="50"]'); await pg.wait_for_timeout(1700)
+        await tap('[data-act="gshoot"][data-n="10"]'); await pg.wait_for_timeout(420); await pg.screenshot(path='k0_flug.jpg',type='jpeg',quality=80); await pg.wait_for_timeout(900)
+        await pg.screenshot(path='k1_folie.jpg',type='jpeg',quality=80)
+        print(' Zähler:',await txt('#g-n'),await txt('#g-t'),await txt('#g-d'),await txt('#g-b'),'| weiter sichtbar:',await has('#g-next'))
+        await tap('#g-next'); await pg.wait_for_timeout(200)
+        while await has('.ans'): print(' Q:',(await answer())[:60]); await pg.wait_for_timeout(200)
+        await pg.wait_for_timeout(700); await pg.screenshot(path='k15_zoom.jpg',type='jpeg',quality=80); await pg.wait_for_timeout(1200)
+        print(' zielen:',await txt('h2')); bx=await pg.locator('#gold').bounding_box()
+        await pg.mouse.click(bx['x']+bx['width']*0.04,bx['y']+bx['height']*0.3); await pg.wait_for_timeout(2500); print(' Schuss daneben:',await txt('#g-live'))
+        await pg.mouse.click(bx['x']+bx['width']*0.04,bx['y']+bx['height']*0.5-25); await pg.wait_for_timeout(2500); print(' Schuss nah:',await txt('#g-live'))
+        await pg.mouse.click(bx['x']+bx['width']*0.04,bx['y']+bx['height']*0.5+2); await pg.wait_for_timeout(1500); await pg.screenshot(path='k3_treffer.jpg',type='jpeg',quality=80); await pg.wait_for_timeout(2000); print(' Schuss Mitte:',await txt('#g-live'),'|',(await txt('#g-won'))[:60])
+        await pg.screenshot(path='k2_atom.jpg',type='jpeg',quality=80)
+        await tap('[data-act="gend"]'); print(' ende:',await txt('h2')); await tap('[data-act="gdone"]'); await pg.wait_for_timeout(300); print('Übersicht:',await hubline(),'| Punkte',await txt('#h-score'))
+        # Kern und Hülle
+        await tap('.mod[data-m="probier"]'); await pg.wait_for_timeout(300); await pg.screenshot(path='p1_teilchen.jpg',type='jpeg',quality=80); await tap('[data-act="pgo"]'); await pg.wait_for_timeout(200)
+        while await has('.ans'): print(' Q:',(await answer())[:60]); await pg.wait_for_timeout(200)
+        for k in ['p','n','e']: await tap(f'#tray [data-t="{k}"][data-d="1"]')
+        await tap('#xdone'); await pg.wait_for_timeout(200)
+        while await has('.ans'): await answer(); await pg.wait_for_timeout(200)
+        print('nach Kern und Hülle:',await hubline())
+        # Abreißen
+        await tap('.mod[data-m="abreiss"]'); await tap('[data-act="guess"]')
+        for i in range(11): await tap('#ripbtn'); await pg.wait_for_timeout(50)
+        await pg.wait_for_timeout(500); await pg.screenshot(path='a1_balken.jpg',type='jpeg',quality=80); await tap('#ripbtn'); await pg.wait_for_timeout(200)
+        while await has('.ans'):
+            print(' Q:',(await answer())[:60]); await pg.wait_for_timeout(200)
+            if not await has('.ans'): await pg.screenshot(path='a2_schalen.jpg',type='jpeg',quality=80)
+        await tap('[data-act="first"]'); await pg.wait_for_timeout(300); print('nach Abreißen:',await hubline())
+        await tap('.mod[data-m="isotop"]'); print('iso:',await txt('h2')); await tap('[data-act="iguess"]'); await pg.wait_for_timeout(300)
+        for mass,start in ((35,10),(37,12)):
+            print(' bauen:',await txt('h2'),'| Readout sichtbar:',await has('#readout'))
+            await tap('[data-act="icheck"]'); print('  falsch:',await txt('#fb'))
+            for _ in range(mass-17-start): await tap('#tray [data-t="n"][data-d="1"]')
+            if mass==35: await pg.screenshot(path='m1_iso_bau.jpg',type='jpeg',quality=80)
+            await tap('[data-act="icheck"]'); await pg.wait_for_timeout(300); print('  richtig:',await txt('h2')); await tap('[data-act="inext"]'); await pg.wait_for_timeout(300)
+        while await has('.ans'): print(' Q:',(await answer())[:60]); await pg.wait_for_timeout(200)
+        print(' mischen:',await txt('h2'),'|',await txt('#i-avg')); await tap('[data-act="imixcheck"]'); print('  falsch:',await txt('#fb'))
+        for d in ('10','10','1','1','1','1','1'): await tap('[data-act="imix"][data-d="%s"]'%d)
+        print('  jetzt:',await txt('#i-a'),await txt('#i-avg')); await pg.screenshot(path='m2_iso_mix.jpg',type='jpeg',quality=80)
+        await tap('[data-act="imixcheck"]'); await pg.wait_for_timeout(200); print('  ',await txt('#fb')); await tap('[data-act="iend"]'); print(' ende:',await txt('h2'),'|',(await txt('#panel-body p'))[:90])
+        await tap('[data-act="ilast"]'); await pg.wait_for_timeout(200)
+        while await has('.ans'): print(' Q:',(await answer())[:60]); await pg.wait_for_timeout(200)
+        await pg.wait_for_timeout(300); print('Übersicht:',await hubline(),'| Punkte',await txt('#h-score'))
+        await tap('.mod[data-m="pse"]'); print('pse:',await txt('h2')); await tap('[data-act="mdgo"]'); await pg.wait_for_timeout(200)
+        print(' erste Karte:',await txt('h2'),'|',(await txt('.mdcard'))[:90].replace('\n',' '))
+        await tap('[data-act="mdinfo"][data-k="C"]'); await pg.wait_for_timeout(200); await pg.screenshot(path='m0_vergleich.jpg',type='jpeg',quality=80)
+        await tap('.raster button[data-r="1"][data-c="4"]'); print(' falsch Spalte:',await txt('#fb')); await tap('.raster button[data-r="1"][data-c="3"]'); print(' falsch 2:',await txt('#fb'))
+        await tap('.raster button[data-r="2"][data-c="0"]'); print(' falsche Zeile:',await txt('#fb'))
+        pos={'Na':(1,0),'Si':(1,2),'S':(1,3),'Cl':(1,4),'K':(2,0),'Ca':(2,1),'Br':(2,4),'Rb':(3,0),'I':(3,4),'Te':(3,3)}
+        for k in ['Na','Si','S','Cl','K','Ca','Br','Rb','I','Te']:
+            h=await txt('h2'); await tap('.raster button[data-r="%d"][data-c="%d"]'%pos[k]); await pg.wait_for_timeout(120)
+            if k=='Br': await pg.screenshot(path='r1_mendelejew.jpg',type='jpeg',quality=80)
+        while await has('.ans'): print(' Q:',(await answer())[:80]); await pg.wait_for_timeout(200)
+        print(' ende:',await txt('h2')); await pg.screenshot(path='r2_mendelejew_ende.jpg',type='jpeg',quality=80); await tap('[data-act="mdfin"]'); await pg.wait_for_timeout(300)
+        print('Übersicht:',await hubline(),'| Punkte',await txt('#h-score'))
+        # Aufträge
+        await tap('.mod[data-m="auftraege"]'); await pg.wait_for_timeout(500)
+        if await has('[data-act="quick"]'): print(' Willkommen zurück -> neu spielen'); await tap('[data-act="quick"]'); await pg.wait_for_timeout(500)
+        for step in range(11):
+            k=0
+            while not await has('#forge') and k<10: k+=1; await answer(); await pg.wait_for_timeout(250)
+            if not await has('#forge'): print('HÄNGT vor Auftrag',step,(await txt('#panel-body'))[:150]); break
+            z=[2,3,6,9,10,11,12,17,18,19,20][step]; f=fill(z)
+            cur=await pg.evaluate("()=>[parseInt(document.querySelector('#tc-p').textContent,10)].concat([].map.call(document.querySelectorAll('.rl b'),function(b){return parseInt(b.textContent,10)}))")
+            for _ in range(z-cur[0]): await tap('#tray [data-t="p"][data-d="1"]')
+            for i in range(4):
+                for _ in range(cur[1+i]-f[i]): await tap('.rl[data-i="%d"] button[data-d="-1"]'%i)
+                for _ in range(f[i]-cur[1+i]): await tap('.rl[data-i="%d"] button[data-d="1"]'%i)
+            await tap('#forge')
+            try: await pg.wait_for_selector('.karte',timeout=6000)
+            except Exception: print('FEHLER',z,await txt('#fb')); break
+            au=f[[i for i in range(4) if f[i]>0][-1]]; await tap('.au[data-k="%d"]'%au); await pg.wait_for_timeout(80)
+            await tap('[data-act="next"]'); await pg.wait_for_timeout(200)
+            while await has('.ans') and not await has('#forge') and not await has('.mod'): await answer(); await pg.wait_for_timeout(200)
+        await pg.wait_for_timeout(300); print('nach Aufträgen:',await hubline(),'| Punkte',await txt('#h-score'),'| Album',await txt('#h-album'))
+        # Prüfung
+        await tap('.mod[data-m="pruefung"]'); print('Prüfung:',await txt('h2')); await tap('[data-act="mgo"]'); await pg.wait_for_timeout(300)
+        print(' Teil 1:',await txt('h2')); await tap('[data-act="mcheck"]'); print('  leer prüfen:',await txt('#fb'))
+        for _ in range(14): await tap('#tray [data-t="p"][data-d="1"]')
+        for i,n in enumerate([2,8,5]):
+            for _ in range(n): await tap('.rl[data-i="%d"] button[data-d="1"]'%i)
+        await tap('[data-act="mcheck"]'); await pg.wait_for_timeout(300); print('  ',await txt('h2'),'|',(await txt('.lead'))[:80]); await tap('[data-act="mnext"]'); await pg.wait_for_timeout(200)
+        while await has('.ans'): print(' Q:',(await answer())[:70]); await pg.wait_for_timeout(200)
+        await pg.evaluate("()=>{[].forEach.call(document.querySelectorAll('.satz select'),function(s,i){s.value=['Protonen','2','8','voll','Außenelektronen'][i]})}")
+        await tap('#satzbtn'); await tap('#resbtn'); await pg.wait_for_timeout(500); print('Ergebnis:',(await txt('#panel-body')).replace('\n',' | ')[:120])
+        await tap('[data-act="tohub"]'); await pg.wait_for_timeout(300); print('am Ende:',await hubline(),'| Punkte',await txt('#h-score'))
+        print('ERRORS:',errs); await b.close()
+asyncio.run(main())

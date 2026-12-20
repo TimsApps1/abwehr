@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Atomschmiede Welt 1</title>
+<meta name="claude:search" content="Lernspiel für Chemie Klasse 9 zum Atombau, Welt 1: Kern und Hülle. Man baut Atome der Elemente 1 bis 20, plant die Verteilung der Elektronen auf die Schalen und sieht das Atom danach als drehbares 3D-Modell mit Kern und Schalen. Dunkle Schmiede-Optik mit glühenden Protonen, gebaut für iPads. Auch: Atombau-Spiel, Schalenmodell-Spiel, Periodensystem-Lernapp, Testversion.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Layout: links die Werkbank (Auftrag, Planung, Karten), rechts die Schmiede mit dem drehbaren 3D-Atom; hochkant liegt die Schmiede oben */
+  color-scheme:dark;
+  --kohle:#0e1219; --werkbank:#171d28; --fach:#1f2735; --rand:rgba(243,239,230,.15);
+  --papier:#f3efe6; --asche:#a9b2c2;
+  --glut:#ff7a3c; --stahl:#86d6ff; --funke:#ffd66b; --gut:#8fe38a;
+  --f-display:"Fredoka","Trebuchet MS","Segoe UI",sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",Verdana,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--kohle);color:var(--papier);font-family:var(--f-body);font-size:18px;line-height:1.45;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.1;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--stahl);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<style>
+#app{height:100%;display:grid;grid-template-rows:auto 1fr}
+#top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;border-bottom:1px solid var(--rand);background:var(--werkbank)}
+.brand{display:flex;align-items:baseline;gap:10px;min-width:0}
+.brand b{font-family:var(--f-display);font-weight:700;font-size:22px;letter-spacing:.01em}
+.brand b i{font-style:normal;color:var(--glut)}
+.brand span{color:var(--asche);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hudrow{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 12px;border-radius:12px;border:1px solid var(--rand);background:var(--fach);font-size:15px;color:var(--asche);white-space:nowrap}
+.chip b{color:var(--papier);font-family:var(--f-display);font-size:18px;font-variant-numeric:tabular-nums}
+button.chip{color:var(--papier)}
+button.chip:active{transform:scale(.97)}
+@media (max-width:700px){.brand span,#h-auftrag{display:none}#top{padding:6px 10px}.chip{min-height:36px;padding:4px 9px;font-size:14px}}
+</style>
+<header id="top">
+  <div class="brand"><b>Atom<i>schmiede</i></b><span>Welt 1 · Kern und Hülle</span></div>
+  <div class="hudrow">
+    <span class="chip" id="h-auftrag">Testversion</span>
+    <span class="chip">Rang <b id="h-rang">Neuling</b></span>
+    <span class="chip"><b id="h-score">0</b> Punkte</span>
+    <button class="chip" id="b-album" type="button">Album <b id="h-album">0</b></button>
+    <button class="chip" id="b-ton" type="button" aria-pressed="true">Ton an</button>
+  </div>
+</header>
+
+<style>
+#main{min-height:0;display:grid;grid-template-columns:minmax(340px,430px) 1fr}
+#stage{position:relative;min-width:0;min-height:0;overflow:hidden;order:2;background:radial-gradient(ellipse at 50% 55%,#1a2233 0%,var(--kohle) 70%)}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#readout{position:absolute;left:16px;top:14px;display:flex;align-items:center;gap:14px;pointer-events:none;max-width:calc(100% - 350px)}
+#ro-sym{font-family:var(--f-display);font-weight:700;font-size:54px;line-height:1;color:var(--glut);min-width:1.3em}
+#ro-name{font-family:var(--f-display);font-weight:600;font-size:26px;line-height:1.1}
+#ro-count{color:var(--asche);font-size:16px}
+#ro-charge{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;border:1px solid var(--rand);font-size:15px;font-weight:700}
+#ro-charge.neutral{color:var(--gut)} #ro-charge.geladen{color:var(--funke)}
+#legend{position:absolute;left:16px;bottom:14px;display:flex;gap:14px;flex-wrap:wrap;font-size:15px;color:var(--asche);pointer-events:none}
+#legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+#tools{position:absolute;right:14px;top:40px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+#fps{position:absolute;right:16px;top:14px;font-size:13px;color:var(--asche);opacity:.8;pointer-events:none;text-align:right}
+#scale-note{position:absolute;left:16px;bottom:112px;width:min(calc(100% - 32px),330px);pointer-events:none;font-size:15px;line-height:1.35;background:rgba(23,29,40,.94);border:1px solid var(--rand);border-left:5px solid var(--funke);border-radius:0 14px 14px 0;padding:12px 16px;font-size:16px}
+#toast{position:absolute;left:50%;top:92px;transform:translateX(-50%);font-family:var(--f-display);font-weight:700;font-size:28px;color:var(--funke);text-shadow:0 2px 10px #000;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
+#toast.on{opacity:1}
+#flash{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,rgba(255,226,170,.95),rgba(255,122,60,.4) 32%,rgba(255,122,60,0) 68%)}
+#flash.on{animation:flash .8s ease-out}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+#tray{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:18px;align-items:flex-end;padding:10px 16px 8px;border-radius:24px;background:rgba(14,18,25,.74);border:1px solid var(--rand);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.pill{display:flex;flex-direction:column;align-items:center;gap:4px}
+.pill .row{display:flex;align-items:center;gap:8px}
+.pill small{font-size:14px;color:var(--asche);white-space:nowrap}
+.pill small b{font-family:var(--f-display);font-size:17px;color:var(--papier);font-variant-numeric:tabular-nums}
+.orb{width:58px;height:58px;border-radius:50%;touch-action:none;transition:transform .08s}
+.orb:active{transform:scale(.9)}
+.orb.p{background:radial-gradient(circle at 35% 30%,#ffd9b8,#ff7a3c 46%,#8a2706);box-shadow:0 0 24px rgba(255,122,60,.75)}
+.orb.n{background:radial-gradient(circle at 35% 30%,#ffffff,#9aa3b2 52%,#474e5c);box-shadow:0 0 14px rgba(154,163,178,.4)}
+.orb.e{width:46px;height:46px;background:radial-gradient(circle at 35% 30%,#ffffff,#86d6ff 46%,#1a6aa0);box-shadow:0 0 24px rgba(134,214,255,.9)}
+.minus{width:42px;height:42px;border-radius:13px;border:1px solid var(--rand);background:var(--fach);font-family:var(--f-display);font-size:26px;line-height:1}
+.minus:active{background:var(--kohle)}
+#ghost{position:fixed;width:36px;height:36px;margin:-18px 0 0 -18px;border-radius:50%;pointer-events:none;z-index:6;background:radial-gradient(circle at 35% 30%,#ffffff,#86d6ff 46%,#1a6aa0);box-shadow:0 0 28px rgba(134,214,255,.95)}
+.rl{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;padding:2px 4px 2px 10px;border-radius:999px;background:rgba(14,18,25,.82);border:1px solid rgba(134,214,255,.45);font-size:13px;color:var(--asche);white-space:nowrap}
+.rl b{font-family:var(--f-display);font-size:18px;color:var(--papier);min-width:1.1em;text-align:center;font-variant-numeric:tabular-nums}
+.rl button{width:30px;height:30px;border-radius:50%;background:var(--fach);border:1px solid var(--rand);font-size:20px;line-height:1}
+@media (max-width:820px),(orientation:portrait){
+  #main{grid-template-columns:1fr;grid-template-rows:minmax(230px,40%) 1fr}
+  #stage{order:0}
+  #ro-sym{font-size:40px}#ro-name{font-size:21px}#ro-count{font-size:14px}
+  #legend{display:none}#readout{max-width:calc(100% - 32px)}#tools{top:100px}#scale-note{bottom:96px;font-size:14px;width:min(calc(100% - 32px),280px)}.rl small{display:none}.rl button{width:26px;height:26px}.orb{width:50px;height:50px}.orb.e{width:40px;height:40px}
+}
+</style>
+<main id="main">
+<section id="stage" aria-label="Schmiede mit drehbarem Atom-Modell">
+  <canvas id="gl"></canvas>
+  <canvas id="flat" hidden></canvas>
+  <div id="readout">
+    <div id="ro-sym">Na</div>
+    <div>
+      <div id="ro-name">Natrium</div>
+      <div id="ro-count">11 Protonen · 12 Neutronen · 11 Elektronen</div>
+      <span id="ro-charge" class="neutral">ungeladen</span>
+    </div>
+  </div>
+  <div id="flash"></div>
+  <div id="rings" hidden></div>
+  <div id="toast" role="status"></div>
+  <div id="scale-note" hidden><b>Echter Maßstab.</b> Wäre das Atom so groß wie ein Fußballstadion, wäre der Kern eine Erbse am Anstoßpunkt. Der Punkt hier ist noch zu groß gezeichnet. Fast alles ist leer.</div>
+  <div id="legend"><span><i style="background:var(--glut)"></i>Proton (+)</span><span><i style="background:#9aa3b2"></i>Neutron (ungeladen)</span><span><i style="background:var(--stahl)"></i>Elektron (−)</span><span>Zum Drehen ziehen</span></div>
+  <div id="tray" hidden></div>
+  <div id="ghost" hidden></div>
+  <div id="tools">
+    <button class="chip" id="b-scale" type="button" aria-pressed="false">Echter Maßstab</button>
+    <button class="chip" id="b-view" type="button" aria-pressed="false">Einfache Ansicht</button>
+  </div>
+  <div id="fps">Testanzeige</div>
+</section>
+
+<style>
+#panel{order:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--werkbank);border-right:1px solid var(--rand)}
+#panel-body{padding:22px 22px 28px;display:flex;flex-direction:column;gap:14px;max-width:560px;margin:0 auto}
+.eyebrow{font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--stahl);font-weight:700}
+h1{font-size:clamp(32px,3.7vw,44px);font-weight:700;overflow-wrap:anywhere}
+h1 i{font-style:normal;color:var(--glut)}
+h2{font-size:26px;font-weight:600}
+.lead{font-size:20px}
+.dim{color:var(--asche);font-size:16px}
+.btn{font-family:var(--f-display);font-weight:600;font-size:21px;min-height:58px;padding:12px 24px;border-radius:16px;background:var(--glut);color:#2a0f02;text-align:center}
+.btn:active{transform:scale(.98)}
+.btn:disabled{background:var(--fach);color:var(--asche);cursor:default}
+.btn.ghost{background:transparent;border:2px solid var(--rand);color:var(--papier)}
+label,.label{font-weight:700;font-size:16px}
+input[type=text]{font:inherit;font-size:19px;width:100%;margin-top:6px;padding:11px 14px;border-radius:12px;border:2px solid var(--rand);background:var(--kohle);color:var(--papier)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.lvl{border:2px solid var(--rand);border-radius:12px;padding:8px 6px;text-align:center;font-size:14px;color:var(--asche);min-height:64px}
+.lvl b{display:block;font-size:20px;color:var(--funke);letter-spacing:2px}
+.lvl[aria-pressed=true]{border-color:var(--funke);background:rgba(255,214,107,.1);color:var(--papier)}
+.tile{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;border:1px solid var(--rand);border-radius:14px;padding:10px 14px;background:var(--fach)}
+.tile .box{width:78px;height:78px;border-radius:10px;border:2px solid var(--glut);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.tile .box small{font-size:14px;color:var(--asche);font-variant-numeric:tabular-nums}
+.tile .box b{font-family:var(--f-display);font-size:34px;color:var(--glut)}
+.group{border:1px solid var(--rand);border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+.group h3{font-size:17px;font-weight:600;color:var(--stahl)}
+.step{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.step .ctl{display:flex;align-items:center;gap:6px}
+.step button{width:52px;height:48px;border-radius:12px;background:var(--fach);border:1px solid var(--rand);font-family:var(--f-display);font-size:26px;line-height:1}
+.step button:active{background:var(--kohle)}
+.step output{min-width:44px;text-align:center;font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
+.live{font-size:16px;color:var(--asche)} .live b{color:var(--papier)}
+.merk{border-left:5px solid var(--funke);background:rgba(255,214,107,.09);border-radius:0 12px 12px 0;padding:10px 14px;font-size:16px}
+.merk b{display:block;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--funke)}
+.merk ul{margin:4px 0 0;padding-left:1.1em}
+.fb{min-height:1.4em;font-size:17px;font-weight:700}
+.fb.ok{color:var(--gut)} .fb.no{color:var(--funke)}
+.answers{display:flex;flex-direction:column;gap:10px}
+.ans{text-align:left;font-size:18px;padding:13px 16px;border-radius:14px;min-height:56px;background:var(--fach);border:2px solid var(--rand)}
+.ans.right{border-color:var(--gut);background:rgba(143,227,138,.13)}
+.ans.wrong{opacity:.5;text-decoration:line-through}
+.karte{position:relative;overflow:hidden;border-radius:18px;border:2px solid var(--glut);background:linear-gradient(160deg,#2a1a14,var(--fach) 55%);padding:16px;display:grid;grid-template-columns:auto 1fr;gap:6px 16px;align-items:center}
+.karte::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.34) 50%,transparent 62%);background-size:260% 100%;animation:shine 1.2s ease-out 1 both}
+@keyframes shine{from{background-position:130% 0}to{background-position:-130% 0}}
+.karte .sym{grid-row:span 2;font-family:var(--f-display);font-weight:700;font-size:64px;line-height:1;color:var(--glut)}
+.karte .nm{font-family:var(--f-display);font-size:26px;font-weight:600}
+.karte .oz{color:var(--asche);font-size:15px}
+.karte dl{grid-column:1/-1;margin:6px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:16px}
+.karte dt{color:var(--asche)} .karte dd{margin:0;font-weight:700}
+.satz{font-size:19px;line-height:2.1}
+.satz select{font:inherit;font-weight:700;color:var(--papier);background:var(--kohle);border:2px solid var(--stahl);border-radius:10px;padding:4px 8px;min-height:42px}
+.satz select.bad{border-color:var(--funke)}
+.satz select.good{border-color:var(--gut)}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.facts div{border:1px solid var(--rand);border-radius:12px;padding:8px 10px;font-size:14px;color:var(--asche)}
+.facts b{display:block;font-family:var(--f-display);font-size:24px;color:var(--papier);font-variant-numeric:tabular-nums}
+@media (max-width:820px),(orientation:portrait){#panel{border-right:0;border-top:1px solid var(--rand)}#panel-body{padding:16px 16px 24px}h2{font-size:22px}}
+</style>
+<aside id="panel">
+  <div id="panel-body">
+    <div class="eyebrow">Welt 1 · Testversion</div>
+    <h1>Atom<i>schmiede</i></h1>
+    <p class="lead">Dein Handy, die Luft, das Salz auf den Pommes: Alles besteht aus Atomen. Hier baust du sie selbst.</p>
+    <p class="dim">Im Bild siehst du ein Natrium-Atom. Zieh mit dem Finger darüber, dann dreht es sich.</p>
+    <div>
+      <label for="nick">Dein Spitzname (kein echter Name)</label>
+      <input type="text" id="nick" maxlength="16" placeholder="zum Beispiel: Funkenflug" autocomplete="off">
+    </div>
+    <div>
+      <span class="label" id="lvl-label">Wie viel Hilfe möchtest du?</span>
+      <div class="levels" role="group" aria-labelledby="lvl-label">
+        <button class="lvl" type="button" data-lvl="1" aria-pressed="false"><b>★</b>Merkhilfe immer sichtbar</button>
+        <button class="lvl" type="button" data-lvl="2" aria-pressed="true"><b>★★</b>Tipp, wenn du willst</button>
+        <button class="lvl" type="button" data-lvl="3" aria-pressed="false"><b>★★★</b>Ohne Hilfe, mit Profi-Fragen</button>
+      </div>
+    </div>
+    <button class="btn" id="go" type="button" data-act="go">Schmiede öffnen</button>
+    <p class="dim" id="best-line"></p>
+  </div>
+</aside>
+</main>
+</div>
+
+<style>
+#album{position:fixed;inset:0;background:rgba(8,10,15,.8);display:flex;padding:20px 16px;overflow:auto;z-index:5}
+#album .sheet{margin:auto;width:min(100%,720px);background:var(--werkbank);border:1px solid var(--rand);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:14px}
+#album-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.mini{border:2px solid var(--glut);border-radius:12px;padding:10px;background:var(--fach);line-height:1.2}
+.mini small{color:var(--asche);font-size:13px;font-variant-numeric:tabular-nums}
+.mini b{display:block;font-family:var(--f-display);font-size:30px;color:var(--glut)}
+.mini span{font-size:15px}
+.mini em{display:block;font-style:normal;font-size:13px;color:var(--stahl);font-variant-numeric:tabular-nums}
+</style>
+<div id="album" hidden>
+  <div class="sheet" role="dialog" aria-labelledby="album-title">
+    <h2 id="album-title">Dein Album</h2>
+    <p class="dim" id="album-empty">Noch keine Karten. Für jedes gebaute Atom bekommst du eine.</p>
+    <div id="album-grid"></div>
+    <p class="dim">In Welt 2 ordnest du diese Karten. Dann zeigt sich ein Muster.</p>
+    <button class="btn ghost" id="album-close" type="button">Schließen</button>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/EffectComposer.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/RenderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/ShaderPass.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/postprocessing/UnrealBloomPass.js"></script>
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function store(k,v){try{if(v===undefined){return JSON.parse(localStorage.getItem(k)||'null')}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+var calm=false;try{calm=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+
+/* ---------- Fachdaten ---------- */
+// [Symbol, Name, Neutronen im häufigsten Isotop]
+var EL=[null,['H','Wasserstoff',0],['He','Helium',2],['Li','Lithium',4],['Be','Beryllium',5],['B','Bor',6],['C','Kohlenstoff',6],['N','Stickstoff',7],['O','Sauerstoff',8],['F','Fluor',10],['Ne','Neon',10],
+  ['Na','Natrium',12],['Mg','Magnesium',12],['Al','Aluminium',14],['Si','Silicium',14],['P','Phosphor',16],['S','Schwefel',16],['Cl','Chlor',18],['Ar','Argon',22],['K','Kalium',20],['Ca','Calcium',20]];
+function fill(e){return [Math.min(e,2),Math.min(Math.max(e-2,0),8),Math.min(Math.max(e-10,0),8),Math.max(e-18,0)]}
+function used(s){var a=[];for(var i=0;i<4;i++){if(s[i]>0)a.push(s[i])}return a}
+var RULES='<ul><li>Die Ordnungszahl ist die Zahl der Protonen.</li><li>Ein Atom ist ungeladen. Es hat gleich viele Elektronen wie Protonen.</li><li>Die 1. Schale fasst 2 Elektronen, die 2. Schale 8, die 3. Schale bis zum Calcium auch 8.</li><li>Erst wenn eine Schale voll ist, wird die nächste besetzt.</li></ul>';
+function pl(n,w){return n+' '+(n===1?w:w+(w==='Proton'||w==='Neutron'||w==='Elektron'?'en':''))}
+var MISSIONS=[
+ {z:2,auftrag:'Im Heliumballon steckt Helium. Bau ein Helium-Atom.',alltag:'Heliumballon. Helium ist leichter als Luft.',form:'Elementar: einzelne Atome.'},
+ {z:3,auftrag:'Im Handy-Akku steckt Lithium. Bau ein Lithium-Atom.',alltag:'Handy-Akku.',form:'Als Ion, also geladen. Nicht als Lithium-Metall.',
+  pre:{title:'Wohin kommt das dritte Elektron?',text:'Die 1. Schale ist mit 2 Elektronen voll. Lithium hat 3 Elektronen.',
+   opts:[{t:'In eine neue, 2. Schale',ok:true},{t:'Auch in die 1. Schale',why:'Die 1. Schale fasst nur 2 Elektronen.'},{t:'In den Kern',why:'Im Kern sind nur Protonen und Neutronen.'}],
+   ok:'Richtig. Das dritte Elektron braucht eine neue Schale, weiter weg vom Kern.'}},
+ {z:6,auftrag:'In der Bleistiftmine steckt Kohlenstoff. Bau ein Kohlenstoff-Atom.',alltag:'Bleistiftmine. Sie besteht aus Graphit und Ton.',form:'Elementar: Graphit ist reiner Kohlenstoff.'},
+ {z:8,auftrag:'In der Luft steckt Sauerstoff. Bau ein Sauerstoff-Atom.',alltag:'Luft. Etwa ein Fünftel der Luft ist Sauerstoff.',form:'Elementar: immer zwei Atome zusammen.'},
+ {z:10,auftrag:'In Leuchtreklamen steckt Neon. Bau ein Neon-Atom.',alltag:'Leuchtreklame. Neon leuchtet rot-orange.',form:'Elementar: einzelne Atome.'},
+ {z:11,auftrag:'Im Kochsalz steckt Natrium. Bau ein Natrium-Atom.',alltag:'Kochsalz.',form:'Als Ion. Nicht als Natrium-Metall.',
+  extra:'Rätsel für später: Natrium-Metall reagiert heftig mit Wasser. Kochsalz nicht. Warum?',
+  pre:{title:'Wohin kommt das 11. Elektron?',text:'Neon hat 2 und 8 Elektronen. Natrium hat ein Elektron mehr.',
+   opts:[{t:'In eine neue, 3. Schale',ok:true},{t:'In die 2. Schale. Dann hat sie 9.',why:'Die 2. Schale fasst nur 8 Elektronen.'},{t:'In die 1. Schale',why:'Die 1. Schale ist mit 2 Elektronen voll.'}],
+   ok:'Richtig. Die 2. Schale ist mit 8 Elektronen voll. Erst dann wird die 3. Schale besetzt.'},
+  profi:{min:3,title:'Vergleiche Lithium und Natrium.',text:'Lithium: 2 | 1. Natrium: 2 | 8 | 1. Was haben beide gemeinsam?',
+   opts:[{t:'Ein Elektron in der äußersten Schale',ok:true},{t:'Gleich viele Protonen',why:'Lithium hat 3 Protonen, Natrium 11.'},{t:'Gleich viele Schalen',why:'Lithium hat 2 Schalen, Natrium 3.'}],
+   ok:'Richtig. Merk dir das. In Welt 2 wird es wichtig.'}},
+ {z:13,auftrag:'Alufolie besteht aus Aluminium. Bau ein Aluminium-Atom.',alltag:'Alufolie, Getränkedosen.',form:'Elementar: ein Metall.'},
+ {z:17,auftrag:'Im Kochsalz steckt auch Chlor. Bau ein Chlor-Atom.',alltag:'Kochsalz.',form:'Als Ion. Nicht als giftiges Chlor-Gas.',
+  profi:{min:3,title:'Wie groß ist die Massenzahl?',text:'Dieses Chlor-Atom hat 17 Protonen und 18 Neutronen. Die Massenzahl zählt alle Teilchen im Kern.',
+   opts:[{t:'35',ok:true},{t:'17',why:'Das ist nur die Zahl der Protonen.'},{t:'52',why:'Elektronen zählen nicht mit. Sie sind nicht im Kern.'}],
+   ok:'Richtig: 17 + 18 = 35.'}},
+ {z:20,auftrag:'Im Mineralwasser steckt Calcium. Bau ein Calcium-Atom.',alltag:'Mineralwasser, Knochen, Zähne.',form:'Als Ion. Im Wasser gelöst, im Knochen fest gebunden.',
+  profi:{min:2,title:'Was ist das für ein Teilchen?',text:'Ein Teilchen hat 11 Protonen und nur 10 Elektronen.',
+   opts:[{t:'Natrium, aber geladen',ok:true},{t:'Neon',why:'Neon hat 10 Protonen. Hier sind es 11.'},{t:'Ein ganz neues Element',why:'Die Protonen legen das Element fest. 11 Protonen sind immer Natrium.'}],
+   ok:'Richtig. Die Protonen legen das Element fest. So ein geladenes Teilchen heißt Ion. Mehr dazu in Welt 4.'}}
+];
+var Q_EXPLORE={title:'Welches Teilchen legt fest, welches Element es ist?',text:'',back:true,
+  opts:[{t:'Die Protonen',ok:true},{t:'Die Neutronen',why:'Probier es aus: Ändere nur die Neutronen. Bleibt der Name gleich?'},{t:'Die Elektronen',why:'Probier es aus: Ändere nur die Elektronen. Es ändert sich die Ladung, nicht der Name.'}],
+  ok:'Richtig. Jedes Element hat seine eigene Protonenzahl. Diese Zahl heißt Ordnungszahl.'};
+var Q_NEUTRON={title:'Was ändert sich, wenn du Neutronen dazugibst?',text:'',back:true,
+  opts:[{t:'Der Kern wird schwerer. Name und Ladung bleiben gleich.',ok:true},{t:'Es wird ein anderes Element.',why:'Probier es aus: Ändere nur die Neutronen. Ändert sich der Name?'},{t:'Das Atom wird geladen.',why:'Probier es aus: Ändere nur die Neutronen. Ändert sich die Ladung?'}],
+  ok:'Richtig. Neutronen sind ungeladen. Sie machen den Kern schwerer und helfen, ihn zusammenzuhalten. Denn die Protonen sind alle positiv geladen und stoßen sich ab.'};
+var Q_MODEL={title:'Modell-Check: Was ist in echt anders als im Bild?',text:'Unser Atom ist ein Modell. Ein Modell zeigt nicht alles richtig.',
+  opts:[{t:'Der Kern ist in echt viel kleiner. Das Atom ist fast leer.',ok:true},{t:'Atome haben in echt keinen Kern.',why:'Doch. Im Kern steckt fast die ganze Masse des Atoms.'},{t:'In echt sind die Elektronen im Kern.',why:'Nein. Die Elektronen sind in der Hülle.'}],
+  ok:'Richtig. Tipp im Bild auf „Echter Maßstab“. Auch wichtig: Elektronen fahren nicht auf festen Bahnen. Eine Schale zeigt, wie viel Energie ein Elektron hat.'};
+var RANKS=[[0,'Neuling'],[400,'Laborassistenz'],[900,'Schmiedeprofi'],[1500,'Laborleitung']];
+function rank(s){var r=RANKS[0][1];for(var i=0;i<RANKS.length;i++){if(s>=RANKS[i][0])r=RANKS[i][1]}return r}
+function nextRank(s){for(var i=0;i<RANKS.length;i++){if(s<RANKS[i][0])return RANKS[i]}return null}
+
+/* ---------- Spielstand ---------- */
+var saved=store('atomschmiede-w1')||{};
+var G={name:saved.name||'',level:saved.level||2,i:0,score:0,serie:0,cards:[],phase:'start',firstTry:0};
+var A={p:11,n:12,shells:[2,8,1,0],hideE:false,anim:false,t0:0,delays:[0,0,0,0]};
+A.ghost=false;
+
+/* ---------- Ton ---------- */
+var AC=null,soundOn=true;
+function tone(f1,f2,dur,type,vol){if(!AC||!soundOn)return;try{var o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;
+  o.type=type||'sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(vol||0.1,t);g.gain.exponentialRampToValueAtTime(0.001,t+dur);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+dur+0.02)}catch(e){}}
+$('b-ton').addEventListener('click',function(){soundOn=!soundOn;this.textContent=soundOn?'Ton an':'Ton aus';this.setAttribute('aria-pressed',soundOn);
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}});
+
+/* ---------- 3D ---------- */
+var RAD=[1.9,2.9,3.9,4.9],TAN=Math.tan(21*Math.PI/180),T=null,view3d=true,scaleReal=false,rotX=0.25,rotY=0,drag=false,lx=0,ly=0;
+var mode='idle',hoverShell=-1,shake=0,pulseT=-9;
+function now(){return performance.now()/1000}
+function fib(i,n){var y=1-2*(i+0.5)/n,r=Math.sqrt(Math.max(0,1-y*y)),a=i*2.399963;return [Math.cos(a)*r,y,Math.sin(a)*r]}
+function init3d(){
+  if(!window.THREE)return null;
+  var o={},i,g,gr;
+  try{o.r=new THREE.WebGLRenderer({canvas:$('gl'),antialias:true,powerPreference:'high-performance'})}catch(e){return null}
+  o.pr=Math.min(window.devicePixelRatio||1,2);o.r.setPixelRatio(o.pr);
+  o.scene=new THREE.Scene();
+  // Hintergrund: dunkle Schmiede, von unten glimmt die Esse
+  var bg=document.createElement('canvas');bg.width=bg.height=512;g=bg.getContext('2d');gr=g.createRadialGradient(256,290,0,256,290,430);
+  gr.addColorStop(0,'#24324f');gr.addColorStop(0.5,'#141b2a');gr.addColorStop(1,'#0a0d13');g.fillStyle=gr;g.fillRect(0,0,512,512);
+  gr=g.createRadialGradient(256,600,0,256,600,380);gr.addColorStop(0,'rgba(255,122,60,.34)');gr.addColorStop(1,'rgba(255,122,60,0)');g.fillStyle=gr;g.fillRect(0,0,512,512);
+  o.scene.background=new THREE.CanvasTexture(bg);
+  o.cam=new THREE.PerspectiveCamera(42,1,0.1,200);o.dist=14;o.punch=0;o.cam.position.set(0,0,o.dist);
+  o.scene.add(new THREE.HemisphereLight(0xd6ebff,0x3a1c0c,0.95));
+  var d=new THREE.DirectionalLight(0xffffff,0.85);d.position.set(5,7,9);o.scene.add(d);
+  var d2=new THREE.DirectionalLight(0xff8a4a,0.55);d2.position.set(-3,-8,4);o.scene.add(d2);
+  o.atom=new THREE.Group();o.nuc=new THREE.Group();o.elec=new THREE.Group();o.atom.add(o.nuc,o.elec);o.scene.add(o.atom);o.nucS=1;o.nucR=0.3;
+  o.nGeo=new THREE.SphereGeometry(0.27,22,16);
+  o.pMat=new THREE.MeshStandardMaterial({color:0xff7a3c,emissive:0xc2380a,emissiveIntensity:0.75,roughness:0.4});
+  o.nMat=new THREE.MeshStandardMaterial({color:0x9aa3b2,emissive:0x1c2230,emissiveIntensity:0.5,roughness:0.55});
+  o.eGeo=new THREE.SphereGeometry(0.13,14,10);
+  o.eMat=new THREE.MeshBasicMaterial({color:0xd6f3ff});
+  var c=document.createElement('canvas');c.width=c.height=128;g=c.getContext('2d');gr=g.createRadialGradient(64,64,0,64,64,64);
+  gr.addColorStop(0,'rgba(255,255,255,.95)');gr.addColorStop(0.3,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);
+  o.haloTex=new THREE.CanvasTexture(c);
+  o.eHalo=new THREE.SpriteMaterial({map:o.haloTex,color:0x56c8ff,opacity:0.75,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false});
+  o.glow=new THREE.Sprite(new THREE.SpriteMaterial({map:o.haloTex,color:0xff6a2a,opacity:0.55,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+  o.atom.add(o.glow);
+  o.shells=[];
+  for(i=0;i<4;i++){
+    var m=new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color(0x86d6ff)},o:{value:0}},transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+      vertexShader:'varying vec3 vN;varying vec3 vV;void main(){vec4 mv=modelViewMatrix*vec4(position,1.0);vN=normalize(normalMatrix*normal);vV=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+      fragmentShader:'uniform vec3 c;uniform float o;varying vec3 vN;varying vec3 vV;void main(){float f=1.0-abs(dot(normalize(vN),normalize(vV)));gl_FragColor=vec4(c,(0.05+0.7*f*f*f)*o);}'});
+    var sh=new THREE.Mesh(new THREE.SphereGeometry(RAD[i],48,32),m);o.atom.add(sh);o.shells.push(sh);
+  }
+  // Funken im Hintergrund
+  var N=90,pos=new Float32Array(N*3);o.emb=[];
+  for(i=0;i<N;i++){pos[i*3]=(Math.random()*2-1)*26;pos[i*3+1]=(Math.random()*2-1)*16;pos[i*3+2]=-10-Math.random()*20;o.emb.push(0.3+Math.random()*0.9)}
+  o.embGeo=new THREE.BufferGeometry();o.embGeo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  var pts=new THREE.Points(o.embGeo,new THREE.PointsMaterial({color:0xff9a55,size:0.18,transparent:true,opacity:0.8,blending:THREE.AdditiveBlending,depthWrite:false}));
+  pts.frustumCulled=false;o.scene.add(pts);
+  // Funkenregen und Druckwelle für den Moment, in dem das Atom geschmiedet wird
+  o.spN=160;o.spPos=new Float32Array(o.spN*3);o.spVel=new Float32Array(o.spN*3);o.spLife=new Float32Array(o.spN);
+  for(i=0;i<o.spN;i++){o.spPos[i*3+2]=999}
+  o.spGeo=new THREE.BufferGeometry();o.spGeo.setAttribute('position',new THREE.BufferAttribute(o.spPos,3));
+  var sp=new THREE.Points(o.spGeo,new THREE.PointsMaterial({color:0xffc98a,size:0.22,transparent:true,opacity:1,blending:THREE.AdditiveBlending,depthWrite:false}));
+  sp.frustumCulled=false;o.scene.add(sp);
+  var rc=document.createElement('canvas');rc.width=rc.height=256;g=rc.getContext('2d');g.strokeStyle='rgba(255,232,196,1)';g.lineWidth=9;g.beginPath();g.arc(128,128,114,0,7);g.stroke();
+  o.shock=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(rc),color:0xffb070,opacity:0,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+  o.shock.scale.setScalar(0.1);o.scene.add(o.shock);o.shockT=-9;
+  // Leuchten um helle Teilchen, wenn die Bausteine dafür geladen sind
+  o.bloomOn=false;
+  try{if(THREE.EffectComposer&&THREE.RenderPass&&THREE.UnrealBloomPass){
+    o.comp=new THREE.EffectComposer(o.r);o.comp.addPass(new THREE.RenderPass(o.scene,o.cam));
+    o.comp.addPass(new THREE.UnrealBloomPass(new THREE.Vector2(512,512),0.85,0.55,0.6));o.bloomOn=true}}catch(e){o.bloomOn=false}
+  return o;
+}
+function buildNucleus(anim){
+  var o=T,i,N=A.p+A.n,types=[],p=A.p,n=A.n,t0=now();
+  while(o.nuc.children.length)o.nuc.remove(o.nuc.children[0]);
+  while(p>0||n>0){if(p>0){types.push(1);p--}if(n>0){types.push(0);n--}}
+  var R=N>1?0.27*Math.pow(N,1/3)*1.15:0;o.nucR=Math.max(0.27,R);
+  for(i=0;i<N;i++){
+    var f=fib(i,N),r=R*Math.pow((i+0.5)/N,1/3),m=new THREE.Mesh(o.nGeo,types[i]?o.pMat:o.nMat);
+    m.userData={to:new THREE.Vector3(f[0]*r,f[1]*r,f[2]*r),from:new THREE.Vector3(f[0]*11,f[1]*11,f[2]*11),b:anim?t0+i*0.02:-99};
+    m.position.copy(anim?m.userData.from:m.userData.to);o.nuc.add(m);
+  }
+  return anim?N*0.02+0.5:0;
+}
+function mkElectron(i,uv,b){
+  var o=T,ax=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5);ax.addScaledVector(uv,-ax.dot(uv)).normalize();
+  var e=new THREE.Mesh(o.eGeo,o.eMat),h=new THREE.Sprite(o.eHalo);h.scale.setScalar(0.85);e.add(h);
+  e.userData={sh:i,u:uv,ax:ax,sp:(0.55+Math.random()*0.35)*(1.15-i*0.15),R:RAD[i],b:b,ph:Math.random()*6};
+  e.position.copy(uv).multiplyScalar(RAD[i]);e.scale.setScalar(0.001);o.elec.add(e);
+}
+function buildElectrons(anim,delay){
+  var o=T,i,j,t=delay,t0=now();
+  while(o.elec.children.length)o.elec.remove(o.elec.children[0]);
+  for(i=0;i<4;i++){
+    A.delays[i]=t;var k=A.shells[i];if(k>0&&anim)t+=0.25;
+    var q=new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.random()*6,Math.random()*6,Math.random()*6));
+    for(j=0;j<k;j++){
+      var u=fib(j,k);mkElectron(i,new THREE.Vector3(u[0],u[1],u[2]).applyQuaternion(q),anim?t0+t:-99);
+      if(anim){(function(dl,idx){setTimeout(function(){tone(500+idx*40,900+idx*40,0.09,'triangle',0.06)},dl*1000)})(t,i);t+=0.07}
+    }
+  }
+  return t;
+}
+function build3d(){var d=buildNucleus(A.anim);return buildElectrons(A.anim,d)+(A.anim?0.5:0)}
+// ein einzelnes Elektron dazu oder weg, ohne den Rest neu aufzubauen
+function addE3d(i,uv){if(!T)return;if(!uv){uv=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize()}mkElectron(i,uv,now())}
+function remE3d(i){if(!T)return;for(var j=T.elec.children.length-1;j>=0;j--){if(T.elec.children[j].userData.sh===i){T.elec.remove(T.elec.children[j]);return}}}
+function readout(){
+  var p=A.p,e=A.shells[0]+A.shells[1]+A.shells[2]+A.shells[3],ch=$('ro-charge');
+  $('ro-sym').textContent=EL[p][0];$('ro-name').textContent=EL[p][1];
+  $('ro-count').textContent=pl(p,'Proton')+' · '+pl(A.n,'Neutron')+' · '+pl(e,'Elektron');
+  var qd=p-e;ch.className=qd===0?'neutral':'geladen';ch.textContent=qd===0?'ungeladen':(qd>0?'+'+qd:'−'+(-qd))+' geladen';
+}
+function setAtom(p,n,shells,opt){
+  opt=opt||{};A.p=p;A.n=n;A.shells=shells.slice();A.anim=!!opt.anim&&!calm;A.t0=now();A.delays=[0,0,0,0];
+  var dur=0;if(T)dur=build3d();readout();return A.anim?dur:0;
+}
+function outerShell(){if(A.ghost)return 3;var o=0;for(var i=0;i<4;i++){if(A.shells[i]>0)o=i}return o}
+// Radius einer Schale auf dem Bildschirm, in Bildpunkten der Seite
+function rpx(R){
+  var st=$('stage'),w=st.clientWidth||300,h=st.clientHeight||300;
+  if(view3d&&T){var d=T.dist;return (h/2)/TAN*R/Math.sqrt(Math.max(1,d*d-R*R))}
+  return R*Math.min(w,h)/2/(RAD[outerShell()]+(A.ghost?1.9:0.8));
+}
+// Was liegt unter dem Finger: Kern, eine Schale oder nichts?
+function zoneAt(x,y){
+  var r=$('stage').getBoundingClientRect(),dx=x-(r.left+r.width/2),dy=y-(r.top+r.height/2),d=Math.sqrt(dx*dx+dy*dy),lim=[2.4,3.4,4.4,5.6];
+  if(x<r.left||x>r.right||y<r.top||y>r.bottom)return {k:'out'};
+  if(d<rpx(1.25))return {k:'nuc'};
+  for(var i=0;i<4;i++){if(d<rpx(lim[i])){
+    var uv=null;
+    if(T&&view3d){var f=Math.min(0.98,d/rpx(RAD[i])),a=Math.atan2(-dy,dx);
+      uv=new THREE.Vector3(Math.cos(a)*f,Math.sin(a)*f,Math.sqrt(1-f*f)).applyQuaternion(T.atom.quaternion.clone().invert())}
+    return {k:'shell',i:i,u:uv}}}
+  return {k:'out'};
+}
+function sizeStage(){
+  var st=$('stage'),w=st.clientWidth||300,h=st.clientHeight||300;
+  if(T){T.r.setSize(w,h,false);T.cam.aspect=w/h;T.cam.updateProjectionMatrix();if(T.comp){T.comp.setPixelRatio(T.pr);T.comp.setSize(w,h)}}
+  var fl=$('flat'),dpr=Math.min(window.devicePixelRatio||1,2);fl.width=w*dpr;fl.height=h*dpr;
+}
+// Der Moment, in dem das Atom fertig ist: Blitz, Druckwelle, Funken
+function fxForge(){
+  var f=$('flash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
+  tone(150,55,0.45,'sawtooth',0.12);tone(880,430,0.55,'triangle',0.08);tone(1320,640,0.7,'sine',0.05);
+  if(!T||calm)return;var o=T,i;o.shockT=now();o.punch=1;pulseT=now();
+  for(i=0;i<o.spN;i++){var a=Math.random()*6.283,b=Math.acos(2*Math.random()-1),sv=3+Math.random()*10;
+    o.spPos[i*3]=0;o.spPos[i*3+1]=0;o.spPos[i*3+2]=0;o.spVel[i*3]=Math.sin(b)*Math.cos(a)*sv;o.spVel[i*3+1]=Math.sin(b)*Math.sin(a)*sv;o.spVel[i*3+2]=Math.cos(b)*sv;o.spLife[i]=0.5+Math.random()*0.8}
+}
+function render3d(dt,t){
+  var o=T,i,ch,ud,k,e;
+  if(!drag&&!calm)rotY+=dt*0.22;
+  o.atom.rotation.set(rotX,rotY,0);
+  o.atom.position.x=shake>0?Math.sin(t*70)*0.16*shake:0;if(shake>0)shake=Math.max(0,shake-dt*2.6);
+  var pk=clamp((t-pulseT)/0.35,0,1),ps=1+0.18*Math.sin(pk*Math.PI);
+  o.nucS+=((scaleReal?0.04:1)-o.nucS)*Math.min(1,dt*4);o.nuc.scale.setScalar(o.nucS*ps);
+  o.glow.scale.setScalar(Math.max(0.3,o.nucR*5.8*o.nucS*ps));
+  for(i=0;i<o.nuc.children.length;i++){ch=o.nuc.children[i];ud=ch.userData;k=clamp((t-ud.b)/0.45,0,1);e=1-Math.pow(1-k,3);
+    ch.position.lerpVectors(ud.from,ud.to,e);ch.scale.setScalar(Math.max(0.001,e))}
+  var outer=-1;
+  for(i=0;i<4;i++){var on=A.shells[i]>0&&(!A.anim||t-A.t0>=A.delays[i]),tg=on?1:(A.ghost?0.3:0),u=o.shells[i].material.uniforms.o;
+    if(hoverShell===i)tg=1.7;u.value+=(tg-u.value)*Math.min(1,dt*6);if(A.shells[i]>0)outer=i}
+  for(i=0;i<o.elec.children.length;i++){ch=o.elec.children[i];ud=ch.userData;
+    if(!calm){ud.u.applyAxisAngle(ud.ax,ud.sp*dt);ud.ax.x+=(Math.random()-.5)*dt*1.6;ud.ax.y+=(Math.random()-.5)*dt*1.6;ud.ax.z+=(Math.random()-.5)*dt*1.6;
+      ud.ax.addScaledVector(ud.u,-ud.ax.dot(ud.u)).normalize();ud.u.normalize()}
+    ch.position.copy(ud.u).multiplyScalar(ud.R+(calm?0:0.07*Math.sin(t*7+ud.ph)));
+    k=clamp((t-ud.b)/0.3,0,1);ch.scale.setScalar(Math.max(0.001,k*(1+(calm?0:0.18*Math.sin(t*9+ud.ph)))))}
+  var Rout=A.ghost?RAD[3]:(outer>=0?RAD[outer]:Math.max(1.5,o.nucR*1.9)),need=Rout*(A.ghost?1.5:1.32)/TAN/Math.min(1,o.cam.aspect);
+  o.dist+=(need-o.dist)*Math.min(1,dt*2.5);o.punch=Math.max(0,o.punch-dt*2.2);o.cam.position.z=o.dist*(1-0.08*o.punch);
+  if(!calm){var pa=o.embGeo.attributes.position.array;for(i=0;i<o.emb.length;i++){pa[i*3+1]+=o.emb[i]*dt*0.9;if(pa[i*3+1]>16)pa[i*3+1]=-16}o.embGeo.attributes.position.needsUpdate=true}
+  var sk=(t-o.shockT)/0.8;
+  if(sk<1){o.shock.scale.setScalar(1+sk*18);o.shock.material.opacity=0.9*(1-sk);
+    for(i=0;i<o.spN;i++){if(o.spLife[i]>0){o.spLife[i]-=dt;o.spVel[i*3+1]-=4*dt;o.spPos[i*3]+=o.spVel[i*3]*dt;o.spPos[i*3+1]+=o.spVel[i*3+1]*dt;o.spPos[i*3+2]+=o.spVel[i*3+2]*dt;if(o.spLife[i]<=0)o.spPos[i*3+2]=999}}
+    o.spGeo.attributes.position.needsUpdate=true}
+  else if(o.shock.material.opacity>0){o.shock.material.opacity=0;for(i=0;i<o.spN;i++){o.spPos[i*3+2]=999}o.spGeo.attributes.position.needsUpdate=true}
+  if(o.bloomOn){o.comp.render()}else{o.r.render(o.scene,o.cam)}
+}
+function draw2d(t){
+  var cv=$('flat'),g=cv.getContext('2d'),w=cv.width,h=cv.height,cx=w/2,cy=h/2,i,j,sc=Math.min(w,h)/2/(RAD[outerShell()]+(A.ghost?1.9:0.8));
+  g.clearRect(0,0,w,h);
+  for(i=0;i<4;i++){if(A.shells[i]<=0&&!A.ghost)continue;var full=A.shells[i]>0,hot=hoverShell===i;
+    g.beginPath();g.arc(cx,cy,RAD[i]*sc,0,7);g.fillStyle='rgba(134,214,255,'+(hot?.1:.05)+')';g.fill();g.lineWidth=Math.max(1,sc*(hot?0.06:0.03));g.strokeStyle='rgba(134,214,255,'+(hot?.9:full?.4:.2)+')';g.stroke();
+    for(j=0;j<A.shells[i];j++){var a=j/A.shells[i]*6.283+i*0.7+(calm?0:Math.sin(t*1.3+j*2.1+i)*0.16),r=RAD[i]*sc;
+      g.beginPath();g.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,sc*0.15,0,7);g.fillStyle='#86d6ff';g.fill()}}
+  var N=A.p+A.n,p=A.p,n=A.n,types=[],ns=scaleReal?0.04:1;
+  while(p>0||n>0){if(p>0){types.push(1);p--}if(n>0){types.push(0);n--}}
+  var R=0.3*Math.sqrt(N)*sc*ns;
+  for(i=0;i<N;i++){var rr=N>1?R*Math.sqrt((i+0.5)/N):0,aa=i*2.399963;g.beginPath();g.arc(cx+Math.cos(aa)*rr,cy+Math.sin(aa)*rr,Math.max(1,0.24*sc*ns),0,7);g.fillStyle=types[i]?'#ff7a3c':'#9aa3b2';g.fill()}
+}
+function setView(v){view3d=v&&!!T;$('gl').hidden=!view3d;$('flat').hidden=view3d;$('b-view').textContent=view3d?'Einfache Ansicht':'3D-Ansicht';$('b-view').setAttribute('aria-pressed',!view3d);if(!T)$('b-view').hidden=true}
+
+/* ---------- Teilchen-Vorrat und Schalen-Anzeige im Bild ---------- */
+var onTray=null,P=null;
+var TNAME={p:'Proton',n:'Neutron',e:'Elektron'};
+function tray(kinds){
+  var h='';
+  kinds.forEach(function(k){var minus=!(mode==='plan'&&k==='e');
+    h+='<div class="pill"><div class="row">'+(minus?'<button type="button" class="minus" data-t="'+k+'" data-d="-1" aria-label="Ein '+TNAME[k]+' weniger">−</button>':'')+
+      '<button type="button" class="orb '+k+'" data-t="'+k+'" data-d="1" aria-label="Ein '+TNAME[k]+' mehr"></button></div><small>'+TNAME[k]+(minus?' <b id="tc-'+k+'"></b>':' zum Ziehen')+'</small></div>'});
+  $('tray').innerHTML=h;$('tray').hidden=!kinds.length;$('legend').hidden=!!kinds.length;
+}
+function ringsOn(on){
+  var box=$('rings');
+  if(on&&!box.firstChild){var h='';for(var i=0;i<4;i++){h+='<span class="rl" data-i="'+i+'"><small>'+(i+1)+'. Schale</small><b>0</b><button type="button" aria-label="Ein Elektron aus der '+(i+1)+'. Schale nehmen">−</button></span>'}box.innerHTML=h}
+  box.hidden=!on;
+}
+function placeRings(){
+  var box=$('rings');if(box.hidden)return;var st=$('stage'),cx=st.clientWidth/2,cy=st.clientHeight/2,c=box.children;
+  for(var i=0;i<4;i++){c[i].style.left=cx+'px';c[i].style.top=(cy-rpx(RAD[i]))+'px';c[i].getElementsByTagName('b')[0].textContent=A.shells[i]}
+}
+function setMode(m){mode=m;A.ghost=m==='plan';hoverShell=-1;if(m!=='plan'){ringsOn(false)}if(m==='idle'){tray([]);onTray=null}}
+
+/* ---------- Anzeige ---------- */
+var toastT=null;
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('on')},1500)}
+function hud(){
+  $('h-score').textContent=G.score;$('h-rang').textContent=rank(G.score);$('h-album').textContent=G.cards.length;
+  $('h-auftrag').textContent=G.phase==='play'?'Auftrag '+Math.min(G.i+1,MISSIONS.length)+' von '+MISSIONS.length:(G.phase==='start'?'Testversion':'Welt 1');
+}
+function award(n){var before=rank(G.score);G.score+=n;hud();toast('+'+n+' Punkte');var after=rank(G.score);if(after!==before){setTimeout(function(){toast('Neuer Rang: '+after);tone(392,1175,0.5,'triangle',0.1)},1100)}}
+function panel(html){$('panel-body').innerHTML=html;$('panel').scrollTop=0}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function stepper(key,label,val,what){return '<div class="step"><span>'+label+'</span><div class="ctl"><button type="button" data-s="'+key+'" data-d="-1" aria-label="'+what+' weniger">−</button><output id="v-'+key+'">'+val+'</output><button type="button" data-s="'+key+'" data-d="1" aria-label="'+what+' mehr">+</button></div></div>'}
+var actions={},onStep=null;
+$('panel-body').addEventListener('click',function(ev){
+  var b=ev.target.closest?ev.target.closest('button'):null;if(!b||b.disabled)return;
+  if(b.hasAttribute('data-s')){if(onStep)onStep(b.getAttribute('data-s'),parseInt(b.getAttribute('data-d'),10));return}
+  if(b.hasAttribute('data-lvl')){G.level=parseInt(b.getAttribute('data-lvl'),10);markLevel();return}
+  var a=b.getAttribute('data-act');if(a&&actions[a])actions[a](b);
+});
+function markLevel(){var bs=document.querySelectorAll('.lvl');for(var i=0;i<bs.length;i++){bs[i].setAttribute('aria-pressed',String(parseInt(bs[i].getAttribute('data-lvl'),10)===G.level))}}
+
+/* ---------- Fragen ---------- */
+function ask(q,eyebrow,done){
+  setMode('idle');
+  var tries=0,solved=false,order=[0,1,2].sort(function(){return Math.random()-.5}),h='<div class="eyebrow">'+eyebrow+'</div><h2>'+q.title+'</h2>';
+  if(q.text)h+='<p class="lead">'+q.text+'</p>';
+  h+='<div class="answers">';for(var i=0;i<3;i++){h+='<button class="ans" type="button" data-act="ans" data-k="'+order[i]+'">'+q.opts[order[i]].t+'</button>'}
+  h+='</div><p class="fb" id="fb" role="status"></p><button class="btn" type="button" data-act="qnext" id="qnext" hidden>Weiter</button>';
+  if(q.back)h+='<button class="btn ghost" type="button" data-act="back" id="qback" hidden>Noch einmal ausprobieren</button>';
+  panel(h);
+  actions.ans=function(b){if(solved)return;var o=q.opts[parseInt(b.getAttribute('data-k'),10)],fb=$('fb');
+    if(o.ok){solved=true;b.classList.add('right');fb.className='fb ok';fb.textContent=q.ok;$('qnext').hidden=false;if($('qback'))$('qback').hidden=true;tone(520,1040,0.2,'triangle',0.1);award(tries===0?50:20)}
+    else{tries++;b.classList.add('wrong');b.disabled=true;fb.className='fb no';fb.textContent='Noch nicht. '+o.why;if($('qback'))$('qback').hidden=false;tone(240,180,0.18,'sine',0.08)}};
+  actions.qnext=function(){done()};
+  actions.back=function(){renderExplore()};
+}
+
+/* ---------- Ausprobieren ---------- */
+var X={p:1,n:0,e:1,q1:false,ch:{p:false,n:false,e:false}};
+function renderExplore(){
+  G.phase='explore';hud();
+  panel('<div class="eyebrow">Zuerst ausprobieren</div><h2>Welches Teilchen bestimmt das Element?</h2>'+
+    '<p>Unten im Bild liegen die drei Teilchen. Tippe sie an. Beobachte, wann sich der Name ändert.</p>'+
+    '<p class="live" id="x-live"></p><p class="dim">Im Spiel darfst du frei mischen. In der Natur gibt es nur manche Mischungen.</p>'+
+    '<button class="btn" type="button" data-act="xdone" id="xdone">Ich habe es herausgefunden</button><p class="dim" id="x-hint"></p>');
+  setMode('explore');setAtom(X.p,X.n,fill(X.e));tray(['p','n','e']);
+  function show(){
+    readout();$('tc-p').textContent=X.p;$('tc-n').textContent=X.n;$('tc-e').textContent=X.e;
+    var q=X.p-X.e;$('x-live').innerHTML='Name: <b>'+EL[X.p][1]+'</b> · Teilchen im Kern: <b>'+(X.p+X.n)+'</b> · Ladung: <b>'+(q===0?'ungeladen':(q>0?'+'+q:'−'+(-q)))+'</b>';
+    var all=X.ch.p&&X.ch.n&&X.ch.e;$('xdone').disabled=!all;$('x-hint').textContent=all?'':'Ändere jede Teilchenart mindestens einmal.';
+  }
+  onTray=function(k,d){
+    var max={p:10,n:12,e:10}[k],min=k==='p'?1:0,v=clamp(X[k]+d,min,max),old=fill(X.e),i;if(v===X[k])return;
+    X[k]=v;X.ch[k]=true;
+    if(k==='e'){var nw=fill(X.e);for(i=0;i<4;i++){if(nw[i]>old[i])addE3d(i);else if(nw[i]<old[i])remE3d(i)}A.shells=nw}
+    else{A.p=X.p;A.n=X.n;if(T)buildNucleus(false);pulseT=now()}
+    tone(k==='p'?330:k==='n'?260:620,k==='p'?440:k==='n'?300:760,0.07,'triangle',0.06);show();
+  };
+  actions.xdone=function(){
+    function second(){X.q1=true;ask(Q_NEUTRON,'Noch eine Beobachtung',renderShellInfo)}
+    if(X.q1){second()}else{ask(Q_EXPLORE,'Deine Beobachtung',second)}};
+  show();
+}
+function renderShellInfo(){
+  setMode('idle');setAtom(2,2,[2,0,0,0]);
+  panel('<div class="eyebrow">Bevor es losgeht</div><h2>So ist die Hülle gebaut</h2>'+
+    '<p class="lead">Die Elektronen sind in Schalen um den Kern verteilt. Die 1. Schale liegt am nächsten am Kern.</p>'+
+    '<div class="merk"><b>Das brauchst du jetzt</b><ul><li>Die 1. Schale fasst nur 2 Elektronen.</li><li>Ein Atom ist ungeladen. Es hat gleich viele Elektronen wie Protonen.</li></ul></div>'+
+    '<p>Um die Neutronen musst du dich nicht kümmern. Die Schmiede setzt sie für dich in den Kern: so viele, wie bei diesem Element in der Natur am häufigsten vorkommen.</p>'+
+    '<p class="dim">Im Bild: ein Helium-Atom mit 2 Protonen, 2 Neutronen und 2 Elektronen in der 1. Schale.</p><button class="btn" type="button" data-act="first">Erster Auftrag</button>');
+  actions.first=function(){G.phase='play';G.i=0;startMission()};
+}
+
+/* ---------- Aufträge ---------- */
+function planMsg(t,cls){var fb=$('fb');if(fb){fb.className='fb '+(cls||'no');fb.textContent=t}}
+function planShow(){
+  if(!P)return;var nn=EL[P.p][2],e=P.s[0]+P.s[1]+P.s[2]+P.s[3],last=-1,i;for(i=0;i<4;i++){if(P.s[i]>0)last=i}
+  if($('p-live'))$('p-live').innerHTML='Kern: <b>'+pl(P.p,'Proton')+'</b>. Das ist <b>'+EL[P.p][1]+'</b>. '+(nn?'Die Schmiede gibt '+pl(nn,'Neutron')+' dazu.':'Hier kommt kein Neutron dazu: Ein einzelnes Proton braucht keins.');
+  if($('s-live'))$('s-live').innerHTML='Hülle: '+(last<0?'noch leer':'<b>'+P.s.slice(0,last+1).join(' | ')+'</b> ('+pl(e,'Elektron')+')');
+  if($('tc-p'))$('tc-p').textContent=P.p;
+  readout();placeRings();
+}
+function planAdd(i,uv){
+  if(mode!=='plan'||!P)return;var tot=P.s[0]+P.s[1]+P.s[2]+P.s[3];
+  if(P.s[i]>=10||tot>=24){planMsg('Mehr Elektronen passen im Spiel hier nicht hin.');return}
+  P.s[i]++;A.shells=P.s.slice();addE3d(i,uv);tone(620+i*70,840+i*70,0.07,'triangle',0.06);planShow();
+}
+function planRem(i){
+  if(mode!=='plan'||!P||P.s[i]<=0)return;
+  P.s[i]--;A.shells=P.s.slice();remE3d(i);tone(420,300,0.06,'sine',0.05);planShow();
+}
+function startMission(){
+  var m=MISSIONS[G.i];G.phase='play';hud();
+  if(m.pre&&!m.preDone){m.preDone=true;ask(m.pre,'Erst vermuten',startMission);return}
+  P={p:1,s:[0,0,0,0],tries:0,tip:G.level===1,shown:false};
+  var e=EL[m.z],h='<div class="eyebrow">Auftrag '+(G.i+1)+' von '+MISSIONS.length+'</div><h2>'+m.auftrag+'</h2>'+
+    '<div class="tile"><div class="box"><small>'+m.z+'</small><b>'+e[0]+'</b></div><div><b>'+e[1]+'</b><br><span class="dim">Ordnungszahl '+m.z+'</span></div></div>'+
+    '<div class="group"><h3>Dein Atom</h3><p class="live" id="p-live"></p><p class="live" id="s-live"></p></div>'+
+    '<p class="dim">'+(G.i===0?'So baust du: Tippe unten im Bild auf das Proton, bis der Kern stimmt. Zieh dann Elektronen auf eine Schale. Du kannst eine Schale auch antippen. Mit dem Minus nimmst du ein Teilchen wieder weg.':'Proton antippen. Elektronen auf die Schalen ziehen oder die Schale antippen.')+'</p>'+
+    '<div class="merk" id="tipbox" '+(P.tip?'':'hidden')+'><b>Merkhilfe</b>'+RULES+'</div>'+
+    '<p class="fb" id="fb" role="status"></p>'+
+    '<button class="btn" type="button" data-act="forge" id="forge">Atom schmieden</button>'+
+    (G.level===2?'<button class="btn ghost" type="button" data-act="tip" id="tipbtn">Tipp zeigen</button>':'')+
+    '<button class="btn ghost" type="button" data-act="solve" id="solve" hidden>Lösung zeigen</button>';
+  panel(h);
+  setMode('plan');setAtom(1,0,[0,0,0,0]);tray(['p','e']);ringsOn(true);
+  onTray=function(k,d){
+    if(k!=='p')return;var v=clamp(P.p+d,1,20);if(v===P.p)return;
+    P.p=v;A.p=v;A.n=EL[v][2];if(T)buildNucleus(false);pulseT=now();tone(d>0?300:240,d>0?430:180,0.08,'triangle',0.07);planShow();
+  };
+  actions.tip=function(b){$('tipbox').hidden=false;b.hidden=true};
+  actions.solve=function(b){var f=fill(m.z);P.p=m.z;P.s=f.slice();P.shown=true;setAtom(m.z,EL[m.z][2],f);b.hidden=true;$('tipbox').hidden=false;planShow();
+    planMsg('So stimmt es: '+m.z+' Protonen, Schalen '+used(f).join(' | ')+'. Vergleiche mit der Merkhilfe. Dann schmiede das Atom.')};
+  actions.forge=function(){var msg=check(m);
+    if(msg){P.tries++;planMsg(msg);shake=1;tone(200,110,0.25,'sawtooth',0.07);G.serie=0;
+      if(G.level===3||P.tries>=2){$('tipbox').hidden=false;if($('tipbtn'))$('tipbtn').hidden=true}
+      if(P.tries>=3)$('solve').hidden=false;return}
+    forge(m)};
+  planShow();
+}
+function check(m){
+  var e=P.s[0]+P.s[1]+P.s[2]+P.s[3],nm=EL[m.z][1];
+  if(P.p!==m.z)return nm+' hat die Ordnungszahl '+m.z+'. Du hast '+pl(P.p,'Proton')+' gewählt. Das wäre '+EL[P.p][1]+'.';
+  if(e!==P.p)return 'Du hast '+pl(P.p,'Proton')+', aber '+pl(e,'Elektron')+'. Dann wäre das Teilchen geladen. Ein Atom ist ungeladen.';
+  if(P.s[0]>2)return 'Die 1. Schale fasst nur 2 Elektronen.';
+  for(var i=1;i<4;i++){if(P.s[i]>8)return 'Die '+(i+1)+'. Schale fasst hier nur 8 Elektronen. Du hast '+P.s[i]+' hineingesetzt.'}
+  if(P.s[0]<2&&(P.s[1]+P.s[2]+P.s[3])>0)return 'Die 1. Schale ist noch nicht voll. Erst wenn eine Schale voll ist, wird die nächste besetzt.';
+  for(i=1;i<3;i++){if(P.s[i]<8&&P.s[i+1]>0)return 'Die '+(i+1)+'. Schale hat erst '+pl(P.s[i],'Elektron')+'. Erst wenn sie mit 8 voll ist, wird die nächste besetzt.'}
+  return '';
+}
+function forge(m){
+  var bs=$('panel-body').querySelectorAll('button');for(var i=0;i<bs.length;i++){bs[i].disabled=true}
+  var pts=P.shown?10:(P.tries===0?100:P.tries===1?60:30),bonus=0;
+  if(P.tries===0&&!P.shown){G.serie++;G.firstTry++;bonus=Math.min(100,20*(G.serie-1))}else{G.serie=0}
+  setMode('idle');planMsg('Passt. Dein Atom wird geschmiedet.','ok');fxForge();
+  setTimeout(function(){tone(392,784,0.35,'triangle',0.1);if(G.cards.indexOf(m.z)<0)G.cards.push(m.z);award(pts+bonus);renderCard(m,pts,bonus)},calm?300:1350);
+}
+function renderCard(m,pts,bonus){
+  var e=EL[m.z],f=used(fill(m.z));
+  panel('<div class="eyebrow">Neue Karte für dein Album</div>'+
+    '<div class="karte"><div class="sym">'+e[0]+'</div><div class="nm">'+e[1]+'</div><div class="oz">Ordnungszahl '+m.z+'</div>'+
+    '<dl><dt>Im Kern</dt><dd>'+pl(m.z,'Proton')+', '+pl(e[2],'Neutron')+'</dd><dt>Schalen</dt><dd>'+f.join(' | ')+'</dd><dt>Außenelektronen</dt><dd>'+f[f.length-1]+'</dd>'+
+    '<dt>Im Alltag</dt><dd>'+m.alltag+'</dd><dt>Dort als</dt><dd>'+m.form+'</dd></dl></div>'+
+    '<p><b>+'+pts+' Punkte</b>'+(bonus?' und <b>+'+bonus+'</b> für '+G.serie+' Treffer in Folge':'')+'</p>'+
+    (m.extra?'<div class="merk"><b>Zum Weiterdenken</b>'+m.extra+'</div>':'')+
+    '<p class="dim">Dreh dein Atom. Zähl die Elektronen außen nach.</p>'+
+    '<button class="btn" type="button" data-act="next">'+(G.i===MISSIONS.length-1?'Weiter zum Modell-Check':'Nächster Auftrag')+'</button>');
+  actions.next=function(){
+    function go(){G.i++;if(G.i>=MISSIONS.length){G.phase='end';hud();ask(Q_MODEL,'Fast geschafft',renderSatz)}else{startMission()}}
+    if(m.profi&&G.level>=m.profi.min&&!m.profiDone){m.profiDone=true;ask(m.profi,'Profi-Frage',go)}else{go()}};
+}
+
+/* ---------- Merksatz und Ergebnis ---------- */
+var SATZ=['Die Zahl der ',['Protonen','Neutronen','Elektronen'],' legt fest, welches Element es ist. Neutronen sind ',['ungeladen','positiv geladen','negativ geladen'],' und machen den Kern schwerer. Ein Atom ist ungeladen: Es hat gleich viele ',['Elektronen','Neutronen'],' wie Protonen. Die 1. Schale fasst ',['2','8','18'],' Elektronen, die 2. Schale ',['8','2','10'],'. Erst wenn eine Schale ',['voll','halb voll','leer'],' ist, wird die nächste besetzt.'];
+function renderSatz(){
+  var h='<div class="eyebrow">Sicherung</div><h2>Bau deinen Merksatz</h2>',n=0,tries=0;
+  if(G.level===3)h+='<p>Schreib zuerst selbst ins Heft: Was legt fest, welches Element ein Atom ist? Wie werden die Schalen besetzt? Vergleiche dann hier.</p>';
+  h+='<p class="satz">';
+  for(var i=0;i<SATZ.length;i++){
+    if(typeof SATZ[i]==='string'){h+=SATZ[i]}else{var o=SATZ[i].slice().sort(function(){return Math.random()-.5});
+      h+='<select id="gap'+n+'" aria-label="Lücke '+(n+1)+'"><option value="">…</option>';for(var j=0;j<o.length;j++){h+='<option>'+o[j]+'</option>'}h+='</select>';n++}}
+  h+='</p><p class="fb" id="fb" role="status"></p><button class="btn" type="button" data-act="satz" id="satzbtn">Prüfen</button><button class="btn" type="button" data-act="res" id="resbtn" hidden>Zum Ergebnis</button>';
+  panel(h);
+  actions.satz=function(){var k=0,bad=0;for(var i=0;i<SATZ.length;i++){if(typeof SATZ[i]!=='string'){var s=$('gap'+k);if(s.value===SATZ[i][0]){s.className='good'}else{s.className='bad';bad++}k++}}
+    var fb=$('fb');if(bad){tries++;fb.className='fb no';fb.textContent=bad===1?'Eine Lücke stimmt noch nicht. Sie ist gelb umrandet.':bad+' Lücken stimmen noch nicht. Sie sind gelb umrandet.';tone(240,180,0.18,'sine',0.08)}
+    else{fb.className='fb ok';fb.textContent='Stimmt. Schreib den Merksatz jetzt in dein Heft.';for(k=0;k<n;k++){$('gap'+k).disabled=true}$('satzbtn').hidden=true;$('resbtn').hidden=false;award(tries===0?100:50)}};
+  actions.res=function(){renderResult()};
+}
+function renderResult(){
+  G.phase='done';hud();setAtom(20,20,fill(20));
+  var best=Math.max(saved.best||0,G.score),neu=G.score>(saved.best||0);saved.best=best;saved.name=G.name;saved.level=G.level;store('atomschmiede-w1',saved);
+  var nr=nextRank(G.score);
+  panel('<div class="eyebrow">Welt 1 geschafft'+(neu&&best>0?' · Neuer Rekord':'')+'</div><h2 id="r-title"></h2>'+
+    '<div class="facts"><div><b>'+G.score+'</b>Punkte</div><div><b>'+G.cards.length+'</b>Karten im Album</div><div><b>'+G.firstTry+' von '+MISSIONS.length+'</b>sofort richtig</div></div>'+
+    (nr?'<p class="dim">Bis zum Rang '+nr[1]+' fehlen dir '+(nr[0]-G.score)+' Punkte.</p>':'<p class="dim">Das ist der höchste Rang.</p>')+
+    '<div class="merk"><b>So geht es weiter</b>In Welt 2 ordnest du deine Karten. Lithium und Natrium landen dabei untereinander. Warum wohl?</div>'+
+    '<p class="dim">Rekord auf diesem iPad: '+best+' Punkte</p>'+
+    '<button class="btn" type="button" data-act="again">Noch einmal spielen</button>');
+  $('r-title').textContent=(G.name?G.name+': ':'')+'Dein Rang ist '+rank(G.score);
+  tone(392,1175,0.6,'triangle',0.1);
+  actions.again=function(){for(var i=0;i<MISSIONS.length;i++){MISSIONS[i].preDone=false;MISSIONS[i].profiDone=false}
+    G.i=0;G.score=0;G.serie=0;G.cards=[];G.firstTry=0;X={p:1,n:0,e:1,q1:false,ch:{p:false,n:false,e:false}};renderExplore()};
+}
+
+/* ---------- Album, Maßstab, Ansicht ---------- */
+$('b-album').addEventListener('click',function(){
+  var g=$('album-grid');g.innerHTML='';$('album-empty').hidden=G.cards.length>0;
+  G.cards.slice().sort(function(a,b){return a-b}).forEach(function(z){var d=document.createElement('div');d.className='mini';
+    d.innerHTML='<small>'+z+'</small><b>'+EL[z][0]+'</b><span>'+EL[z][1]+'</span><em>'+used(fill(z)).join(' | ')+'</em>';g.appendChild(d)});
+  $('album').hidden=false});
+$('album-close').addEventListener('click',function(){$('album').hidden=true});
+$('album').addEventListener('click',function(e){if(e.target===this)this.hidden=true});
+$('b-scale').addEventListener('click',function(){scaleReal=!scaleReal;this.textContent=scaleReal?'Zurück zum Modell':'Echter Maßstab';this.setAttribute('aria-pressed',scaleReal);$('scale-note').hidden=!scaleReal});
+$('b-view').addEventListener('click',function(){setView(!view3d)});
+
+/* ---------- Steuerung und Schleife ---------- */
+var st=$('stage'),pd=null,tap=null,ghostEl=$('ghost');
+$('tray').addEventListener('click',function(ev){
+  var b=ev.target.closest?ev.target.closest('button'):null;if(!b||!onTray)return;
+  var k=b.getAttribute('data-t');if(mode==='plan'&&k==='e')return;onTray(k,parseInt(b.getAttribute('data-d'),10));
+});
+// Das Elektron aus dem Vorrat nehmen und auf eine Schale ziehen
+$('tray').addEventListener('pointerdown',function(ev){
+  var b=ev.target.closest?ev.target.closest('.orb.e'):null;if(!b||mode!=='plan')return;
+  ev.preventDefault();pd={x0:ev.clientX,y0:ev.clientY,moved:false};ghostEl.hidden=false;ghostEl.style.left=ev.clientX+'px';ghostEl.style.top=ev.clientY+'px';
+});
+$('rings').addEventListener('click',function(ev){var b=ev.target.closest?ev.target.closest('button'):null;if(b)planRem(parseInt(b.parentNode.getAttribute('data-i'),10))});
+st.addEventListener('pointerdown',function(e){
+  if(e.target.closest&&(e.target.closest('button')||e.target.closest('#tray')||e.target.closest('.rl')))return;
+  drag=true;lx=e.clientX;ly=e.clientY;tap={x:e.clientX,y:e.clientY,t:performance.now()};
+});
+window.addEventListener('pointermove',function(e){
+  if(pd){ghostEl.style.left=e.clientX+'px';ghostEl.style.top=e.clientY+'px';if(Math.abs(e.clientX-pd.x0)+Math.abs(e.clientY-pd.y0)>8)pd.moved=true;
+    var z=zoneAt(e.clientX,e.clientY);hoverShell=z.k==='shell'?z.i:-1;return}
+  if(!drag)return;rotY+=(e.clientX-lx)*0.008;rotX=clamp(rotX+(e.clientY-ly)*0.008,-1.3,1.3);lx=e.clientX;ly=e.clientY;
+});
+window.addEventListener('pointerup',function(e){
+  var z;
+  if(pd){z=zoneAt(e.clientX,e.clientY);var mv=pd.moved;pd=null;ghostEl.hidden=true;hoverShell=-1;
+    if(z.k==='shell'){planAdd(z.i,z.u)}
+    else if(z.k==='nuc'){planMsg('Elektronen gehören in die Hülle. Im Kern sind nur Protonen und Neutronen.')}
+    else if(!mv){planMsg('Zieh das Elektron auf eine Schale. Du kannst eine Schale auch antippen.')}
+    return}
+  if(tap&&mode==='plan'&&performance.now()-tap.t<450&&Math.abs(e.clientX-tap.x)+Math.abs(e.clientY-tap.y)<10){
+    z=zoneAt(e.clientX,e.clientY);
+    if(z.k==='shell'){planAdd(z.i,z.u)}else if(z.k==='nuc'){planMsg('Den Kern baust du unten mit dem Proton. Elektronen gehören in die Hülle.')}}
+  tap=null;drag=false;
+});
+window.addEventListener('pointercancel',function(){pd=null;ghostEl.hidden=true;hoverShell=-1;tap=null;drag=false});
+var last=performance.now(),acc=0,nfr=0,low=0;
+function frame(nowMs){
+  requestAnimationFrame(frame);
+  var dt=Math.min(0.05,(nowMs-last)/1000),t=nowMs/1000;last=nowMs;
+  if(view3d&&T){render3d(dt,t)}else{draw2d(t)}
+  if(mode==='plan')placeRings();
+  acc+=dt;nfr++;
+  if(acc>2.5){var fps=Math.round(nfr/acc);$('fps').textContent='Testanzeige: '+fps+' Bilder pro Sekunde · '+(view3d?(T&&T.bloomOn?'3D mit Leuchten':'3D'):'einfach');
+    if(view3d&&T){
+      if(fps<28){if(T.pr>1){T.pr=1;T.r.setPixelRatio(1);sizeStage()}else if(T.bloomOn){T.bloomOn=false}
+        else if(fps<16){low++;if(low>=2){setView(false);toast('Einfache Ansicht: Das Gerät ist für 3D zu langsam.',3500)}}}
+      else{low=0}}
+    acc=0;nfr=0}
+}
+
+/* ---------- Start ---------- */
+actions.go=function(){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch(e){}
+  G.name=($('nick').value||'').trim().slice(0,16);saved.name=G.name;saved.level=G.level;store('atomschmiede-w1',saved);
+  tone(330,660,0.25,'triangle',0.1);renderExplore();
+};
+function boot(d){
+  d=d||{};
+  T=init3d();setView(true);sizeStage();
+  if(window.ResizeObserver){new ResizeObserver(sizeStage).observe(st)}window.addEventListener('resize',sizeStage);
+  if(!T){$('fps').textContent='Testanzeige: 3D nicht verfügbar, einfache Ansicht'}
+  if(d.name)G.name=d.name;if(d.level)G.level=d.level;
+  $('nick').value=G.name;markLevel();
+  if(saved.best)$('best-line').textContent='Rekord auf diesem iPad: '+saved.best+' Punkte';
+  setAtom(11,12,[2,8,1,0]);
+  if(d.phase==='play'&&typeof d.i==='number'&&d.i<MISSIONS.length){
+    G.i=d.i;G.score=d.score||0;G.serie=0;G.firstTry=d.firstTry||0;G.cards=(d.cards||[]).filter(function(z){return EL[z]});
+    for(var i=0;i<G.i;i++){MISSIONS[i].preDone=true}
+    startMission();
+  }
+  hud();requestAnimationFrame(frame);
+}
+var hot=window.claude&&window.claude.hot;
+if(hot&&hot.snapshot){hot.snapshot(function(){return {name:G.phase==='start'?($('nick')?$('nick').value:G.name):G.name,level:G.level,phase:G.phase,i:G.i,score:G.score,firstTry:G.firstTry,cards:G.cards}})}
+if(hot&&hot.ready){hot.ready(boot)}else{boot(hot&&hot.data?hot.data:{})}
+})();
+</script>
+</body>
+</html>
