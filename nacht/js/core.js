@@ -7,6 +7,12 @@ const A = window.ND = {};
 A.$ = (s, r=document) => r.querySelector(s);
 A.$$ = (s, r=document) => [...r.querySelectorAll(s)];
 A.esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+A.webgl = (() => { let v = null; return () => {
+  if (v !== null) return v;
+  try { const c = document.createElement('canvas');
+    v = !!(window.WebGLRenderingContext && (c.getContext('webgl') || c.getContext('experimental-webgl'))); }
+  catch (e) { v = false; }
+  return v; }; })();
 A.clamp = (x,a,b) => Math.max(a, Math.min(b, x));
 A.rand = (a,b) => a + Math.random()*(b-a);
 A.shuffle = arr => { const a=[...arr]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };

@@ -202,3 +202,59 @@ th{font-size:13px;color:var(--soft);font-weight:600}
 @media(max-width:900px){.labgrid{grid-template-columns:1fr}}
 .chip.sm{min-height:36px;padding:4px 11px;font-size:14px}
 #lFig .body-svg{max-height:320px}
+
+/* ===== Der Wirkstoff-Ritt (3D) ===== */
+.ride{position:fixed;inset:0;z-index:900;background:#05060a;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+.ride .rcv{display:block;width:100%;height:100%}
+.ride .rfade{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .12s linear;mix-blend-mode:screen}
+.rhud{position:absolute;inset:0;pointer-events:none;font-family:var(--ui,system-ui,sans-serif);color:#eaf6ff}
+.rhud .rl{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#9fd8f2;opacity:.85}
+.rtop{position:absolute;top:env(safe-area-inset-top,0);left:0;right:0;padding:14px 14px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.rbox{background:rgba(8,14,24,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(159,216,242,.22);border-radius:14px;padding:8px 14px}
+.rclock b{display:block;font-size:30px;line-height:1;font-weight:800;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.rclock .rs{display:block;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#9fd8f2;margin-top:4px}
+.rfev{position:relative;padding-right:30px;text-align:right}
+.rfev b{font-size:26px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.rfev .ru{font-size:13px;opacity:.75;margin-left:2px}
+.rtherm{position:absolute;right:11px;top:9px;bottom:9px;width:8px;border-radius:5px;background:rgba(255,255,255,.14);overflow:hidden;display:flex;align-items:flex-end}
+.rtherm i{display:block;width:100%;background:linear-gradient(180deg,#ff5a46,#ffb03a);border-radius:5px;transition:height .3s ease}
+.rorbs{position:absolute;left:14px;bottom:calc(76px + env(safe-area-inset-bottom,0))}
+.rdots{display:flex;gap:6px;margin-top:5px}
+.rdots i{width:13px;height:13px;border-radius:50%;background:#ffd083;box-shadow:0 0 10px rgba(255,190,100,.9)}
+.rdots i.x{background:#4a4845;box-shadow:none}
+.rdots i.d{background:#7fd6ff;box-shadow:0 0 10px rgba(127,214,255,.9)}
+.rblood{position:absolute;left:14px;right:14px;bottom:calc(26px + env(safe-area-inset-bottom,0))}
+.rbar{height:9px;border-radius:6px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:5px}
+.rbar i{display:block;height:100%;width:0;border-radius:6px;background:linear-gradient(90deg,#ffb03a,#ffe9a8);box-shadow:0 0 14px rgba(255,190,100,.6);transition:width .2s linear}
+.rsay{position:absolute;left:50%;top:62%;transform:translate(-50%,24px);max-width:min(620px,86vw);text-align:center;font-size:19px;line-height:1.35;font-weight:600;background:rgba(6,10,18,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(159,216,242,.2);border-radius:16px;padding:13px 20px;opacity:0;transition:opacity .35s ease,transform .35s ease;text-wrap:balance}
+.rsay.on{opacity:1;transform:translate(-50%,10px)}
+.rnow{position:absolute;right:16px;bottom:calc(74px + env(safe-area-inset-bottom,0));pointer-events:auto;display:none;min-width:104px;min-height:56px;border:0;border-radius:16px;background:linear-gradient(180deg,#ffd87a,#f0a32a);color:#2a1a02;font:800 19px/1 var(--ui,system-ui,sans-serif);letter-spacing:.08em;box-shadow:0 8px 26px rgba(255,170,40,.45);cursor:pointer}
+.rnow.used{background:rgba(8,14,24,.5);color:#9fd8f2;border:1px solid rgba(159,216,242,.3);box-shadow:none;letter-spacing:.02em;font-size:17px}
+.rquit{position:absolute;right:14px;top:calc(env(safe-area-inset-top,0) + 86px);pointer-events:auto;width:40px;height:40px;border-radius:50%;border:1px solid rgba(159,216,242,.25);background:rgba(8,14,24,.5);color:#cfe9f7;font-size:18px;line-height:1;cursor:pointer}
+.rend{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,7,13,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);pointer-events:auto}
+.rend.on{display:flex}
+.rendc{max-width:560px;width:100%;color:#eaf6ff;font-family:var(--ui,system-ui,sans-serif);text-align:left}
+.rendc .rk{margin:0 0 4px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#9fd8f2}
+.rendc h2{margin:0 0 16px;font-size:34px;line-height:1.05;font-weight:800;letter-spacing:-.01em}
+.rlist{list-style:none;margin:0 0 16px;padding:0}
+.rlist li{padding:10px 0;border-top:1px solid rgba(159,216,242,.16);font-size:17px}
+.rlist li b{color:#ffd083}
+.rendc .rp{font-size:17px;line-height:1.45;margin:0 0 20px;color:#cfe4f2}
+.rbtns{display:flex;gap:10px;flex-wrap:wrap}
+.rbtns .btn{min-height:52px}
+@media (max-width:420px){.rclock b{font-size:24px}.rfev b{font-size:21px}.rsay{font-size:17px}.rendc h2{font-size:27px}}
+@media (prefers-reduced-motion:reduce){.rsay{transition:none}}
+
+/* Startbild der Reise in der Station */
+.rideteaser{position:relative;border-radius:16px;overflow:hidden;background:radial-gradient(120% 90% at 30% 0%,#2a1c3c 0%,#120d1c 55%,#08060e 100%);min-height:260px;display:flex;align-items:center}
+.rideteaser .rtglow{position:absolute;inset:0;background:
+  radial-gradient(42% 52% at 78% 28%,rgba(255,186,96,.42),transparent 70%),
+  radial-gradient(38% 46% at 16% 82%,rgba(94,196,255,.26),transparent 70%)}
+.rideteaser .rtin{position:relative;padding:26px 24px;max-width:560px}
+.rideteaser .rtk{margin:0 0 6px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#ffc98a}
+.rideteaser .rth{margin:0 0 10px;font-size:clamp(28px,6vw,44px);line-height:1;font-weight:800;color:#fff;letter-spacing:-.02em;text-shadow:0 2px 24px rgba(0,0,0,.5)}
+.rideteaser .rtp{margin:0 0 18px;color:#e5dcf0;font-size:17px;line-height:1.4;max-width:46ch}
+.rideteaser .rtn{margin:12px 0 0;color:#b7acc6;font-size:13px}
+.ride::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(72% 62% at 50% 48%,transparent 42%,rgba(0,0,0,.62) 100%)}
+.rorbs .rn{color:#ffd083;font-weight:800;letter-spacing:0;font-size:12px}
+.rdots i{width:17px;height:17px}

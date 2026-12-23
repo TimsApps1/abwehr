@@ -128,97 +128,8 @@ A.room({
 
   /* --- 3. Die Reise, interaktiv --- */
   { title:'Die Reise', render(S, el){
-    const svg = (S.stage.innerHTML = bodySVG(), S.stage.querySelector('svg'));
-    S.stage.insertAdjacentHTML('afterbegin', `
-      <div class="simbar">
-        <button class="btn sm" id="pPlay">▶ Start</button>
-        <span class="clock" id="pClock">00:00 h</span>
-        <button class="btn ghost sm" id="pReset">Zurück auf Anfang</button>
-        <span class="speed" role="group" aria-label="Tempo">
-          <button class="btn ghost sm" data-sp="0.15">langsam</button><button class="btn ghost sm on" data-sp="0.35">normal</button><button class="btn ghost sm" data-sp="0.9">schnell</button>
-        </span>
-      </div>
-      <div class="route" id="pRoute">${['Mund','Magen','Darm','Leber','Blut','Wirkort','Niere','Urin'].map(s=>`<span>${s}</span>`).join('')}</div>`);
-    S.stage.insertAdjacentHTML('beforeend', `<input type="range" id="pScrub" min="0" max="800" value="0" step="1" aria-label="Zeit">`);
-    const info = A.h(`<div class="pop hidden" id="pPop"></div>`); S.stage.append(info);
-
-    el.innerHTML = `<p>Tippe auf <b>Start</b>. Du kannst jederzeit anhalten und mit dem Regler zurückspulen.</p>
-      <p>Tippe im Körper auf ein Organ, dann erfährst du, was dort passiert.</p>
-      <div class="azubi" style="margin:12px 0">
-        <b>Dein Auftrag</b>
-        <p style="margin:6px 0 8px">Schau auf den Kopf. Drück auf den Knopf <b>genau in dem Moment</b>, in dem du glaubst: Jetzt ist am meisten Wirkstoff oben angekommen.</p>
-        <button class="btn mint" id="rMark" disabled style="width:100%">Jetzt ist am meisten oben!</button>
-        <div id="rMarkFb"></div>
-      </div>
-      <div id="rLog" class="fb info small">Noch nichts passiert. Es ist 22:00 Uhr, der Saft kommt gleich.</div>
-      <div class="therm" style="margin-top:10px">🌡️ <span id="rTemp">39,4 °C</span></div>`;
-
-    const clock = S.stage.querySelector('#pClock'), scrub = S.stage.querySelector('#pScrub');
-    const route = [...S.stage.querySelectorAll('#pRoute span')];
-    const log = el.querySelector('#rLog'), temp = el.querySelector('#rTemp');
-    const TMAX = 8;
-    let t = 0, playing = false, raf = 0, last = 0, phase = 0, seen = {}, sp = 0.35;
-
-    const msgs = [
-      [0.02,0,'Der Saft ist im Mund und wird geschluckt.'],
-      [0.06,1,'Im Magen. Hier wird fast nichts aufgenommen, der Magen schiebt nur weiter.'],
-      [0.3, 2,'Im Darm. Die Wand ist dünn wie Seidenpapier, hier geht der Wirkstoff ins Blut.'],
-      [0.55,3,'Erste Station im Blut: die Leber. Sie baut schon jetzt einen Teil ab.'],
-      [0.9, 4,'Im großen Blutkreislauf. Jetzt kommt der Wirkstoff überall hin.'],
-      [1.3, 5,'Am Wirkort im Kopf. Das Fieber beginnt zu sinken.'],
-      [2.6, 6,'Die Nieren filtern die Reste aus dem Blut.'],
-      [4.0, 7,'Die Reste gehen mit dem Urin aus dem Körper. Im Blut wird es weniger.'],
-      [6.5, 7,'Fast nichts mehr im Blut. Das Fieber steigt wieder. Genau das hat Frau Bergmann gemerkt.']
-    ];
-
-    function render(){
-      const st = S.plan(t);
-      paintDots(svg, st, phase);
-      clock.textContent = A.clockStr(22+t) + ' Uhr';
-      scrub.value = Math.round(t/TMAX*800);
-      const fv = A.fever(S.plan, t);
-      temp.textContent = fv.toFixed(1).replace('.',',') + ' °C';
-      temp.style.color = fv>38.5 ? 'var(--red)' : fv>37.8 ? 'var(--gold)' : 'var(--mint)';
-      svg.querySelector('#fx').textContent = st.B>0.02 ? 'im Blut unterwegs' : (st.U>0.5 ? 'fast alles ausgeschieden' : '');
-      let active = -1;
-      for(const [tt,ri,m] of msgs) if(t>=tt){ active = ri; if(!seen[m]){ seen[m]=1; log.textContent = m; } }
-      route.forEach((s,i)=>s.classList.toggle('on', i===active));
-    }
-    function loop(ts){ if(!playing) return; const dt=(ts-last)/1000; last=ts; t=Math.min(TMAX, t + dt*sp); phase+=dt;
-      render(); if(t>=TMAX){ stop(); S.lockNext(false);
-        if(S.res.r8===undefined && !mark.disabled){ mark.disabled=true;
-          markFb.innerHTML = '<div class="fb info" style="margin-top:8px">Du hast den Knopf nicht gedrückt. Setz die Reise mit <b>Zurück auf Anfang</b> noch einmal auf, dann hast du einen zweiten Versuch.</div>'; } } else raf=requestAnimationFrame(loop); }
-    function play(){ if(t>=TMAX) t=0; if(S.res.r8===undefined) mark.disabled=false; playing=true; last=performance.now(); S.stage.querySelector('#pPlay').textContent='⏸ Pause'; raf=requestAnimationFrame(loop); }
-    function stop(){ playing=false; cancelAnimationFrame(raf); S.stage.querySelector('#pPlay').textContent = t>=TMAX?'▶ Noch einmal':'▶ Weiter'; }
-    const mark = el.querySelector('#rMark'), markFb = el.querySelector('#rMarkFb');
-    mark.onclick = () => {
-      const pk = S.plan.parts[0].f.peak();
-      const dt = Math.abs(t - pk.t);
-      S.score('r8', dt<0.8 ? 2 : dt<1.8 ? 1 : 0);
-      mark.disabled = true; mark.textContent = 'Gedrückt um ' + A.clockStr(22+t) + ' Uhr';
-      markFb.innerHTML = `<div class="fb ${dt<0.8?'ok':dt<1.8?'info':'no'}" style="margin-top:8px">
-        Am meisten war oben um <b>${A.clockStr(22+pk.t)} Uhr</b>.
-        ${dt<0.8 ? 'Gut getroffen.' : dt<1.8 ? 'Knapp daneben.' : 'Das war zu ' + (t<pk.t ? 'früh' : 'spät') + '.'}
-        ${t<pk.t && dt>=0.8 ? ' Der Wirkstoff braucht erst eine Weile durch Darm und Leber.' : ''}
-        ${t>pk.t && dt>=0.8 ? ' Danach räumen Leber und Nieren schon wieder ab.' : ''}</div>`;
-    };
-    S.stage.querySelector('#pPlay').onclick = () => playing?stop():play();
-    S.stage.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => {
-      sp = +b.dataset.sp;
-      S.stage.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on', x===b));
-    });
-    S.stage.querySelector('#pReset').onclick = () => { stop(); t=0; seen={}; log.textContent='Wieder bei 22:00 Uhr.';
-      if(S.res.r8===undefined){ mark.disabled=true; mark.textContent='Jetzt ist am meisten oben!'; markFb.innerHTML=''; }
-      render(); };
-    scrub.oninput = () => { stop(); t = scrub.value/800*TMAX; render(); };
-    STATIONS.forEach(s => { const o = svg.querySelector('#org-'+s.k); if(!o) return;
-      o.style.cursor='pointer'; o.addEventListener('click', ()=>{ info.classList.remove('hidden');
-        info.innerHTML = `<h3>${s.n}</h3><p>${s.t}</p><button class="btn sm ghost" id="pX">Schließen</button>`;
-        info.querySelector('#pX').onclick = ()=>info.classList.add('hidden'); }); });
-    S.cleanup.push(()=>{ playing=false; cancelAnimationFrame(raf); });
-    render();
-    el.append(A.h(`<p class="small muted">Lass die Reise einmal ganz durchlaufen, dann geht es weiter. Das dauert bei <b>normal</b> etwa eine halbe Minute.</p>`));
-    S.lockNext(true);
+    if(A.webgl()) return ride3d(S, el);
+    return flat(S, el);
   }},
 
   /* --- 4. Reihenfolge ordnen --- */
@@ -340,4 +251,146 @@ A.room({
   A.finishStep()
   ]
 });
+
+/* Die Reise in 3D: Du bist der Wirkstoff und steuerst selbst. */
+function ride3d(S, el){
+  S.stage.innerHTML = `
+    <div class="rideteaser">
+      <div class="rtglow"></div>
+      <div class="rtin">
+        <p class="rtk">Stunde 3 · Der Weg durch den Körper</p>
+        <h2 class="rth">Der Wirkstoff-Ritt</h2>
+        <p class="rtp">Du bist der Wirkstoff. Zieh mit dem Finger und steuere dich selbst durch Magen, Darm, Leber, Blut, Kopf und Niere.</p>
+        <button class="btn gold big" id="rGo">Reise starten</button>
+        <p class="rtn">Dauert etwa zwei Minuten. Du kannst sie so oft wiederholen, wie du willst.</p>
+      </div>
+    </div>`;
+  el.innerHTML = `<div id="rOut2"></div>`;
+  const out = el.querySelector('#rOut2');
+  out.innerHTML = `<p>Beim Ritt gibt es einen <b>Auftrag</b>: Drück auf <b>JETZT</b>, sobald du glaubst, dass am meisten Wirkstoff im Blut ist.</p>
+    <p class="small muted">Tippe oben auf „Reise starten“. Danach geht es hier weiter.</p>`;
+  S.lockNext(true);
+
+  let ride = null;
+  S.cleanup.push(()=>{ if(ride) ride.stop(); });
+
+  S.stage.querySelector('#rGo').onclick = () => {
+    A.startRide({ onEnd(res){
+      ride = null;
+      if(res.fail){ out.innerHTML=''; flat(S, el); return; }
+      if(res.abort && !res.docked && !res.uptake) return;
+      if(S.res.r8 === undefined && res.nowHit !== null)
+        S.score('r8', res.nowGood ? 2 : Math.abs(res.nowHit - res.peak) < 1.2 ? 1 : 0);
+      const pct = Math.round(res.uptake / res.upMax * 100);
+      out.innerHTML = `
+        <div class="fb ok"><b>Reise geschafft.</b> Du hast ${res.uptake} von ${res.upMax} Aufnahmestellen getroffen (${pct} %),
+        ${res.dose - res.lost} von ${res.dose} Teilchen kamen an der Leber vorbei und ${res.docked} sind am Wirkort angedockt.</div>
+        <p>Drei Dinge hast du dabei gesehen:</p>
+        <ul>
+          <li><b>Der Magen nimmt nichts auf.</b> Du bist an der Wand abgeprallt.</li>
+          <li><b>Der Darm nimmt auf.</b> Nur an den leuchtenden Stellen bist du ins Blut gekommen.</li>
+          <li><b>Die Leber baut ab, bevor du wirkst.</b> Jedes verlorene Teilchen kam nie oben an.</li>
+        </ul>
+        ${res.nowHit !== null ? `<p>Deine Beobachtung: <b>${A.clockStr(res.nowHit>=22?res.nowHit-22:res.nowHit+2)} h nach der Gabe</b>. Am meisten im Blut war es nach etwa <b>2 Stunden</b>.</p>` : ''}
+        <button class="btn sm ghost" id="rAgain2">Noch einmal fliegen</button>`;
+      out.querySelector('#rAgain2').onclick = () => S.stage.querySelector('#rGo').click();
+      S.lockNext(false);
+    }}).then(r => { ride = r; });
+  };
+}
+
+/* Die ruhige Ansicht: flaches Körperbild mit Zeitregler. Rückfallebene, wenn 3D nicht geht. */
+function flat(S, el){
+    const svg = (S.stage.innerHTML = bodySVG(), S.stage.querySelector('svg'));
+    S.stage.insertAdjacentHTML('afterbegin', `
+      <div class="simbar">
+        <button class="btn sm" id="pPlay">▶ Start</button>
+        <span class="clock" id="pClock">00:00 h</span>
+        <button class="btn ghost sm" id="pReset">Zurück auf Anfang</button>
+        <span class="speed" role="group" aria-label="Tempo">
+          <button class="btn ghost sm" data-sp="0.15">langsam</button><button class="btn ghost sm on" data-sp="0.35">normal</button><button class="btn ghost sm" data-sp="0.9">schnell</button>
+        </span>
+      </div>
+      <div class="route" id="pRoute">${['Mund','Magen','Darm','Leber','Blut','Wirkort','Niere','Urin'].map(s=>`<span>${s}</span>`).join('')}</div>`);
+    S.stage.insertAdjacentHTML('beforeend', `<input type="range" id="pScrub" min="0" max="800" value="0" step="1" aria-label="Zeit">`);
+    const info = A.h(`<div class="pop hidden" id="pPop"></div>`); S.stage.append(info);
+
+    el.innerHTML = `<p>Tippe auf <b>Start</b>. Du kannst jederzeit anhalten und mit dem Regler zurückspulen.</p>
+      <p>Tippe im Körper auf ein Organ, dann erfährst du, was dort passiert.</p>
+      <div class="azubi" style="margin:12px 0">
+        <b>Dein Auftrag</b>
+        <p style="margin:6px 0 8px">Schau auf den Kopf. Drück auf den Knopf <b>genau in dem Moment</b>, in dem du glaubst: Jetzt ist am meisten Wirkstoff oben angekommen.</p>
+        <button class="btn mint" id="rMark" disabled style="width:100%">Jetzt ist am meisten oben!</button>
+        <div id="rMarkFb"></div>
+      </div>
+      <div id="rLog" class="fb info small">Noch nichts passiert. Es ist 22:00 Uhr, der Saft kommt gleich.</div>
+      <div class="therm" style="margin-top:10px">🌡️ <span id="rTemp">39,4 °C</span></div>`;
+
+    const clock = S.stage.querySelector('#pClock'), scrub = S.stage.querySelector('#pScrub');
+    const route = [...S.stage.querySelectorAll('#pRoute span')];
+    const log = el.querySelector('#rLog'), temp = el.querySelector('#rTemp');
+    const TMAX = 8;
+    let t = 0, playing = false, raf = 0, last = 0, phase = 0, seen = {}, sp = 0.35;
+
+    const msgs = [
+      [0.02,0,'Der Saft ist im Mund und wird geschluckt.'],
+      [0.06,1,'Im Magen. Hier wird fast nichts aufgenommen, der Magen schiebt nur weiter.'],
+      [0.3, 2,'Im Darm. Die Wand ist dünn wie Seidenpapier, hier geht der Wirkstoff ins Blut.'],
+      [0.55,3,'Erste Station im Blut: die Leber. Sie baut schon jetzt einen Teil ab.'],
+      [0.9, 4,'Im großen Blutkreislauf. Jetzt kommt der Wirkstoff überall hin.'],
+      [1.3, 5,'Am Wirkort im Kopf. Das Fieber beginnt zu sinken.'],
+      [2.6, 6,'Die Nieren filtern die Reste aus dem Blut.'],
+      [4.0, 7,'Die Reste gehen mit dem Urin aus dem Körper. Im Blut wird es weniger.'],
+      [6.5, 7,'Fast nichts mehr im Blut. Das Fieber steigt wieder. Genau das hat Frau Bergmann gemerkt.']
+    ];
+
+    function render(){
+      const st = S.plan(t);
+      paintDots(svg, st, phase);
+      clock.textContent = A.clockStr(22+t) + ' Uhr';
+      scrub.value = Math.round(t/TMAX*800);
+      const fv = A.fever(S.plan, t);
+      temp.textContent = fv.toFixed(1).replace('.',',') + ' °C';
+      temp.style.color = fv>38.5 ? 'var(--red)' : fv>37.8 ? 'var(--gold)' : 'var(--mint)';
+      svg.querySelector('#fx').textContent = st.B>0.02 ? 'im Blut unterwegs' : (st.U>0.5 ? 'fast alles ausgeschieden' : '');
+      let active = -1;
+      for(const [tt,ri,m] of msgs) if(t>=tt){ active = ri; if(!seen[m]){ seen[m]=1; log.textContent = m; } }
+      route.forEach((s,i)=>s.classList.toggle('on', i===active));
+    }
+    function loop(ts){ if(!playing) return; const dt=(ts-last)/1000; last=ts; t=Math.min(TMAX, t + dt*sp); phase+=dt;
+      render(); if(t>=TMAX){ stop(); S.lockNext(false);
+        if(S.res.r8===undefined && !mark.disabled){ mark.disabled=true;
+          markFb.innerHTML = '<div class="fb info" style="margin-top:8px">Du hast den Knopf nicht gedrückt. Setz die Reise mit <b>Zurück auf Anfang</b> noch einmal auf, dann hast du einen zweiten Versuch.</div>'; } } else raf=requestAnimationFrame(loop); }
+    function play(){ if(t>=TMAX) t=0; if(S.res.r8===undefined) mark.disabled=false; playing=true; last=performance.now(); S.stage.querySelector('#pPlay').textContent='⏸ Pause'; raf=requestAnimationFrame(loop); }
+    function stop(){ playing=false; cancelAnimationFrame(raf); S.stage.querySelector('#pPlay').textContent = t>=TMAX?'▶ Noch einmal':'▶ Weiter'; }
+    const mark = el.querySelector('#rMark'), markFb = el.querySelector('#rMarkFb');
+    mark.onclick = () => {
+      const pk = S.plan.parts[0].f.peak();
+      const dt = Math.abs(t - pk.t);
+      S.score('r8', dt<0.8 ? 2 : dt<1.8 ? 1 : 0);
+      mark.disabled = true; mark.textContent = 'Gedrückt um ' + A.clockStr(22+t) + ' Uhr';
+      markFb.innerHTML = `<div class="fb ${dt<0.8?'ok':dt<1.8?'info':'no'}" style="margin-top:8px">
+        Am meisten war oben um <b>${A.clockStr(22+pk.t)} Uhr</b>.
+        ${dt<0.8 ? 'Gut getroffen.' : dt<1.8 ? 'Knapp daneben.' : 'Das war zu ' + (t<pk.t ? 'früh' : 'spät') + '.'}
+        ${t<pk.t && dt>=0.8 ? ' Der Wirkstoff braucht erst eine Weile durch Darm und Leber.' : ''}
+        ${t>pk.t && dt>=0.8 ? ' Danach räumen Leber und Nieren schon wieder ab.' : ''}</div>`;
+    };
+    S.stage.querySelector('#pPlay').onclick = () => playing?stop():play();
+    S.stage.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => {
+      sp = +b.dataset.sp;
+      S.stage.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on', x===b));
+    });
+    S.stage.querySelector('#pReset').onclick = () => { stop(); t=0; seen={}; log.textContent='Wieder bei 22:00 Uhr.';
+      if(S.res.r8===undefined){ mark.disabled=true; mark.textContent='Jetzt ist am meisten oben!'; markFb.innerHTML=''; }
+      render(); };
+    scrub.oninput = () => { stop(); t = scrub.value/800*TMAX; render(); };
+    STATIONS.forEach(s => { const o = svg.querySelector('#org-'+s.k); if(!o) return;
+      o.style.cursor='pointer'; o.addEventListener('click', ()=>{ info.classList.remove('hidden');
+        info.innerHTML = `<h3>${s.n}</h3><p>${s.t}</p><button class="btn sm ghost" id="pX">Schließen</button>`;
+        info.querySelector('#pX').onclick = ()=>info.classList.add('hidden'); }); });
+    S.cleanup.push(()=>{ playing=false; cancelAnimationFrame(raf); });
+    render();
+    el.append(A.h(`<p class="small muted">Lass die Reise einmal ganz durchlaufen, dann geht es weiter. Das dauert bei <b>normal</b> etwa eine halbe Minute.</p>`));
+    S.lockNext(true);
+}
 })();
