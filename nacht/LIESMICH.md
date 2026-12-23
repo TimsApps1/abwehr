@@ -23,7 +23,7 @@ Mehr braucht es nicht. Alles Weitere ist freiwillig.
 | Stunde | Station | Worum es geht |
 |---|---|---|
 | 2 | Das Wunder-Band | Echter Reaktionszeittest, fairer Versuch, Placebo-Effekt |
-| 3 | Die Reise des Wirkstoffs | Der Weg durch den Körper, als Zeitraffer zum Zuschauen |
+| 3 | Die Reise des Wirkstoffs | **Der Wirkstoff-Ritt in 3D:** Die Kinder steuern den Wirkstoff selbst durch den Körper |
 | 4 | Das Formen-Rennen | Saft, Tablette, Brause, Zäpfchen im Vergleich |
 | 5 | Die halbe Tasse | Verdünnung, halbe Menge |
 | 6 | Im grünen Bereich | Doppelte Menge, Nachtplanung, Beipackzettel |
@@ -41,6 +41,38 @@ Mehr braucht es nicht. Alles Weitere ist freiwillig.
 | alle | Nachtdienst-Schicht | Zehn gemischte Fragen als Wiederholung |
 
 Jede Station steht für sich. Du kannst eine einzelne Stunde damit machen und die nächste ohne.
+
+### Der Wirkstoff-Ritt (Stunde 3)
+
+Stunde 3 ist kein Arbeitsblatt, sondern ein Flug. Das Kind **ist** der Wirkstoff und steuert sich
+mit dem Finger durch sechs Abschnitte:
+
+| Abschnitt | Was passiert | Was dabei hängen bleibt |
+|---|---|---|
+| Magen | Man prallt an der Wand ab | Hier wird fast nichts aufgenommen |
+| Dünndarm | Zwischen den Zotten in leuchtende Stellen fliegen | Aufgenommen wird im Darm, nicht im Magen |
+| Leber | Enzym-Scheren nehmen Teilchen weg | First-Pass-Effekt, sichtbar an der Anzeige |
+| Blutbahn | Rote Blutkörperchen, Knopf **JETZT** | Wann ist am meisten im Blut? |
+| Wirkort im Kopf | Durch Rezeptor-Ringe fliegen, andocken | Jedes Andocken senkt das Fieber |
+| Niere | Filtergitter spült die Reste heraus | Deshalb lässt die Wirkung nach |
+
+Die Uhr folgt der echten Zeitachse: Gabe um 22:00 Uhr, Spitze im Blut rund zwei Stunden später,
+Ende um 6:00 Uhr. Wer in der Leber alles verliert, hat im Kopf nichts zum Andocken — das Fieber
+bleibt stehen. Der Ritt dauert etwa eine Minute und lässt sich beliebig oft wiederholen.
+
+**Technik:** three.js mit Bloom, dieselbe Technik wie in der Abwehr-App. Die Dateien liegen im
+Ordner `vendor/` und werden erst geladen, wenn jemand den Ritt startet. Geräte ohne 3D fallen
+automatisch auf die alte, ruhige Ansicht mit Körperbild und Zeitregler zurück.
+
+### Bewegte Schaustücke in den anderen Stationen
+
+| Stunde | Was sich bewegt |
+|---|---|
+| 2 | Großes Reaktionsfeld, die zehn eigenen Messwerte als Balken mit Mittelwertlinie |
+| 4 | Vier Arzneiformen laufen als Rennen gegeneinander, die Kurven entstehen dabei live |
+| 6, 10, 14 | Wirkkurven mit grünem Wirkbereich und rotem Zuviel-Bereich |
+| 12 | Lebende Petrischale: Bakterien sterben und teilen sich, der Anteil der resistenten wächst |
+| 14 | Regler durch die Nacht: Uhrzeit, Koffein in Prozent und ein Gesicht von hellwach bis schläfrig |
 
 ### Zwei Teile je Station
 
@@ -147,6 +179,9 @@ js/core.js              Kern: Speicher, Stationen, Aufgaben, Bewertung, Ergebnis
 js/qr.js                QR-Code (Bibliothek qrcode-generator 1.4.4, MIT, Kazuhiko Arase)
 js/pk.js                Rechenmodell und Wirkkurven
 js/room-reise.js        Stunde 3, die Reise durch den Körper
+js/ride3d.js            Der Wirkstoff-Ritt in 3D
+js/stage2d.js           Bewegte Schaustücke: Rennen, Reaktionstest, Petrischale
+vendor/                 three.js und Bloom-Filter (MIT, three.js r128)
 js/rooms-a.js           Stunden 2, 4, 5, 6
 js/rooms-b.js           Stunden 7 bis 12
 js/rooms-c.js           Stunden 13 bis 17
@@ -189,6 +224,8 @@ Standardmäßig ist jede Station offen. Unter *Lehrkraft → Stationscodes* kann
 | Ein Kind hat nur Teil 1 gemacht | Das ist vorgesehen. Für die Note zählt als Maximum nur, was freigegeben ist. |
 | Code wird nicht angenommen | Null und O werden gleich behandelt. Prüf die Bindestriche nicht, die sind egal. |
 | Noten sind weg | Browserdaten wurden gelöscht. Deshalb regelmäßig sichern. |
+| Der Ritt startet nicht | Das Gerät kann kein 3D. Die App zeigt dann von selbst die ruhige Ansicht mit Körperbild und Zeitregler. Der Fachinhalt ist derselbe. |
+| Der Ritt ruckelt | Die App schaltet nach ein paar Sekunden von selbst Effekte ab. Hilft das nicht, andere Tabs schließen. |
 | Klassenraum geht nicht | WLAN prüfen. Die Kinder können jederzeit ohne Klassenraum weiterspielen und dir den Code zeigen. |
 | Ein Kind hat sich mit falschem Spitznamen angemeldet | *Klassenraum online → Wer ist da*, Eintrag mit × löschen, Kind meldet sich neu an. |
 

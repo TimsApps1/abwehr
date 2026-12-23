@@ -98,15 +98,32 @@ A.room({
          {id:'n3',max:2,k:'B',t:'Gummis mit den Prüffragen'},{id:'n4',max:3,k:'B',t:'Azubi-Karte'}],
   steps:[
   { title:'Der Fall', render(S, el){
-    S.stage.innerHTML = P(`<h3>Koffein im Blut nach einer großen Dose um 18 Uhr</h3>
-      <svg class="curve" id="cvN" style="height:240px"></svg>
-      <p class="small muted">Erfundene Person, 50 kg. Die graue Linie zeigt, ab wann Koffein das Einschlafen stört.</p>`);
-    const c=new A.Curve(S.stage.querySelector('#cvN'),{tmax:12, start:18, low:0.3*A.REF, high:1.2*A.REF, ymax:1.4*A.REF, yLabel:'Koffein im Blut', zones:false});
-    S.cleanup.push(()=>c.destroy());
+    S.stage.innerHTML = P(`<div class="peHead"><span class="peK">Eine große Dose um 18 Uhr</span><b id="nUhr">23:00 Uhr</b></div>
+      <svg class="curve" id="cvN" style="height:230px"></svg>
+      <div class="nightbar"><input type="range" id="nT" min="0" max="12" step="0.1" value="5" aria-label="Uhrzeit"></div>
+      <div class="nightface"><div class="nfEye" id="nFace">😳</div>
+        <div><b id="nTxt">hellwach</b><div class="small muted" id="nSub">Noch viel Koffein im Blut.</div></div>
+        <div class="nfVal" id="nVal">—</div></div>
+      <p class="small muted">Erfundene Person, 50 kg. Zieh den Regler durch die Nacht.</p>`);
     const k=A.simDose({form:'saft', drug:{ke:0.14, kl:7, E:0.1}});
-    c.set([{fn:t=>k(t).B, color:'#b81d22', w:4}]);
-    c.marks=[{t:5, label:'23 Uhr: will schlafen', color:'#1b2130'}];
-    c.draw();
+    const peakN = k.peak().B;
+    const c=new A.Curve(S.stage.querySelector('#cvN'),{tmax:12, start:18, ymax:peakN*1.18, yLabel:'Koffein im Blut', zones:false});
+    S.cleanup.push(()=>c.destroy());
+    c.set([{fn:t=>k(t).B, color:'#ff5a46', w:4}]);
+    const sl=S.stage.querySelector('#nT'), uhr=S.stage.querySelector('#nUhr'),
+          face=S.stage.querySelector('#nFace'), txt=S.stage.querySelector('#nTxt'),
+          sub=S.stage.querySelector('#nSub'), vv=S.stage.querySelector('#nVal');
+    const updN=()=>{
+      const t=+sl.value, b=k(t).B, pct=Math.round(b/peakN*100);
+      c.now=t; c.draw();
+      uhr.textContent=A.clockStr(18+t)+' Uhr';
+      vv.textContent=pct+' %';
+      if(pct>60){ face.textContent='😳'; txt.textContent='hellwach'; sub.textContent='So viel Koffein wie kurz nach der Dose.'; }
+      else if(pct>30){ face.textContent='😐'; txt.textContent='unruhig'; sub.textContent='Noch gut die Hälfte ist da. Einschlafen fällt schwer.'; }
+      else if(pct>12){ face.textContent='🥱'; txt.textContent='langsam müde'; sub.textContent='Es wird weniger, aber es dauert.'; }
+      else { face.textContent='😴'; txt.textContent='kann schlafen'; sub.textContent='Jetzt stört das Koffein kaum noch.'; }
+    };
+    sl.oninput=updN; updN();
     el.innerHTML = `<div class="case"><div class="av">🎮</div><div><b>Herr Pfeiffer, 23:20 Uhr</b><br>
       „Mein Sohn, 14, zockt bis spät und trinkt dabei Energydrinks. Jetzt liegt er wach. Im Internet gibt es Melatonin-Gummis. Geben Sie mir welche?“</div></div>`;
     A.choice(S, el, {id:'n1', q:'<b>Die Dose war um 18 Uhr leer. Wie sieht es um 23 Uhr aus?</b>', opts:[

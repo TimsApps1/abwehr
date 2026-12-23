@@ -13,15 +13,26 @@ A.room({
          {id:'s5',max:3,k:'B',t:'Azubi-Karte Sport'}],
   steps:[
   { title:'Der Fall', render(S, el){
-    S.stage.innerHTML = P(`<h3>Schlüssel-Schloss: ein ${A.w('Modell')}</h3>
-      <svg viewBox="0 0 360 200" style="width:100%"><rect x="20" y="40" width="130" height="120" rx="14" fill="#fff" stroke="#d6cfbd" stroke-width="2"/>
-      <text x="85" y="34" text-anchor="middle" font-size="13" fill="#5a6275" font-family="Lexend,sans-serif">Schloss am Knie</text>
-      <path d="M60 110 h50 v30 h-50 z" fill="#8a93a6"/><circle cx="85" cy="100" r="22" fill="none" stroke="#8a93a6" stroke-width="8"/>
-      <rect x="210" y="40" width="130" height="120" rx="14" fill="#fff" stroke="#d6cfbd" stroke-width="2"/>
-      <text x="275" y="34" text-anchor="middle" font-size="13" fill="#5a6275" font-family="Lexend,sans-serif">gleiches Schloss im Magen</text>
-      <path d="M250 110 h50 v30 h-50 z" fill="#8a93a6"/><circle cx="275" cy="100" r="22" fill="none" stroke="#8a93a6" stroke-width="8"/>
-      <g><rect x="168" y="96" width="24" height="8" rx="3" fill="#e3262b"/><rect x="186" y="92" width="6" height="16" rx="2" fill="#e3262b"/>
-      <text x="180" y="130" text-anchor="middle" font-size="12" fill="#b81d22" font-family="Lexend,sans-serif">Wirkstoff</text></g></svg>`);
+    S.stage.innerHTML = P(`<h3>Ein Schlüssel, drei Schlösser</h3>
+      <svg viewBox="0 0 360 250" style="width:100%" aria-hidden="true">
+        <defs><filter id="sg" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        ${[['Knie','#36d195',55],['Magen','#ff7a5c',180],['Niere','#7fc4ff',305]].map(([n,c,x])=>`
+          <g>
+            <rect x="${x-46}" y="60" width="92" height="104" rx="16" fill="rgba(255,255,255,.05)" stroke="${c}" stroke-opacity=".5" stroke-width="2"/>
+            <text x="${x}" y="48" text-anchor="middle" font-size="14" font-weight="700" fill="${c}" font-family="Fredoka,Lexend,sans-serif">${n}</text>
+            <circle cx="${x}" cy="104" r="19" fill="none" stroke="${c}" stroke-width="7" stroke-opacity=".9" filter="url(#sg)"/>
+            <rect x="${x-17}" y="116" width="34" height="30" rx="7" fill="${c}" fill-opacity=".85"/>
+            <rect x="${x-4}" y="124" width="8" height="14" rx="3" fill="#0b1120"/>
+            <text x="${x}" y="186" text-anchor="middle" font-size="11" fill="#9fb0cf" font-family="Lexend,sans-serif">dieselbe Fabrik</text>
+          </g>`).join('')}
+        <g>
+          <rect x="140" y="212" width="52" height="11" rx="4" fill="#ffcf3f" filter="url(#sg)"/>
+          <rect x="186" y="206" width="9" height="23" rx="3" fill="#ffcf3f"/>
+          <text x="166" y="244" text-anchor="middle" font-size="13" font-weight="700" fill="#ffcf3f" font-family="Fredoka,Lexend,sans-serif">ein Wirkstoff</text>
+        </g>
+      </svg>
+      <p class="small muted" style="text-align:center">Das Blut bringt den Wirkstoff überallhin. Er passt in jedes dieser Schlösser.</p>`);
     el.innerHTML = `<div class="case"><div class="av">🏃</div><div><b>Luan, 16 Jahre, 22:30 Uhr</b><br>
       „Ich hab morgen ein wichtiges Spiel und mein Knie zwickt. Gebt mir zwei Schmerztabletten, dann spür ich nichts.“</div></div>
       <p>Ein Azubi sagt: <i>„Die Tablette weiß doch, dass sie zum Knie soll.“</i></p>
@@ -312,10 +323,10 @@ A.room({
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = P(`<h3>Der Nerv ist wie ein Ladekabel</h3>
       <svg viewBox="0 0 340 140" style="width:100%"><rect x="12" y="52" width="46" height="36" rx="8" fill="#8a93a6"/>
-      <text x="35" y="110" text-anchor="middle" font-size="12" fill="#5a6275" font-family="Lexend,sans-serif">Zahn</text>
+      <text x="35" y="110" text-anchor="middle" font-size="12" fill="#9fb0cf" font-family="Lexend,sans-serif">Zahn</text>
       <path d="M58 70 L286 70" stroke="#ffcf3f" stroke-width="7" stroke-linecap="round"/>
       <rect x="286" y="46" width="42" height="48" rx="8" fill="#2fbf83"/>
-      <text x="307" y="110" text-anchor="middle" font-size="12" fill="#5a6275" font-family="Lexend,sans-serif">Gehirn</text>
+      <text x="307" y="110" text-anchor="middle" font-size="12" fill="#9fb0cf" font-family="Lexend,sans-serif">Gehirn</text>
       <g id="plug"><rect x="160" y="58" width="22" height="24" rx="5" fill="#e3262b"/>
       <text x="171" y="40" text-anchor="middle" font-size="12" fill="#b81d22" font-family="Lexend,sans-serif">Betäubung</text></g></svg>
       <p class="small muted">Ist das Kabel an einer Stelle blockiert, kommt vorne nichts mehr an.</p>`);
@@ -337,7 +348,7 @@ A.room({
         <path d="M160 190 q-40 -2 -56 -26 q22 -8 56 -8 q34 0 56 8 q-16 24 -56 26 z" fill="#d79b98" opacity=".55"/>
         <path id="nerve" d="M236 72 C212 92 196 120 170 150 C156 166 140 174 124 178" stroke="#ffcf3f" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>
         <ellipse cx="128" cy="176" rx="34" ry="20" fill="#64b8ff" opacity=".45"/>
-        <text x="128" y="214" text-anchor="middle" font-size="13" fill="#1b2130" font-family="Lexend,sans-serif">taub: Backenzahn, halbe Lippe</text>
+        <text x="128" y="214" text-anchor="middle" font-size="13" fill="#e9eefb" font-family="Lexend,sans-serif">taub: Backenzahn, halbe Lippe</text>
         <g id="spots"></g></svg>
       <p class="small muted">Gelb ist der Nerv. Tippe die Stelle an, an der die Betäubung sitzen muss.</p>`);
     const spots=[{x:236,y:72,ok:true},{x:170,y:150,ok:false},{x:124,y:178,ok:false},{x:160,y:40,ok:false}];

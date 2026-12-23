@@ -213,7 +213,7 @@ A.room({
       <rect x="180" y="60" width="80" height="50" rx="8" fill="#f0d79d" stroke="#b8923f" stroke-width="3"/>
       <text x="220" y="90" text-anchor="middle" font-size="14" fill="#5a3b10" font-family="Lexend,sans-serif">halbe Tasse</text>
       <path d="M145 85 L175 85" stroke="#5a6275" stroke-width="3" marker-end="url(#ar)"/>
-      <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#5a6275"/></marker></defs></svg>`);
+      <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#9fb0cf"/></marker></defs></svg>`);
     el.innerHTML = `<div class="case"><div class="av">📞</div><div><b>Frau Okonkwo, 23:50 Uhr</b><br>
       „Ich habe die Spritze Fiebersaft in eine große Kanne Tee gerührt, damit sie ihn nicht schmeckt. Sie hat aber nur die Hälfte getrunken. Ist da überhaupt noch was drin? Man sieht ja nichts mehr.“</div></div>
       <p>Ein Azubi meint: <i>„Wenn man die Farbe nicht mehr sieht, ist auch nichts mehr drin.“</i></p>`;

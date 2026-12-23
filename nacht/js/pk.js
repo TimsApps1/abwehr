@@ -105,43 +105,59 @@ A.Curve = class{
   vOf(py){ return A.clamp(1-(py-this.pt)/(this.H-this.pt-this.pb),0,1)*this.o.ymax; }
   draw(){
     const svg=this.svg, o=this.o; const W=this.W=svg.clientWidth||600, H=this.H=svg.clientHeight||200;
-    this.pl=44; this.pr=12; this.pt=10; this.pb=30;
+    this.pl=46; this.pr=(o.zones!==false?62:22); this.pt=12; this.pb=30;
     svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
-    let g='';
-    const xl=this.pl, xr=W-this.pr;
+    const xl=this.pl, xr=W-this.pr, yb0=H-this.pb;
+    const HALO='#141c2e';
+    let g='<defs>';
+    g+=`<pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="9" height="9" fill="rgba(227,38,43,.07)"/><line x1="0" y1="0" x2="0" y2="9" stroke="rgba(255,90,70,.16)" stroke-width="3"/></pattern>`;
+    g+=`<filter id="cglow" x="-20%" y="-30%" width="140%" height="170%">
+        <feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>`;
+    this.series.forEach((s2,i)=>{
+      const c=s2.color||'#ffcf3f';
+      g+=`<linearGradient id="cfill${i}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="${c}" stop-opacity=".34"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient>`;
+    });
+    g+='</defs>';
     if(o.zones){
       const yl=this.y(o.low), yh=this.y(o.high), yt=this.y(o.ymax), yb=this.y(0);
-      g+=`<defs><pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#ffe1df"/><line x1="0" y1="0" x2="0" y2="8" stroke="#f2a7a2" stroke-width="3"/></pattern></defs>`;
       g+=`<rect x="${xl}" y="${yt}" width="${xr-xl}" height="${yh-yt}" fill="url(#hatch)"/>`;
-      g+=`<rect x="${xl}" y="${yh}" width="${xr-xl}" height="${yl-yh}" fill="#cfeee0"/>`;
-      g+=`<rect x="${xl}" y="${yl}" width="${xr-xl}" height="${yb-yl}" fill="#eef0f4"/>`;
-      g+=`<text x="${xr-6}" y="${yt+16}" text-anchor="end" font-size="13" font-weight="700" paint-order="stroke" stroke="#f7f4ec" stroke-width="4" stroke-linejoin="round" fill="#b81d22">zu viel</text>`;
-      g+=`<text x="${xr-6}" y="${(yh+yl)/2+5}" text-anchor="end" font-size="13" font-weight="700" paint-order="stroke" stroke="#f7f4ec" stroke-width="4" stroke-linejoin="round" fill="#1f8a5d">wirkt</text>`;
-      g+=`<text x="${xr-6}" y="${yb-6}" text-anchor="end" font-size="13" font-weight="700" paint-order="stroke" stroke="#f7f4ec" stroke-width="4" stroke-linejoin="round" fill="#5a6275">wirkt nicht</text>`;
+      g+=`<rect x="${xl}" y="${yh}" width="${xr-xl}" height="${yl-yh}" fill="rgba(54,209,149,.15)"/>`;
+      g+=`<line x1="${xl}" x2="${xr}" y1="${yh}" y2="${yh}" stroke="rgba(54,209,149,.5)" stroke-dasharray="6 5"/>`;
+      g+=`<line x1="${xl}" x2="${xr}" y1="${yl}" y2="${yl}" stroke="rgba(54,209,149,.5)" stroke-dasharray="6 5"/>`;
+      // Beschriftung rechts neben der Fläche, damit sie nie auf einer Kurve liegt
+      const lab=(y,fill,txt)=>`<text x="${W-5}" y="${y}" text-anchor="end" font-size="11" font-weight="700" letter-spacing=".06em" fill="${fill}">${txt}</text>`;
+      g+=lab((yt+yh)/2+4,'#ff7a6b','ZU VIEL');
+      g+=lab((yh+yl)/2+4,'#36d195','WIRKT');
+      g+=lab((yl+yb)/2+4,'#8d9ab8','ZU WENIG');
     }
-    // Achsen
     const step = o.tmax<=8?1:o.tmax<=16?2:4;
-    for(let t=0;t<=o.tmax+1e-9;t+=step){ const X=this.x(t); g+=`<line x1="${X}" x2="${X}" y1="${this.pt}" y2="${H-this.pb}" stroke="#000" stroke-opacity=".06"/>`;
+    for(let t=0;t<=o.tmax+1e-9;t+=step){ const X=this.x(t);
+      g+=`<line x1="${X}" x2="${X}" y1="${this.pt}" y2="${yb0}" stroke="#fff" stroke-opacity=".07"/>`;
       const lab = o.start!=null ? A.clockStr(o.start+t) : `${t} h`;
-      g+=`<text x="${X}" y="${H-10}" text-anchor="middle" font-size="12" fill="#5a6275">${lab}</text>`; }
-    g+=`<line x1="${xl}" x2="${xr}" y1="${H-this.pb}" y2="${H-this.pb}" stroke="#5a6275"/>`;
-    g+=`<text x="14" y="${(H-this.pb+this.pt)/2}" transform="rotate(-90 14 ${(H-this.pb+this.pt)/2})" text-anchor="middle" font-size="12" fill="#5a6275">${o.yLabel}</text>`;
-    // Vermutung
-    if(this.guess){ const X=this.x(this.guess.t), Y=this.y(this.guess.v); g+=`<g><line x1="${X}" x2="${X}" y1="${Y}" y2="${H-this.pb}" stroke="#1b2130" stroke-dasharray="3 4"/><circle cx="${X}" cy="${Y}" r="9" fill="none" stroke="#1b2130" stroke-width="3"/><text x="${X+12}" y="${Y-8}" font-size="12" font-weight="700" fill="#1b2130">deine Vermutung</text></g>`; }
-    // Kurven
-    for(const s of this.series){
-      const tEnd = Math.min(o.tmax, s.until ?? o.tmax);
-      let d=''; const n=160;
-      for(let k=0;k<=n;k++){ const t=tEnd*k/n; const v=Math.min(o.ymax*1.02, s.fn(t)); d+=(k?'L':'M')+this.x(t).toFixed(1)+','+this.y(v).toFixed(1); }
-      g+=`<path d="${d}" fill="none" stroke="${s.color||'#1b2130'}" stroke-width="${s.w||3.5}" ${s.dash?`stroke-dasharray="${s.dash}"`:''} stroke-linejoin="round" stroke-linecap="round"/>`;
-      if(s.label){ const t=tEnd*0.98, v=Math.min(o.ymax,s.fn(t)); }
-    }
-    // Labels der Kurven an der Spitze
-    for(const s of this.series){ if(!s.label) continue; let m=0,tm=0; const tEnd=Math.min(o.tmax, s.until??o.tmax); for(let k=0;k<=80;k++){const t=tEnd*k/80,v=s.fn(t); if(v>m){m=v;tm=t;}}
-      const X=A.clamp(this.x(tm),xl+30,xr-60), Y=Math.max(this.pt+12,this.y(Math.min(m,o.ymax))-8);
-      g+=`<text x="${X}" y="${Y}" text-anchor="middle" font-size="13" font-weight="700" fill="${s.color||'#1b2130'}" paint-order="stroke" stroke="#fff" stroke-width="4">${A.esc(s.label)}</text>`; }
-    for(const mk of this.marks){ const X=this.x(mk.t); g+=`<line x1="${X}" x2="${X}" y1="${this.pt}" y2="${H-this.pb}" stroke="${mk.color||'#e3262b'}" stroke-width="2" stroke-dasharray="5 4"/><text x="${X+4}" y="${this.pt+12}" font-size="12" font-weight="700" fill="${mk.color||'#e3262b'}">${A.esc(mk.label||'')}</text>`; }
-    if(this.now!=null){ const X=this.x(this.now); g+=`<line x1="${X}" x2="${X}" y1="${this.pt}" y2="${H-this.pb}" stroke="#1b2130" stroke-width="2"/>`; }
+      g+=`<text x="${X}" y="${H-9}" text-anchor="middle" font-size="12" fill="#8d9ab8">${lab}</text>`; }
+    g+=`<line x1="${xl}" x2="${xr}" y1="${yb0}" y2="${yb0}" stroke="#2c3952" stroke-width="2"/>`;
+    g+=`<text x="15" y="${(yb0+this.pt)/2}" transform="rotate(-90 15 ${(yb0+this.pt)/2})" text-anchor="middle" font-size="11" letter-spacing=".1em" fill="#8d9ab8">${A.esc(o.yLabel)}</text>`;
+    if(this.guess){ const X=this.x(this.guess.t), Y=this.y(this.guess.v);
+      g+=`<g><line x1="${X}" x2="${X}" y1="${Y}" y2="${yb0}" stroke="#e9eefb" stroke-dasharray="3 4"/><circle cx="${X}" cy="${Y}" r="9" fill="none" stroke="#e9eefb" stroke-width="3"/><text x="${X+12}" y="${Y-8}" font-size="12" font-weight="700" fill="#e9eefb" paint-order="stroke" stroke="${HALO}" stroke-width="4">deine Vermutung</text></g>`; }
+    this.series.forEach((s2,i)=>{
+      const tEnd = Math.min(o.tmax, s2.until ?? o.tmax);
+      let d=''; const n=180;
+      for(let k=0;k<=n;k++){ const t=tEnd*k/n; const v=Math.min(o.ymax*1.02, s2.fn(t)); d+=(k?'L':'M')+this.x(t).toFixed(1)+','+this.y(v).toFixed(1); }
+      if(!s2.dash && this.series.length<=2)
+        g+=`<path d="${d}L${this.x(tEnd).toFixed(1)},${yb0}L${xl},${yb0}Z" fill="url(#cfill${i})" stroke="none"/>`;
+      g+=`<path d="${d}" fill="none" stroke="${s2.color||'#ffcf3f'}" stroke-width="${s2.w||3.5}" ${s2.dash?`stroke-dasharray="${s2.dash}"`:''} stroke-linejoin="round" stroke-linecap="round" filter="url(#cglow)"/>`;
+    });
+    for(const s2 of this.series){ if(!s2.label) continue; let m=0,tm=0; const tEnd=Math.min(o.tmax, s2.until??o.tmax);
+      for(let k=0;k<=90;k++){const t=tEnd*k/90,v=s2.fn(t); if(v>m){m=v;tm=t;}}
+      const X=A.clamp(this.x(tm),xl+34,xr-66), Y=Math.max(this.pt+13,this.y(Math.min(m,o.ymax))-10);
+      g+=`<text x="${X}" y="${Y}" text-anchor="middle" font-size="13" font-weight="700" fill="${s2.color||'#ffcf3f'}" paint-order="stroke" stroke="${HALO}" stroke-width="5" stroke-linejoin="round">${A.esc(s2.label)}</text>`; }
+    for(const mk of this.marks){ const X=this.x(mk.t);
+      g+=`<line x1="${X}" x2="${X}" y1="${this.pt}" y2="${yb0}" stroke="${mk.color||'#ffcf3f'}" stroke-width="2" stroke-dasharray="5 4"/>
+          <text x="${X+5}" y="${this.pt+13}" font-size="12" font-weight="700" fill="${mk.color||'#ffcf3f'}" paint-order="stroke" stroke="${HALO}" stroke-width="4">${A.esc(mk.label||'')}</text>`; }
+    if(this.now!=null){ const X=this.x(this.now);
+      g+=`<line x1="${X}" x2="${X}" y1="${this.pt}" y2="${yb0}" stroke="#e9eefb" stroke-width="2"/>`; }
     svg.innerHTML = g;
   }
   destroy(){ this.ro.disconnect(); }
