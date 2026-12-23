@@ -240,7 +240,7 @@ A.hub = function(){
   const row = A.$('.hero .row');
   if(!row) return;
   row.insertAdjacentHTML('beforeend',
-    `<button class="btn gold" id="bMinute">Notdienst-Minute${A.store.minuteBest?` · Bestmarke ${A.store.minuteBest}`:''}</button>`);
+    `<button class="btn ghost" id="bMinute">Notdienst-Minute${A.store.minuteBest?` · Bestmarke ${A.store.minuteBest}`:''}</button>`);
   A.$('#bMinute').onclick = () => A.go('minute');
   const sec = A.$('.section-h');
   if(sec) sec.insertAdjacentElement('beforebegin', A.h(

@@ -262,7 +262,7 @@ function ride3d(S, el){
         <h2 class="rth">Der Wirkstoff-Ritt</h2>
         <p class="rtp">Du bist der Wirkstoff. Zieh mit dem Finger und steuere dich selbst durch Magen, Darm, Leber, Blut, Kopf und Niere.</p>
         <button class="btn gold big" id="rGo">Reise starten</button>
-        <p class="rtn">Dauert etwa zwei Minuten. Du kannst sie so oft wiederholen, wie du willst.</p>
+        <p class="rtn">Dauert etwa eine Minute. Du kannst sie so oft wiederholen, wie du willst.</p>
       </div>
     </div>`;
   el.innerHTML = `<div id="rOut2"></div>`;

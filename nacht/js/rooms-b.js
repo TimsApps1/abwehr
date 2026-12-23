@@ -275,7 +275,7 @@ A.room({
     ], explain:'Dieser Effekt hält bei Grapefruit noch einen Tag an. Es reicht also nicht, nur den Abstand zu vergrößern.'});
   }},
   { title:'Im Beipackzettel nachsehen', lvl:2, render(S, el){
-    S.stage.innerHTML = P(`<div style="font-family:ui-monospace,monospace;font-size:14px;line-height:1.75;background:#fff;padding:14px;border-radius:10px" id="bpz">
+    S.stage.innerHTML = P(`<div style="font-family:ui-monospace,monospace;font-size:14px;line-height:1.75;background:#f7f4ec;color:#1b2130;padding:16px;border-radius:10px;box-shadow:0 8px 26px rgba(0,0,0,.45)" id="bpz">
       <b>Abschnitt 2: Was müssen Sie vor der Einnahme beachten?</b><br>
       <span class="flag">Informieren Sie Ihren Arzt, wenn Sie weitere Arzneimittel einnehmen.</span><br>
       <span class="flag">Nehmen Sie die Tabletten unzerkaut mit einem Glas Wasser ein.</span><br>

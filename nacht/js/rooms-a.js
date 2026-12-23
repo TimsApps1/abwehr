@@ -22,7 +22,7 @@ A.room({
   }},
   { title:'Der Test', render(S, el){
     S.stage.innerHTML = P(`<div style="text-align:center"><h3 id="tgTitle">Bereit?</h3>
-      <button id="tgBox" style="width:100%;max-width:420px;aspect-ratio:3/2;border:0;border-radius:18px;background:var(--ink);color:#fff;font-size:22px;font-weight:700">Tippen zum Starten</button>
+      <button id="tgBox" style="width:100%;max-width:420px;aspect-ratio:3/2;border:0;border-radius:18px;background:#19233a;color:#fff;font-size:22px;font-weight:700">Tippen zum Starten</button>
       <p id="tgOut" class="small" style="min-height:3em"></p></div>`);
     const box=S.stage.querySelector('#tgBox'), out=S.stage.querySelector('#tgOut'), ttl=S.stage.querySelector('#tgTitle');
     let state='idle', t0=0, timer=0, round='ohne';
@@ -32,8 +32,8 @@ A.room({
     box.onclick = () => {
       if(state==='idle'){ state='wait'; box.textContent='Warte auf Grün …'; box.style.background='#b81d22';
         timer=setTimeout(()=>{ state='go'; t0=performance.now(); box.style.background='#2fbf83'; box.textContent='JETZT tippen!'; }, A.rand(1200,3200)); return; }
-      if(state==='wait'){ clearTimeout(timer); state='idle'; box.style.background='var(--ink)'; box.textContent='Zu früh. Noch einmal.'; return; }
-      if(state==='go'){ const ms=Math.round(performance.now()-t0); state='idle'; box.style.background='var(--ink)'; box.textContent='Tippen zum Starten';
+      if(state==='wait'){ clearTimeout(timer); state='idle'; box.style.background='#19233a'; box.textContent='Zu früh. Noch einmal.'; return; }
+      if(state==='go'){ const ms=Math.round(performance.now()-t0); state='idle'; box.style.background='#19233a'; box.textContent='Tippen zum Starten';
         S.mess[round].push(ms);
         if(round==='ohne' && S.mess.ohne.length>=need){ round='mit'; A.modal('<h3>Jetzt das Band anlegen</h3><p>Nimm ein Haargummi als Band und zieh es über das Handgelenk. Dann noch fünf Messungen.</p><div class="nav"><span></span><button class="btn" data-close>Weiter</button></div>'); }
         if(S.mess.mit.length>=need) S.lockNext(false);
@@ -335,7 +335,7 @@ A.room({
     redraw();
   }},
   { title:'Der Beipackzettel', lvl:2, render(S, el){
-    S.stage.innerHTML = P(`<div style="font-family:ui-monospace,monospace;font-size:14px;line-height:1.7;background:#fff;padding:14px;border-radius:10px">
+    S.stage.innerHTML = P(`<div style="font-family:ui-monospace,monospace;font-size:14px;line-height:1.7;background:#f7f4ec;color:#1b2130;padding:16px;border-radius:10px;box-shadow:0 8px 26px rgba(0,0,0,.45)">
       <b>FIEBERSAFT FÜR KINDER</b><br>Wirkstoff: 20 mg pro ml<br><br>
       <b>4. Wie ist der Saft einzunehmen?</b><br>
       Die Menge richtet sich nach dem <u>Körpergewicht</u>: 10 mg Wirkstoff je Kilogramm.<br>

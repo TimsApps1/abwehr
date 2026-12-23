@@ -225,35 +225,52 @@ A.isOpen = r => A.openParts(r) > 0;
 A.partOpen = (r, no) => A.openParts(r) >= no;
 
 /* ---------- Startseite / Apotheke ---------- */
+/* Zeichen und Farbe je Station, damit man sie am Bild auseinanderhaelt */
+A.SIGN = {
+  band:['\u{1FA79}','#f06a4a'], reise:['\u{1F680}','#ffb03a'], formen:['\u{1F48A}','#8f7bff'], tee:['\u{1F375}','#49c98a'],
+  menge:['\u2696\uFE0F','#ffd166'], schloss:['\u{1F511}','#59b6ff'], wespe:['\u{1F41D}','#ff9d2e'], fingerhut:['\u{1F33F}','#5ad1a0'],
+  glas:['\u{1F95B}','#7fc4ff'], zahn:['\u{1F9B7}','#9ad7ff'], keim:['\u{1F9A0}','#ff6f91'], zucker:['\u{1F36C}','#ff8ec4'],
+  koffein:['\u2615','#c99a6b'], fake:['\u{1F6D2}','#ff5f5f'], amt:['\u{1F3DB}\uFE0F','#9fb4d8'], haus:['\u{1F9F0}','#ffc24a'],
+  schicht:['\u{1F319}','#ffd166']
+};
+A.signOf = r => A.SIGN[r.id] || ['\u2726', '#9fb4d8'];
+
 A.hub = () => {
   window.scrollTo(0,0);
   const st = A.store;
   const got = A.rooms.filter(r=>st.rooms[r.id]?.stars>0).length;
+  const stars = A.rooms.reduce((n,r)=>n+(st.rooms[r.id]?.stars||0), 0);
+  const maxStars = A.rooms.length*3;
   A.app().innerHTML = `
   <header class="top"><span class="sign" aria-hidden="true">A</span><span class="title">Nachtdienst</span><span class="who">${A.esc(A.who())}</span>
     <button class="btn ghost sm" id="bPlatz">Platz ändern</button></header>
-  <section class="hero"><div class="hero-in">
-    <div>
+  <section class="hero">
+    <canvas class="heroc" aria-hidden="true"></canvas>
+    <div class="hero-in">
       <span class="badge">Wahlpflicht NW 9 · Medikamente und Gesundheit</span>
-      <h1 style="margin-top:12px">Nachtdienst in der Apotheke</h1>
-      <p class="lead">Es ist 2 Uhr nachts. Am Notdienstfenster klingelt es. Du bist Azubi und findest heraus, was ein Medikament im Körper macht, bevor du dem Kunden antwortest.</p>
-      <div class="row" style="margin-top:14px"><button class="btn" id="bStart">${got? 'Weiter im Dienst':'Dienst beginnen'}</button><button class="btn ghost" id="bSchicht">Nachtdienst-Schicht (Wiederholung)</button></div>
+      <h1>Nachtdienst<br>in der Apotheke</h1>
+      <p class="lead">2 Uhr nachts, es klingelt am Notdienstfenster. Du bist Azubi. Finde heraus, was das Medikament im Körper macht — bevor du antwortest.</p>
+      <div class="row hero-row"><button class="btn big gold" id="bStart">${got? 'Weiter im Dienst':'Dienst beginnen'}</button>
+        <button class="btn ghost" id="bSchicht">Wiederholung</button></div>
     </div>
-    ${A.heroArt()}
-  </div></section>
+  </section>
   <div class="wrap">
     <div class="card-id"><div class="pic">${st.platz? A.esc(st.platz):'?'}</div>
-      <div style="flex:1"><b>Azubi-Ausweis</b> · ${A.esc(A.who())} · ${got} von ${A.rooms.length} Stationen geschafft
+      <div style="flex:1"><b>Azubi-Ausweis</b> · ${A.esc(A.who())} · ${got} von ${A.rooms.length} Stationen · ${stars} von ${maxStars} Sternen
       <div class="stamps">${A.rooms.map(r=>`<span class="stamp ${st.rooms[r.id]?.stars?'got':''}" title="${A.esc(r.name)}">${r.no}</span>`).join('')}</div></div></div>
-    <div class="section-h"><h2>Die Stationen der Reihe</h2><span class="small" style="color:var(--dim)">Die Zahl ist die Stunde in der Reihe. Du kannst jede Station einzeln öffnen.</span></div>
+    <div class="section-h"><h2>Die Stationen der Reihe</h2><span class="small" style="color:var(--dim)">Die Zahl ist die Stunde. Du kannst jede Station einzeln öffnen.</span></div>
     <div class="rooms">${A.rooms.map(r=>{ const op=A.openParts(r), s=st.rooms[r.id]?.stars||0;
       const two = r.parts.length>1, pstate = two ? (op===1?'nur Teil 1':op>=2?'beide Teile':'') : '';
-      return `<button class="room ${op?'':'locked'}" data-room="${r.id}">
-        <span class="no">Stunde ${r.lesson}${pstate?' · '+pstate:''}</span><span class="nm">${A.esc(r.name)}</span><span class="q">${A.esc(r.q)}</span>
+      const sg = A.signOf(r);
+      return `<button class="room ${op?'':'locked'} ${s?'done':''}" data-room="${r.id}" style="--acc:${sg[1]}">
+        <span class="glow" aria-hidden="true"></span>
+        <span class="rhead"><span class="ico" aria-hidden="true">${sg[0]}</span><span class="no">Stunde ${r.lesson}${pstate?' · '+pstate:''}</span></span>
+        <span class="nm">${A.esc(r.name)}</span><span class="q">${A.esc(r.q)}</span>
         <span class="st"><span class="stars">${[1,2,3].map(i=>`<span class="${i<=s?'':'off'}">★</span>`).join('')}</span><span>${op?'öffnen':'Code nötig'}</span></span></button>`; }).join('')}</div>
     <p style="margin-top:30px"><button class="btn ghost sm" id="bTeacher">Lehrkraft</button> <button class="btn ghost sm" id="bQuiz">Quiz-Show für den Beamer</button></p>
     <p class="small" style="color:var(--dim)">Diese App fragt keinen echten Namen ab. Ohne Klassenraum bleibt alles auf diesem Gerät.</p>
   </div>`;
+  A.heroCanvas(A.$('.heroc'));
   A.$('#bPlatz').onclick = () => A.askPlatz();
   A.$('#bStart').onclick = () => { const n = A.rooms.find(r=>A.isOpen(r) && !(st.rooms[r.id]?.stars)) || A.rooms[0]; A.tryRoom(n); };
   A.$('#bSchicht').onclick = () => A.tryRoom(A.roomById('schicht'));
@@ -263,20 +280,45 @@ A.hub = () => {
   if(!st.platz && !st.askedPlatz){ st.askedPlatz=1; A.save(); A.askPlatz(); }
 };
 
-A.heroArt = () => `<svg viewBox="0 0 420 300" aria-hidden="true">
-  <rect x="40" y="60" width="340" height="220" rx="14" fill="#1d2741"/>
-  <rect x="40" y="60" width="340" height="44" rx="14" fill="#26304a"/>
-  <text x="210" y="90" text-anchor="middle" fill="#e9edf5" font-size="20" font-weight="700" font-family="Lexend,sans-serif">NOTDIENST</text>
-  <rect x="54" y="18" width="64" height="64" rx="12" fill="#e3262b"/><text x="86" y="68" text-anchor="middle" fill="#fff" font-size="48" font-weight="800" font-family="Georgia,serif">A</text>
-  <rect x="120" y="130" width="180" height="120" rx="10" fill="#f7f4ec"/>
-  <rect x="120" y="130" width="180" height="120" rx="10" fill="url(#gl)" opacity=".5"/>
-  <defs><linearGradient id="gl" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfd8ea"/></linearGradient></defs>
-  <circle cx="210" cy="178" r="22" fill="#ffd2b8"/><rect x="180" y="200" width="60" height="50" rx="20" fill="#2fbf83"/>
-  <circle cx="202" cy="174" r="2.5" fill="#1b2130"/><circle cx="218" cy="174" r="2.5" fill="#1b2130"/><path d="M203 186 q7 6 14 0" stroke="#1b2130" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-  <rect x="120" y="244" width="180" height="10" fill="#d6cfbd"/>
-  ${[0,1,2,3,4,5].map(i=>`<circle cx="${70+i*56}" cy="${140+ (i%2)*16}" r="5" fill="#ffcf3f" opacity=".85"/>`).join('')}
-  <circle cx="345" cy="150" r="6" fill="#fff"/><circle cx="76" cy="230" r="4" fill="#fff" opacity=".7"/>
-</svg>`;
+/* Der Kopf der Startseite: treibende Wirkstoff-Teilchen. Kostet fast nichts. */
+A.heroCanvas = cv => {
+  if(!cv) return;
+  if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const g = cv.getContext('2d'); if(!g) return;
+  let w = 0, h = 0, raf = 0, parts = [];
+  const dpr = Math.min(window.devicePixelRatio||1, 2);
+  const size = () => {
+    w = cv.clientWidth; h = cv.clientHeight;
+    cv.width = w*dpr; cv.height = h*dpr; g.setTransform(dpr,0,0,dpr,0,0);
+    const n = Math.round(w*h/14000);
+    parts = []; for(let i=0;i<n;i++) parts.push({
+      x: Math.random()*w, y: Math.random()*h, r: 1+Math.random()*3.4,
+      v: .12+Math.random()*.5, p: Math.random()*6.28, a: .12+Math.random()*.5 });
+  };
+  size();
+  let t = 0, stop = false;
+  const draw = () => {
+    if(stop) return;
+    raf = requestAnimationFrame(draw); t += .016;
+    g.clearRect(0,0,w,h);
+    g.globalCompositeOperation = 'lighter';
+    for(const p of parts){
+      p.x += p.v; p.y += Math.sin(t*.7+p.p)*.22;
+      if(p.x > w+8){ p.x = -8; p.y = Math.random()*h; }
+      const gr = g.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*6);
+      gr.addColorStop(0,'rgba(255,198,110,'+p.a+')');
+      gr.addColorStop(1,'rgba(255,170,60,0)');
+      g.fillStyle = gr; g.beginPath(); g.arc(p.x,p.y,p.r*6,0,6.3); g.fill();
+    }
+    g.globalCompositeOperation = 'source-over';
+  };
+  draw();
+  const onRes = () => size();
+  window.addEventListener('resize', onRes);
+  const obs = new MutationObserver(() => { if(!document.body.contains(cv)){ stop = true; cancelAnimationFrame(raf); window.removeEventListener('resize', onRes); obs.disconnect(); } });
+  obs.observe(A.app(), {childList:true, subtree:true});
+};
+
 
 A.askPlatz = () => {
   const m = A.modal(`<h2>Deine Platznummer</h2><p>Gib die Nummer ein, die deine Lehrkraft dir gegeben hat. <b>Bitte keinen Namen.</b> Die Nummer steht später in deinem Ergebniscode.</p>
