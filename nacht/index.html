@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nachtdienst in der Apotheke – WP NW 9</title>
+<meta name="description" content="Lernspiel zur Reihe „Medikamente und Gesundheit“: Wie ein Medikament in den Körper kommt, wo es wirkt und wie es wieder herauskommt. 17 Stationen, Quiz-Show, Lehrerbereich mit Notenvorschlag.">
+<meta name="claude:search" content="Nachtdienst Apotheke Medikamente Gesundheit WP NW 9 Gesamtschule NRW Pharmakokinetik Wirkkurve Lernspiel">
+<meta name="theme-color" content="#111725">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nachtdienst">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23e3262b'/%3E%3Ctext x='32' y='48' text-anchor='middle' font-family='Georgia,serif' font-size='44' font-weight='700' fill='%23fff'%3EA%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<noscript><div style="padding:24px;color:#fff;font-family:system-ui">Diese Seite braucht JavaScript. Schalte es im Browser ein und lade die Seite neu.</div></noscript>
+
+<main id="app" aria-live="polite"></main>
+
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/qr.js"></script>
+<script src="js/pk.js"></script>
+<script src="js/room-reise.js"></script>
+<script src="js/rooms-a.js"></script>
+<script src="js/rooms-b.js"></script>
+<script src="js/rooms-c.js"></script>
+<script src="js/modes.js"></script>
+<script src="js/teacher.js"></script>
+<script src="js/net.js"></script>
+<script src="js/online.js"></script>
+<script src="js/teacher-online.js"></script>
+<script>
+  window.addEventListener('error', function(e){
+    var a = document.getElementById('app');
+    if(a && !a.children.length) a.innerHTML = '<div style="padding:24px;color:#fff;font-family:system-ui;max-width:40em">'
+      + '<h1>Da ist etwas schiefgelaufen</h1><p>Lade die Seite neu. Hilft das nicht, melde dich bei deiner Lehrkraft.</p>'
+      + '<p style="opacity:.6;font-size:14px">' + String(e.message || '') + '</p></div>';
+  });
+  window.ND.boot();
+</script>
+</body>
+</html>

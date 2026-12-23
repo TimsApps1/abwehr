@@ -1,0 +1,174 @@
+# Nachtdienst in der Apotheke
+
+Lernspiel zur Reihe **Medikamente und Gesundheit**, Wahlpflicht NW Jahrgang 9, Gesamtschule NRW.
+Läuft als Webseite im Browser, ohne Installation, auf iPad, iPhone, Rechner und Beamer.
+
+---
+
+## 1. In zwei Minuten loslegen
+
+1. Seite auf den Schul-iPads öffnen.
+2. Jedes Kind tippt seine **Platznummer** ein. Keinen Namen.
+3. Kinder spielen die Station der heutigen Stunde.
+4. Am Ende zeigt die App einen **Ergebniscode**. Du liest ihn unter *Lehrkraft → Codes erfassen* ein, entweder abgetippt oder mit der Kamera über den QR-Code.
+
+Mehr braucht es nicht. Alles Weitere ist freiwillig.
+
+---
+
+## 2. Was drin ist
+
+### 17 Stationen, eine je Stunde der Reihe
+
+| Stunde | Station | Worum es geht |
+|---|---|---|
+| 2 | Das Wunder-Band | Echter Reaktionszeittest, fairer Versuch, Placebo-Effekt |
+| 3 | Die Reise des Wirkstoffs | Der Weg durch den Körper, als Zeitraffer zum Zuschauen |
+| 4 | Das Formen-Rennen | Saft, Tablette, Brause, Zäpfchen im Vergleich |
+| 5 | Die halbe Tasse | Verdünnung, halbe Menge |
+| 6 | Im grünen Bereich | Doppelte Menge, Nachtplanung, Beipackzettel |
+| 7 | Schlüssel und Schloss | Wirkung und Nebenwirkung, Modellkritik |
+| 8 | Die Wespe | Notfall-Ampel, Allergie, Adrenalin-Pen |
+| 9 | Der schmale Grat | Schmaler und breiter Wirkbereich, Giftnotruf |
+| 10 | Störenfried im Glas | Milch und Grapefruit, Wechselwirkung |
+| 11 | Zahnarzt-Detektiv | Betäubung, warum sie manchmal nicht greift |
+| 12 | Der Superkeim | Resistenz, warum man ein Antibiotikum aufbraucht |
+| 13 | Die Zuckerpille | Studien bauen, Placebo, Verblindung |
+| 14 | Die lange Nacht | Koffein, Melatonin-Gummis prüfen |
+| 15 | Der Fake-Shop | Arzneimittelfälschungen erkennen |
+| 16 | Das Zulassungsamt | Zulassung, Nutzen und Risiko, Contergan |
+| 17 | Die Hausapotheke | Sortieren, Lagern, Entsorgen |
+| alle | Nachtdienst-Schicht | Zehn gemischte Fragen als Wiederholung |
+
+Jede Station steht für sich. Du kannst eine einzelne Stunde damit machen und die nächste ohne.
+
+### Drei Niveaus
+
+In jeder Station sind die Aufgaben mit Sternen gekennzeichnet:
+
+- ★ Pflicht, stark strukturiert
+- ★★ Regelaufgabe
+- ★★★ Profi-Aufgabe, Transfer und Begründen
+
+Die Kinder sehen keine Wörter wie „leicht" oder „schwer", nur die Sterne.
+
+### Quiz-Show für den Beamer
+
+Startseite → *Quiz-Show für den Beamer*. Teams anlegen, Stunden wählen, Frage groß an die Wand, Countdown, auflösen. Die Kinder brauchen dafür kein Gerät.
+
+### Klassenraum online (freiwillig)
+
+Lehrkraft → *Klassenraum online*. Du legst einen Raum an, die Kinder melden sich mit einem **Spitznamen** an. Dann siehst du live, wer wie weit ist, und kannst eine **Klassenrunde** stellen: eine Frage gleichzeitig auf allen iPads.
+
+---
+
+## 3. Bewerten
+
+**Lehrkraft → Noten** rechnet einen Notenvorschlag aus. Gezählt wird pro Station der beste Versuch. Schlüssel: ab 90 % eine 1, ab 75 % eine 2, ab 60 % eine 3, ab 45 % eine 4, ab 18 % eine 5.
+
+**Lehrkraft → Lernfortschritt** zeigt:
+
+- *Wo es klemmt*: die Aufgaben unter 70 Prozent, schwächste zuerst
+- nach Kompetenzbereich (Umgang mit Fachwissen, Erkenntnisgewinnung, Kommunikation, Bewertung)
+- nach Station: Versuche je Kind und Tipps je Versuch
+- einzelne Kinder
+
+**Lehrkraft → Kürzel** verwaltet die Zuordnung Platznummer zu Kürzel. Sichern und Zurückholen als Text in der Zwischenablage.
+
+> Der Vorschlag ist ein Vorschlag. Die App weiß nicht, wer neben wem saß und wer wem geholfen hat.
+
+---
+
+## 4. Datenschutz
+
+- Die App fragt **nie** nach einem echten Namen, nach Krankheiten, Allergien, Gewicht oder Medikamenten.
+- **Ohne Klassenraum** bleibt alles im Speicher des jeweiligen Browsers. Es geht nichts ins Internet.
+- **Mit Klassenraum** gehen nur Spitzname, Punktstand und Sterne an die Datenbank. Welcher Spitzname zu welchem Kind gehört, steht nirgends in der App und nirgends in der Datenbank. Das weißt nur du.
+- Noten, Kürzel und erfasste Ergebnisse liegen ausschließlich auf deinem Gerät.
+- Die Kindergeräte dürfen nur ihren eigenen Eintrag schreiben und die Rangliste **nicht lesen**. Das regeln die Datenbankregeln, nicht die App.
+
+**Wichtig:** Der Speicher des Browsers ist flüchtig. Löscht jemand die Browserdaten, sind die Noten weg. Sichere sie regelmäßig über *Kürzel → Sichern*.
+
+---
+
+## 5. Fachliches
+
+Die Wirkkurven kommen aus einem Fächermodell (Kompartimentmodell) mit Schritten von 0,01 Stunden über 24 Stunden. Es rechnet Aufnahme, First-Pass-Effekt in der Leber, Verteilung im Blut, Bindung am Wirkort und Ausscheidung über die Niere.
+
+Die Zahlen sind **keine echten Wirkstoffdaten**. Sie sind so gewählt, dass die Zusammenhänge stimmen, die in der Reihe gelernt werden:
+
+- Zäpfchen umgeht den Magen, kommt langsamer, aber sicherer an
+- Brausetablette wirkt am schnellsten, weil der Wirkstoff schon gelöst ist
+- eine zerkaute Tablette mit Schutzhülle verliert einen großen Teil im Magen
+- die doppelte Menge wirkt höher und länger, aber **nicht früher**
+- Milch senkt die Spitze, Grapefruit hebt sie
+
+Es werden **keine Mengen genannt, ab denen etwas giftig ist**. Die Kurven zeigen Anteile einer Gabe, keine Milligramm.
+
+Die Notrufe stehen auf jeder Azubi-Karte: 116 117, Giftnotruf Bonn 0228 19240, 112.
+
+**Sicherheitshinweis:** Der Reaktionszeittest in Stunde 2 und die Petrischale in Stunde 12 sind Simulationen. Für die echten Versuche der Reihe gilt weiter die RiSU.
+
+---
+
+## 6. Die Dateien
+
+```
+index.html              Startseite, bindet alles ein
+css/app.css             Gestaltung
+js/config.js            Adresse und Schlüssel der Datenbank
+js/core.js              Kern: Speicher, Stationen, Aufgaben, Bewertung, Ergebniscodes
+js/qr.js                QR-Code (Bibliothek qrcode-generator 1.4.4, MIT, Kazuhiko Arase)
+js/pk.js                Rechenmodell und Wirkkurven
+js/room-reise.js        Stunde 3, die Reise durch den Körper
+js/rooms-a.js           Stunden 2, 4, 5, 6
+js/rooms-b.js           Stunden 7 bis 12
+js/rooms-c.js           Stunden 13 bis 17
+js/modes.js             Fragenpool, Nachtdienst-Schicht, Quiz-Show
+js/teacher.js           Lehrerbereich
+js/net.js               Verbindung zum Klassenraum
+js/online.js            Anmeldung der Kinder, Klassenrunde
+js/teacher-online.js    Lehrerbereich, Reiter Klassenraum online
+```
+
+Reine Webseite, kein Bauschritt, keine Abhängigkeiten. Dateien ändern, Seite neu laden, fertig.
+
+### Eine Station ändern
+
+Jede Station ist ein Aufruf von `A.room({...})` mit:
+
+- `id`, `no`, `lesson`, `name`, `q` (die Leitfrage auf der Kachel), `code` (Freischaltcode)
+- `tasks`: die bewerteten Aufgaben mit `id`, `max` (Punkte), `k` (Kompetenzbereich UF, E, K oder B) und `t` (Name im Lehrerbereich)
+- `steps`: die Schritte, jeder mit `title`, `lvl` (Sterne) und `render(S, el)`
+
+`el` ist die rechte Spalte (Text und Aufgaben), `S.stage` die linke (Bild, Kurve, Spiel).
+
+Wenn du `tasks` änderst, ändert sich auch der Ergebniscode. Schon erfasste Codes älterer Fassungen werden dann falsch gerechnet. Also entweder vor der Reihe ändern oder die alten Ergebnisse vorher löschen.
+
+### Stationscodes
+
+Standardmäßig ist jede Station offen. Unter *Lehrkraft → Stationscodes* kannst du die Codepflicht einschalten; dort stehen dann die Codes. Mit dem Klassenraum online gibst du die Stationen stattdessen per Haken frei.
+
+---
+
+## 7. Wenn etwas klemmt
+
+| Problem | Das hilft |
+|---|---|
+| „Weiter" bleibt grau | Die Station wartet auf etwas: die Reise einmal durchlaufen lassen, alle zehn Messungen machen, alle Fragen beantworten. In Stunde 2 gibt es einen Knopf, um mit Beispielwerten weiterzurechnen. |
+| Code wird nicht angenommen | Null und O werden gleich behandelt. Prüf die Bindestriche nicht, die sind egal. |
+| Noten sind weg | Browserdaten wurden gelöscht. Deshalb regelmäßig sichern. |
+| Klassenraum geht nicht | WLAN prüfen. Die Kinder können jederzeit ohne Klassenraum weiterspielen und dir den Code zeigen. |
+| Ein Kind hat sich mit falschem Spitznamen angemeldet | *Klassenraum online → Wer ist da*, Eintrag mit × löschen, Kind meldet sich neu an. |
+
+---
+
+## 8. Kernlehrplan
+
+Inhaltsfeld: Medikamente und Gesundheit (Wahlpflicht Naturwissenschaften).
+Angesprochene Kompetenzbereiche, je Aufgabe im Lehrerbereich ausgewiesen:
+
+- **UF** Umgang mit Fachwissen
+- **E** Erkenntnisgewinnung
+- **K** Kommunikation
+- **B** Bewertung

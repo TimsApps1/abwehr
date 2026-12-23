@@ -1,0 +1,308 @@
+/* Nachtdienst – Lehrerbereich: Klassenraum, Codes einlesen, Noten, Lernfortschritt, Saison */
+(function(){
+'use strict';
+const A = window.ND;
+const T = A.Teacher = {};
+const KOMP = {UF:'Umgang mit Fachwissen', E:'Erkenntnisgewinnung', K:'Kommunikation', B:'Bewertung'};
+
+const db = () => { A.store.teacher ??= {}; const t = A.store.teacher;
+  t.results ??= []; t.klasse ??= []; t.name ??= 'WP NW 9'; return t; };
+
+/* ---------- Ansicht ---------- */
+T.open = (tab) => {
+  window.scrollTo(0,0);
+  const t = db();
+  T.tab = tab || T.tab || 'erfassen';
+  A.app().innerHTML = `
+    <header class="top"><button class="btn ghost sm" id="tBack">‹ Apotheke</button><span class="title">Lehrkraft · ${A.esc(t.name)}</span></header>
+    <div class="wrap">
+      <div class="tabs">
+        ${[['erfassen','Codes erfassen'],['noten','Noten'],['fortschritt','Lernfortschritt'],['saison','Saison'],['klasse','Kürzel'],['codes','Stationscodes'],['online','Klassenraum online']]
+          .map(([k,n])=>`<button class="chip ${T.tab===k?'on':''}" data-tab="${k}">${n}</button>`).join('')}
+      </div>
+      <div id="tBody"></div>
+      <p class="small" style="color:var(--dim);margin-top:26px">Noten, Kürzel und erfasste Ergebnisse liegen ausschließlich auf diesem Gerät, im Speicher dieses Browsers. Sichere sie regelmäßig über <b>Sichern</b> unter Kürzel, denn beim Löschen der Browserdaten sind sie weg. Nur im Reiter <b>Klassenraum online</b> gehen Spitznamen und Punktstände über das Internet.</p>
+    </div>`;
+  A.$('#tBack').onclick = () => A.go('start');
+  A.$$('[data-tab]').forEach(b => b.onclick = () => T.open(b.dataset.tab));
+  ({erfassen:T.vErfassen, noten:T.vNoten, fortschritt:T.vFortschritt, saison:T.vSaison, klasse:T.vKlasse, codes:T.vCodes, online:T.vOnline})[T.tab](A.$('#tBody'));
+};
+
+/* ---------- 1. Codes erfassen ---------- */
+T.vErfassen = (el) => {
+  const t = db();
+  el.innerHTML = `<div class="panel">
+    <h2>Ergebniscodes erfassen</h2>
+    <p>Tippe den Code ein, den das Kind dir zeigt, oder scanne den QR-Code mit der Kamera-App und füge ihn hier ein. Mehrere Codes gehen auch untereinander.</p>
+    <textarea id="eIn" placeholder="LMQ4-HD7K-2XT&#10;R8PX-2NQV-K44"></textarea>
+    <div class="nav"><span class="small muted">Platznummer und Punkte stecken im Code.</span><button class="btn" id="eGo">Einlesen</button></div>
+    <div id="eOut"></div>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <h3>Zuletzt erfasst <span class="small muted">(${t.results.length} insgesamt)</span></h3>
+    <div class="scroll"><table class="stack"><tr><th>Platz</th><th>Kürzel</th><th>Station</th><th>Punkte</th><th>Note</th><th>Hilfen</th><th></th></tr>
+      ${t.results.slice(-14).reverse().map((r,k)=>{ const room=A.rooms.find(x=>x.no===r.room);
+        const max = room ? room.tasks.reduce((s,x)=>s+x.max,0) : 0;
+        const pct = max ? Math.round(r.p/max*100) : 0;
+        return `<tr><td>${r.platz||'–'}</td><td>${A.esc(T.kuerzel(r.platz))}</td><td>${room?A.esc(room.name):'Station '+r.room}</td>
+          <td>${r.p} von ${max}</td><td><b>${max?A.grade(pct):'–'}</b></td><td>${r.hints}</td>
+          <td><button class="btn ghost sm" data-del="${t.results.length-1-k}">✕</button></td></tr>`; }).join('')}
+    </table></div></div>`;
+  const out = el.querySelector('#eOut');
+  el.querySelector('#eGo').onclick = () => {
+    const lines = el.querySelector('#eIn').value.split(/[\s,;]+/).filter(Boolean);
+    let ok=0, bad=[], dup=0;
+    lines.forEach(line => {
+      const d = A.decode(line);
+      if(!d){ bad.push(line); return; }
+      const room = A.rooms.find(x=>x.no===d.room);
+      if(!room){ bad.push(line); return; }
+      const p = d.tasks.slice(0, room.tasks.length).reduce((s,v,i)=>s+Math.min(v, room.tasks[i].max), 0);
+      if(t.results.some(r=>r.code===d.code)){ dup++; return; }
+      t.results.push({code:d.code, room:d.room, platz:d.platz, day:d.day, hints:d.hints, tasks:d.tasks, p, t:Date.now()});
+      ok++;
+    });
+    A.save();
+    out.innerHTML = `<div class="fb ${bad.length?'no':'ok'}" style="margin-top:10px">
+      ${ok} Code${ok===1?'':'s'} übernommen.${dup?` ${dup} war${dup===1?'':'en'} schon erfasst.`:''}
+      ${bad.length?`<br><b>Nicht lesbar:</b> ${bad.map(b=>A.esc(b)).join(', ')}. Bitte Schreibweise prüfen, Ziffer 0 und Buchstabe O werden automatisch gleich behandelt.`:''}</div>`;
+    if(ok) T.open('erfassen');
+  };
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
+    t.results.splice(+b.dataset.del,1); A.save(); T.open('erfassen'); });
+};
+
+T.kuerzel = (platz) => { const t=db(); const e=t.klasse.find(k=>k.platz===platz); return e?e.kuerzel:(platz?'Platz '+platz:'–'); };
+
+/* ---------- 2. Noten ---------- */
+T.vNoten = (el) => {
+  const t = db();
+  const plaetze = [...new Set(t.results.map(r=>r.platz).filter(Boolean))].sort((a,b)=>a-b);
+  if(!plaetze.length) return el.innerHTML = `<div class="panel"><h2>Noten</h2><p>Noch keine Codes erfasst.</p></div>`;
+  const rows = plaetze.map(pz => {
+    const rs = t.results.filter(r=>r.platz===pz);
+    let p=0, m=0, hints=0;
+    const best = {};
+    rs.forEach(r => { if(!best[r.room] || r.p>best[r.room].p) best[r.room]=r; });
+    Object.values(best).forEach(r => { const room=A.rooms.find(x=>x.no===r.room); if(!room) return;
+      p += r.p; m += room.tasks.reduce((s,x)=>s+x.max,0); hints += r.hints; });
+    const pct = m?Math.round(p/m*100):0;
+    return {pz, k:T.kuerzel(pz), n:Object.keys(best).length, p, m, pct, grade:m?A.grade(pct):'–', hints};
+  }).sort((a,b)=>b.pct-a.pct);
+  const avg = Math.round(rows.reduce((s,r)=>s+r.pct,0)/rows.length);
+  el.innerHTML = `<div class="panel">
+    <h2>Notenvorschlag</h2>
+    <p class="small muted">Gezählt wird pro Station der beste Versuch. Der Schlüssel ist der eurer Fachschaft: ab 90 % eine 1, ab 75 % eine 2, ab 60 % eine 3, ab 45 % eine 4, ab 18 % eine 5.</p>
+    <div class="kpi"><div><b>${rows.length}</b><span class="small">Kinder mit Ergebnissen</span></div>
+      <div><b>${avg} %</b><span class="small">Schnitt der Klasse</span></div>
+      <div><b>${A.grade(avg)}</b><span class="small">entspricht Note</span></div></div>
+    <div class="scroll"><table class="stack">
+      <tr><th>Kürzel</th><th>Platz</th><th>Stationen</th><th>Punkte</th><th>Prozent</th><th>Note</th><th>Hilfen</th></tr>
+      ${rows.map(r=>`<tr><td><b>${A.esc(r.k)}</b></td><td>${r.pz}</td><td>${r.n}</td><td>${r.p} von ${r.m}</td>
+        <td><div class="bar"><i style="width:${r.pct}%"></i></div><span class="small">${r.pct} %</span></td>
+        <td style="font-size:20px"><b>${r.grade}</b></td><td>${r.hints}</td></tr>`).join('')}
+    </table></div>
+    <div class="nav"><span class="small muted">Das ist ein Vorschlag, keine Note. Die Entscheidung bleibt bei dir.</span>
+      <button class="btn ghost sm" id="nCsv">Als Tabelle kopieren</button></div>
+    <div id="nOut"></div></div>`;
+  el.querySelector('#nCsv').onclick = () => {
+    const csv = 'Kuerzel;Platz;Stationen;Punkte;Maximum;Prozent;Notenvorschlag;Hilfen\n' +
+      rows.map(r=>[r.k,r.pz,r.n,r.p,r.m,r.pct,r.grade,r.hints].join(';')).join('\n');
+    navigator.clipboard?.writeText(csv).then(
+      ()=>el.querySelector('#nOut').innerHTML='<div class="fb ok">In die Zwischenablage kopiert. Du kannst es direkt in eine Tabelle einfügen.</div>',
+      ()=>el.querySelector('#nOut').innerHTML=`<div class="fb info"><textarea style="min-height:160px">${A.esc(csv)}</textarea></div>`);
+  };
+};
+
+/* ---------- 3. Lernfortschritt ---------- */
+T.vFortschritt = (el) => {
+  const t = db();
+  if(!t.results.length) return el.innerHTML = `<div class="panel"><h2>Lernfortschritt</h2><p>Noch keine Codes erfasst.</p></div>`;
+
+  /* pro Aufgabe über alle Kinder */
+  const auf = [];
+  A.rooms.forEach(room => {
+    room.tasks.forEach((task, i) => {
+      const rs = t.results.filter(r=>r.room===room.no);
+      if(!rs.length) return;
+      const got = rs.reduce((s,r)=>s+Math.min(r.tasks[i]||0, task.max), 0);
+      const max = rs.length*task.max;
+      auf.push({room:room.name, lesson:room.lesson, t:task.t, k:task.k, pct:Math.round(got/max*100), n:rs.length});
+    });
+  });
+  const schwer = auf.filter(a=>a.pct<70).sort((a,b)=>a.pct-b.pct).slice(0,6);
+
+  /* pro Kompetenzbereich */
+  const komp = {};
+  auf.forEach(a => { komp[a.k] ??= {g:0,m:0}; komp[a.k].g += a.pct*a.n; komp[a.k].m += 100*a.n; });
+
+  /* pro Station */
+  const stat = A.rooms.map(room => {
+    const rs = t.results.filter(r=>r.room===room.no);
+    if(!rs.length) return null;
+    const max = room.tasks.reduce((s,x)=>s+x.max,0);
+    const best = {}; rs.forEach(r=>{ if(!best[r.platz]||r.p>best[r.platz].p) best[r.platz]=r; });
+    const vals = Object.values(best);
+    return {name:room.name, lesson:room.lesson, kinder:vals.length,
+      pct: Math.round(vals.reduce((s,r)=>s+r.p,0)/(vals.length*max)*100),
+      versuche: (rs.length/vals.length).toFixed(1).replace('.',','),
+      hints: (rs.reduce((s,r)=>s+r.hints,0)/rs.length).toFixed(1).replace('.',',')};
+  }).filter(Boolean);
+
+  el.innerHTML = `
+    <div class="panel"><h2>Wo es klemmt</h2>
+      <p class="small muted">Aufgaben unter 70 Prozent, die schwächsten zuerst. Das sind die Stellen, die sich im Unterricht zu wiederholen lohnen.</p>
+      ${schwer.length ? '' : '<p>Bisher liegt jede erfasste Aufgabe über 70 Prozent. Da klemmt nichts.</p>'}
+      ${schwer.map(a=>`<div style="margin-bottom:12px">
+        <div class="row" style="justify-content:space-between"><span><b>${A.esc(a.t)}</b> <span class="small muted">Stunde ${a.lesson} · ${KOMP[a.k]||a.k}</span></span><b>${a.pct} %</b></div>
+        <div class="bar ${a.pct<50?'red':''}"><i style="width:${a.pct}%"></i></div></div>`).join('')}
+    </div>
+    <div class="panel" style="margin-top:14px"><h2>Nach Kompetenzbereich</h2>
+      <p class="small muted">Grob gerechnet aus allen erfassten Aufgaben. Hilft beim Formulieren von Förderhinweisen.</p>
+      ${Object.entries(komp).map(([k,v])=>{ const pct=Math.round(v.g/v.m*100);
+        return `<div style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><span>${KOMP[k]||k}</span><b>${pct} %</b></div>
+        <div class="bar ${pct<50?'red':''}"><i style="width:${pct}%"></i></div></div>`; }).join('')}
+    </div>
+    <div class="panel" style="margin-top:14px"><h2>Nach Station</h2>
+      <div class="scroll"><table class="stack"><tr><th>Stunde</th><th>Station</th><th>Kinder</th><th>Schnitt</th><th>Versuche je Kind</th><th>Tipps je Versuch</th></tr>
+        ${stat.map(s=>`<tr><td>${s.lesson}</td><td>${A.esc(s.name)}</td><td>${s.kinder}</td>
+          <td><div class="bar"><i style="width:${s.pct}%"></i></div><span class="small">${s.pct} %</span></td>
+          <td>${s.versuche}</td><td>${s.hints}</td></tr>`).join('')}
+      </table></div>
+      <p class="small muted">Viele Versuche bei niedrigem Schnitt heißt: Die Station ist zu schwer. Viele Tipps heißt: Der Einstieg trägt noch nicht.</p>
+    </div>
+    <div class="panel" style="margin-top:14px"><h2>Einzelne Kinder</h2>
+      <p class="small muted">Wähle ein Kürzel, um zu sehen, welche Aufgaben dort schwerfielen.</p>
+      <select id="fSel"><option value="">– wählen –</option>
+        ${[...new Set(t.results.map(r=>r.platz).filter(Boolean))].sort((a,b)=>a-b).map(p=>`<option value="${p}">${A.esc(T.kuerzel(p))}</option>`).join('')}
+      </select><div id="fDet"></div></div>`;
+
+  el.querySelector('#fSel').onchange = e => {
+    const pz = +e.target.value, det = el.querySelector('#fDet');
+    if(!pz) return det.innerHTML = '';
+    const rs = t.results.filter(r=>r.platz===pz);
+    const best = {}; rs.forEach(r=>{ if(!best[r.room]||r.p>best[r.room].p) best[r.room]=r; });
+    det.innerHTML = Object.values(best).map(r => { const room=A.rooms.find(x=>x.no===r.room); if(!room) return '';
+      return `<h3 style="margin-top:14px">Stunde ${room.lesson} · ${A.esc(room.name)}</h3>
+        <table><tr><th>Aufgabe</th><th>Bereich</th><th>Punkte</th></tr>
+        ${room.tasks.map((task,i)=>{ const v=Math.min(r.tasks[i]||0, task.max);
+          return `<tr><td>${A.esc(task.t)}</td><td class="small">${KOMP[task.k]||task.k}</td>
+            <td style="color:${v===task.max?'var(--mint)':v===0?'var(--red)':'inherit'}"><b>${v} von ${task.max}</b></td></tr>`; }).join('')}
+        </table>`; }).join('') || '<p>Keine Ergebnisse.</p>';
+  };
+};
+
+/* ---------- 4. Saison ---------- */
+T.vSaison = (el) => {
+  const t = db();
+  const plaetze = [...new Set(t.results.map(r=>r.platz).filter(Boolean))];
+  const total = A.rooms.filter(r=>typeof r.lesson==='number').length;
+  const tab = plaetze.map(pz => {
+    const best = {}; t.results.filter(r=>r.platz===pz).forEach(r=>{ if(!best[r.room]||r.p>best[r.room].p) best[r.room]=r; });
+    let stars = 0, p = 0;
+    Object.values(best).forEach(r => { const room=A.rooms.find(x=>x.no===r.room); if(!room) return;
+      const m = room.tasks.reduce((s,x)=>s+x.max,0); const q = r.p/m;
+      stars += q>=.85?3:q>=.55?2:q>0?1:0; p += r.p; });
+    return {pz, k:T.kuerzel(pz), stations:Object.keys(best).length, stars, p};
+  }).sort((a,b)=>b.stars-a.stars || b.p-a.p);
+  el.innerHTML = `<div class="panel">
+    <h2>Saison über die ganze Reihe</h2>
+    <p class="small muted">Sterne sammeln sich über alle Stationen. Pro Station gibt es bis zu drei. Das ist der Wettbewerb über mehrere Wochen, ohne dass jemand live gegeneinander spielen muss.</p>
+    ${tab.length ? tab.map((r,i)=>`<div style="margin-bottom:12px">
+      <div class="row" style="justify-content:space-between"><span>${i<3?['🥇','🥈','🥉'][i]+' ':''}<b>${A.esc(r.k)}</b>
+        <span class="small muted">${r.stations} von ${total} Stationen</span></span>
+        <span class="stars">${r.stars} ★</span></div>
+      <div class="bar"><i style="width:${A.clamp(r.stars/(total*3)*100,2,100)}%"></i></div></div>`).join('')
+      : '<p>Noch keine Codes erfasst.</p>'}
+    <h3 style="margin-top:20px">Für die Wand</h3>
+    <p class="small muted">Wenn du die Tabelle aushängst, nimm nur die Kürzel. So sieht die Klasse den Stand, ohne dass jemand bloßgestellt wird.</p>
+    <button class="btn ghost sm" id="sCsv">Tabelle kopieren</button><div id="sOut"></div>
+  </div>`;
+  el.querySelector('#sCsv').onclick = () => {
+    const txt = tab.map((r,i)=>`${i+1}. ${r.k} – ${r.stars} Sterne (${r.stations} Stationen)`).join('\n');
+    navigator.clipboard?.writeText(txt).then(
+      ()=>el.querySelector('#sOut').innerHTML='<div class="fb ok">Kopiert.</div>',
+      ()=>el.querySelector('#sOut').innerHTML=`<div class="fb info"><textarea style="min-height:140px">${A.esc(txt)}</textarea></div>`);
+  };
+};
+
+/* ---------- 5. Klassenraum ---------- */
+T.vKlasse = (el) => {
+  const t = db();
+  el.innerHTML = `<div class="panel">
+    <h2>Klassenraum</h2>
+    <p>Hier legst du die Kürzel an. Die Kinder tippen auf ihrem iPad nur ihre <b>Platznummer</b> ein, nie einen Namen. Welche Nummer zu welchem Kürzel gehört, weißt nur du, und zwar nur auf diesem Gerät.</p>
+    <label for="kName">Name des Kurses</label>
+    <input type="text" id="kName" value="${A.esc(t.name)}" maxlength="40">
+    <h3 style="margin-top:18px">Kürzel</h3>
+    <div class="scroll"><table><tr><th>Platz</th><th>Kürzel</th><th></th></tr>
+      ${t.klasse.sort((a,b)=>a.platz-b.platz).map((k,i)=>`<tr><td>${k.platz}</td><td>${A.esc(k.kuerzel)}</td>
+        <td><button class="btn ghost sm" data-kdel="${i}">✕</button></td></tr>`).join('')}
+    </table></div>
+    <div class="row" style="margin-top:10px">
+      <input type="number" id="kP" min="1" max="60" placeholder="Platz" style="width:110px">
+      <input type="text" id="kK" maxlength="8" placeholder="Kürzel, z. B. AB" style="flex:1">
+      <button class="btn sm" id="kAdd">Hinzufügen</button></div>
+    <details class="tip" style="margin-top:12px"><summary>Mehrere auf einmal eintragen</summary>
+      <p class="small">Eine Zeile pro Kind: Platznummer, Komma, Kürzel.</p>
+      <textarea id="kBulk" placeholder="1, AB&#10;2, CD&#10;3, EF"></textarea>
+      <button class="btn sm" id="kBulkGo">Liste übernehmen</button></details>
+    <h3 style="margin-top:20px">Sichern und zurückholen</h3>
+    <p class="small muted">Die Daten liegen nur in diesem Browser. Beim Aufräumen der Browserdaten sind sie weg. Kopier dir die Sicherung regelmäßig in eine Notiz.</p>
+    <div class="row"><button class="btn ghost sm" id="kExp">Sicherung kopieren</button>
+      <button class="btn ghost sm" id="kImp">Sicherung einspielen</button>
+      <button class="btn ghost sm" id="kClr" style="color:var(--red)">Alle Ergebnisse löschen</button></div>
+    <div id="kOut"></div></div>`;
+  el.querySelector('#kName').oninput = e => { t.name = e.target.value; A.save(); };
+  el.querySelector('#kAdd').onclick = () => {
+    const p = parseInt(el.querySelector('#kP').value,10), k = el.querySelector('#kK').value.trim();
+    if(!(p>=1&&p<=60) || !k) return;
+    t.klasse = t.klasse.filter(x=>x.platz!==p); t.klasse.push({platz:p, kuerzel:k}); A.save(); T.open('klasse');
+  };
+  el.querySelector('#kBulkGo').onclick = () => {
+    el.querySelector('#kBulk').value.split('\n').forEach(line => {
+      const m = line.match(/^\s*(\d+)\s*[,;\t]\s*(.+?)\s*$/); if(!m) return;
+      const p = parseInt(m[1],10); if(!(p>=1&&p<=60)) return;
+      t.klasse = t.klasse.filter(x=>x.platz!==p); t.klasse.push({platz:p, kuerzel:m[2].slice(0,8)});
+    });
+    A.save(); T.open('klasse');
+  };
+  el.querySelectorAll('[data-kdel]').forEach(b => b.onclick = () => { t.klasse.splice(+b.dataset.kdel,1); A.save(); T.open('klasse'); });
+  el.querySelector('#kExp').onclick = () => {
+    const json = JSON.stringify({v:1, name:t.name, klasse:t.klasse, results:t.results});
+    navigator.clipboard?.writeText(json).then(
+      ()=>el.querySelector('#kOut').innerHTML='<div class="fb ok">Sicherung in der Zwischenablage. Füg sie in eine Notiz ein.</div>',
+      ()=>el.querySelector('#kOut').innerHTML=`<div class="fb info"><textarea style="min-height:140px">${A.esc(json)}</textarea></div>`);
+  };
+  el.querySelector('#kImp').onclick = () => {
+    const m = A.modal(`<h3>Sicherung einspielen</h3><p>Füg die gesicherte Zeile hier ein. Die jetzigen Daten werden ersetzt.</p>
+      <textarea id="iTa"></textarea><div class="nav"><button class="btn ghost" data-close>Abbrechen</button><button class="btn" id="iGo">Einspielen</button></div><div id="iFb"></div>`);
+    m.querySelector('#iGo').onclick = () => {
+      try{ const d = JSON.parse(m.querySelector('#iTa').value);
+        if(!d || !Array.isArray(d.results)) throw 0;
+        t.name = d.name || t.name; t.klasse = d.klasse || []; t.results = d.results; A.save(); m.remove(); T.open('klasse');
+      }catch(e){ m.querySelector('#iFb').innerHTML = '<div class="fb no">Das war keine gültige Sicherung.</div>'; }
+    };
+  };
+  el.querySelector('#kClr').onclick = () => {
+    const m = A.modal(`<h3>Wirklich alle Ergebnisse löschen?</h3><p>Die ${t.results.length} erfassten Codes werden gelöscht. Die Kürzel bleiben. Das lässt sich nicht rückgängig machen.</p>
+      <div class="nav"><button class="btn ghost" data-close>Abbrechen</button><button class="btn" id="cGo" style="background:var(--red2)">Löschen</button></div>`);
+    m.querySelector('#cGo').onclick = () => { t.results = []; A.save(); m.remove(); T.open('klasse'); };
+  };
+};
+
+/* ---------- 6. Stationscodes ---------- */
+T.vCodes = (el) => {
+  const st = A.store;
+  el.innerHTML = `<div class="panel">
+    <h2>Stationen freigeben</h2>
+    <p>Standardmäßig sind alle Stationen offen. Wenn du möchtest, dass die Klasse nur die Station von heute öffnen kann, schalte die Codes ein und nenne den Code mündlich.</p>
+    <div class="row"><button class="chip ${st.codesOn?'on':''}" id="cToggle">${st.codesOn?'Codes sind eingeschaltet':'Codes sind ausgeschaltet'}</button></div>
+    <div class="scroll" style="margin-top:14px"><table class="stack"><tr><th>Stunde</th><th>Station</th><th>Code</th></tr>
+      ${A.rooms.map(r=>`<tr><td>${r.lesson}</td><td>${A.esc(r.name)}</td><td><b style="font-family:ui-monospace,monospace">${r.free?'immer offen':A.esc(r.code)}</b></td></tr>`).join('')}
+    </table></div>
+    <p class="small muted">Die Codes stehen fest, damit du sie dir einmal notieren kannst. Die Kinder geben sie auf der Startseite ein.</p>
+  </div>`;
+  el.querySelector('#cToggle').onclick = () => { st.codesOn = !st.codesOn; A.save(); T.open('codes'); };
+};
+})();
