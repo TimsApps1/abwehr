@@ -21,33 +21,20 @@ A.room({
       <p><b>Wir prüfen das selbst.</b> Zuerst misst du deine Reaktionszeit ohne Band, dann mit.</p>`;
   }},
   { title:'Der Test', render(S, el){
-    S.stage.innerHTML = P(`<div style="text-align:center"><h3 id="tgTitle">Bereit?</h3>
-      <button id="tgBox" style="width:100%;max-width:420px;aspect-ratio:3/2;border:0;border-radius:18px;background:#19233a;color:#fff;font-size:22px;font-weight:700">Tippen zum Starten</button>
-      <p id="tgOut" class="small" style="min-height:3em"></p></div>`);
-    const box=S.stage.querySelector('#tgBox'), out=S.stage.querySelector('#tgOut'), ttl=S.stage.querySelector('#tgTitle');
-    let state='idle', t0=0, timer=0, round='ohne';
-    const need=5;
-    const upd=()=>{ ttl.textContent = round==='ohne' ? `Ohne Band (${S.mess.ohne.length}/${need})` : `Mit Band (${S.mess.mit.length}/${need})`;
-      out.innerHTML = `ohne: ${S.mess.ohne.map(v=>v+' ms').join(', ')||'–'}<br>mit: ${S.mess.mit.map(v=>v+' ms').join(', ')||'–'}`; };
-    box.onclick = () => {
-      if(state==='idle'){ state='wait'; box.textContent='Warte auf Grün …'; box.style.background='#b81d22';
-        timer=setTimeout(()=>{ state='go'; t0=performance.now(); box.style.background='#2fbf83'; box.textContent='JETZT tippen!'; }, A.rand(1200,3200)); return; }
-      if(state==='wait'){ clearTimeout(timer); state='idle'; box.style.background='#19233a'; box.textContent='Zu früh. Noch einmal.'; return; }
-      if(state==='go'){ const ms=Math.round(performance.now()-t0); state='idle'; box.style.background='#19233a'; box.textContent='Tippen zum Starten';
-        S.mess[round].push(ms);
-        if(round==='ohne' && S.mess.ohne.length>=need){ round='mit'; A.modal('<h3>Jetzt das Band anlegen</h3><p>Nimm ein Haargummi als Band und zieh es über das Handgelenk. Dann noch fünf Messungen.</p><div class="nav"><span></span><button class="btn" data-close>Weiter</button></div>'); }
-        if(S.mess.mit.length>=need) S.lockNext(false);
-        upd(); }
-    };
-    upd(); S.lockNext(S.mess.mit.length<need);
+    S.stage.innerHTML = '<div class="panel" id="rtHost"></div>';
+    const rt = new A.React(S.stage.querySelector('#rtHost'), { need:5, res:S.mess,
+      onDone(){ S.lockNext(false); } });
+    S.cleanup.push(()=>rt.destroy());
     el.innerHTML = `<p>Fünfmal ohne Band, danach fünfmal mit. Tippe, sobald das Feld grün wird.</p>
       <p class="small muted">Erst wenn alle zehn Messungen da sind, geht es weiter.</p>
       <p><button class="btn ghost sm" id="tgSkip">Messung klappt nicht: mit Beispielwerten rechnen</button></p>`;
+    S.lockNext(S.mess.mit.length < 5);
     el.querySelector('#tgSkip').onclick = () => {
-      S.mess.ohne = [312, 289, 341, 276, 298];
-      S.mess.mit  = [281, 304, 265, 272, 259];
+      S.mess.ohne.length = 0; S.mess.mit.length = 0;
+      [312, 289, 341, 276, 298].forEach(v=>S.mess.ohne.push(v));
+      [281, 304, 265, 272, 259].forEach(v=>S.mess.mit.push(v));
       S.beispiel = true;
-      upd(); S.lockNext(false);
+      rt.redraw(); S.lockNext(false);
       el.querySelector('#tgSkip').outerHTML = '<p class="fb info small">Du rechnest jetzt mit Beispielwerten einer anderen Gruppe. Das Ergebnis der Auswertung bleibt dasselbe.</p>';
     };
   }},
@@ -55,11 +42,18 @@ A.room({
     const mo=S.mess.ohne, mm=S.mess.mit;
     const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
     const ao=avg(mo), am=avg(mm), diff=ao-am;
-    S.stage.innerHTML = P(`<h3>Deine Messwerte</h3>
-      <table><tr><th>Versuch</th><th>ohne Band</th><th>mit Band</th></tr>
-      ${[0,1,2,3,4].map(i=>`<tr><td>${i+1}</td><td>${mo[i]??'–'} ms</td><td>${mm[i]??'–'} ms</td></tr>`).join('')}
-      <tr><th>Mittelwert</th><th>${ao} ms</th><th>${am} ms</th></tr></table>
-      <p class="fb ${diff>0?'ok':'info'}">Mit Band warst du im Schnitt <b>${Math.abs(diff)} ms ${diff>0?'schneller':'langsamer'}</b>.</p>`);
+    S.stage.innerHTML = P(`<div class="bigres"><span class="rcK">Dein Ergebnis</span>
+        <b class="bigres-n">${diff>0?'−':'+'}${Math.abs(diff)} ms</b>
+        <span class="bigres-s">${diff>0?'schneller':'langsamer'} mit Band</span></div>
+      <canvas class="rt2cv" id="bRes" style="height:170px"></canvas>
+      <p class="small muted">Links die fünf Versuche ohne Band, rechts die fünf mit Band. Die gestrichelte Linie ist der Mittelwert.</p>`);
+    (function(){
+      const cv = S.stage.querySelector('#bRes');
+      const paint = () => A.reactBars(cv, S.mess, 5);
+      paint();
+      const ro = new ResizeObserver(paint); ro.observe(cv);
+      S.cleanup.push(()=>ro.disconnect());
+    })();
     el.innerHTML = `<p>Viele messen mit Band bessere Werte. Trotzdem beweist das nichts.</p>`;
     A.choice(S, el, {id:'b2', q:'<b>Warum kann unser Test nicht zeigen, ob das Band wirkt?</b>', opts:[
       {t:'Weil wir erst ohne und dann mit Band gemessen haben. Der Unterschied kann auch vom Üben kommen.', ok:true, fb:'Genau. Wer zehnmal tippt, wird allein durch Übung besser. Das Band und das Üben sind nicht zu trennen.'},
@@ -128,19 +122,22 @@ A.room({
       {t:'Die Tablette mit Schutzhülle', fb:'Die ist am langsamsten, sie öffnet sich erst im Darm.'},
       {t:'Alle gleich schnell', fb:'Gleich viel Wirkstoff heißt nicht gleich schnell.'}
     ]});
-    const go=A.h(`<button class="btn" id="raceGo" style="margin-top:10px">Rennen starten</button>`); el.append(go);
-    go.onclick = () => {
-      S.stage.innerHTML = P(`<h3>Wirkstoff im Blut</h3><svg class="curve" id="cvF" style="height:230px"></svg>
-        <p class="small muted">Vier Formen, gleich viel Wirkstoff.</p>`);
-      const c=new A.Curve(S.stage.querySelector('#cvF'),{tmax:8}); S.cleanup.push(()=>c.destroy());
-      const f=k=>A.simDose({form:k});
-      c.set([{fn:(t=>{const s=f('brause');return t=>s(t).B})(), color:'#2fbf83', w:4, label:'Brause'},
-             {fn:(t=>{const s=f('saft');return t=>s(t).B})(), color:'#b81d22', w:4, label:'Saft'},
-             {fn:(t=>{const s=f('tablette');return t=>s(t).B})(), color:'#64b8ff', w:3.5, dash:'6 4', label:'Tablette'},
-             {fn:(t=>{const s=f('huelle');return t=>s(t).B})(), color:'#ffcf3f', w:3.5, dash:'2 5', label:'mit Hülle'}]);
-      go.disabled=true;
-      el.append(A.h(`<div class="fb ok">Je schneller der Wirkstoff gelöst im Darm ankommt, desto früher steigt die Kurve. Die Höhe der Spitze ändert sich dabei kaum.</div>`));
-    };
+    S.stage.innerHTML = '<div class="panel" id="raceHost"></div>';
+    const NAMEN = {brause:'Brausetablette', saft:'Saft', tablette:'Tablette', huelle:'mit Schutzhülle'};
+    const race = new A.Race(S.stage.querySelector('#raceHost'), { tmax:8, dur:15, forms:[
+        {key:'brause',   name:'Brause',   icon:'🫧', color:'#36d195'},
+        {key:'saft',     name:'Saft',     icon:'🥄', color:'#ff7a5c'},
+        {key:'tablette', name:'Tablette', icon:'💊', color:'#64b8ff'},
+        {key:'huelle',   name:'Hülle',    icon:'🛡️', color:'#ffcf3f'}
+      ],
+      onEnd(ord){
+        if(el.querySelector('#raceFb')) return;
+        el.append(A.h(`<div class="fb ok" id="raceFb"><b>Reihenfolge im Ziel:</b> ${ord.map(k=>NAMEN[k]).join(' · ')}.<br>
+          Je schneller der Wirkstoff gelöst im Darm ankommt, desto früher steigt die Kurve.
+          Die <b>Höhe</b> der Spitze ändert sich dabei kaum — es ist ja überall gleich viel Wirkstoff drin.</div>`));
+      }});
+    S.cleanup.push(()=>race.destroy());
+    el.append(A.h(`<p class="small muted">Vier Formen, gleich viel Wirkstoff. Das Ziel ist erreicht, wenn die Hälfte im Blut angekommen ist.</p>`));
   }},
   { title:'Zerfallen oder gelöst?', lvl:2, render(S, el){
     S.stage.innerHTML = P(`<h3>Drei Gläser Wasser</h3><div class="grid2" style="grid-template-columns:repeat(3,1fr)">

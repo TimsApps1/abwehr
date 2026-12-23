@@ -276,3 +276,23 @@ th{font-size:13px;color:var(--soft);font-weight:600}
 .ride::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(72% 62% at 50% 48%,transparent 42%,rgba(0,0,0,.62) 100%)}
 .rorbs .rn{color:#ffd083;font-weight:800;letter-spacing:0;font-size:12px}
 .rdots i{width:17px;height:17px}
+
+/* ===== Bewegte Schaustücke auf der Bühne ===== */
+.race,.rt2,.petri{display:flex;flex-direction:column;gap:10px}
+.rcHead,.rt2head,.peHead{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rcK,.rt2k,.peK{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.rcHead b,.rt2head b,.peHead b{font-size:16px;font-variant-numeric:tabular-nums;color:var(--gold)}
+.rcCv{width:100%;height:clamp(240px,42vh,360px);display:block}
+.rcBtns,.peBtns{display:flex;gap:10px;flex-wrap:wrap}
+.rt2pad{width:100%;min-height:clamp(150px,26vh,230px);border:2px solid var(--line);border-radius:20px;background:#121b2e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;transition:background .12s,border-color .12s}
+.rt2pad[data-s=wait]{background:#7a1118;border-color:#b81d22}
+.rt2pad[data-s=go]{background:#15894f;border-color:#36d195}
+.rt2pad span{font-size:clamp(26px,5vw,40px);font-weight:800;font-family:var(--disp);letter-spacing:-.01em}
+.rt2pad small{font-size:14px;opacity:.75;font-weight:500}
+.rt2pad[disabled]{opacity:.8}
+.rt2cv{width:100%;height:160px;display:block}
+.peCv{width:100%;height:clamp(230px,38vh,340px);display:block}
+.bigres{display:flex;flex-direction:column;gap:2px;margin-bottom:8px}
+.bigres-n{font-family:var(--disp);font-size:clamp(38px,8vw,60px);line-height:1;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.bigres-s{font-size:16px;color:var(--dim)}
+[hidden]{display:none!important}

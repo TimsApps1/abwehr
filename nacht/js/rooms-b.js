@@ -412,10 +412,18 @@ A.room({
     const init=()=>{ bac = Array.from({length:20},(_,i)=>({id:i, res: i<2, dead:false}));
       day=0; stopped=false; rows=[]; tab.querySelectorAll('tr:not(:first-child)').forEach(r=>r.remove());
       out.className='fb info'; out.innerHTML='Tag 0: 20 Bakterien. Noch nichts gegeben.'; paint(); };
+    S.stage.innerHTML = P(`<div class="peHead"><span class="peK" id="kTag">Petrischale · Tag 0</span><b id="kZahl"></b></div>
+      <div id="kDish"></div>
+      <p class="small muted" style="text-align:center;margin-top:8px">Blau: normale Bakterien. Rot mit R: widerstandsfähig (<b>resistent</b>).</p>`);
+    const dish = new A.Dish(S.stage.querySelector('#kDish'));
+    S.cleanup.push(()=>dish.destroy());
     const paint=()=>{
-      S.stage.innerHTML = P(`<h3>Petrischale, Tag ${day}</h3><div class="dish">${bac.map(b=>
-        `<div class="bac ${b.dead?'dead':''}" style="background:${b.res?'#b81d22':'#64b8ff'}">${b.res?'R':''}</div>`).join('')}</div>
-        <p class="small muted" style="text-align:center">Blau: normale Bakterien. Rot mit R: widerstandsfähig (<b>${A.words.resistent?'resistent':'resistent'}</b>).</p>`);
+      dish.set(bac);
+      S.stage.querySelector('#kTag').textContent = 'Petrischale · Tag ' + day;
+      const l = bac.filter(b=>!b.dead), r = l.filter(b=>b.res).length;
+      S.stage.querySelector('#kZahl').textContent = l.length
+        ? l.length + ' leben · ' + r + ' davon resistent (' + Math.round(r/l.length*100) + ' %)'
+        : 'keine Bakterie lebt mehr';
     };
     const live=()=>bac.filter(b=>!b.dead);
     const step=()=>{
