@@ -125,9 +125,23 @@ function showQR(){
 function vLive(body){
   const pl = NET.rank((O.data||{}).players);
   const stations = A.rooms.length;
-  body.innerHTML = `<div class="panel">
+  const meta = (O.data||{}).meta || {};
+  /* Teamziel: was die Klasse zusammen geschafft hat */
+  const stTotal = pl.reduce((s,p)=>s+p.st,0);
+  const stZiel = Math.max(1, pl.length*3);
+  const pct = Math.min(100, Math.round(stTotal/stZiel*100));
+  body.innerHTML = `${pl.length ? `<div class="panel" style="margin-bottom:14px">
+      <div class="row" style="justify-content:space-between"><h3 style="margin:0">Die Klasse zusammen</h3>
+        <b style="font-size:22px">${stTotal} ★</b></div>
+      <div class="bar" style="height:20px;margin-top:8px"><i style="width:${pct}%"></i></div>
+      <p class="small muted">Ziel für heute: ${stZiel} Sterne, also drei je angemeldetem Kind.
+      ${pct>=100?'<b>Geschafft.</b>':`Es fehlen noch ${stZiel-stTotal}.`}
+      Diese Ansicht ist für den Beamer gedacht: Hier sieht jeder, dass es auf alle ankommt.</p>
+    </div>` : ''}
+  <div class="panel">
     <div class="row" style="justify-content:space-between"><h3 style="margin:0">${pl.length} angemeldet</h3>
-      ${pl.length?`<button class="btn ghost sm" id="oClr">Rangliste leeren</button>`:''}</div>
+      <span><button class="chip sm ${meta.lock?'on':''}" id="oLock">${meta.lock?'keine neuen Anmeldungen':'Anmeldung offen'}</button>
+      ${pl.length?`<button class="btn ghost sm" id="oClr">Rangliste leeren</button>`:''}</span></div>
     ${pl.length ? `<div class="lst">
       ${pl.map((p,i)=>`<div class="row" style="justify-content:space-between;align-items:center">
         <span><b style="width:1.8em;display:inline-block;color:var(--dim)">${i+1}.</b> <b>${esc(p.name)}</b></span>
@@ -140,6 +154,7 @@ function vLive(body){
   ${pl.length ? `<div class="panel" style="margin-top:16px"><h3>In Noten übernehmen</h3>
     <p class="small">Die Online-Ergebnisse zählen nicht automatisch für die Noten. Hol sie hier einmal herüber, dann stehen sie wie abgetippte Codes unter <b>Noten</b> und <b>Lernfortschritt</b>.</p>
     <div class="nav"><span></span><button class="btn mint" id="oTake">Ergebnisse übernehmen</button></div><div id="oTfb"></div></div>` : ''}`;
+  body.querySelector('#oLock').onclick = () => NET.setLock(O.code, !meta.lock).then(()=>T.open('online'), ()=>T.open('online'));
   body.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => NET.removePlayer(O.code, b.dataset.rm).then(()=>T.open('online')));
   const c = body.querySelector('#oClr');
   c && (c.onclick = () => { const m = A.modal(`<h3>Rangliste leeren?</h3><p>Alle Einträge in diesem Raum werden gelöscht. Die Kinder müssen sich neu anmelden. Schon übernommene Ergebnisse bleiben bei dir.</p>
@@ -186,23 +201,41 @@ function importResults(fb, pl){
 /* ---------- Stationen freigeben ---------- */
 function vFrei(body){
   const open = ((O.data||{}).meta||{}).open || {};
-  const anyOpen = Object.keys(open).length>0;
   body.innerHTML = `<div class="panel">
     <h3>Was heute offen ist</h3>
-    <p class="small">Solange hier nichts angehakt ist, gelten die Stationscodes wie bisher. Hakst du etwas an, sehen angemeldete Kinder <b>genau diese</b> Stationen offen, ohne Code.</p>
-    <div class="lst">${A.rooms.map(r=>`<label class="row" style="justify-content:flex-start;gap:10px">
-      <input type="checkbox" data-op="${esc(r.id)}" ${open[r.id]?'checked':''} style="width:24px;height:24px">
-      <span><b>Stunde ${r.lesson}</b> · ${esc(r.name)}</span></label>`).join('')}</div>
-    <div class="nav" style="margin-top:14px"><button class="btn ghost sm" id="oNone">alle zu</button><button class="btn" id="oSave">Übernehmen</button></div>
-    <div id="oFfb">${anyOpen?`<p class="small muted">Gerade offen: ${A.rooms.filter(r=>open[r.id]).map(r=>'Stunde '+r.lesson).join(', ')||'–'}</p>`:''}</div>
+    <p class="small">Jede Station hat zwei Teile: <b>Teil 1</b> ist der Pflichtfall, <b>Teil 2</b> die Profi-Aufgabe.
+    Solange hier nichts offen ist, gelten die Einstellungen auf deinem Gerät. Sobald eine Station offensteht, richten sich die angemeldeten iPads allein danach.</p>
+    <div class="row" style="margin:10px 0 4px">
+      <button class="btn ghost sm" data-all="0">alles zu</button>
+      <button class="btn ghost sm" data-all="1">überall Teil 1</button>
+      <button class="btn ghost sm" data-all="2">überall beide</button>
+    </div>
+    <div class="lst">${A.rooms.map(r=>{ const v = +open[r.id] || (open[r.id]===true?2:0); const two = r.parts.length>1;
+      return `<div class="row" style="justify-content:space-between">
+        <span><b>Stunde ${r.lesson}</b> · ${esc(r.name)}</span>
+        <span class="opts">
+          <button class="chip sm ${v===0?'on':''}" data-op="${esc(r.id)}" data-v="0">zu</button>
+          ${two?`<button class="chip sm ${v===1?'on':''}" data-op="${esc(r.id)}" data-v="1">Teil 1</button>`:''}
+          <button class="chip sm ${v>=2?'on':''}" data-op="${esc(r.id)}" data-v="2">${two?'beide':'offen'}</button>
+        </span></div>`; }).join('')}</div>
+    <div class="nav" style="margin-top:14px"><span class="small muted">Wird sofort gespeichert.</span><span></span></div>
+    <div id="oFfb"></div>
   </div>`;
-  body.querySelector('#oSave').onclick = () => {
-    const o = {}; body.querySelectorAll('[data-op]').forEach(c => { if(c.checked) o[c.dataset.op] = true; });
+  const put = (o) => {
     body.querySelector('#oFfb').innerHTML = '<div class="fb info">Speichere …</div>';
-    NET.setOpen(O.code, o).then(()=>{ body.querySelector('#oFfb').innerHTML = '<div class="fb ok">Übernommen. Die iPads merken es innerhalb weniger Sekunden.</div>'; },
-      ()=> body.querySelector('#oFfb').innerHTML = '<div class="fb no">Das hat nicht geklappt.</div>');
+    NET.setOpen(O.code, o).then(()=>{ O.data.meta = O.data.meta||{}; O.data.meta.open = o; T.open('online'); },
+      ()=> body.querySelector('#oFfb').innerHTML = '<div class="fb no">Das hat nicht geklappt. Prüf die Verbindung.</div>');
   };
-  body.querySelector('#oNone').onclick = () => { body.querySelectorAll('[data-op]').forEach(c=>c.checked=false); body.querySelector('#oSave').click(); };
+  body.querySelectorAll('[data-op]').forEach(b => b.onclick = () => {
+    const o = Object.assign({}, open);
+    if(+b.dataset.v===0) delete o[b.dataset.op]; else o[b.dataset.op] = +b.dataset.v;
+    put(o);
+  });
+  body.querySelectorAll('[data-all]').forEach(b => b.onclick = () => {
+    const v = +b.dataset.all, o = {};
+    if(v) A.rooms.forEach(r => o[r.id] = v);
+    put(o);
+  });
 }
 
 /* ---------- Klassenrunde ---------- */

@@ -9,7 +9,7 @@ Läuft als Webseite im Browser, ohne Installation, auf iPad, iPhone, Rechner und
 
 1. Seite auf den Schul-iPads öffnen.
 2. Jedes Kind tippt seine **Platznummer** ein. Keinen Namen.
-3. Kinder spielen die Station der heutigen Stunde.
+3. Kinder spielen die Station der heutigen Stunde. Jede Station hat **Teil 1** (Pflichtfall) und **Teil 2** (Profi-Aufgabe); unter *Lehrkraft → Freigabe* entscheidest du, was offen ist.
 4. Am Ende zeigt die App einen **Ergebniscode**. Du liest ihn unter *Lehrkraft → Codes erfassen* ein, entweder abgetippt oder mit der Kamera über den QR-Code.
 
 Mehr braucht es nicht. Alles Weitere ist freiwillig.
@@ -42,6 +42,17 @@ Mehr braucht es nicht. Alles Weitere ist freiwillig.
 
 Jede Station steht für sich. Du kannst eine einzelne Stunde damit machen und die nächste ohne.
 
+### Zwei Teile je Station
+
+Jede Station ist in zwei Kapitel zerlegt:
+
+- **Teil 1 · Der Fall** — der Pflichtteil bis zur Azubi-Karte, etwa eine halbe Stunde
+- **Teil 2** — die Profi-Aufgabe, zehn bis fünfzehn Minuten
+
+Jeder Teil endet für sich mit Sternen und einem eigenen Ergebniscode. Du kannst heute Teil 1 freigeben und Teil 2 in einer späteren Stunde nachlegen; der Stand bleibt erhalten. Für die Noten zählt nur, was du freigegeben hast, und zwar pro Aufgabe der beste Versuch — Teil 1 und Teil 2 addieren sich also.
+
+Freigeben geht auf zwei Wegen: *Lehrkraft → Freigabe* (gilt nur auf deinem Gerät, dazu die mündlich genannten Stationscodes) oder *Klassenraum online → Stationen freigeben* (gilt sofort auf allen angemeldeten iPads).
+
 ### Drei Niveaus
 
 In jeder Station sind die Aufgaben mit Sternen gekennzeichnet:
@@ -52,13 +63,28 @@ In jeder Station sind die Aufgaben mit Sternen gekennzeichnet:
 
 Die Kinder sehen keine Wörter wie „leicht" oder „schwer", nur die Sterne.
 
+### Zwei Sachen, die sofort losgehen
+
+Beides steht auf der Startseite, braucht keine Vorbereitung und ist als Gegengewicht zu den Spielen gedacht, die manche nebenher auf dem iPad spielen.
+
+- **Notdienst-Minute** — 60 Sekunden, so viele Fälle wie möglich. Jede richtige Antwort in Folge bringt mehr, jede falsche kostet drei Sekunden. Am Ende stehen die Bestmarke und die Fragen, die schiefgingen. Kurz, laut, und man will sofort nochmal.
+- **Probierlabor** — Arzneiform, Anzahl der Gaben und Getränk frei wählen und zusehen, was im Körper passiert. **Keine Punkte, keine Note.** Wer übertreibt, sieht die Kurve im roten Bereich und liest, was das heißt. Es werden keine Mengen genannt, ab denen etwas giftig wird.
+
 ### Quiz-Show für den Beamer
 
 Startseite → *Quiz-Show für den Beamer*. Teams anlegen, Stunden wählen, Frage groß an die Wand, Countdown, auflösen. Die Kinder brauchen dafür kein Gerät.
 
 ### Klassenraum online (freiwillig)
 
-Lehrkraft → *Klassenraum online*. Du legst einen Raum an, die Kinder melden sich mit einem **Spitznamen** an. Dann siehst du live, wer wie weit ist, und kannst eine **Klassenrunde** stellen: eine Frage gleichzeitig auf allen iPads.
+Lehrkraft → *Klassenraum online*. Du legst einen Raum an, die Kinder melden sich mit einem **Spitznamen** an. Dann siehst du live, wer wie weit ist, und kannst eine **Klassenrunde** stellen: eine Frage gleichzeitig auf allen iPads, mit der Verteilung der Antworten vor deinen Augen, bevor du auflöst.
+
+Oben steht ein **Teamziel**: wie viele Sterne die Klasse zusammen hat, drei je angemeldetem Kind. Die Ansicht ist für den Beamer gedacht.
+
+Gegen Störer:
+
+- Spitznamen dürfen nur Buchstaben, Zahlen und Leerzeichen enthalten; offensichtlich Unpassendes wird abgewiesen. Eine Liste fängt nie alles ab, deshalb kannst du jeden Eintrag mit dem × löschen.
+- **Anmeldung offen / keine neuen Anmeldungen**: Steht der Schalter auf zu, kommt niemand mehr dazu. Wer schon drin ist, spielt weiter.
+- In der Klassenrunde können die Kinder nur eine der vier Antworten antippen, sonst nichts.
 
 ---
 
@@ -125,6 +151,7 @@ js/rooms-a.js           Stunden 2, 4, 5, 6
 js/rooms-b.js           Stunden 7 bis 12
 js/rooms-c.js           Stunden 13 bis 17
 js/modes.js             Fragenpool, Nachtdienst-Schicht, Quiz-Show
+js/arcade.js            Notdienst-Minute und Probierlabor
 js/teacher.js           Lehrerbereich
 js/net.js               Verbindung zum Klassenraum
 js/online.js            Anmeldung der Kinder, Klassenrunde
@@ -145,6 +172,8 @@ Jede Station ist ein Aufruf von `A.room({...})` mit:
 
 Wenn du `tasks` änderst, ändert sich auch der Ergebniscode. Schon erfasste Codes älterer Fassungen werden dann falsch gerechnet. Also entweder vor der Reihe ändern oder die alten Ergebnisse vorher löschen.
 
+**Die Teile werden automatisch gebildet:** Teil 2 beginnt beim Profi-Schritt (`lvl:3`), sonst beim letzten Schritt vor dem Abschluss. Welche Aufgaben zu welchem Teil gehören, liest die App aus dem Quelltext der Schritte. Deshalb darf die App **nicht** minimiert werden.
+
 ### Stationscodes
 
 Standardmäßig ist jede Station offen. Unter *Lehrkraft → Stationscodes* kannst du die Codepflicht einschalten; dort stehen dann die Codes. Mit dem Klassenraum online gibst du die Stationen stattdessen per Haken frei.
@@ -156,6 +185,8 @@ Standardmäßig ist jede Station offen. Unter *Lehrkraft → Stationscodes* kann
 | Problem | Das hilft |
 |---|---|
 | „Weiter" bleibt grau | Die Station wartet auf etwas: die Reise einmal durchlaufen lassen, alle zehn Messungen machen, alle Fragen beantworten. In Stunde 2 gibt es einen Knopf, um mit Beispielwerten weiterzurechnen. |
+| Teil 2 lässt sich nicht öffnen | Du hast ihn noch nicht freigegeben: *Lehrkraft → Freigabe*, oder im Klassenraum unter *Stationen freigeben*. |
+| Ein Kind hat nur Teil 1 gemacht | Das ist vorgesehen. Für die Note zählt als Maximum nur, was freigegeben ist. |
 | Code wird nicht angenommen | Null und O werden gleich behandelt. Prüf die Bindestriche nicht, die sind egal. |
 | Noten sind weg | Browserdaten wurden gelöscht. Deshalb regelmäßig sichern. |
 | Klassenraum geht nicht | WLAN prüfen. Die Kinder können jederzeit ohne Klassenraum weiterspielen und dir den Code zeigen. |

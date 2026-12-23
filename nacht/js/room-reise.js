@@ -75,6 +75,8 @@ function paintDots(svg, st, phase){
   g.innerHTML = out; gl.innerHTML = glow;
 }
 
+A.bodySVG = bodySVG; A.paintDots = paintDots;   // auch das Probierlabor zeigt den Körper
+
 /* ---------- Raum ---------- */
 A.room({
   id:'reise', no:3, lesson:3, lessonName:'Der Weg durch den Körper',
@@ -90,7 +92,8 @@ A.room({
     {id:'r4', max:2, k:'E',  t:'Wirkkurve lesen'},
     {id:'r5', max:2, k:'UF', t:'Weg der Reste'},
     {id:'r6', max:3, k:'B',  t:'Azubi-Karte: Der Saft war nicht kaputt'},
-    {id:'r7', max:3, k:'E',  t:'Profi: Zäpfchen umgeht die Leber'}
+    {id:'r7', max:3, k:'E',  t:'Profi: Zäpfchen umgeht die Leber'},
+    {id:'r8', max:2, k:'E',  t:'Beobachtung: Spitze im Kopf treffen'}
   ],
   setup(S){
     S.plan = A.plan([{t0:0, form:'saft'}]);
@@ -141,6 +144,12 @@ A.room({
 
     el.innerHTML = `<p>Tippe auf <b>Start</b>. Du kannst jederzeit anhalten und mit dem Regler zurückspulen.</p>
       <p>Tippe im Körper auf ein Organ, dann erfährst du, was dort passiert.</p>
+      <div class="azubi" style="margin:12px 0">
+        <b>Dein Auftrag</b>
+        <p style="margin:6px 0 8px">Schau auf den Kopf. Drück auf den Knopf <b>genau in dem Moment</b>, in dem du glaubst: Jetzt ist am meisten Wirkstoff oben angekommen.</p>
+        <button class="btn mint" id="rMark" disabled style="width:100%">Jetzt ist am meisten oben!</button>
+        <div id="rMarkFb"></div>
+      </div>
       <div id="rLog" class="fb info small">Noch nichts passiert. Es ist 22:00 Uhr, der Saft kommt gleich.</div>
       <div class="therm" style="margin-top:10px">🌡️ <span id="rTemp">39,4 °C</span></div>`;
 
@@ -176,15 +185,31 @@ A.room({
       route.forEach((s,i)=>s.classList.toggle('on', i===active));
     }
     function loop(ts){ if(!playing) return; const dt=(ts-last)/1000; last=ts; t=Math.min(TMAX, t + dt*sp); phase+=dt;
-      render(); if(t>=TMAX){ stop(); S.lockNext(false); } else raf=requestAnimationFrame(loop); }
-    function play(){ if(t>=TMAX) t=0; playing=true; last=performance.now(); S.stage.querySelector('#pPlay').textContent='⏸ Pause'; raf=requestAnimationFrame(loop); }
+      render(); if(t>=TMAX){ stop(); S.lockNext(false);
+        if(S.res.r8===undefined && !mark.disabled){ mark.disabled=true;
+          markFb.innerHTML = '<div class="fb info" style="margin-top:8px">Du hast den Knopf nicht gedrückt. Setz die Reise mit <b>Zurück auf Anfang</b> noch einmal auf, dann hast du einen zweiten Versuch.</div>'; } } else raf=requestAnimationFrame(loop); }
+    function play(){ if(t>=TMAX) t=0; if(S.res.r8===undefined) mark.disabled=false; playing=true; last=performance.now(); S.stage.querySelector('#pPlay').textContent='⏸ Pause'; raf=requestAnimationFrame(loop); }
     function stop(){ playing=false; cancelAnimationFrame(raf); S.stage.querySelector('#pPlay').textContent = t>=TMAX?'▶ Noch einmal':'▶ Weiter'; }
+    const mark = el.querySelector('#rMark'), markFb = el.querySelector('#rMarkFb');
+    mark.onclick = () => {
+      const pk = S.plan.parts[0].f.peak();
+      const dt = Math.abs(t - pk.t);
+      S.score('r8', dt<0.8 ? 2 : dt<1.8 ? 1 : 0);
+      mark.disabled = true; mark.textContent = 'Gedrückt um ' + A.clockStr(22+t) + ' Uhr';
+      markFb.innerHTML = `<div class="fb ${dt<0.8?'ok':dt<1.8?'info':'no'}" style="margin-top:8px">
+        Am meisten war oben um <b>${A.clockStr(22+pk.t)} Uhr</b>.
+        ${dt<0.8 ? 'Gut getroffen.' : dt<1.8 ? 'Knapp daneben.' : 'Das war zu ' + (t<pk.t ? 'früh' : 'spät') + '.'}
+        ${t<pk.t && dt>=0.8 ? ' Der Wirkstoff braucht erst eine Weile durch Darm und Leber.' : ''}
+        ${t>pk.t && dt>=0.8 ? ' Danach räumen Leber und Nieren schon wieder ab.' : ''}</div>`;
+    };
     S.stage.querySelector('#pPlay').onclick = () => playing?stop():play();
     S.stage.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => {
       sp = +b.dataset.sp;
       S.stage.querySelectorAll('[data-sp]').forEach(x=>x.classList.toggle('on', x===b));
     });
-    S.stage.querySelector('#pReset').onclick = () => { stop(); t=0; seen={}; log.textContent='Wieder bei 22:00 Uhr.'; render(); };
+    S.stage.querySelector('#pReset').onclick = () => { stop(); t=0; seen={}; log.textContent='Wieder bei 22:00 Uhr.';
+      if(S.res.r8===undefined){ mark.disabled=true; mark.textContent='Jetzt ist am meisten oben!'; markFb.innerHTML=''; }
+      render(); };
     scrub.oninput = () => { stop(); t = scrub.value/800*TMAX; render(); };
     STATIONS.forEach(s => { const o = svg.querySelector('#org-'+s.k); if(!o) return;
       o.style.cursor='pointer'; o.addEventListener('click', ()=>{ info.classList.remove('hidden');

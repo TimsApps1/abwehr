@@ -17,7 +17,7 @@ T.open = (tab) => {
     <header class="top"><button class="btn ghost sm" id="tBack">‹ Apotheke</button><span class="title">Lehrkraft · ${A.esc(t.name)}</span></header>
     <div class="wrap">
       <div class="tabs">
-        ${[['erfassen','Codes erfassen'],['noten','Noten'],['fortschritt','Lernfortschritt'],['saison','Saison'],['klasse','Kürzel'],['codes','Stationscodes'],['online','Klassenraum online']]
+        ${[['erfassen','Codes erfassen'],['noten','Noten'],['fortschritt','Lernfortschritt'],['saison','Saison'],['klasse','Kürzel'],['codes','Freigabe'],['online','Klassenraum online']]
           .map(([k,n])=>`<button class="chip ${T.tab===k?'on':''}" data-tab="${k}">${n}</button>`).join('')}
       </div>
       <div id="tBody"></div>
@@ -31,7 +31,18 @@ T.open = (tab) => {
 /* ---------- 1. Codes erfassen ---------- */
 T.vErfassen = (el) => {
   const t = db();
-  el.innerHTML = `<div class="panel">
+  const start = t.results.length ? '' : `<div class="panel" style="margin-bottom:14px">
+    <h2>So fängst du an</h2>
+    <ol style="margin:10px 0 0 1.2em;line-height:1.9">
+      <li>Die Kinder öffnen die Seite und tippen ihre <b>Platznummer</b> ein. Keinen Namen.</li>
+      <li>Sie spielen die Station der heutigen Stunde. Die Zahl auf der Kachel ist die Stunde der Reihe.</li>
+      <li>Am Ende zeigt jedes Kind seinen <b>Ergebniscode</b>. Du tippst ihn hier ein oder scannst den QR-Code mit der Kamera.</li>
+      <li>Unter <b>Kürzel</b> ordnest du den Platznummern einmalig deine Kürzel zu. Danach stehen überall die Kürzel statt der Nummern.</li>
+    </ol>
+    <p class="small muted" style="margin-top:12px">Alles Weitere ist freiwillig: Der <b>Klassenraum online</b> spart das Abtippen, die <b>Quiz-Show</b> braucht nur den Beamer.
+    Sobald der erste Code erfasst ist, verschwindet dieser Kasten.</p>
+  </div>`;
+  el.innerHTML = start + `<div class="panel">
     <h2>Ergebniscodes erfassen</h2>
     <p>Tippe den Code ein, den das Kind dir zeigt, oder scanne den QR-Code mit der Kamera-App und füge ihn hier ein. Mehrere Codes gehen auch untereinander.</p>
     <textarea id="eIn" placeholder="LMQ4-HD7K-2XT&#10;R8PX-2NQV-K44"></textarea>
@@ -42,7 +53,7 @@ T.vErfassen = (el) => {
     <h3>Zuletzt erfasst <span class="small muted">(${t.results.length} insgesamt)</span></h3>
     <div class="scroll"><table class="stack"><tr><th>Platz</th><th>Kürzel</th><th>Station</th><th>Punkte</th><th>Note</th><th>Hilfen</th><th></th></tr>
       ${t.results.slice(-14).reverse().map((r,k)=>{ const room=A.rooms.find(x=>x.no===r.room);
-        const max = room ? room.tasks.reduce((s,x)=>s+x.max,0) : 0;
+        const max = room ? T.maxOf(room) : 0;
         const pct = max ? Math.round(r.p/max*100) : 0;
         return `<tr><td>${r.platz||'–'}</td><td>${A.esc(T.kuerzel(r.platz))}</td><td>${room?A.esc(room.name):'Station '+r.room}</td>
           <td>${r.p} von ${max}</td><td><b>${max?A.grade(pct):'–'}</b></td><td>${r.hints}</td>
@@ -82,17 +93,23 @@ T.vNoten = (el) => {
   const rows = plaetze.map(pz => {
     const rs = t.results.filter(r=>r.platz===pz);
     let p=0, m=0, hints=0;
+    /* Pro Aufgabe zählt der beste Versuch. So addieren sich Teil 1 und Teil 2,
+       und mehrere Anläufe an derselben Station schaden nicht. */
     const best = {};
-    rs.forEach(r => { if(!best[r.room] || r.p>best[r.room].p) best[r.room]=r; });
-    Object.values(best).forEach(r => { const room=A.rooms.find(x=>x.no===r.room); if(!room) return;
-      p += r.p; m += room.tasks.reduce((s,x)=>s+x.max,0); hints += r.hints; });
+    rs.forEach(r => { best[r.room] ??= [];
+      (r.tasks||[]).forEach((v,i)=>{ best[r.room][i] = Math.max(best[r.room][i]||0, v||0); });
+      hints += r.hints; });
+    Object.keys(best).forEach(no => { const room=A.rooms.find(x=>x.no===+no); if(!room) return;
+      room.tasks.forEach((tk,i)=>{ p += Math.min(best[no][i]||0, tk.max); });
+      m += T.maxOf(room); });
     const pct = m?Math.round(p/m*100):0;
     return {pz, k:T.kuerzel(pz), n:Object.keys(best).length, p, m, pct, grade:m?A.grade(pct):'–', hints};
   }).sort((a,b)=>b.pct-a.pct);
   const avg = Math.round(rows.reduce((s,r)=>s+r.pct,0)/rows.length);
   el.innerHTML = `<div class="panel">
     <h2>Notenvorschlag</h2>
-    <p class="small muted">Gezählt wird pro Station der beste Versuch. Der Schlüssel ist der eurer Fachschaft: ab 90 % eine 1, ab 75 % eine 2, ab 60 % eine 3, ab 45 % eine 4, ab 18 % eine 5.</p>
+    <p class="small muted">Gezählt wird pro Aufgabe der beste Versuch, so addieren sich Teil 1 und Teil 2.
+    Als Maximum zählt nur, was du freigegeben hast. Der Schlüssel ist der eurer Fachschaft: ab 90 % eine 1, ab 75 % eine 2, ab 60 % eine 3, ab 45 % eine 4, ab 18 % eine 5.</p>
     <div class="kpi"><div><b>${rows.length}</b><span class="small">Kinder mit Ergebnissen</span></div>
       <div><b>${avg} %</b><span class="small">Schnitt der Klasse</span></div>
       <div><b>${A.grade(avg)}</b><span class="small">entspricht Note</span></div></div>
@@ -140,8 +157,10 @@ T.vFortschritt = (el) => {
   const stat = A.rooms.map(room => {
     const rs = t.results.filter(r=>r.room===room.no);
     if(!rs.length) return null;
-    const max = room.tasks.reduce((s,x)=>s+x.max,0);
-    const best = {}; rs.forEach(r=>{ if(!best[r.platz]||r.p>best[r.platz].p) best[r.platz]=r; });
+    const max = T.maxOf(room);
+    const best = {}; rs.forEach(r=>{ best[r.platz] ??= {p:0, tasks:[]};
+      (r.tasks||[]).forEach((v,i)=>{ best[r.platz].tasks[i] = Math.max(best[r.platz].tasks[i]||0, v||0); }); });
+    Object.values(best).forEach(o => { o.p = room.tasks.reduce((x,tk,i)=>x+Math.min(o.tasks[i]||0, tk.max), 0); });
     const vals = Object.values(best);
     return {name:room.name, lesson:room.lesson, kinder:vals.length,
       pct: Math.round(vals.reduce((s,r)=>s+r.p,0)/(vals.length*max)*100),
@@ -294,15 +313,50 @@ T.vKlasse = (el) => {
 /* ---------- 6. Stationscodes ---------- */
 T.vCodes = (el) => {
   const st = A.store;
+  st.release ??= {};
+  const zahl = {0:'zu', 1:'Teil 1', 2:'beide Teile'};
   el.innerHTML = `<div class="panel">
     <h2>Stationen freigeben</h2>
-    <p>Standardmäßig sind alle Stationen offen. Wenn du möchtest, dass die Klasse nur die Station von heute öffnen kann, schalte die Codes ein und nenne den Code mündlich.</p>
-    <div class="row"><button class="chip ${st.codesOn?'on':''}" id="cToggle">${st.codesOn?'Codes sind eingeschaltet':'Codes sind ausgeschaltet'}</button></div>
-    <div class="scroll" style="margin-top:14px"><table class="stack"><tr><th>Stunde</th><th>Station</th><th>Code</th></tr>
-      ${A.rooms.map(r=>`<tr><td>${r.lesson}</td><td>${A.esc(r.name)}</td><td><b style="font-family:ui-monospace,monospace">${r.free?'immer offen':A.esc(r.code)}</b></td></tr>`).join('')}
+    <p>Jede Station hat zwei Teile: <b>Teil 1</b> ist der Pflichtfall bis zur Azubi-Karte, <b>Teil 2</b> die Profi-Aufgabe.
+    Du kannst erst Teil 1 freigeben und Teil 2 eine Stunde später nachlegen. Das geht ohne Internet, direkt auf diesem Gerät.</p>
+    <div class="row" style="margin-bottom:6px">
+      <button class="btn ghost sm" data-all="2">alles öffnen</button>
+      <button class="btn ghost sm" data-all="1">überall nur Teil 1</button>
+      <button class="btn ghost sm" data-all="0">alles schließen</button>
+    </div>
+    <div class="scroll" style="margin-top:10px"><table class="stack">
+      <tr><th>Stunde</th><th>Station</th><th>Freigabe</th><th>Code</th></tr>
+      ${A.rooms.map(r=>{ const v = A.openParts(r), two = r.parts.length>1;
+        return `<tr><td>${r.lesson}</td><td>${A.esc(r.name)}</td>
+          <td><div class="opts">
+            <button class="chip sm ${v===0?'on':''}" data-r="${r.id}" data-v="0">zu</button>
+            ${two?`<button class="chip sm ${v===1?'on':''}" data-r="${r.id}" data-v="1">Teil 1</button>`:''}
+            <button class="chip sm ${v>=2?'on':''}" data-r="${r.id}" data-v="2">${two?'beide':'offen'}</button>
+          </div></td>
+          <td><b style="font-family:ui-monospace,monospace">${A.esc(r.code)}</b></td></tr>`; }).join('')}
     </table></div>
-    <p class="small muted">Die Codes stehen fest, damit du sie dir einmal notieren kannst. Die Kinder geben sie auf der Startseite ein.</p>
+    <p class="small muted">Der Code ist der Notnagel: Steht eine Station auf <b>zu</b>, kann ein Kind sie trotzdem öffnen, wenn du ihm den Code nennst. Dann sind beide Teile offen.</p>
+  </div>
+  <div class="panel" style="margin-top:14px">
+    <h3>Wie die Freigabe auf die iPads kommt</h3>
+    <p>Diese Einstellung gilt nur auf <b>diesem</b> Gerät. Für die Klasse gibt es zwei Wege:</p>
+    <ol style="margin:8px 0 0 1.2em;line-height:1.8">
+      <li><b>Mit Klassenraum:</b> Unter <i>Klassenraum online</i> hakst du an, was offen ist. Die iPads merken es nach wenigen Sekunden von selbst.</li>
+      <li><b>Ohne Klassenraum:</b> Du nennst mündlich den Code der Station. Dafür muss unten der Schalter an sein, sonst ist ohnehin alles offen.</li>
+    </ol>
+    <div class="row" style="margin-top:12px"><button class="chip ${st.codesOn?'on':''}" id="cToggle">${st.codesOn?'Codes sind eingeschaltet':'Codes sind ausgeschaltet'}</button></div>
   </div>`;
+  el.querySelectorAll('[data-r]').forEach(b => b.onclick = () => {
+    st.release[b.dataset.r] = +b.dataset.v; A.save(); T.open('codes'); });
+  el.querySelectorAll('[data-all]').forEach(b => b.onclick = () => {
+    A.rooms.forEach(r => st.release[r.id] = +b.dataset.all); A.save(); T.open('codes'); });
   el.querySelector('#cToggle').onclick = () => { st.codesOn = !st.codesOn; A.save(); T.open('codes'); };
+};
+
+/* Wie viele Punkte sind in einer Station überhaupt zu holen?
+   Gerechnet wird nur mit den Teilen, die freigegeben sind. */
+T.maxOf = (room) => {
+  const v = A.openParts(room) || 2;
+  return room.parts.filter(p=>p.no<=v).reduce((s,p)=>s+p.tasks.reduce((x,t)=>x+t.max,0), 0);
 };
 })();

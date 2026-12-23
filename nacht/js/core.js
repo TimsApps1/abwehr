@@ -52,6 +52,12 @@ document.addEventListener('click', e => {
   A.modal(`<h3>${A.esc(b.dataset.word)}</h3><p>${A.esc(t)}</p><div class="nav"><span></span><button class="btn" data-close>Verstanden</button></div>`);
 });
 
+/* Spitznamen: offensichtlich Unpassendes abfangen. Keine Liste fängt alles ab,
+   deshalb kann die Lehrkraft jeden Eintrag im Klassenraum löschen. */
+const RUDE = ['hitler','nazi','penis','pimmel','sex','porno','ficke','fick','arsch','hure','nutte','wichs','kacke','schlampe','hoden','titten','adolf','hurensohn'];
+A.rude = (name) => { const n = String(name).toLowerCase().replace(/[^a-zäöüß0-9]/g,'');
+  return RUDE.some(w => n.includes(w)); };
+
 /* ---------- Dialog ---------- */
 A.modal = (html, wide) => {
   const m = A.h(`<div class="modal" role="dialog" aria-modal="true"><div class="box ${wide?'wide':''}">${html}</div></div>`);
@@ -67,8 +73,34 @@ A.EMERG = `<div class="emerg"><b>Hilfe holen:</b> Erwachsene, Apotheke oder Arzt
 /* ---------- Räume (Reihenfolge = Reihe) ----------
    komp: UF Umgang mit Fachwissen, E Erkenntnisgewinnung, K Kommunikation, B Bewertung */
 A.rooms = [];
-A.room = def => { A.rooms.push(def); A.rooms.sort((a,b)=>a.no-b.no); };
+
+/* Welche Aufgaben kommen in diesen Schritten vor?
+   Gelesen wird der Quelltext der Schritte; deshalb wird die App nicht minimiert. */
+const tasksIn = (def, from, to) => {
+  let src = '';
+  for(let i=from;i<to;i++){ const st=def.steps[i]; if(st && st.render) src += String(st.render) + '\n'; }
+  return def.tasks.filter(t => new RegExp("['\"]" + t.id + "['\"]").test(src));
+};
+
+/* Ein Raum wird in Teile zerlegt: Teil 1 ist der Pflichtteil bis zur Azubi-Karte,
+   Teil 2 die Profi-Aufgabe. Die Lehrkraft kann beide getrennt freigeben. */
+const makeParts = def => {
+  const n = def.steps.length;
+  const fin = def.steps[n-1];                       // Abschluss mit Sternen und Code
+  let k = def.steps.findIndex(s => s.lvl===3);
+  if(k < 2) k = n-2;                                // sonst: der letzte Schritt vor dem Abschluss
+  if(k<2 || k>=n-1) return [{no:1, name:def.name, steps:def.steps, tasks:def.tasks}];
+  const t1 = tasksIn(def, 0, k), t2 = tasksIn(def, k, n);
+  if(!t1.length || !t2.length) return [{no:1, name:def.name, steps:def.steps, tasks:def.tasks}];
+  return [
+    {no:1, name:'Teil 1 · Der Fall',    steps: def.steps.slice(0,k).concat([fin]), tasks:t1},
+    {no:2, name:'Teil 2 · ' + (def.steps[k].title||'Vertiefung'), steps: def.steps.slice(k), tasks:t2}
+  ];
+};
+
+A.room = def => { def.parts = makeParts(def); A.rooms.push(def); A.rooms.sort((a,b)=>a.no-b.no); };
 A.roomById = id => A.rooms.find(r=>r.id===id);
+A.partOf = (r, no) => r.parts.find(p=>p.no===no) || r.parts[0];
 
 /* ---------- Ergebniscode ----------
    55 Bit: Version 2 | Raum 5 | Platz 6 | Tag 9 | Hilfen 3 | Aufgaben 10x2 | Prüfsumme 10
@@ -112,12 +144,13 @@ A.gradeWord = g => ({'1':'sehr gut','2':'gut','3':'befriedigend','4':'ausreichen
 /* ---------- Raum-Sitzung: Schritte und Aufgaben ----------
    Jede bewertete Aufgabe: id, max 1–3 Punkte, komp. Erster Versuch richtig = volle Punkte. */
 A.Session = class{
-  constructor(def){ this.def=def; this.i=0; this.res={}; this.hints=0; this.cleanup=[]; }
+  constructor(def, part){ this.def=def; this.part = part || def.parts[0]; this.steps = this.part.steps;
+    this.i=0; this.res={}; this.hints=0; this.cleanup=[]; }
   task(id){ return this.def.tasks.findIndex(t=>t.id===id); }
   score(id, pts){ const k=this.task(id); if(k<0) return; if(this.res[id]===undefined){ this.res[id]=A.clamp(pts,0,this.def.tasks[k].max); } }
   hint(){ this.hints++; }
-  points(){ return this.def.tasks.reduce((s,t)=>s+(this.res[t.id]||0),0); }
-  max(){ return this.def.tasks.reduce((s,t)=>s+t.max,0); }
+  points(){ return this.part.tasks.reduce((s,t)=>s+(this.res[t.id]||0),0); }
+  max(){ return this.part.tasks.reduce((s,t)=>s+t.max,0); }
   stars(){ const p=this.points()/Math.max(1,this.max()); return p>=.85?3:p>=.55?2:p>0?1:0; }
 };
 
@@ -172,9 +205,18 @@ A.route = () => {
   if(h==='quiz') return A.Quiz.open();
   A.hub();
 };
-window.addEventListener('hashchange', A.route);
+window.addEventListener('hashchange', () => A.route());
 
-A.isOpen = r => !A.store.codesOn || A.store.allOpen || A.store.unlocked[r.id] || r.free;
+/* 0 = zu, 1 = nur Teil 1 offen, 2 = alle Teile offen */
+A.openParts = r => {
+  if(A.store.unlocked[r.id]) return 2;          // mit dem Code bekommt man immer alles
+  const v = A.store.release?.[r.id];
+  if(v !== undefined) return A.clamp(v,0,2);
+  if(!A.store.codesOn || A.store.allOpen) return 2;
+  return (A.store.unlocked[r.id] || r.free) ? 2 : 0;
+};
+A.isOpen = r => A.openParts(r) > 0;
+A.partOpen = (r, no) => A.openParts(r) >= no;
 
 /* ---------- Startseite / Apotheke ---------- */
 A.hub = () => {
@@ -198,10 +240,11 @@ A.hub = () => {
       <div style="flex:1"><b>Azubi-Ausweis</b> · ${A.esc(A.who())} · ${got} von ${A.rooms.length} Stationen geschafft
       <div class="stamps">${A.rooms.map(r=>`<span class="stamp ${st.rooms[r.id]?.stars?'got':''}" title="${A.esc(r.name)}">${r.no}</span>`).join('')}</div></div></div>
     <div class="section-h"><h2>Die Stationen der Reihe</h2><span class="small" style="color:var(--dim)">Die Zahl ist die Stunde in der Reihe. Du kannst jede Station einzeln öffnen.</span></div>
-    <div class="rooms">${A.rooms.map(r=>{ const o=A.isOpen(r), s=st.rooms[r.id]?.stars||0;
-      return `<button class="room ${o?'':'locked'}" data-room="${r.id}">
-        <span class="no">Stunde ${r.lesson}</span><span class="nm">${A.esc(r.name)}</span><span class="q">${A.esc(r.q)}</span>
-        <span class="st"><span class="stars">${[1,2,3].map(i=>`<span class="${i<=s?'':'off'}">★</span>`).join('')}</span><span>${o?'öffnen':'Code nötig'}</span></span></button>`; }).join('')}</div>
+    <div class="rooms">${A.rooms.map(r=>{ const op=A.openParts(r), s=st.rooms[r.id]?.stars||0;
+      const two = r.parts.length>1, pstate = two ? (op===1?'nur Teil 1':op>=2?'beide Teile':'') : '';
+      return `<button class="room ${op?'':'locked'}" data-room="${r.id}">
+        <span class="no">Stunde ${r.lesson}${pstate?' · '+pstate:''}</span><span class="nm">${A.esc(r.name)}</span><span class="q">${A.esc(r.q)}</span>
+        <span class="st"><span class="stars">${[1,2,3].map(i=>`<span class="${i<=s?'':'off'}">★</span>`).join('')}</span><span>${op?'öffnen':'Code nötig'}</span></span></button>`; }).join('')}</div>
     <p style="margin-top:30px"><button class="btn ghost sm" id="bTeacher">Lehrkraft</button> <button class="btn ghost sm" id="bQuiz">Quiz-Show für den Beamer</button></p>
     <p class="small" style="color:var(--dim)">Diese App fragt keinen echten Namen ab. Ohne Klassenraum bleibt alles auf diesem Gerät.</p>
   </div>`;
@@ -248,12 +291,19 @@ A.tryRoom = r => {
 };
 
 /* ---------- Raum öffnen ---------- */
-A.openRoom = (r) => {
+A.openRoom = (r, partNo) => {
   window.scrollTo(0,0);
-  const S = new A.Session(r); A.current = S;
+  const open = A.openParts(r);
+  if(r.parts.length>1 && !partNo){
+    const done1 = A.store.rooms[r.id]?.parts?.[1];
+    /* Ohne Umweg hinein: Teil 1, solange er nicht durch ist. Erst danach die Wahl. */
+    if(open<2 || !done1) partNo = 1; else return A.partMenu(r);
+  }
+  const part = A.partOf(r, Math.min(partNo||1, open||1));
+  const S = new A.Session(r, part); A.current = S;
   A.app().innerHTML = `
   <header class="top"><button class="btn ghost sm" id="bBack" aria-label="Zur Apotheke">‹ Apotheke</button>
-    <span class="title">Stunde ${r.lesson} · ${A.esc(r.name)}</span><span class="who">${A.esc(A.who())}</span></header>
+    <span class="title">Stunde ${r.lesson} · ${A.esc(r.name)}${r.parts.length>1?' · '+A.esc(part.name.split(' · ')[0]):''}</span><span class="who">${A.esc(A.who())}</span></header>
   <main class="roomview ${r.wide?'wide':''}"><section class="stage" id="stage"></section><aside class="panel" id="panel"></aside></main>`;
   A.$('#bBack').onclick = () => A.go('start');
   S.stage = A.$('#stage'); S.panel = A.$('#panel');
@@ -262,7 +312,7 @@ A.openRoom = (r) => {
 };
 
 A.step = (S, i) => {
-  const steps = S.def.steps;
+  const steps = S.steps;
   S.i = A.clamp(i, 0, steps.length-1);
   const st = steps[S.i];
   S.panel.innerHTML = `<div class="steps">${steps.map((s,k)=>`<i class="${k<S.i?'done':k===S.i?'now':''}"></i>`).join('')}</div>
@@ -282,8 +332,15 @@ A.step = (S, i) => {
 /* Abschluss-Schritt mit Sternen und Ergebniscode */
 A.finishStep = () => ({ title:'Fall abgeschlossen', render(S, el){
   const p=S.points(), m=S.max(), stars=S.stars();
-  const prev = A.store.rooms[S.def.id];
-  if(!prev || stars>=prev.stars) A.store.rooms[S.def.id] = {stars, p, m, t:Date.now()};
+  const store = A.store.rooms[S.def.id] ??= {};
+  store.parts ??= {};
+  const prev = store.parts[S.part.no];
+  if(!prev || p>=prev.p) store.parts[S.part.no] = {stars, p, m, t:Date.now()};
+  /* Gesamtstand des Raums: alle gespielten Teile zusammen */
+  const all = Object.values(store.parts);
+  store.p = all.reduce((x,o)=>x+o.p,0); store.m = all.reduce((x,o)=>x+o.m,0);
+  store.stars = store.m ? (store.p/store.m>=.85?3:store.p/store.m>=.55?2:store.p>0?1:0) : 0;
+  store.t = Date.now();
   A.save();
   const tasks = S.def.tasks.map(t=>S.res[t.id]||0);
   const code = A.encode({room:S.def.no, platz:A.store.platz||0, day:A.dayNo(), hints:S.hints, tasks});
@@ -294,10 +351,43 @@ A.finishStep = () => ({ title:'Fall abgeschlossen', render(S, el){
     <div class="row" style="justify-content:center;margin-top:10px"><canvas id="qr" width="180" height="180" style="background:#fff;border-radius:12px"></canvas></div>
     <p class="small muted">Zeig den Code deiner Lehrkraft oder schreib ihn ab. ${A.store.platz?'':'<b>Achtung:</b> Du hast noch keine Platznummer eingetragen.'}</p>
     <div class="row"><button class="btn" id="bAgain">Noch einmal versuchen</button><button class="btn ghost" id="bHub">Zur Apotheke</button></div>`;
+  A.afterFinish && A.afterFinish(S, el);        // der Klassenraum hängt sich hier ein
+  const nxt = S.def.parts.find(x=>x.no===S.part.no+1);
+  if(nxt){
+    el.append(A.h(A.partOpen(S.def, nxt.no)
+      ? `<p style="margin-top:14px"><button class="btn mint" id="bNextPart">Weiter mit ${A.esc(nxt.name)}</button></p>`
+      : `<p class="small muted" style="margin-top:14px">Es gibt noch einen zweiten Teil. Den gibt deine Lehrkraft frei, wenn es so weit ist.</p>`));
+    const bn = el.querySelector('#bNextPart');
+    bn && (bn.onclick = () => A.openRoom(S.def, nxt.no));
+  }
   try{ A.QR.draw(el.querySelector('#qr'), code.replace(/-/g,'')); }catch(e){ el.querySelector('#qr').remove(); }
   el.querySelector('#bAgain').onclick = () => A.openRoom(S.def);
   el.querySelector('#bHub').onclick = () => A.go('start');
 }});
+
+/* Welchen Teil spielen? */
+A.partMenu = (r) => {
+  window.scrollTo(0,0);
+  const open = A.openParts(r), st = A.store.rooms[r.id]?.parts || {};
+  A.app().innerHTML = `
+  <header class="top"><button class="btn ghost sm" id="pBack">‹ Apotheke</button>
+    <span class="title">Stunde ${r.lesson} · ${A.esc(r.name)}</span><span class="who">${A.esc(A.who())}</span></header>
+  <div class="wrap narrow">
+    <p class="lead" style="margin-top:22px">${A.esc(r.q)}</p>
+    <div class="twocards" style="grid-template-columns:1fr">
+      ${r.parts.map(pt => {
+        const done = st[pt.no], ok = open>=pt.no;
+        return `<button class="pcard" data-pt="${pt.no}" ${ok?'':'disabled style="opacity:.45"'}>
+          <b>${A.esc(pt.name)}</b>
+          <span>${pt.tasks.length} ${pt.tasks.length===1?'Aufgabe':'Aufgaben'}${done?` · schon gespielt, ${done.p} von ${done.m} Punkten`:''}</span>
+          <span style="color:${ok?'var(--mint)':'var(--dim)'}">${ok ? (done?'noch einmal':'losgehen') : 'noch nicht freigegeben'}</span>
+        </button>`; }).join('')}
+    </div>
+    <p class="small" style="color:var(--dim);margin-top:18px">Teil 1 hast du geschafft. Jeder Teil ist für sich fertig und gibt einen eigenen Ergebniscode.</p>
+  </div>`;
+  A.$('#pBack').onclick = () => A.go('start');
+  A.$$('[data-pt]').forEach(b => b.onclick = () => A.openRoom(r, +b.dataset.pt));
+};
 
 /* Start */
 A.boot = () => { if(!location.hash) history.replaceState(null,'','#start'); A.route(); };

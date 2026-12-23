@@ -23,15 +23,22 @@ A.joinDialog = () => {
     <p class="small muted" style="margin-top:10px">Ohne Klassenraum funktioniert alles genauso, deine Ergebnisse bleiben dann nur auf diesem iPad.</p>`);
   const fb = m.querySelector('#jFb');
   m.querySelector('#jGo').onclick = () => {
-    const name = m.querySelector('#jN').value.trim().slice(0,16);
+    const name = m.querySelector('#jN').value.replace(/\s+/g,' ').trim().slice(0,16);
     const code = m.querySelector('#jC').value.replace(/\D/g,'');
     if(!name) return fb.innerHTML = '<div class="fb no">Gib dir zuerst einen Spitznamen.</div>';
+    if(!/^[A-Za-zÄÖÜäöüß0-9 .\-]{2,16}$/.test(name))
+      return fb.innerHTML = '<div class="fb no">Nur Buchstaben, Zahlen und Leerzeichen, mindestens zwei Zeichen.</div>';
+    if(A.rude(name))
+      return fb.innerHTML = '<div class="fb no">Such dir bitte einen anderen Namen. Deine Lehrkraft sieht diese Liste.</div>';
     if(!NET.okCode(code)) return fb.innerHTML = `<div class="fb no">Der Raumcode hat ${NET.codeLen} Ziffern.</div>`;
+    if(/^(.)\1+$/.test(name.replace(/\s/g,''))) return fb.innerHTML = '<div class="fb no">Das ist kein Name. Denk dir einen aus.</div>';
     fb.innerHTML = '<div class="fb info">Verbinde …</div>';
     // Anderer Name oder anderer Raum am selben Gerät: neue Kennung, der alte Eintrag bleibt stehen.
     if(o.room && (o.room!==code || o.name!==name)) NET.forget();
-    NET.join().then(()=>NET.roomExists(code)).then(ok => {
+    NET.join().then(()=>NET.getMeta(code)).then(ok => {
       if(!ok){ fb.innerHTML = '<div class="fb no">Diesen Raumcode gibt es nicht. Frag deine Lehrkraft nach dem Code von heute.</div>'; return; }
+      if(ok.lock && !(o.room===code && o.name===name)){
+        fb.innerHTML = '<div class="fb no">Deine Lehrkraft hat den Raum für neue Anmeldungen geschlossen. Spiel ohne Klassenraum weiter und zeig ihr am Ende den Code.</div>'; return; }
       o.room = code; o.name = name; A.save();
       S.room = code; S.name = name;
       fb.innerHTML = '<div class="fb ok">Angemeldet. Viel Erfolg im Nachtdienst.</div>';
@@ -170,31 +177,30 @@ A.hub = function(){
 };
 
 /* ---------- Freischaltung über den Klassenraum ---------- */
-const isOpen = A.isOpen;
-A.isOpen = r => {
-  if(S.room && S.open && Object.keys(S.open).length) return !!S.open[r.id] || r.free;
-  return isOpen(r);
+const openParts = A.openParts;
+A.openParts = r => {
+  if(S.room && S.open && Object.keys(S.open).length){
+    const v = S.open[r.id];
+    return v===true ? 2 : (A.clamp(+v||0, 0, 2) || (r.free?2:0));
+  }
+  return openParts(r);
 };
+A.isOpen = r => A.openParts(r) > 0;
 
 /* ---------- Nach jeder Station senden ---------- */
-const fin = A.finishStep;
-A.finishStep = () => { const st = fin(); const render = st.render;
-  st.render = function(Se, el){
-    const room = Se.def;
-    render.call(this, Se, el);
-    A.store.rooms[room.id] ??= {};
-    A.store.rooms[room.id].tasks = room.tasks.map(t=>Se.res[t.id]||0);
-    A.save();
-    if(S.room){
-      const box = A.h(`<div class="fb info" id="oPush">Ergebnis wird an den Klassenraum geschickt …</div>`);
-      el.querySelector('.code')?.after(box);
-      A.push().then(
-        ()=>{ box.className='fb ok'; box.innerHTML = `<b>Im Klassenraum gespeichert.</b> Deine Lehrkraft sieht dein Ergebnis unter <b>${A.esc(S.name)}</b>. Den Code unten brauchst du dann nicht.`; },
-        e =>{ box.className='fb no'; box.innerHTML = e.code==='OFFLINE'
-          ? 'Keine Verbindung zum Klassenraum. <b>Zeig deiner Lehrkraft den Code oben</b>, dann geht nichts verloren.'
-          : 'Das Senden hat nicht geklappt. <b>Zeig deiner Lehrkraft den Code oben.</b>'; });
-    }
-  };
-  return st;
+A.afterFinish = (Se, el) => {
+  const room = Se.def;
+  const st = A.store.rooms[room.id] ??= {};
+  st.tasks = room.tasks.map((t,i) => Math.max(st.tasks?.[i]||0, Se.res[t.id]||0));
+  A.save();
+  if(!S.room) return;
+  const box = A.h(`<div class="fb info" id="oPush">Ergebnis wird an den Klassenraum geschickt …</div>`);
+  const code = el.querySelector('.code');
+  if(code) code.after(box); else el.append(box);
+  A.push().then(
+    ()=>{ box.className='fb ok'; box.innerHTML = `<b>Im Klassenraum gespeichert.</b> Deine Lehrkraft sieht dein Ergebnis unter <b>${A.esc(S.name)}</b>. Den Code oben brauchst du dann nicht.`; },
+    e =>{ box.className='fb no'; box.innerHTML = e.code==='OFFLINE'
+      ? 'Keine Verbindung zum Klassenraum. <b>Zeig deiner Lehrkraft den Code oben</b>, dann geht nichts verloren.'
+      : 'Das Senden hat nicht geklappt. <b>Zeig deiner Lehrkraft den Code oben.</b>'; });
 };
 })();

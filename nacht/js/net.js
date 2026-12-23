@@ -104,6 +104,7 @@ window.NachtNet = (function () {
     getRoom: function (code) { return req('lehrer', 'GET', '/rooms/' + code).then(function (r) { return r || {}; }); },
     removePlayer: function (code, pid) { return req('lehrer', 'DELETE', '/rooms/' + code + '/players/' + pid); },
     clearPlayers: function (code) { return req('lehrer', 'DELETE', '/rooms/' + code + '/players'); },
+    setLock: function (code, on) { return req('lehrer', 'PUT', '/rooms/' + code + '/meta/lock', !!on); },
     setOpen: function (code, o) { return req('lehrer', 'PUT', '/rooms/' + code + '/meta/open', o); },
     setRound: function (code, r) { return req('lehrer', 'PUT', '/rooms/' + code + '/meta/r', r); },
     clearRound: function (code) { return req('lehrer', 'DELETE', '/rooms/' + code + '/meta/r'); },
