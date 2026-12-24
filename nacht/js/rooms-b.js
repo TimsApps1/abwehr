@@ -108,47 +108,48 @@ A.room({
     el.append(A.h(`<p class="small muted">Gleich sortierst du die Anzeichen selbst.</p>`));
   }},
   { title:'Die Ampel', lvl:2, render(S, el){
-    const cards=[
-      {t:'Dicke, heiße Schwellung am Arm', z:'gruen'}, {t:'Juckender Quaddel an der Stichstelle', z:'gruen'},
-      {t:'Leichte Schmerzen am Einstich', z:'gruen'}, {t:'Stich in Mund oder Hals', z:'rot'},
-      {t:'Atemnot oder pfeifendes Atmen', z:'rot'}, {t:'Ausschlag am ganzen Körper', z:'rot'},
-      {t:'Dicke Lippen oder dicke Zunge', z:'rot'}, {t:'Schwindel und Kreislaufprobleme', z:'rot'}
-    ];
-    let left = A.shuffle(cards), right=0, wrong=0;
-    S.stage.innerHTML = P(`<div class="row" style="justify-content:space-between;font-weight:700">
-      <span style="color:#1f8a5d">◀ kühlen und beobachten</span><span style="color:#b81d22">sofort 112 ▶</span></div>
-      <div class="swipe" id="sw"></div>
-      <div class="row" style="justify-content:center"><button class="btn mint sm" id="bL">◀ kühlen</button><button class="btn sm" id="bR">112 ▶</button></div>
-      <p class="small muted" id="swOut" style="text-align:center"></p>`);
-    const sw=S.stage.querySelector('#sw'), out=S.stage.querySelector('#swOut');
-    const show=()=>{
-      sw.innerHTML='';
-      if(!left.length){ out.innerHTML = `<b>Fertig.</b> ${right} von ${cards.length} richtig einsortiert.`;
-        S.score('w1', wrong===0?3:wrong<=2?2:1); return; }
-      const c=left[0];
-      const card=A.h(`<div class="scard">${c.t}</div>`); sw.append(card);
-      out.textContent = `noch ${left.length}`;
-      let x0=null;
-      card.addEventListener('pointerdown', e=>{ x0=e.clientX; card.setPointerCapture(e.pointerId); });
-      card.addEventListener('pointermove', e=>{ if(x0===null) return; const dx=e.clientX-x0;
-        card.style.transform=`translateX(${dx}px) rotate(${dx/22}deg)`;
-        card.style.borderLeft = dx<-40?'10px solid #2fbf83':''; card.style.borderRight = dx>40?'10px solid #e3262b':''; });
-      card.addEventListener('pointerup', e=>{ if(x0===null) return; const dx=e.clientX-x0; x0=null;
-        card.style.transform=''; card.style.borderLeft=''; card.style.borderRight='';
-        if(dx<-60) judge('gruen'); else if(dx>60) judge('rot'); });
-    };
-    const judge=z=>{ const c=left.shift();
-      if(c.z===z){ right++; } else { wrong++; left.push(c);
-        A.modal(`<h3>Noch einmal ansehen</h3><p><b>${A.esc(c.t)}</b> gehört nach <b>${c.z==='rot'?'112':'kühlen und beobachten'}</b>.</p>
-          <p>${c.z==='rot'?'Alles, was Atmung, Kreislauf oder den ganzen Körper betrifft, ist ein Notfall.':'Eine starke Schwellung nur an der Stichstelle ist meist harmlos.'}</p>
-          <div class="nav"><span></span><button class="btn" data-close>Verstanden</button></div>`); }
-      show(); };
-    S.stage.querySelector('#bL').onclick=()=>judge('gruen');
-    S.stage.querySelector('#bR').onclick=()=>judge('rot');
-    show();
-    el.innerHTML = `<p>Wisch jede Karte nach links oder rechts, oder nimm die Knöpfe.</p>
-      <p class="small muted">Falsche Karten kommen zurück, bis sie sitzen.</p>`;
+    S.stage.innerHTML = '';
+    el.innerHTML = '<p>Neun Anrufe, einer nach dem anderen. Entscheide jedes Mal, was du sagst.</p>';
+    A.Judge(S.stage, {
+      key:'ampel', name:'Notfall-Ampel',
+      briefT:'So läuft es',
+      brief:`<p>Du bekommst nacheinander neun Anrufe. Zu jedem Anruf steht ein Anzeichen auf der Karte.</p>
+        <ul>
+          <li><b>Kühlen</b>, wenn nur die Stichstelle betroffen ist.</li>
+          <li><b>Heute zum Arzt</b>, wenn es ungewöhnlich stark ist, aber Atmung und Kreislauf in Ordnung sind.</li>
+          <li><b>Sofort 112</b>, sobald Atmung, Kreislauf oder der ganze Körper betroffen sind.</li>
+        </ul>
+        <p>Für jede richtige Entscheidung gibt es 10 Punkte, und du erfährst sofort, warum sie richtig war.</p>`,
+      buckets:[
+        {id:'gruen', t:'Kühlen', sub:'beobachten, zu Hause bleiben'},
+        {id:'gelb',  t:'Heute zum Arzt', sub:'kein Notruf, aber ansehen lassen'},
+        {id:'rot',   t:'Sofort 112', sub:'Notruf, nicht warten'}
+      ],
+      items:[
+        {t:'Dicke, heiße Schwellung am Unterarm', sub:'Sonst geht es ihm gut.', b:'gruen',
+         why:'Nur die Stichstelle ist betroffen. Kühlen reicht.'},
+        {t:'Juckende Quaddel genau am Einstich', b:'gruen',
+         why:'Eine Quaddel an der Stichstelle ist die normale Reaktion.'},
+        {t:'Leichte Schmerzen am Einstich', b:'gruen',
+         why:'Schmerz an der Stelle gehört dazu und geht von allein weg.'},
+        {t:'Die Schwellung am Arm ist nach zwei Tagen größer statt kleiner', b:'gelb',
+         why:'Das kann eine Entzündung sein. Keine Panik, aber heute noch ansehen lassen.'},
+        {t:'Die Stichstelle ist rot, heiß und beginnt zu eitern', b:'gelb',
+         why:'Eiter heißt Bakterien. Das muss eine Ärztin beurteilen, ein Notruf ist es nicht.'},
+        {t:'Stich in den Mund oder in den Hals', b:'rot',
+         why:'Dort kann die Schwellung die Luftröhre zudrücken. Immer 112.'},
+        {t:'Atemnot oder pfeifendes Atmen', b:'rot',
+         why:'Sobald die Atmung betroffen ist, ist es ein Notfall.'},
+        {t:'Ausschlag am ganzen Körper, auch weit weg vom Stich', b:'rot',
+         why:'Der ganze Körper reagiert, nicht nur die Stelle. Das ist der Alarm.'},
+        {t:'Schwindel, blasse Haut, der Kreislauf sackt ab', b:'rot',
+         why:'Kreislauf betroffen heißt 112, auch wenn die Atmung noch geht.'}
+      ],
+      onDone(r){ S.score('w1', r.richtig>=8 ? 3 : r.richtig>=6 ? 2 : 1); S.lockNext(false); }
+    });
+    S.lockNext(true);
   }},
+
   { title:'Was im Körper passiert', lvl:2, render(S, el){
     S.stage.innerHTML = P(`<h3>Ein Schlüssel zu viel</h3>
       <p>Bei einer ${A.w('Allergie')} schüttet der Körper nach dem Stich sehr viel Histamin aus. Histamin ist ein Schlüssel, der die Blutgefäße weit macht. Dann sackt der Blutdruck ab und Flüssigkeit tritt ins Gewebe.</p>
@@ -201,24 +202,26 @@ A.room({
     ]});
   }},
   { title:'Medizin und Gift', lvl:2, render(S, el){
-    S.stage.innerHTML = P(`<h3>Der Wirkbereich beim Herzmittel aus dem Fingerhut</h3>
-      <svg class="curve" id="cvG" style="height:230px"></svg>
-      <p class="small muted">Zum Vergleich: der breite Wirkbereich beim Fiebersaft.</p>
-      <svg class="curve" id="cvG2" style="height:160px"></svg>`);
-    const narrow = new A.Curve(S.stage.querySelector('#cvG'), {tmax:10, low:0.62*A.REF, high:0.80*A.REF, ymax:1.6*A.REF, yLabel:'Wirkstoff im Blut'});
-    const wide = new A.Curve(S.stage.querySelector('#cvG2'), {tmax:10, yLabel:'Fiebersaft'});
-    S.cleanup.push(()=>{narrow.destroy(); wide.destroy();});
-    const f=A.simDose({form:'tablette', amount:1.55});
-    narrow.set([{fn:t=>f(t).B, color:'#b81d22', w:4}]);
-    const s=A.simDose({form:'saft'}); wide.set([{fn:t=>s(t).B, color:'#2fbf83', w:3.5}]);
-    el.innerHTML = `<p>Seit über 200 Jahren liefert der Fingerhut einen Wirkstoff für das Herz. Schau dir den grünen Streifen in beiden Bildern an.</p>`;
-    A.choice(S, el, {id:'g2', q:'<b>Was macht dieses Herzmittel so heikel?</b>', opts:[
-      {t:'Der grüne Streifen ist sehr schmal. Schon etwas zu viel landet im roten Bereich.', ok:true, fb:'Genau. Deshalb wird es nur vom Arzt verordnet und die Menge genau überwacht.'},
-      {t:'Es wirkt zu langsam', fb:'Die Geschwindigkeit ist nicht das Problem.'},
-      {t:'Es wirkt gar nicht', fb:'Doch, es rettet seit langem Leben. Nur die Menge muss genau stimmen.'},
-      {t:'Es schmeckt bitter', fb:'Darum geht es nicht.'}
-    ], explain:'Das ist gemeint mit: <b>Die Dosis macht das Gift.</b>'});
+    S.stage.innerHTML = '';
+    el.innerHTML = `<p>Dasselbe Mittel aus derselben Pflanze: zu wenig tut nichts, zu viel bringt das Herz durcheinander.
+      Dazwischen liegt ein schmaler Bereich, in dem es hilft.</p>`;
+    A.Grat(S.stage, {
+      key:'grat', name:'Der schmale Grat', runden:4, breite:11,
+      briefT:'Finde den Bereich, in dem es wirkt',
+      brief:`<p>Zieh den Regler und schau dabei auf das Herz. Der grüne Streifen ist der Bereich, in dem das Mittel hilft.</p>
+        <ul>
+          <li>Links davon passiert nichts.</li>
+          <li>Im Streifen wird der Herzschlag ruhig und kräftig.</li>
+          <li>Rechts davon stolpert er.</li>
+        </ul>
+        <p>Dann auf <b>Geben</b> tippen. Vier Versuche, der Streifen liegt jedes Mal woanders. 20 Punkte pro Treffer.</p>`,
+      onDone(r){ S.score('g2', r.treffer>=3 ? 3 : r.treffer>=2 ? 2 : r.treffer ? 1 : 0); S.lockNext(false); }
+    });
+    S.lockNext(true);
+    el.append(A.h(`<p class="small muted">Bei den meisten Medikamenten ist dieser Bereich breit. Beim Fingerhut ist er so schmal,
+      dass die Menge genau stimmen muss. Deshalb macht das niemand selbst.</p>`));
   }},
+
   { title:'Warum kein Tee?', lvl:3, render(S, el){
     el.innerHTML = '';
     A.choice(S, el, {id:'g3', q:'<b>Warum kocht man aus Fingerhut keinen Tee, obwohl er ein Herzmittel liefert?</b>', opts:[

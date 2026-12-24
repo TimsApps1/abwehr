@@ -179,25 +179,40 @@ A.room({
          {id:'x3',max:2,k:'E',t:'Fälschung erkennen'},{id:'x4',max:3,k:'B',t:'Azubi-Karte Notfall Unterzucker'}],
   steps:[
   { title:'Der Fall', render(S, el){
-    S.stage.innerHTML = P(`<div class="post"><div class="hd"><span class="av" style="background:#2fbf83"></span><span>eu-pharm-direkt.shop</span></div>
-      <p id="shopText" style="line-height:1.9">
-      <span class="flag" data-ok="1">Ohne Rezept bestellbar</span> ·
-      <span class="flag">Lieferung in 3 bis 5 Tagen</span><br>
-      <span class="flag" data-ok="1">Nur noch 4 Stück auf Lager – jetzt zugreifen!</span><br>
-      <span class="flag" data-ok="1">Kein Impressum, keine Adresse</span><br>
-      <span class="flag">Zahlung per Kreditkarte</span> ·
-      <span class="flag" data-ok="1">Bezahlung nur per Überweisung ins Ausland</span><br>
-      <span class="flag">Kundenbewertung 4,9 von 5</span></p>
-      <p class="small muted">Erfundener Shop. Tippe die Warnzeichen an.</p></div>`);
+    S.stage.innerHTML = '';
     el.innerHTML = `<div class="case"><div class="av">🚨</div><div><b>Eine erwachsene Kundin, 2:40 Uhr</b><br>
       „Ich habe mir Abnehmspritzen im Internet bestellt, ohne Rezept. Seit einer Stunde zittere ich und schwitze stark.“</div></div>
-      <p>Du schaust dir den Shop an, aus dem sie bestellt hat.</p>`;
-    let found=0, miss=0;
-    S.stage.querySelectorAll('.flag').forEach(f=>{ f.onclick=()=>{ if(f.dataset.d) return; f.dataset.d=1;
-      if(f.dataset.ok){ f.classList.add('hit'); found++; if(found===4) S.score('x1', miss?2:3); }
-      else { f.classList.add('miss'); miss++; } }; });
-    el.append(A.h(`<p class="small muted">Vier Warnzeichen sind versteckt.</p>`));
+      <p>Sie zeigt dir die Seite, auf der sie bestellt hat.</p>`;
+    A.Spot(S.stage, {
+      key:'fakeshop', name:'Der Fake-Shop',
+      briefT:'Sechs Warnzeichen stecken in dieser Seite',
+      brief:`<p>Du siehst gleich die Shopseite. Sechs Stellen darin sind Warnzeichen für einen unseriösen Händler.</p>
+        <p>Tippe sie an. Für jedes gefundene Zeichen gibt es 15 Punkte und die Begründung dazu.
+        Wer danebentippt, verliert keine Punkte, bekommt aber einen Hinweis.</p>`,
+      html:`<div class="shopsim">
+        <div class="shophd"><span class="shoplogo">℞</span><span class="shopurl">eu-pharm-<i id="f1">direkt-guenstig-24.shop</i></span></div>
+        <h4 class="shopt">Abnehmspritze, 4 Wochen</h4>
+        <p class="shopline"><b id="f2">Ohne Rezept bestellbar</b> · Versand aus dem EU-Lager</p>
+        <p class="shopline"><span id="f3">Nur noch 4 Stück auf Lager – in 11 Minuten ist das Angebot weg!</span></p>
+        <p class="shopline">Preis: <b id="f4">19,90 € statt 349,00 €</b></p>
+        <p class="shopline">Zahlung: Kreditkarte, PayPal, <span id="f5">Überweisung auf ein Privatkonto im Ausland</span></p>
+        <p class="shopline">Bewertung 4,9 von 5 · 2.431 Bewertungen</p>
+        <p class="shopline shopfoot"><span id="f6">Kein Impressum, keine Adresse, keine Apothekenzulassung</span> ·
+          <span>AGB</span> · <span>Datenschutz</span></p>
+      </div>`,
+      treffer:[
+        {sel:'#f1', why:'Die Adresse tut nur so, als wäre sie eine Apotheke. Seriöse Versandapotheken stehen im Register der Apothekerkammer.'},
+        {sel:'#f2', why:'Verschreibungspflichtig heißt: Es gibt das Mittel nur mit Rezept. Wer es ohne verkauft, hält sich an kein Gesetz.'},
+        {sel:'#f3', why:'Künstlicher Zeitdruck. Er soll verhindern, dass du nachdenkst oder vergleichst.'},
+        {sel:'#f4', why:'Ein Preis weit unter allen anderen ist kein Schnäppchen, sondern ein Hinweis darauf, dass im Fläschchen etwas anderes ist.'},
+        {sel:'#f5', why:'Überweisung auf ein Privatkonto im Ausland: Das Geld ist weg, und niemand haftet.'},
+        {sel:'#f6', why:'Ohne Impressum weiß niemand, wer der Händler ist. In Deutschland ist ein Impressum Pflicht.'}
+      ],
+      onDone(r){ S.score('x1', r.fehl<=1 ? 3 : r.fehl<=4 ? 2 : 1); S.lockNext(false); }
+    });
+    S.lockNext(true);
   }},
+
   { title:'Was in der Spritze steckte', lvl:2, render(S, el){
     S.stage.innerHTML = P(`<h3>Echt oder gefälscht?</h3>
       <p>Die echte Spritze enthält einen Wirkstoff, der dem körpereigenen <b>Sattmacher-Botenstoff</b> nachgebaut ist. Er wurde in der Diabetes-Forschung entwickelt. Ältere Diabetes-Mittel machten eher dick, dieses nicht – so kam man auf den Einsatz beim Abnehmen.</p>
@@ -311,35 +326,48 @@ A.room({
       „Wir räumen unsere Hausapotheke aus. Da liegt so viel drin. Was kann weg?“</div></div>`;
   }},
   { title:'Sortieren', lvl:2, render(S, el){
-    const items=[
-      {n:'Pflaster',e:'🩹',b:'bleibt',w:'Kein Medikament, aber unverzichtbar.'},
-      {n:'Fiebersaft für Kinder, haltbar',e:'🥄',b:'bleibt',w:'Wofür, wie viel und wie lange ist klar. Gehört hinein.'},
-      {n:'Wunddesinfektion',e:'🧴',b:'bleibt',w:'Aus der Haut-Reihe: hält Keime von der Wunde fern.'},
-      {n:'Fieberthermometer',e:'🌡️',b:'bleibt',w:'Messen statt raten.'},
-      {n:'Antibiotikum-Rest von letztem Winter',e:'💊',b:'weg',w:'Reste gehören nie in den Schrank. Genau so entstehen Resistenzen.'},
-      {n:'Tabletten ohne Packung, Zettel fehlt',e:'❓',b:'weg',w:'Wenn niemand weiß, was es ist und wie viel: weg.'},
-      {n:'Hustensaft, abgelaufen 2024',e:'🧃',b:'weg',w:'Abgelaufen heißt: Wirkung nicht mehr sicher.'},
-      {n:'Schmerztabletten von Papa, verschrieben',e:'📝',b:'weg',w:'Verschriebene Medikamente gehören nur der Person, für die sie sind.'}
-    ];
-    S.stage.innerHTML = P(`<h3>Der Schrank</h3><div class="shelf" id="hShelf"></div>
-      <div class="bins"><div class="bin" id="bin-bleibt">✅ bleibt in der Hausapotheke<ul></ul></div>
-      <div class="bin" id="bin-weg">🗑️ kommt raus<ul></ul></div></div>`);
-    const shelf=S.stage.querySelector('#hShelf');
-    let sel=null, done=0, bad=0;
-    const draw=()=>{ shelf.innerHTML='';
-      items.filter(i=>!i.p).forEach(i=>{ const b=A.h(`<button class="item ${sel===i?'sel':''}"><div class="em">${i.e}</div>${i.n}</button>`);
-        b.onclick=()=>{ sel = sel===i?null:i; draw(); }; shelf.append(b); }); };
-    const put=(where)=>{ if(!sel) return; const i=sel;
-      if(i.b===where){ i.p=where; S.stage.querySelector('#bin-'+where+' ul').insertAdjacentHTML('beforeend',`<li>${A.esc(i.n)} – ${A.esc(i.w)}</li>`);
-        sel=null; if(++done===items.length) S.score('h1', bad?2:3);
-      } else { bad=1; A.modal(`<h3>Noch einmal überlegen</h3><p><b>${A.esc(i.n)}</b>: ${A.esc(i.w)}</p><div class="nav"><span></span><button class="btn" data-close>Verstanden</button></div>`); }
-      draw(); };
-    S.stage.querySelector('#bin-bleibt').onclick=()=>put('bleibt');
-    S.stage.querySelector('#bin-weg').onclick=()=>put('weg');
-    draw();
-    el.innerHTML = `<p>Tippe einen Gegenstand an und dann das Fach, in das er gehört. Begründe dabei für dich selbst mit einem Fall aus der Reihe.</p>
-      <p class="small muted">Bei einem Fehler bekommst du die Begründung angezeigt.</p>`;
+    S.stage.innerHTML = '';
+    el.innerHTML = '<p>Zwölf Dinge liegen vor dir. Räum den Schrank ein.</p>';
+    A.Judge(S.stage, {
+      key:'hausapo', name:'Die Hausapotheke',
+      briefT:'Was kommt in den Schrank?',
+      brief:`<p>Du bekommst nacheinander zwölf Dinge. Entscheide für jedes:</p>
+        <ul>
+          <li><b>Gehört rein</b> – braucht man im Haus, hält sich, ist für alle gedacht.</li>
+          <li><b>Gehört nicht rein</b> – gehört woanders hin oder nur einer Person.</li>
+          <li><b>Muss weg</b> – abgelaufen, angebrochen, unklar beschriftet.</li>
+        </ul>
+        <p>10 Punkte pro richtiger Entscheidung, und du erfährst sofort den Grund.</p>`,
+      buckets:[
+        {id:'rein', t:'Gehört rein'},
+        {id:'raus', t:'Gehört nicht rein'},
+        {id:'weg',  t:'Muss weg'}
+      ],
+      items:[
+        {t:'Pflaster in verschiedenen Größen', b:'rein', why:'Das Erste, was man sucht, und es hält ewig.'},
+        {t:'Sterile Mullkompressen, Packung zu', b:'rein', why:'Solange die Packung dicht ist, sind sie steril und gehören hinein.'},
+        {t:'Eine Schere und eine Pinzette', b:'rein', why:'Zum Schneiden von Verband und zum Entfernen von Splittern.'},
+        {t:'Fieberthermometer', b:'rein', why:'Ohne Messen weiß niemand, ob es wirklich Fieber ist.'},
+        {t:'Desinfektionsmittel für Wunden, haltbar', b:'rein', why:'Gehört zur Grundausstattung, solange es nicht abgelaufen ist.'},
+        {t:'Elastische Binde, ungeöffnet', b:'rein', why:'Für Verstauchungen. Hält lange und wird gebraucht.'},
+        {t:'Antibiotikum vom letzten Winter, halbe Packung übrig', b:'weg',
+         why:'Antibiotika werden immer aufgebraucht. Ein Rest gehört in die Entsorgung, nicht in den Schrank.'},
+        {t:'Augentropfen, vor vier Monaten geöffnet', b:'weg',
+         why:'Nach dem Öffnen sind Augentropfen nur wenige Wochen haltbar. Danach können Keime drin sein.'},
+        {t:'Tablettenblister ohne Verpackung, niemand weiß mehr, was es ist', b:'weg',
+         why:'Was man nicht sicher benennen kann, nimmt man nicht ein. Weg damit.'},
+        {t:'Hustensaft, Haltbarkeitsdatum vor zwei Jahren abgelaufen', b:'weg',
+         why:'Abgelaufen heißt: Niemand garantiert mehr, dass der Wirkstoff noch da ist.'},
+        {t:'Das verschriebene Herzmittel der Großmutter', b:'raus',
+         why:'Verschriebene Mittel gehören zu einer Person, nicht in den gemeinsamen Schrank.'},
+        {t:'Nahrungsergänzungsmittel aus dem Supermarkt', b:'raus',
+         why:'Kein Medikament. Es gehört zu den Lebensmitteln, nicht in die Hausapotheke.'}
+      ],
+      onDone(r){ S.score('h1', r.richtig>=11 ? 3 : r.richtig>=8 ? 2 : 1); S.lockNext(false); }
+    });
+    S.lockNext(true);
   }},
+
   { title:'Ort und Entsorgung', lvl:2, render(S, el){
     el.innerHTML='';
     A.choice(S, el, {id:'h2', q:'<b>Wo sollte die Hausapotheke stehen?</b>', opts:[

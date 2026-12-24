@@ -153,7 +153,7 @@ A.Session = class{
   constructor(def, part){ this.def=def; this.part = part || def.parts[0]; this.steps = this.part.steps;
     this.i=0; this.res={}; this.hints=0; this.cleanup=[]; }
   task(id){ return this.def.tasks.findIndex(t=>t.id===id); }
-  score(id, pts){ const k=this.task(id); if(k<0) return; if(this.res[id]===undefined){ this.res[id]=A.clamp(pts,0,this.def.tasks[k].max); } }
+  score(id, pts){ const k=this.task(id); if(k<0) return; if(this.res[id]===undefined){ this.res[id]=A.clamp(pts,0,this.def.tasks[k].max); this.onScore && this.onScore(id, this.res[id]); } }
   hint(){ this.hints++; }
   points(){ return this.part.tasks.reduce((s,t)=>s+(this.res[t.id]||0),0); }
   max(){ return this.part.tasks.reduce((s,t)=>s+t.max,0); }
@@ -174,7 +174,8 @@ A.choice = (S, el, {id, q, opts, col=true, shuffle=true, onDone, explain}) => {
       if(op.ok){ done=true; b.classList.add('right'); box.classList.add('done');
         const max = S.def.tasks.find(t=>t.id===id)?.max ?? 2;
         id && S.score(id, tries===1?max:tries===2?Math.max(0,max-1):0);
-        fbx.innerHTML = `<div class="fb ok">${op.fb||'Richtig.'}${explain?' '+explain:''}</div>`;
+        const got = id ? (S.res[id]||0) : 0;
+        fbx.innerHTML = `<div class="fb ok">${got?`<span class="plus">+${got}</span>`:''}${op.fb||'Richtig.'}${explain?' '+explain:''}</div>`;
         onDone && onDone(tries);
       } else { b.classList.add('wrong'); b.disabled=true; fbx.innerHTML = `<div class="fb no">${op.fb||'Noch nicht. Versuch es noch einmal.'}</div>`; }
     };
@@ -380,7 +381,8 @@ A.step = (S, i) => {
   const steps = S.steps;
   S.i = A.clamp(i, 0, steps.length-1);
   const st = steps[S.i];
-  S.panel.innerHTML = `<div class="steps">${steps.map((s,k)=>`<i class="${k<S.i?'done':k===S.i?'now':''}"></i>`).join('')}</div>
+  S.panel.innerHTML = `<div class="shead"><div class="steps">${steps.map((s,k)=>`<i class="${k<S.i?'done':k===S.i?'now':''}"></i>`).join('')}</div>
+      <span class="spts">Punkte <b>${S.points()}</b> <i>von ${S.max()}</i></span></div>
     <h2>${st.lvl?`<span class="lvl">${'★'.repeat(st.lvl)}</span>`:''}${st.title}</h2><div class="body"></div>
     <div class="nav"><button class="btn ghost sm" id="sPrev" ${S.i===0?'disabled':''}>Zurück</button>${S.i<steps.length-1?`<button class="btn" id="sNext">Weiter</button>`:''}</div>`;
   const body = S.panel.querySelector('.body');
@@ -389,9 +391,12 @@ A.step = (S, i) => {
   S.lockNext = (on=true) => { if(next) next.disabled = on; };
   S.panel.querySelector('#sPrev').onclick = () => A.step(S, S.i-1);
   next && (next.onclick = S.next);
+  const pz = S.panel.querySelector('.spts b');
+  S.onScore = () => { if(!pz) return; pz.textContent = S.points(); pz.parentNode.classList.remove('up');
+    void pz.parentNode.offsetWidth; pz.parentNode.classList.add('up'); };
   const rv = A.$('.roomview');
-  rv && rv.classList.toggle('full', !!st.full || S.i===0);
   st.render(S, body);
+  rv && rv.classList.toggle('full', !!st.full || S.i===0 || !!S.stage.querySelector('.mg'));
   /* Jede Station beginnt mit ihrem Bild, nicht mit einer Textkarte. */
   if(S.i===0 && !S.stage.querySelector('.herocard')){
     const h = A.heroHTML(S.def);

@@ -6,41 +6,76 @@ const A = window.ND;
 
 /* ---------- Körperbild ---------- */
 const STATIONS = [
-  {k:'S', n:'Magen',  x:196, y:196, r:30, t:'Hier wird nichts aufgenommen. Der Saft wird nur weitergeschoben.'},
-  {k:'G', n:'Darm',   x:196, y:262, r:32, t:'Hier geht der Wirkstoff durch die dünne Wand ins Blut.'},
-  {k:'L', n:'Leber',  x:134, y:214, r:28, t:'Die Leber baut den Wirkstoff ab. Alles Blut aus dem Darm kommt zuerst hier vorbei.'},
-  {k:'B', n:'Blut',   x:196, y:150, r:0,  t:'Mit dem Blut kommt der Wirkstoff überall hin, auch in den Kopf.'},
-  {k:'W', n:'Wirkort',x:196, y:62,  r:26, t:'Im Kopf sitzt die Stelle, an der das Fieber gesenkt wird.'},
-  {k:'N', n:'Niere',  x:252, y:246, r:24, t:'Die Nieren filtern die Reste aus dem Blut.'},
-  {k:'U', n:'Blase',  x:196, y:320, r:22, t:'Hier sammelt sich der Urin mit den Resten.'}
+  {k:'S', n:'Magen',  x:228, y:214, r:28, t:'Hier wird nichts aufgenommen. Der Saft wird nur weitergeschoben.'},
+  {k:'G', n:'Darm',   x:196, y:268, r:34, t:'Hier geht der Wirkstoff durch die dünne Wand ins Blut.'},
+  {k:'L', n:'Leber',  x:166, y:210, r:30, t:'Die Leber baut den Wirkstoff ab. Alles Blut aus dem Darm kommt zuerst hier vorbei.'},
+  {k:'B', n:'Herz',   x:188, y:146, r:24, t:'Das Herz pumpt das Blut mit dem Wirkstoff in den ganzen Körper.'},
+  {k:'W', n:'Wirkort',x:196, y:56,  r:26, t:'Im Kopf sitzt die Stelle, an der das Fieber gesenkt wird.'},
+  {k:'N', n:'Niere',  x:246, y:242, r:18, t:'Die Nieren filtern die Reste aus dem Blut.'},
+  {k:'U', n:'Blase',  x:196, y:300, r:18, t:'Hier sammelt sich der Urin mit den Resten.'}
 ];
 
+/* Der Körper als Schnittbild. Die Organe liegen dort, wo sie wirklich liegen:
+   die Leber rechts im Körper (also links im Bild), der Magen links daneben,
+   der Darm als Schlinge darunter, die Nieren hinten, das Herz in der Brust. */
 function bodySVG(){
-  return `<svg class="body-svg" viewBox="0 0 392 400" role="img" aria-label="Körper mit Magen, Darm, Leber, Blut, Kopf, Nieren und Blase">
+  return `<svg class="body-svg" viewBox="0 0 392 400" role="img" aria-label="Körper im Schnitt mit Herz, Leber, Magen, Darm, Nieren und Blase">
   <defs>
-    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d3a5c"/><stop offset="1" stop-color="#222c47"/></linearGradient>
+    <linearGradient id="skin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2d3a5c"/><stop offset="1" stop-color="#1d2640"/></linearGradient>
+    <linearGradient id="gLeber" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9c5a63"/><stop offset="1" stop-color="#6f3f49"/></linearGradient>
+    <linearGradient id="gMagen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8e97c4"/><stop offset="1" stop-color="#6b74a0"/></linearGradient>
+    <linearGradient id="gDarm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d9ac2"/><stop offset="1" stop-color="#68769e"/></linearGradient>
+    <linearGradient id="gHerz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4535d"/><stop offset="1" stop-color="#99313c"/></linearGradient>
     <radialGradient id="glow"><stop offset="0" stop-color="#ffcf3f" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf3f" stop-opacity="0"/></radialGradient>
   </defs>
-  <!-- Umriss -->
-  <path d="M196 26 c-18 0-30 13-30 30 0 12 5 20 11 25 -28 7-46 22-50 48 l-9 62 c-1 9 5 15 13 15 l6 0 -5 92 c-1 10 4 17 13 18 l14 1 4 58 c0 7 5 11 12 11 7 0 12-4 12-11 l4-46 5 46 c0 7 5 11 12 11 7 0 12-4 12-11 l4-58 14-1 c9-1 14-8 13-18 l-5-92 6 0 c8 0 14-6 13-15 l-9-62 c-4-26-22-41-50-48 6-5 11-13 11-25 0-17-12-30-30-30 z" fill="url(#skin)" stroke="#4a5a84" stroke-width="2"/>
-  <!-- Blutbahn -->
-  <path id="vessel" d="M196 96 L196 150 L196 196 L196 262 L196 300" fill="none" stroke="#3b4straight" stroke-width="0"/>
-  <path d="M196 92 C196 120 196 130 196 150 C196 170 160 178 150 196 C140 214 150 230 196 238" fill="none" stroke="#cc3b47" stroke-width="5" opacity=".5"/>
-  <path d="M196 238 C240 232 250 244 252 246" fill="none" stroke="#cc3b47" stroke-width="5" opacity=".5"/>
-  <!-- Organe -->
-  <ellipse id="org-S" cx="196" cy="196" rx="34" ry="26" fill="#6d7ba6" stroke="#9fb0dd" stroke-width="2"/>
-  <path id="org-G" d="M168 244 q14 -10 28 0 q14 10 28 0 q6 16 -4 26 q-24 10 -48 0 q-10 -10 -4 -26 z" fill="#7d8ab2" stroke="#a8b6e0" stroke-width="2"/>
-  <ellipse id="org-L" cx="134" cy="214" rx="30" ry="22" fill="#8a5c6b" stroke="#c08a98" stroke-width="2"/>
-  <ellipse id="org-N" cx="252" cy="246" rx="13" ry="20" fill="#6b7f9c" stroke="#a3b6d4" stroke-width="2"/>
-  <ellipse id="org-N2" cx="142" cy="256" rx="11" ry="17" fill="#6b7f9c" stroke="#a3b6d4" stroke-width="2" opacity=".55"/>
-  <ellipse id="org-U" cx="196" cy="320" rx="20" ry="16" fill="#6b7f9c" stroke="#a3b6d4" stroke-width="2"/>
-  <circle id="org-W" cx="196" cy="62" r="27" fill="none" stroke="#ffcf3f" stroke-width="2" stroke-dasharray="4 4" opacity=".6"/>
+
+  <!-- Umriss: Kopf, Rumpf, Beine -->
+  <path d="M196 26 c-18 0-30 13-30 30 0 12 5 20 11 25 -28 7-46 22-50 48 l-9 62 c-1 9 5 15 13 15 l6 0 -5 92 c-1 10 4 17 13 18 l14 1 4 58 c0 7 5 11 12 11 7 0 12-4 12-11 l4-46 5 46 c0 7 5 11 12 11 7 0 12-4 12-11 l4-58 14-1 c9-1 14-8 13-18 l-5-92 6 0 c8 0 14-6 13-15 l-9-62 c-4-26-22-41-50-48 6-5 11-13 11-25 0-17-12-30-30-30 z"
+        fill="url(#skin)" stroke="#4a5a84" stroke-width="2"/>
+
+  <!-- Blutbahn: vom Darm sammelt sich alles in der Pfortader und geht zuerst in die Leber -->
+  <path d="M190 250 C178 240 172 230 170 218" fill="none" stroke="#c7404c" stroke-width="6" opacity=".5" stroke-linecap="round"/>
+  <path d="M166 188 C172 176 180 164 186 156" fill="none" stroke="#c7404c" stroke-width="6" opacity=".5" stroke-linecap="round"/>
+  <path d="M192 124 C194 108 195 96 196 86" fill="none" stroke="#c7404c" stroke-width="6" opacity=".45" stroke-linecap="round"/>
+  <path d="M206 150 C224 174 242 196 250 216" fill="none" stroke="#c7404c" stroke-width="5" opacity=".35" stroke-linecap="round"/>
+  <path d="M252 254 C246 274 220 290 200 294" fill="none" stroke="#8a93a6" stroke-width="5" opacity=".4" stroke-linecap="round"/>
+
+  <!-- Nieren, hinten im Bauchraum: zwei Bohnen mit der Delle zur Mitte -->
+  <path id="org-N" d="M254 214 c9 0 14 9 14 20 0 11-5 20-14 20 -4 0-6-3-4-6 4-6 4-22 0-28 -2-3 0-6 4-6 z" fill="#64788f" stroke="#9db0cd" stroke-width="2"/>
+  <path id="org-N2" d="M138 214 c-9 0-14 9-14 20 0 11 5 20 14 20 4 0 6-3 4-6 -4-6-4-22 0-28 2-3 0-6-4-6 z" fill="#64788f" stroke="#9db0cd" stroke-width="2" opacity=".55"/>
+
+  <!-- Leber: im Körper rechts, also im Bild links. Ein Keil, links dick, nach rechts auslaufend -->
+  <path id="org-L" d="M128 198 C132 188 148 184 170 185 C188 186 200 190 206 196 C203 208 194 218 180 224 C160 232 138 228 130 218 C125 211 125 204 128 198 z"
+        fill="url(#gLeber)" stroke="#c99aa4" stroke-width="2"/>
+  <path d="M166 185 C164 199 162 213 166 227" fill="none" stroke="#5e343d" stroke-width="2.5" opacity=".65"/>
+
+  <!-- Magen: links daneben, J-förmig. Oben der Eingang, unten rechts der Ausgang zum Darm -->
+  <path id="org-S" d="M214 188 C228 182 248 188 250 204 C252 220 244 234 230 238 C220 241 212 236 211 228 C217 229 225 225 228 218 C231 210 227 202 220 200 C215 198 213 193 214 188 z"
+        fill="url(#gMagen)" stroke="#aab4e0" stroke-width="2"/>
+  <path d="M212 190 C208 200 202 216 199 240" fill="none" stroke="#6b74a0" stroke-width="8" stroke-linecap="round" opacity=".85"/>
+
+  <!-- Darm: eine lange Schlinge, die sich im Unterbauch dreimal faltet -->
+  <path id="org-G" d="M232 246 L158 246 C146 246 146 264 158 264 L236 264 C248 264 248 282 236 282 L162 282"
+        fill="none" stroke="url(#gDarm)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Blase -->
+  <ellipse id="org-U" cx="196" cy="300" rx="18" ry="13" fill="#64788f" stroke="#9db0cd" stroke-width="2"/>
+
+  <!-- Herz: die Pumpe, etwas links der Mitte, Spitze nach unten links -->
+  <path id="org-B" d="M186 120 C202 117 216 126 217 142 C218 158 208 172 194 180 C184 174 172 162 170 147 C168 132 176 122 186 120 z"
+        fill="url(#gHerz)" stroke="#f08a93" stroke-width="2"/>
+  <path d="M192 122 C190 140 190 160 194 178" fill="none" stroke="#7d2730" stroke-width="2.2" opacity=".55"/>
+  <path d="M188 120 C186 112 184 104 186 96" fill="none" stroke="#c7404c" stroke-width="7" opacity=".6" stroke-linecap="round"/>
+  <path d="M206 122 C210 114 212 108 212 100" fill="none" stroke="#7a8fc0" stroke-width="6" opacity=".55" stroke-linecap="round"/>
+
+  <circle id="org-W" cx="196" cy="56" r="26" fill="none" stroke="#ffcf3f" stroke-width="2" stroke-dasharray="4 4" opacity=".6"/>
   <g id="glows"></g>
   <g id="dots"></g>
   <g id="labels" font-size="12" fill="#cdd5e6" font-family="Lexend,sans-serif">
-    <text x="236" y="192">Magen</text><text x="236" y="276">Darm</text>
-    <text x="68" y="214">Leber</text><text x="272" y="246">Niere</text>
-    <text x="226" y="62">Wirkort</text><text x="222" y="326">Blase</text>
+    <text x="276" y="200">Magen</text><text x="276" y="268">Darm</text>
+    <text x="62" y="206">Leber</text><text x="276" y="234">Niere</text>
+    <text x="228" y="56">Wirkort</text><text x="196" y="330" text-anchor="middle">Blase</text>
+    <text x="96" y="150">Herz</text>
   </g>
   <text id="fx" x="196" y="384" text-anchor="middle" font-size="13" fill="#9aa6bf" font-family="Lexend,sans-serif"></text>
 </svg>`;
@@ -50,8 +85,8 @@ function bodySVG(){
 function paintDots(svg, st, phase){
   const g = svg.querySelector('#dots'), gl = svg.querySelector('#glows');
   const spots = {
-    S:[196,196,30,20], G:[196,258,30,16], L:[134,214,24,16], W:[196,62,20,20],
-    B:[196,150,14,70], N:[252,246,10,14], U:[196,320,16,10], R:[196,150,14,70]
+    S:[231,212,17,21], G:[196,264,38,19], L:[166,206,34,17], W:[196,56,19,19],
+    B:[192,150,17,22], N:[256,234,6,16], U:[196,300,14,9], R:[192,172,15,56]
   };
   let out='', glow='';
   const add = (key, amount, color, op=1) => {
@@ -71,7 +106,7 @@ function paintDots(svg, st, phase){
   add('R', st.R, '#8a93a6', .85);
   add('N', st.U*0.12, '#8a93a6', .8);
   add('U', st.U*0.6, '#8a93a6', .8);
-  if(st.B > 0.02){ const s = A.clamp(st.B/A.REF,0,1.2); glow += `<circle cx="196" cy="62" r="${26+s*10}" fill="url(#glow)"/>`; }
+  if(st.B > 0.02){ const s = A.clamp(st.B/A.REF,0,1.2); glow += `<circle cx="196" cy="56" r="${26+s*10}" fill="url(#glow)"/>`; }
   g.innerHTML = out; gl.innerHTML = glow;
 }
 

@@ -240,3 +240,28 @@ Angesprochene Kompetenzbereiche, je Aufgabe im Lehrerbereich ausgewiesen:
 - **E** Erkenntnisgewinnung
 - **K** Kommunikation
 - **B** Bewertung
+
+## Bilder
+
+Im Ordner `bilder/` liegt ein Motiv je Station, dazu die Nachtapotheke für Stunde 3.
+Alle Bilder sind im selben Stil gehalten: tiefes Blauschwarz, ein warmes Lampenlicht,
+keine Schrift im Bild. Zusammen sind es rund 1,2 MB, geladen wird immer nur das Bild
+der geöffneten Station.
+
+Welches Bild zu welcher Station gehört, steht in `A.PIC` in `js/core.js`. Ein neues
+Bild tauscht man aus, indem man die Datei unter gleichem Namen in `bilder/` ersetzt.
+
+## Szenen (`js/scene.js`)
+
+`A.scene({img, beats, onEnd})` legt eine bildschirmfüllende Szene über die App: ein
+Bild, darüber wenige Sätze, eine schnelle Frage, dann geht es weiter. Ein `beat` ist
+entweder `{say:[…], who}` (jemand spricht), `{ask:{id,q,opts}}` (eine Frage mit großen
+Flächen und sofortiger Rückmeldung) oder `{line, big}` (ein Satz). `glow:{x,y}` setzt
+einen pulsenden Lichtfleck auf eine Stelle im Bild, in Prozent.
+
+So beginnt Stunde 3: das Telefon klingelt, Frau Bergmann sagt zwei Sätze, eine Frage,
+dann startet der Ritt. Bis zum ersten Steuern liest man vier kurze Zeilen.
+
+Jede andere Station öffnet mit ihrer Bildkarte (`A.heroHTML`), auf der die Leitfrage
+als Schlagzeile steht. Das frühere Muster „Schaubild links, Textkarte rechts" gibt es
+nicht mehr.
