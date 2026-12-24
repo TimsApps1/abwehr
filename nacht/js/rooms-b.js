@@ -186,12 +186,11 @@ A.room({
          {id:'g3',max:2,k:'UF',t:'Pflanze ist kein Medikament'},{id:'g4',max:3,k:'B',t:'Azubi-Karte Giftnotruf'}],
   steps:[
   { title:'Der Fall', render(S, el){
-    S.stage.innerHTML = P(`<h3>Roter Fingerhut</h3>
-      <svg viewBox="0 0 200 240" style="width:100%;max-height:280px"><path d="M100 230 L100 60" stroke="#3b7a3b" stroke-width="7"/>
-      ${[0,1,2,3,4].map(i=>`<ellipse cx="${100+(i%2?20:-20)}" cy="${80+i*26}" rx="17" ry="13" fill="#c46aa8" stroke="#8d3f77" stroke-width="2" transform="rotate(${i%2?25:-25} ${100+(i%2?20:-20)} ${80+i*26})"/>`).join('')}
-      <ellipse cx="72" cy="212" rx="30" ry="12" fill="#3b7a3b" transform="rotate(-18 72 212)"/>
-      <ellipse cx="128" cy="218" rx="30" ry="12" fill="#3b7a3b" transform="rotate(18 128 218)"/></svg>
-      <p class="small muted">Im Sommer blüht der Fingerhut überall auf den Kahlflächen im Sauerland.</p>`);
+    S.stage.innerHTML = `<div class="plantcard">
+      <img src="bilder/fingerhut.jpg" alt="Roter Fingerhut bei Nacht">
+      <div class="pcin"><b>Roter Fingerhut</b>
+        <span>Wird bis zu zwei Meter hoch. Die Blüten hängen wie Fingerhüte an einer Seite des Stängels.
+        Im Sommer steht er überall auf den Kahlflächen im Sauerland.</span></div></div>`;
     el.innerHTML = `<div class="case"><div class="av">🌿</div><div><b>Frau Brinkmann, 0:20 Uhr</b><br>
       „Mein Enkel war heute Nachmittag bei mir im Garten. Jetzt hat mir meine Tochter gesagt, er hat an den Blättern von der hohen rosa Blume geknabbert. Der ist drei.“</div></div>
       <p>Ein Azubi winkt ab: <i>„Ach, das ist doch eine Pflanze. Natürlich ist immer harmlos.“</i></p>`;
@@ -324,15 +323,22 @@ A.room({
          {id:'z3',max:2,k:'E',t:'Betäubung bei Entzündung'},{id:'z4',max:3,k:'B',t:'Azubi-Karte dicke Backe'}],
   steps:[
   { title:'Der Fall', render(S, el){
-    S.stage.innerHTML = P(`<h3>Der Nerv ist wie ein Ladekabel</h3>
-      <svg viewBox="0 0 340 140" style="width:100%"><rect x="12" y="52" width="46" height="36" rx="8" fill="#8a93a6"/>
-      <text x="35" y="110" text-anchor="middle" font-size="12" fill="#9fb0cf" font-family="Lexend,sans-serif">Zahn</text>
-      <path d="M58 70 L286 70" stroke="#ffcf3f" stroke-width="7" stroke-linecap="round"/>
-      <rect x="286" y="46" width="42" height="48" rx="8" fill="#2fbf83"/>
-      <text x="307" y="110" text-anchor="middle" font-size="12" fill="#9fb0cf" font-family="Lexend,sans-serif">Gehirn</text>
-      <g id="plug"><rect x="160" y="58" width="22" height="24" rx="5" fill="#e3262b"/>
-      <text x="171" y="40" text-anchor="middle" font-size="12" fill="#b81d22" font-family="Lexend,sans-serif">Betäubung</text></g></svg>
-      <p class="small muted">Ist das Kabel an einer Stelle blockiert, kommt vorne nichts mehr an.</p>`);
+    S.stage.innerHTML = P(`<h3>Der Nerv ist eine Leitung</h3>
+      <svg viewBox="0 0 360 150" style="width:100%">
+        <defs><filter id="zg"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <path d="M66 72 L160 72" stroke="#ffcf3f" stroke-width="8" stroke-linecap="round" filter="url(#zg)"/>
+        <path d="M188 72 L300 72" stroke="#44527a" stroke-width="8" stroke-linecap="round" stroke-dasharray="3 9"/>
+        <g><path d="M34 54 h30 v26 q0 16 -15 16 q-15 0 -15 -16 z" fill="#e8eefc" stroke="#aebbd6" stroke-width="2"/>
+          <text x="49" y="120" text-anchor="middle" font-size="12" fill="#9fb0cf" font-family="Lexend,sans-serif">Zahn</text></g>
+        <g><ellipse cx="320" cy="72" rx="26" ry="22" fill="#2fbf83" opacity=".85"/>
+          <path d="M302 66 q10 -8 18 0 q8 -8 18 2" stroke="#0b3b26" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <text x="320" y="120" text-anchor="middle" font-size="12" fill="#9fb0cf" font-family="Lexend,sans-serif">Gehirn</text></g>
+        <g><rect x="160" y="56" width="26" height="32" rx="7" fill="#b81d22" stroke="#ff6b72" stroke-width="2"/>
+          <text x="173" y="40" text-anchor="middle" font-size="13" fill="#ff8d92" font-family="Lexend,sans-serif" font-weight="700">Betäubung</text>
+          <path d="M173 88 l0 14" stroke="#ff6b72" stroke-width="2"/></g>
+      </svg>
+      <p class="small muted">Links vom Stöpsel leuchtet die Leitung noch, rechts davon kommt nichts mehr an.
+        Deshalb spürt das Gehirn den Zahn nicht mehr.</p>`);
     el.innerHTML = `<div class="case"><div class="av">🦷</div><div><b>Jonas, 23:40 Uhr, mit dicker Backe</b><br>
       „Ich war heute beim Zahnarzt. Die Spritze hat kaum gewirkt, es hat trotzdem wehgetan. Die Ärztin meinte, das liegt an der Entzündung. Warum?“</div></div>`;
     A.choice(S, el, {id:'z2', q:'<b>Was macht die Betäubung am Nerv?</b>', opts:[
@@ -344,17 +350,31 @@ A.room({
   }},
   { title:'Wo wurde gespritzt?', lvl:2, render(S, el){
     S.stage.innerHTML = P(`<h3>Die taube Stelle ist markiert</h3>
-      <svg viewBox="0 0 320 240" style="width:100%" id="face">
-        <ellipse cx="160" cy="120" rx="92" ry="112" fill="#f0cdb0" stroke="#c99e82" stroke-width="2"/>
-        <circle cx="128" cy="96" r="7" fill="#1b2130"/><circle cx="192" cy="96" r="7" fill="#1b2130"/>
-        <path d="M130 160 q30 18 60 0" stroke="#1b2130" stroke-width="3" fill="none" stroke-linecap="round"/>
-        <path d="M160 190 q-40 -2 -56 -26 q22 -8 56 -8 q34 0 56 8 q-16 24 -56 26 z" fill="#d79b98" opacity=".55"/>
-        <path id="nerve" d="M236 72 C212 92 196 120 170 150 C156 166 140 174 124 178" stroke="#ffcf3f" stroke-width="6" fill="none" stroke-linecap="round" opacity=".9"/>
-        <ellipse cx="128" cy="176" rx="34" ry="20" fill="#64b8ff" opacity=".45"/>
-        <text x="128" y="214" text-anchor="middle" font-size="13" fill="#e9eefb" font-family="Lexend,sans-serif">taub: Backenzahn, halbe Lippe</text>
+      <svg viewBox="0 0 360 250" style="width:100%" id="face">
+        <defs><filter id="ng"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+        <!-- Kopf im Profil, nach links schauend -->
+        <path d="M196 24 C252 24 294 66 294 122 C294 150 288 172 278 190 C270 206 266 224 266 250
+                 L136 250 C136 226 130 212 120 200 C108 186 98 168 96 148 C86 146 80 136 82 126
+                 C84 116 92 112 100 114 C104 62 142 24 196 24 z"
+              fill="#2d3a5c" stroke="#4a5a84" stroke-width="2"/>
+        <!-- Umriss bleibt bewusst schlicht: es geht um den Nerv, nicht um ein Gesicht -->
+        <!-- Unterkiefer -->
+        <path d="M118 166 C136 196 198 210 246 196 C262 191 270 180 270 166" fill="none" stroke="#7d8cb8" stroke-width="3.5" opacity=".9"/>
+        <!-- Zähne im Unterkiefer -->
+        <g fill="#e8eefc" stroke="#aebbd6" stroke-width="1.5">
+          <rect x="120" y="168" width="13" height="15" rx="3"/><rect x="138" y="170" width="13" height="16" rx="3"/>
+          <rect x="156" y="172" width="14" height="17" rx="3"/><rect x="175" y="174" width="15" height="18" rx="3"/>
+          <rect id="molar" x="195" y="174" width="17" height="19" rx="3"/></g>
+        <!-- Nerv: vom Kieferwinkel hinten nach vorn bis zur Lippe -->
+        <path id="nerve" d="M268 150 C250 166 230 176 206 183 C182 190 150 188 124 178"
+              stroke="#ffcf3f" stroke-width="5" fill="none" stroke-linecap="round" filter="url(#ng)"/>
+        <!-- taube Zone -->
+        <ellipse cx="170" cy="182" rx="62" ry="26" fill="#64b8ff" opacity=".3"/>
+        <ellipse cx="116" cy="172" rx="22" ry="14" fill="#64b8ff" opacity=".3"/>
+        <text x="150" y="232" text-anchor="middle" font-size="13" fill="#9bd0ff" font-family="Lexend,sans-serif">taub: Backenzahn und halbe Unterlippe</text>
         <g id="spots"></g></svg>
-      <p class="small muted">Gelb ist der Nerv. Tippe die Stelle an, an der die Betäubung sitzen muss.</p>`);
-    const spots=[{x:236,y:72,ok:true},{x:170,y:150,ok:false},{x:124,y:178,ok:false},{x:160,y:40,ok:false}];
+      <p class="small muted">Gelb ist der Nerv, blau ist taub. Tippe die Stelle an, an der die Betäubung sitzen muss.</p>`);
+    const spots=[{x:268,y:150,ok:true},{x:204,y:180,ok:false},{x:122,y:178,ok:false},{x:190,y:60,ok:false}];
     const g=S.stage.querySelector('#spots');
     spots.forEach((s,i)=>{ const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
       c.setAttribute('cx',s.x); c.setAttribute('cy',s.y); c.setAttribute('r',15);

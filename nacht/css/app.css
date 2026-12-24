@@ -500,3 +500,17 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 @keyframes sptsup{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
 .fb .plus{display:inline-block;margin-right:7px;padding:1px 9px;border-radius:999px;background:var(--gold);color:#1b2130;font-weight:700;font-size:13px;vertical-align:1px}
 @media (prefers-reduced-motion:reduce){.spts.up{animation:none}}
+
+/* Kanne und Tasse (Stunde 5) */
+.pour{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,28px);flex-wrap:wrap;padding:6px 0}
+.pot,.cup{position:relative;display:flex;flex-direction:column;align-items:center;gap:7px}
+.pot canvas,.cup canvas{display:block;border-radius:0 0 18px 18px;background:
+  linear-gradient(180deg,rgba(146,96,34,.55),rgba(92,58,18,.8));border:2px solid #b8923f;border-top:none;max-width:100%;height:auto}
+.pot canvas{border-radius:6px 6px 22px 22px;width:min(230px,38vw)}
+.cup canvas{border-radius:6px 6px 34px 34px;width:min(150px,26vw)}
+.pot b,.cup b{font-size:14px;color:var(--soft)}
+.potlid{position:absolute;top:-9px;left:50%;transform:translateX(-50%);width:min(250px,42vw);height:11px;border-radius:7px;background:#c89a4a}
+.pothandle{position:absolute;top:28%;right:-16px;width:26px;height:58px;border:5px solid #b8923f;border-left:none;border-radius:0 26px 26px 0}
+.parrow{display:flex;flex-direction:column;align-items:center;color:var(--gold);font-size:30px;line-height:1}
+.parrow span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-top:3px}
+@media(max-width:560px){.parrow{transform:rotate(-90deg)}}

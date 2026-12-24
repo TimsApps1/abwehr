@@ -208,12 +208,42 @@ A.room({
   steps:[
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = P(`<h3>Eine Spritze Saft in einer großen Kanne Tee</h3>
-      <svg viewBox="0 0 300 160" style="width:100%;max-height:200px"><rect x="30" y="30" width="110" height="110" rx="12" fill="#e8c27a" stroke="#b8923f" stroke-width="3"/>
-      <text x="85" y="95" text-anchor="middle" font-size="15" fill="#5a3b10" font-family="Lexend,sans-serif">Kanne Tee</text>
-      <rect x="180" y="60" width="80" height="50" rx="8" fill="#f0d79d" stroke="#b8923f" stroke-width="3"/>
-      <text x="220" y="90" text-anchor="middle" font-size="14" fill="#5a3b10" font-family="Lexend,sans-serif">halbe Tasse</text>
-      <path d="M145 85 L175 85" stroke="#5a6275" stroke-width="3" marker-end="url(#ar)"/>
-      <defs><marker id="ar" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 z" fill="#9fb0cf"/></marker></defs></svg>`);
+      <div class="pour">
+        <div class="pot"><span class="potlid"></span><span class="pothandle"></span>
+          <canvas class="potc" width="320" height="300"></canvas><b>Kanne Tee</b></div>
+        <div class="parrow">↓<span>eingießen</span></div>
+        <div class="cup"><canvas class="cupc" width="200" height="170"></canvas><b>halbe Tasse</b></div>
+      </div>
+      <p class="small muted">Jeder Punkt ist ein Teilchen Wirkstoff. In der Kanne sind alle drin,
+        in der halben Tasse nur ein kleiner Teil davon — aber eben nicht keiner.</p>`);
+    /* Die Teilchen schwimmen, damit man sieht: sie sind noch da, nur verteilt. */
+    (function(){
+      const pc = S.stage.querySelector('.potc'), cc = S.stage.querySelector('.cupc');
+      if(!pc || !cc) return;
+      const mk = (n, w, h) => Array.from({length:n}, () => ({
+        x: 18 + Math.random()*(w-36), y: 18 + Math.random()*(h-36),
+        vx:(Math.random()-.5)*.28, vy:(Math.random()-.5)*.28 }));
+      const P1 = mk(160, 320, 300), P2 = mk(13, 200, 170);
+      let on = true;
+      S.cleanup.push(()=>{ on = false; });
+      const zeichne = (cv, ps, farbe) => {
+        const g = cv.getContext('2d'), w = cv.width, h = cv.height;
+        g.clearRect(0,0,w,h);
+        for(const p of ps){
+          p.x += p.vx; p.y += p.vy;
+          if(p.x<12||p.x>w-12) p.vx*=-1;
+          if(p.y<12||p.y>h-12) p.vy*=-1;
+          g.beginPath(); g.arc(p.x,p.y,3.1,0,6.283);
+          g.fillStyle = farbe; g.fill();
+        }
+      };
+      (function lauf(){
+        if(!on) return;
+        zeichne(pc, P1, 'rgba(255,207,63,.92)');
+        zeichne(cc, P2, 'rgba(255,207,63,.92)');
+        requestAnimationFrame(lauf);
+      })();
+    })();
     el.innerHTML = `<div class="case"><div class="av">📞</div><div><b>Frau Okonkwo, 23:50 Uhr</b><br>
       „Ich habe die Spritze Fiebersaft in eine große Kanne Tee gerührt, damit sie ihn nicht schmeckt. Sie hat aber nur die Hälfte getrunken. Ist da überhaupt noch was drin? Man sieht ja nichts mehr.“</div></div>
       <p>Ein Azubi meint: <i>„Wenn man die Farbe nicht mehr sieht, ist auch nichts mehr drin.“</i></p>`;

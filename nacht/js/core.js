@@ -349,7 +349,7 @@ A.openRoom = (r, partNo) => {
     if(open<2 || !done1) partNo = 1; else return A.partMenu(r);
   }
   const part = A.partOf(r, Math.min(partNo||1, open||1));
-  const S = new A.Session(r, part); A.current = S;
+  const S = new A.Session(r, part); A.current = S; A._S = S;
   A.app().innerHTML = `
   <header class="top"><button class="btn ghost sm" id="bBack" aria-label="Zur Apotheke">‹ Apotheke</button>
     <span class="title">Stunde ${r.lesson} · ${A.esc(r.name)}${r.parts.length>1?' · '+A.esc(part.name.split(' · ')[0]):''}</span><span class="who">${A.esc(A.who())}</span></header>
@@ -402,6 +402,9 @@ A.step = (S, i) => {
     const h = A.heroHTML(S.def);
     if(h) S.stage.insertAdjacentHTML('afterbegin', h);
   }
+  /* Kein leeres schwarzes Feld: wo ein Schritt die Bühne nicht füllt, steht das Bild der Station. */
+  if(!S.stage.firstElementChild && A.picOf(S.def))
+    S.stage.innerHTML = `<div class="stagepic"><img src="${A.picOf(S.def)}" alt="" loading="lazy"><span></span><b>${A.esc(st.title)}</b></div>`;
   if(window.innerWidth<=900 && S.i>0) S.panel.scrollIntoView({behavior:'smooth', block:'start'});
   else S.panel.scrollTop = 0;
 };
