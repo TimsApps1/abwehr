@@ -289,3 +289,18 @@ In jeder Station steht der Punktestand oben rechts neben den Schrittpunkten
 Magen, Darm, Nieren und Blase. Die Seiten stimmen: Die Leber liegt im Körper rechts,
 also im Bild links, der Magen links daneben. Die Punktwolken in `paintDots` nutzen
 dieselben Koordinaten — wer eine Stelle verschiebt, muss beide ändern.
+
+## Die Wirkkurve sieht nicht überall gleich aus
+
+`new A.Curve(svg, {... look:'…'})` kennt vier Darstellungen. Die Zahlen kommen in
+allen Fällen aus demselben Fächermodell in `js/pk.js`, nur das Ablesen ändert sich:
+
+| `look` | Was man sieht | Wo |
+|---|---|---|
+| `fill` (Standard) | Fläche unter der Kurve | Stunde 5, Probierlabor |
+| `dots` | Messpunkte auf der Linie, gepunktetes Raster | Stunde 6, Stunde 10 |
+| `band` | Linie mit breitem Leuchtsaum | Stunde 3, Stunde 6 Profi-Aufgabe |
+| `bars` | Stundenbalken unter der Linie | Stunde 2, Stunde 14 |
+
+Gestrichelte Serien (`dash`) bekommen nie Balken oder Messpunkte, damit die
+Vergleichslinie als Vergleichslinie erkennbar bleibt.
