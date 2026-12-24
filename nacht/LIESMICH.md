@@ -265,3 +265,27 @@ dann startet der Ritt. Bis zum ersten Steuern liest man vier kurze Zeilen.
 Jede andere Station öffnet mit ihrer Bildkarte (`A.heroHTML`), auf der die Leitfrage
 als Schlagzeile steht. Das frühere Muster „Schaubild links, Textkarte rechts" gibt es
 nicht mehr.
+
+## Spielbare Momente (`js/play2.js`)
+
+Drei Bausteine, alle nach derselben Regel: Beim ersten Mal wird erklärt, richtiges
+Handeln wird sofort belohnt und begründet, der Punktestand steht oben.
+
+| Baustein | Was es tut | Wo es steckt |
+|---|---|---|
+| `A.Judge` | Karten nacheinander in Körbe einsortieren | Stunde 8 Notfall-Ampel, Stunde 17 Hausapotheke |
+| `A.Spot` | Warnzeichen in einer Seite antippen | Stunde 15 Fake-Shop |
+| `A.Grat` | Einen schmalen Bereich auf einer Skala treffen | Stunde 9 Der schmale Grat |
+
+Die Erklärkarte erscheint nur beim ersten Spiel. Gemerkt wird das unter
+`A.store.seen[key]`. Wer sie wiedersehen will, löscht im Lehrerbereich den Spielstand.
+
+In jeder Station steht der Punktestand oben rechts neben den Schrittpunkten
+(„Punkte 5 von 10"), und jede richtige Antwort zeigt ihr Plus als goldene Marke.
+
+## Die Körperfigur
+
+`bodySVG()` in `js/room-reise.js` zeichnet den Körper im Schnitt, mit Herz, Leber,
+Magen, Darm, Nieren und Blase. Die Seiten stimmen: Die Leber liegt im Körper rechts,
+also im Bild links, der Magen links daneben. Die Punktwolken in `paintDots` nutzen
+dieselben Koordinaten — wer eine Stelle verschiebt, muss beide ändern.
