@@ -91,7 +91,7 @@ p{margin:.3em 0 .7em}
 .card-id{display:flex;gap:16px;align-items:center;padding:16px;border-radius:var(--r);background:var(--night2);border:1px solid var(--night3)}
 .card-id .pic{width:64px;height:64px;border-radius:14px;background:var(--red);display:grid;place-items:center;font-size:30px;font-weight:800;color:#fff;flex:none}
 .stamps{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.stamp{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:2px dashed #4b5577;color:#4b5577}
+.stamp{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:700;border:2px dashed #6b7ba6;color:#9fb4d8}
 .stamp.got{border:2px solid var(--gold);color:var(--night);background:var(--gold)}
 
 /* ---------- Raum ---------- */
@@ -564,7 +564,12 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .roomview.nostage>.panel{max-width:760px;margin:0 auto;width:100%}
 /* Tippflächen: nichts unter 44 Pixel */
 .mgspot .spot{display:inline-block;padding:9px 8px;margin:1px 0;min-height:44px;line-height:26px}
-.word,.flag{display:inline-block;padding:9px 7px;min-height:44px;line-height:26px}
+/* Die Trefferflaeche wird unsichtbar vergroessert, statt den Satz
+   auseinanderzureissen: vorher riss jeder Begriff die Zeile auf und liess ein
+   Leerzeichen vor dem naechsten Satzzeichen stehen. */
+.word{position:relative;display:inline;padding:0;margin:0;line-height:inherit}
+.word::after{content:'';position:absolute;left:-6px;right:-6px;top:-14px;bottom:-14px}
+.flag{display:inline-block;padding:9px 7px;min-height:44px;line-height:26px}
 input[type=range]{height:44px;touch-action:pan-y}
 .chip{min-height:48px}
 .rquit{min-width:48px;min-height:48px}
@@ -723,13 +728,22 @@ input[type=range]{height:44px;touch-action:pan-y}
 /* Hochformat: Buehne und Panel fuellen die Seite, statt unten 400 px Schwarz
    stehen zu lassen. Die Navigationsknopfe sitzen dann in der Daumenzone. */
 @media(max-width:900px){
-  .roomview{min-height:calc(100dvh - 62px);align-items:stretch;align-content:stretch}
-  .roomview>.stage{flex:none}
+  /* Die Buehne ist so hoch wie ihr Inhalt, das Panel fuellt den Rest. Vorher
+     dehnte das Raster beide gleichmaessig - unter einem Minispiel standen
+     dadurch 370 px Schwarz. */
+  /* Hochformat: Inhalt laeuft von oben, die Knopfleiste liegt fest am unteren
+     Bildschirmrand. Vorher dehnte das Raster Buehne und Panel auf volle Hoehe -
+     unter einem Minispiel standen dadurch 370 px Schwarz. */
+  .roomview{min-height:calc(100dvh - 62px);padding-bottom:86px;
+    grid-template-rows:1fr auto;align-items:stretch;align-content:stretch}
+  /* Die Buehne waechst in den freien Platz, ihr Inhalt steht darin mittig.
+     So fuellt das Spiel die Seite, statt 370 px Schwarz unter sich zu lassen. */
+  .roomview>.stage{min-height:0;justify-content:center}
+  .roomview.full>.stage{min-height:0}
   .roomview>.panel{display:flex;flex-direction:column}
-  .roomview>.panel>.body{flex:1}
-  .roomview>.panel>.nav{margin-top:auto;padding-top:14px;position:sticky;bottom:0;
-    background:linear-gradient(to top,var(--paper) 62%,transparent)}
-  .roomview.nostage>.panel{min-height:calc(100dvh - 92px)}
+  .roomview>.panel>.nav{position:fixed;left:0;right:0;bottom:0;z-index:30;
+    margin:0;padding:10px max(14px,env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));
+    background:var(--paper);border-top:1px solid var(--line)}
 }
 
 /* Die drei Sterne am Ende einer Nacht fliegen einzeln ein. */
@@ -740,3 +754,57 @@ input[type=range]{height:44px;touch-action:pan-y}
 .stars.gross span.off.an{opacity:.3}
 @media (prefers-reduced-motion:reduce){.stars.gross span{transition:opacity .2s}
   .stars.gross span.an{transform:none}}
+
+/* Kleine Wertetabelle neben einer Kurve */
+.mini{width:auto;min-width:min(100%,340px);margin:10px 0;background:var(--paper2);border-radius:10px;overflow:hidden}
+.mini th,.mini td{padding:6px 12px;border-bottom:1px solid var(--line)}
+.mini tr:last-child td{border-bottom:0}
+.mini td:not(:first-child),.mini th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}
+
+/* Starthilfe: weggenommene Möglichkeiten */
+.chip.weg{opacity:.32;text-decoration:line-through}
+.shz{margin:6px 0 2px}
+.anfbox{background:var(--paper2);border-radius:10px;padding:8px 12px;margin:6px 0}
+.anfbox ul{margin:4px 0 2px;padding-left:18px}
+.anfbox li{margin:2px 0}
+
+/* Lückentext und Reihenfolge: zwei weitere Grundformen fürs Basis-Niveau */
+.ltext{line-height:2.1;font-size:17px;margin:10px 0}
+.lslot{background:var(--paper2);border:1px dashed var(--line);border-radius:7px;padding:3px 10px;color:var(--soft);font:inherit;cursor:pointer;min-width:92px}
+.lslot.voll{border-style:solid;color:var(--ink);background:rgba(47,191,131,.16);border-color:var(--mint);cursor:default}
+.lslot.nope{animation:zw .45s;border-color:var(--red);color:var(--red)}
+.kkarten{display:flex;flex-direction:column;gap:7px;margin:10px 0}
+.kkarte{text-align:left;background:var(--paper2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;color:var(--ink);font:inherit;cursor:pointer}
+.kkarte.weg{opacity:.3;cursor:default}
+.kkarte.nope{animation:zw .45s;border-color:var(--red)}
+.kfolge{margin:8px 0 0;padding-left:22px}
+.kfolge li{margin:4px 0;color:var(--mint)}
+@media (prefers-reduced-motion:reduce){.lslot.nope,.kkarte.nope{animation:none}}
+.wzeile{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}
+.wzeile>span{font-size:13px;color:var(--soft)}
+
+/* Serienzähler im Sortierspiel */
+.mgserie{margin-left:8px;color:var(--gold);font-weight:700}
+.mgweiter{margin-top:10px;display:flex;justify-content:center}
+
+/* Auch im Minispiel: der Spielbereich steht mittig, statt oben zu kleben
+   und darunter 370 px Schwarz zu lassen. */
+.mg{display:flex;flex-direction:column}
+.mghead{flex:none}
+.mgbody{flex:1;display:flex;flex-direction:column;justify-content:center}
+.mgbody>*{flex:none}
+
+/* Wenn im Schreibfeld getippt wird, geht die feste Knopfleiste aus dem Weg:
+   sonst liegt sie bei offener Tastatur genau über dem Fertig-Knopf. */
+@media(max-width:900px){
+  .roomview:has(.otext:focus)>.panel>.nav{display:none}
+}
+
+/* Profi-Runde am Anfang von Teil 2 */
+.profi .pfkopf{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px;color:var(--soft);flex-wrap:wrap}
+.profi .pfserie{color:var(--gold);font-weight:700}
+.profi .pfpts b{color:var(--gold)}
+.pfbar{height:6px;border-radius:5px;background:var(--paper2);overflow:hidden;margin:8px 0 12px}
+.pfbar i{display:block;height:100%;width:100%;background:var(--mint);transition:width .1s linear}
+.pfbar i.knapp{background:var(--gold)}
+.profi .pffrage{font-size:18px;margin-bottom:10px}

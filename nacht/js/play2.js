@@ -40,7 +40,8 @@
       F.popz.appendChild(b);
       setTimeout(() => b.classList.add('go'), 20);
       setTimeout(() => b.remove(), 4200);
-      if (plus) F.add(plus);
+      /* Die Toene gab es, benutzt hat sie nur core.js - die Spiele waren stumm. */
+      if (plus) { F.add(plus); A.ton.plus(); } else if (ok === false) A.ton.schlecht();
     };
     /* Die Regeln lassen sich jederzeit wieder aufrufen. Vorher gab es sie
        genau einmal pro Gerät - wer das iPad tauscht, stand ohne da. */
@@ -72,27 +73,39 @@
   A.Judge = function (host, o) {
     const F = frame(host, o);
     const items = A.shuffle(o.items.slice());
-    let i = 0, richtig = 0;
+    let i = 0, richtig = 0, serie = 0, beste = 0;
 
     function runde() {
       if (i >= items.length) return ende();
       const it = items[i];
       F.body.innerHTML = `
-        <p class="mgcount">${i + 1} von ${items.length}</p>
+        <p class="mgcount">Karte ${i + 1} von ${items.length}
+          <span class="mgserie${serie >= 2 ? ' an' : ''}">${serie >= 2 ? '🔥 ' + serie + ' in Folge' : ''}</span></p>
         <div class="mgcard"><b>${it.t}</b>${it.sub ? `<span>${it.sub}</span>` : ''}</div>
         <div class="mgbucks">${o.buckets.map(b =>
-          `<button class="mgbuck" type="button" data-b="${b.id}"><b>${b.t}</b>${b.sub ? `<span>${b.sub}</span>` : ''}</button>`).join('')}</div>`;
+          `<button class="mgbuck" type="button" data-b="${b.id}"><b>${b.t}</b>${b.sub ? `<span>${b.sub}</span>` : ''}</button>`).join('')}</div>
+        <div class="mgweiter"></div>`;
       F.body.querySelectorAll('.mgbuck').forEach(btn => {
         btn.onclick = () => {
           F.body.querySelectorAll('.mgbuck').forEach(x => x.disabled = true);
           const ok = btn.dataset.b === it.b;
           btn.classList.add(ok ? 'ok' : 'no');
           if (!ok) F.body.querySelector(`[data-b="${it.b}"]`).classList.add('ok');
-          if (ok) richtig++;
-          F.pop(it.why, ok ? 10 : 0, ok);
-          /* Die Begruendung lebt 1,5 s; vorher stand sie noch da, als die
-             naechste Karte schon lag. */
-          setTimeout(() => { F.popz && (F.popz.innerHTML = ''); i++; runde(); }, ok ? 1600 : 2300);
+          if (ok){ richtig++; serie++; if(serie > beste) beste = serie; }
+          else serie = 0;
+          /* Serienbonus: drei richtige hintereinander bringen zusaetzliche
+             Spielpunkte. Das gibt einen Grund, nicht zu raten. */
+          const bonus = ok && serie >= 3 ? 5 : 0;
+          F.pop(it.why + (bonus ? ' <b>Serie: +' + bonus + '</b>' : ''), ok ? 10 + bonus : 0, ok);
+          const weiter = () => { F.popz && (F.popz.innerHTML = ''); i++; runde(); };
+          /* Das Tempo bestimmt das Kind. Vorher waren es feste 1,6 bzw. 2,3
+             Sekunden Zusehen je Karte, bei neun Karten rund 18 Sekunden. */
+          if (ok) setTimeout(weiter, 900);
+          else {
+            const w = A.h('<button class="btn sm" type="button">Verstanden, weiter</button>');
+            w.onclick = weiter;
+            F.body.querySelector('.mgweiter').append(w);
+          }
         };
       });
     }
@@ -103,7 +116,7 @@
       F.body.innerHTML = `
         <div class="mgend">
           <p class="stars">${[1, 2, 3].map(n => `<span class="${n <= (q >= .85 ? 3 : q >= .6 ? 2 : q > 0 ? 1 : 0) ? '' : 'off'}">★</span>`).join('')}</p>
-          <p><b>${richtig} von ${items.length}</b> richtig · ${F.pts} Punkte</p>
+          <p><b>${richtig} von ${items.length}</b> richtig · ${F.pts} Punkte${beste >= 3 ? ' · längste Serie 🔥 ' + beste : ''}</p>
           <button class="btn sm ghost" type="button" id="mgAgain">Noch einmal</button>
         </div>`;
       F.body.querySelector('#mgAgain').onclick = () => A.Judge(host, o);

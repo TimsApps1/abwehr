@@ -390,7 +390,8 @@
       e.innerHTML = A.esc(txt) + (plus ? '<b>+' + plus + '</b>' : '');
       hud.pop.appendChild(e);
       setTimeout(() => { if (e.parentNode) e.parentNode.removeChild(e); }, 1500);
-      if (plus) { St.pts += plus; hud.p.textContent = St.pts; }
+      if (plus) { St.pts += plus; hud.p.textContent = St.pts; A.ton.plus(); }
+      else if (kind === 'bad') A.ton.schlecht();
     }
     /* Erklärung vor dem Abschnitt. Beim zweiten Mal ist sie aus. */
     function brief(sec, go) {

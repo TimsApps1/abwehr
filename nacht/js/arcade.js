@@ -63,8 +63,10 @@ A.Minute = {
           const p = streak<3 ? 1 : streak<6 ? 2 : 3;
           score += p; sc.textContent = score;
           A.$('#mFb').innerHTML = `<div class="fb ok"><b>+${p}</b> ${A.esc(q.w||'')}</div>`;
+          A.ton.plus();
         } else { streak = 0; b.classList.add('wrong'); end -= 3000; wrong.push(q);
           A.$('#mFb').innerHTML = `<div class="fb no"><b>−3 Sekunden.</b> ${A.esc(q.w||'')}</div>`;
+          A.ton.schlecht();
         }
         st.textContent = streak>=2 ? streak + ' in Folge' : '';
         setTimeout(next, ok ? 750 : 1600);

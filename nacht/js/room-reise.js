@@ -120,7 +120,7 @@ A.room({
   code:'REISE',
   free:true,
   komp:'UF3',
-  tasks:[{id:'r10',max:2,k:'B',t:'Saft oder Zäpfchen?'},{id:'r0',max:2,k:'UF',t:'Stationen im Körper'},
+  tasks:[{id:'r10',max:3,k:'B',t:'Saft oder Zäpfchen?'},{id:'r0',max:2,k:'UF',t:'Stationen im Körper'},
     {id:'r1', max:2, k:'E', t:'Vermutung zum Weg'},
     {id:'r2', max:3, k:'UF', t:'Reihenfolge der Stationen'},
     {id:'r3', max:2, k:'UF', t:'Aufgabe der Leber'},
@@ -218,7 +218,8 @@ A.room({
       fb:'Diesen Weg fährst du gleich selbst ab.'});
   }},
   { title:'Die Kette', lvl:2, render(S, el){
-    el.innerHTML = `<p>Bring die Stationen in die richtige Reihenfolge. Tippe sie nacheinander an.</p>`;
+    el.innerHTML = `<p>Bring die Stationen in die richtige Reihenfolge. Tippe sie nacheinander an.
+      Eine davon ist der ${A.w('Wirkort')} — die Stelle, an der der Wirkstoff tatsächlich etwas tut.</p>`;
     /* Zwischen Darm und Leber liegt die Pfortader - auch sie fuehrt Blut.
        Ohne sie entsteht die Vorstellung, der Wirkstoff komme ausserhalb des
        Blutes vom Darm zur Leber. */
@@ -248,7 +249,7 @@ A.room({
   { title:'Wer räumt auf?', lvl:2, render(S, el){
     el.innerHTML = `<p>In der Reise wurden die gelben Punkte nach und nach grau. Grau heißt: wirkt nicht mehr.</p>`;
     A.choice(S, el, {id:'r3', q:'<b>Welches Organ macht den Wirkstoff unwirksam?</b>', opts:[
-      {t:'Die Leber, dort wird er umgebaut', ok:true, fb:'Richtig. Die Leber verändert den Wirkstoff, danach wirkt er nicht mehr.'},
+      {t:'Die Leber', ok:true, fb:'Richtig. Die Leber baut den Wirkstoff um, danach wirkt er nicht mehr.'},
       {t:'Der Magen', fb:'Der Magen löst auf und schiebt weiter. Verändert wird dort nichts.'},
       {t:'Die Nieren', fb:'Fast. Die Nieren scheiden die Reste aus, unwirksam macht sie die Leber.'},
       {t:'Das Herz', fb:'Das Herz pumpt nur. Es baut nichts ab.'}
@@ -279,7 +280,8 @@ A.room({
       el.querySelector('#gBtn').disabled = false;
     };
     svg.addEventListener('click', onTap);
-    el.innerHTML = `<p>Wann ist am meisten Wirkstoff im Blut? Tippe in das Bild, dann vergleichen wir.</p>
+    el.innerHTML = `<p>Dieses Bild heißt ${A.w('Wirkkurve')}: Es zeigt Stunde für Stunde, wie viel Wirkstoff gerade im Blut ist.
+      Wann ist am meisten davon da? Tippe in das Bild, dann vergleichen wir.</p>
       <button class="btn" id="gBtn" disabled>Kurve aufdecken</button><div id="gFb"></div>`;
     el.querySelector('#gBtn').onclick = () => {
       guessed = true;
@@ -299,7 +301,7 @@ A.room({
     el.innerHTML = `<div class="case"><div class="av">⚖️</div><div>Ein Kind spuckt jeden Saft wieder aus. Der Vater fragt, ob er einfach immer Zäpfchen nehmen soll.</div></div>`;
     A.choice(S, el, {id:'r10', q:'<b>Wie beurteilst du das? Wäge ab.</b>', opts:[
       {t:'Beim Erbrechen ist das Zäpfchen die bessere Wahl. Dauerhaft entscheidet aber der Arzt, denn auch beim Zäpfchen kommt nicht genau gleich viel an.', ok:true, fb:'Richtig abgewogen: Vorteil benennen, Grenze benennen, Entscheidung an die richtige Stelle geben.'},
-      {t:'Ja, Zäpfchen sind sowieso besser, weil sie die Leber umgehen und dadurch stärker wirken.', fb:'Stärker ist nicht besser. Genau deshalb entscheidet die Menge jemand mit Ausbildung.'},
+      {t:'Ja, nehmen Sie immer Zäpfchen: Sie umgehen die Leber, davon kommt mehr im Blut an, und mehr wirkt nun einmal besser als wenig. Die Hälfte geht sonst unterwegs verloren.', fb:'Zwei Fehler: Stärker ist nicht besser, und bei der Dauerlösung entscheidet nicht die Apotheke. Genau deshalb legt die Menge jemand mit Ausbildung fest.'},
       {t:'Nein, Saft ist immer besser, weil man die Menge genauer abmessen kann.', fb:'Abmessen nützt nichts, wenn das Kind den Saft nicht bei sich behält.'},
       {t:'Das ist egal, am Ende landet der Wirkstoff ja sowieso im Blut.', fb:'Nicht egal: Wie viel ankommt und wie schnell, hängt an der Form.'}
     ]});
@@ -329,11 +331,17 @@ A.room({
     c.set([{fn:t=>saft(t).B, color:'#b81d22', w:4, label:'Saft'},
            {fn:t=>zae(t).B, color:'#2fbf83', w:4, dash:'7 5', label:'Zäpfchen'}]);
     const sp = saft.peak().B, zp = zae.peak().B;
-    el.innerHTML = `<p>Beim Zäpfchen kommt ein Teil des Wirkstoffs ins Blut, <b>ohne vorher durch die Leber zu müssen</b>.
-      Die Spitze liegt deshalb rund <b>${Math.round((zp-sp)/sp*100)} Prozent höher</b> als beim Saft — und sie kommt etwas früher.</p>`;
+    el.innerHTML = `<p>Beim Zäpfchen geht etwa die Hälfte des Wirkstoffs ins Blut, <b>ohne vorher durch die Leber zu müssen</b>.
+      Die Spitze liegt deshalb <b>${Math.round((zp-sp)/sp*100)} Prozent höher</b> als beim Saft — und sie kommt etwas früher.
+      Im Bild ist das ein schmaler Abstand, und genau so klein ist er auch in Wirklichkeit.</p>
+      <table class="mini"><tr><th></th><th>höchster Wert im Blut</th><th>wann erreicht</th></tr>
+      <tr><td>Saft</td><td>100</td><td>${saft.peak().t.toFixed(1).replace('.',',')} h</td></tr>
+      <tr><td>Zäpfchen</td><td>${Math.round(zp/sp*100)}</td><td>${zae.peak().t.toFixed(1).replace('.',',')} h</td></tr></table>
+      <p class="small muted">Wie groß der Anteil ist, der an der Leber vorbeigeht, schwankt von Mensch zu Mensch erheblich.
+      Deshalb lässt sich beim Zäpfchen schlechter vorhersagen, wie viel wirklich ankommt — merk dir das für die letzte Aufgabe dieser Nacht.</p>`;
     A.choice(S, el, {id:'r7', q:'<b>Warum kommt beim Saft weniger Wirkstoff im Blut an als beim Zäpfchen?</b>', opts:[
       {t:'Weil das Blut aus dem Darm zuerst durch die Leber muss, und die baut unterwegs schon einen Teil ab', ok:true, fb:'Genau. Beim Zäpfchen geht ein Teil des Blutes an der Leber vorbei.'},
-      {t:'Weil der Magensaft den Wirkstoff aus dem Saft zu einem guten Teil zerstört', fb:'Bei diesem Wirkstoff nicht. Der Unterschied entsteht erst in der Leber.'},
+      {t:'Weil der Magensaft von dem Wirkstoff, der im Saft gelöst ist, unterwegs schon einen guten Teil zerstört, bevor er überhaupt in den Darm kommt', fb:'Bei diesem Wirkstoff nicht — er übersteht den Magen. Der Unterschied entsteht erst in der Leber.'},
       {t:'Weil in einem Löffel Saft von vornherein weniger Wirkstoff steckt', fb:'Nein, beide Male ist gleich viel drin. Nur ankommen tut unterschiedlich viel.'},
       {t:'Weil der Darm Flüssigkeiten schlechter aufnimmt als der Enddarm', fb:'Der Darm nimmt sehr gut auf. Der Unterschied entsteht erst danach.'}
     ]});
@@ -364,9 +372,14 @@ function flat(S, el){
       <p>Tippe im Körper auf ein Organ, dann erfährst du, was dort passiert.</p>
       <div class="azubi" style="margin:12px 0">
         <b>Dein Auftrag</b>
-        <p style="margin:6px 0 8px">Schau auf den Kopf. Drück auf den Knopf <b>genau in dem Moment</b>, in dem du glaubst: Jetzt ist am meisten Wirkstoff oben angekommen.</p>
+        <p style="margin:6px 0 8px">Im Kopf liegt der ${A.w('Wirkort')}. Schau dorthin und drück auf den Knopf <b>genau in dem Moment</b>, in dem du glaubst: Jetzt ist am meisten Wirkstoff oben angekommen.</p>
         <button class="btn mint" id="rMark" disabled style="width:100%">Jetzt ist am meisten oben!</button>
         <div id="rMarkFb"></div>
+      </div>
+      <div class="azubi" style="margin:12px 0" id="rTipp">
+        <b>Zweiter Auftrag: Finde die Stellen</b>
+        <p style="margin:6px 0 8px" id="rtFrage">–</p>
+        <div id="rtFb"></div>
       </div>
       <div id="rLog" class="fb info small">Noch nichts passiert. Es ist 22:00 Uhr, der Saft kommt gleich.</div>
       <div class="therm" style="margin-top:10px">🌡️ <span id="rTemp">39,4 °C</span></div>`;
@@ -383,7 +396,7 @@ function flat(S, el){
       [0.3, 2,'Im Darm. Die Wand ist dünn wie Seidenpapier, hier geht der Wirkstoff ins Blut.'],
       [0.55,3,'Erste Station im Blut: die Leber. Sie baut schon jetzt einen Teil ab.'],
       [0.9, 4,'Im großen Blutkreislauf. Jetzt kommt der Wirkstoff überall hin.'],
-      [1.3, 5,'Am Wirkort im Kopf. Das Fieber beginnt zu sinken.'],
+      [1.3, 5,'Am Wirkort im Kopf. Das Fieber beginnt zu sinken.'],  /* siehe unten: Wirkort wird im Auftrag erklaert */
       [2.6, 6,'Die Nieren filtern die Reste aus dem Blut.'],
       [4.0, 7,'Die Reste gehen mit dem Urin aus dem Körper. Im Blut wird es weniger.'],
       [6.5, 7,'Fast nichts mehr im Blut. Das Fieber steigt wieder. Genau das hat Frau Bergmann gemerkt.']
@@ -429,10 +442,48 @@ function flat(S, el){
       if(S.res.r8===undefined){ mark.disabled=true; mark.textContent='Jetzt ist am meisten oben!'; markFb.innerHTML=''; }
       render(); };
     scrub.oninput = () => { stop(); t = scrub.value/800*TMAX; render(); };
+    /* Zweiter Auftrag in der ruhigen Ansicht. Er ersetzt die Aufgabe r9, die
+       sonst nur im 3D-Ritt zu holen ist: Auf einem iPad ohne 3D fehlten dem
+       Kind sonst 3 von 26 Punkten dieser Nacht, ohne eigenes Zutun. */
+    const rtFrage = el.querySelector('#rtFrage'), rtFb = el.querySelector('#rtFb');
+    const tippAufgaben = [
+      {k:'G', f:'Tippe im Körper auf das Organ, in dem der Wirkstoff <b>ins Blut übergeht</b>.',
+       ok:'Richtig, der Darm. Seine Wand ist dünn wie Seidenpapier.',
+       falsch:{S:'Im Magen wird fast nichts aufgenommen. Such weiter unten.', L:'Die Leber bekommt den Wirkstoff erst, wenn er schon im Blut ist.', B:'Das Herz pumpt nur. Hinein kommt der Wirkstoff woanders.'}},
+      {k:'L', f:'Und in welchem Organ wird er <b>unwirksam gemacht</b>?',
+       ok:'Richtig, die Leber. Alles Blut aus dem Darm kommt zuerst dort vorbei.',
+       falsch:{N:'Die Nieren scheiden die Reste nur aus. Unwirksam macht sie jemand anderes.', G:'Der Darm nimmt auf, er baut nicht ab.', S:'Der Magen schiebt weiter, mehr nicht.'}},
+      {k:'N', f:'Zuletzt: Wo werden die Reste <b>aus dem Blut gefiltert</b>?',
+       ok:'Richtig, die Nieren. Von dort geht es in die Blase und hinaus.',
+       falsch:{U:'In der Blase sammelt es sich schon. Gefiltert wird eine Stelle vorher.', L:'Die Leber baut um, sie filtert nicht aus dem Körper heraus.'}}
+    ];
+    let tIdx = 0, tFehl = 0;
+    const tippZeigen = () => {
+      if(tIdx >= tippAufgaben.length){
+        const pk = tFehl===0 ? 3 : tFehl===1 ? 2 : tFehl<=3 ? 1 : 0;
+        S.score('r9', pk);
+        rtFrage.innerHTML = '<b>Alle drei Stellen gefunden.</b>';
+        rtFb.innerHTML = `<div class="fb ${tFehl===0?'ok':'info'}"><span class="plus">+${pk}</span>`
+          + (tFehl===0 ? 'Ohne einen einzigen Fehlgriff.' : `Mit ${tFehl} Fehlgriff${tFehl>1?'en':''}.`)
+          + ' Diese drei Stellen sind der ganze Weg: hinein, umgebaut, hinaus.</div>';
+        return;
+      }
+      rtFrage.innerHTML = tippAufgaben[tIdx].f;
+      rtFb.innerHTML = '';
+    };
     STATIONS.forEach(s => { const o = svg.querySelector('#org-'+s.k); if(!o) return;
-      o.style.cursor='pointer'; o.addEventListener('click', ()=>{ info.classList.remove('hidden');
+      o.style.cursor='pointer'; o.addEventListener('click', ()=>{
+        const auf = tippAufgaben[tIdx];
+        if(auf && S.res.r9===undefined){
+          if(s.k === auf.k){ rtFb.innerHTML = `<div class="fb ok">${auf.ok}</div>`; tIdx++;
+            setTimeout(tippZeigen, 1400); }
+          else { tFehl++; rtFb.innerHTML = `<div class="fb no">${auf.falsch[s.k] || 'Das ist es nicht. Lies nach, was dort passiert, und tippe noch einmal.'}</div>`; }
+        }
+        info.classList.remove('hidden');
         info.innerHTML = `<h3>${s.n}</h3><p>${s.t}</p><button class="btn sm ghost" id="pX">Schließen</button>`;
         info.querySelector('#pX').onclick = ()=>info.classList.add('hidden'); }); });
+    if(S.res.r9 === undefined) tippZeigen();
+    else { rtFrage.innerHTML = '<b>Schon erledigt.</b>'; rtFb.innerHTML = '<div class="fb ok">Die drei Stellen hast du bereits gefunden.</div>'; }
     S.cleanup.push(()=>{ playing=false; cancelAnimationFrame(raf); });
     render();
     el.append(A.h(`<p class="small muted">Lass die Reise einmal ganz durchlaufen, dann geht es weiter. Das dauert bei <b>normal</b> etwa eine halbe Minute.</p>`));

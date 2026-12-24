@@ -31,7 +31,7 @@ A.words = {
   'Zäpfchen':'Ein kleines, festes Medikament, das in den Po geschoben wird. Es schmilzt dort, der Wirkstoff geht ins Blut.',
   'Schutzhülle':'Eine Schicht um manche Tabletten. Sie löst sich erst im Darm auf und schützt den Wirkstoff vor der Magensäure.',
   'verdünnt':'Der Wirkstoff ist auf mehr Flüssigkeit verteilt. Er ist noch da, nur weniger in jedem Schluck.',
-  'Dosis':'Die Menge eines Medikaments, die man auf einmal bekommt.',
+  'Menge':'Wie viel von einem Medikament man auf einmal bekommt. Das Fachwort dafür heißt <i>Dosis</i>.',
   'Nebenwirkung':'Eine Wirkung, die man nicht haben will, zum Beispiel Bauchweh.',
   'Beipackzettel':'Der Zettel in der Packung. Dort stehen Menge, Abstand zwischen zwei Gaben und Nebenwirkungen.',
   'Modell':'Ein vereinfachtes Bild der Wirklichkeit. Es zeigt das Wichtige und lässt anderes weg.',
@@ -49,7 +49,24 @@ A.words = {
   'Pfortader':'Ein Blutgefäß vom Darm zur Leber. Was im Darm ins Blut geht, kommt zuerst an der Leber vorbei.',
   'Wirkkurve':'Ein Bild, das zeigt, wie viel Wirkstoff gerade im Blut ist, Stunde für Stunde.',
   'Wirkbereich':'Der grüne Streifen in der Wirkkurve: Hier wirkt das Medikament, ohne zu schaden.',
-  'Abbau':'Die Leber verändert den Wirkstoff, danach wirkt er nicht mehr. Die Reste kommen über die Niere in den Urin.'
+  'Abbau':'Die Leber verändert den Wirkstoff, danach wirkt er nicht mehr. Die Reste kommen über die Niere in den Urin.',
+  /* Nachgetragen: Woerter, die in Zuordnungen und Aufgaben als Loesung
+     verlangt werden. Vorher fehlte die Erklaerung genau dort, wo sie
+     gebraucht wird - fuer alle, die Deutsch als zweite Sprache sprechen. */
+  'Rezeptor':'Das Schloss an einer Zelle. Nur ein Stoff, der hineinpasst wie ein Schlüssel, löst dort etwas aus.',
+  'Wirkort':'Die Stelle im Körper, an der ein Wirkstoff etwas bewirkt. Nicht überall, wo er hinkommt, wirkt er auch.',
+  'Histamin':'Ein körpereigener Stoff. Bei einer Allergie wird viel davon frei: Die Haut schwillt, es juckt, der Blutdruck sackt ab.',
+  'Adrenalin-Pen':'Eine Spritze zum Selbstgeben. Sie wirkt sofort gegen eine schwere allergische Reaktion. Danach trotzdem immer 112 rufen.',
+  'Testgruppe':'Die Gruppe in einer Studie, die das Mittel wirklich bekommt.',
+  'Vergleichsgruppe':'Die Gruppe in einer Studie, die das Mittel nicht bekommt, sondern ein gleich aussehendes ohne Wirkstoff. Ohne sie weiß niemand, was ohne das Mittel passiert wäre.',
+  'Scheinmedikament':'Sieht aus wie das Medikament, enthält aber keinen Wirkstoff. Anderes Wort: Placebo.',
+  'Blindversuch':'Ein Versuch, bei dem bis zum Schluss niemand weiß, wer das Mittel bekommen hat und wer nicht.',
+  'Störfaktor':'Etwas anderes, das das Ergebnis erklären könnte. Zum Beispiel: In der einen Gruppe sind nur Motivierte.',
+  'Wirkdauer':'Die Zeit, in der ein Medikament wirkt. Danach ist zu wenig davon im Blut.',
+  'Verfalldatum':'Bis zu diesem Tag wirkt das Medikament sicher so, wie es soll. Danach gehört es in die Apotheke oder den Restmüll, nicht ins Klo.',
+  'apothekenpflichtig':'Gibt es nur in der Apotheke und nur mit Beratung, aber ohne Rezept.',
+  'Nutzen':'Was ein Medikament bringt: Schmerz weg, Fieber runter, Infektion besiegt.',
+  'Risiko':'Was schiefgehen kann: Nebenwirkungen, Schäden, Wechselwirkungen. Nutzen und Risiko werden immer gegeneinander abgewogen.'
 };
 A.w = (word, label) => `<button class="word" data-word="${A.esc(word)}">${A.esc(label||word)}</button>`;
 document.addEventListener('click', e => {
@@ -168,7 +185,27 @@ const makeParts = def => {
   ];
 };
 
-A.room = def => { def.parts = makeParts(def); A.rooms.push(def); A.rooms.sort((a,b)=>a.no-b.no); };
+/* Jede Nacht mit Unterrichtsstunde bekommt am Anfang von Teil 2 eine
+   Profi-Runde: fuenf schnelle Fragen aus genau dieser Nacht, ohne Tastatur.
+   Sie wird hier automatisch eingehaengt, damit sie in allen Naechten gleich
+   aufgebaut ist - und sie steht vor der Schreibaufgabe, also als erster
+   Schritt von Teil 2. Die Aufgabe haengt sich hinten an die Liste, damit sich
+   die Nummern der uebrigen Aufgaben im Ergebniscode nicht verschieben. */
+const profiEinhaengen = def => {
+  if(typeof def.lesson !== 'number') return;
+  const pid = def.id + 'P';
+  if(def.tasks.some(t => t.id === pid)) return;
+  let k = def.steps.findIndex(st => st.lvl === 3);
+  if(k < 2) return;                       // keine Profi-Aufgabe, kein Teil 2
+  if(def.tasks.length >= A.TASKFELDER) return;
+  def.tasks = def.tasks.concat([{id:pid, max:3, k:'E', t:'Profi-Runde'}]);
+  def.steps.splice(k, 0, { title:'Profi-Runde', lvl:3, render(S, el){
+    el.innerHTML = `<p>Fünf Fragen aus dieser Nacht, eine nach der anderen. Schnell antworten bringt mehr,
+      drei richtige hintereinander geben einen Bonus. Es zählt dein bester Versuch.</p>`;
+    A.profi(S, el, {id:pid, lesson:def.lesson});
+  }});
+};
+A.room = def => { profiEinhaengen(def); def.parts = makeParts(def); A.rooms.push(def); A.rooms.sort((a,b)=>a.no-b.no); };
 A.roomById = id => A.rooms.find(r=>r.id===id);
 A.partOf = (r, no) => r.parts.find(p=>p.no===no) || r.parts[0];
 
@@ -177,33 +214,40 @@ A.partOf = (r, no) => r.parts.find(p=>p.no===no) || r.parts[0];
    als 11 Zeichen Crockford-Base32, gruppiert XXXX-XXXX-XXX */
 const B32 = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 const SALT = 0x5a3c91;
-function chk(n){ // einfache Prüfsumme über die ersten 45 Bit
+function chk(n, bits){ // einfache Prüfsumme über die Nutzbits
   let h = SALT ^ 0x9e37;
-  const s = n.toString(2).padStart(45,'0');
+  const s = n.toString(2).padStart(bits,'0');
   for(let i=0;i<s.length;i++){ h = ((h<<5) - h + (s.charCodeAt(i)) + i*7) & 0xfffffff; }
   return (h ^ (h>>>10) ^ (h>>>20)) & 1023;
 }
 A.dayNo = (d=new Date()) => { const s=new Date(d.getFullYear(),0,1); return Math.floor((d-s)/864e5)+1; };
+/* Fassung 2: zwölf Aufgabenfelder statt zehn, zwölf Zeichen statt elf.
+   Mit zehn Feldern fiel in der Nacht 3 die elfte Aufgabe aus dem Code — volle
+   Punktzahl kam beim Lehrer als 88 Prozent an. Codes der Fassung 1 (elf
+   Zeichen) werden weiter gelesen. */
+A.TASKFELDER = 12;
 A.encode = ({room, platz, day, hints, tasks}) => {
-  let n = 1n; // Version 1
+  let n = 2n; // Version 2
   const push = (v,b)=>{ n = (n<<BigInt(b)) | BigInt(v & ((1<<b)-1)); };
   push(room,5); push(platz,6); push(day,9); push(Math.min(hints,7),3);
-  for(let i=0;i<10;i++) push(A.clamp(tasks[i]??0,0,3),2);
-  const c = chk(Number(n));
+  for(let i=0;i<A.TASKFELDER;i++) push(A.clamp(tasks[i]??0,0,3),2);
+  const c = chk(Number(n), 49);
   push(c,10);
-  let s=''; for(let i=0;i<11;i++){ s = B32[Number(n & 31n)] + s; n >>= 5n; }
+  let s=''; for(let i=0;i<12;i++){ s = B32[Number(n & 31n)] + s; n >>= 5n; }
   return s.slice(0,4)+'-'+s.slice(4,8)+'-'+s.slice(8);
 };
 A.decode = (code) => {
   const s = String(code).toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1');
-  if(s.length!==11) return null;
+  if(s.length!==11 && s.length!==12) return null;
+  const felder = s.length===12 ? 12 : 10;
+  const bits = s.length===12 ? 49 : 45;
   let n = 0n; for(const ch of s){ const v=B32.indexOf(ch); if(v<0) return null; n = (n<<5n)|BigInt(v); }
   const take = b => { const v = Number(n & ((1n<<BigInt(b))-1n)); n >>= BigInt(b); return v; };
   const c = take(10);
   const body = n;
-  const tasks=[]; for(let i=0;i<10;i++) tasks.unshift(take(2));
+  const tasks=[]; for(let i=0;i<felder;i++) tasks.unshift(take(2));
   const hints=take(3), day=take(9), platz=take(6), room=take(5), ver=take(2);
-  if(ver!==1 || chk(Number(body))!==c) return null;
+  if(ver !== (s.length===12 ? 2 : 1) || chk(Number(body), bits)!==c) return null;
   return {room, platz, day, hints, tasks, code:s.slice(0,4)+'-'+s.slice(4,8)+'-'+s.slice(8)};
 };
 
@@ -240,12 +284,29 @@ A.Session = class{
 };
 
 /* Auswahlaufgabe. opts: [{t:'Text', ok:true, fb:'Rückmeldung'}] */
-A.choice = (S, el, {id, q, opts, col=true, shuffle=true, onDone, explain}) => {
-  const box = A.h(`<div class="task"><div>${q}</div><div class="opts ${col?'col':''}"></div><div class="fbx"></div></div>`);
+A.choice = (S, el, {id, q, opts, col=true, shuffle=true, onDone, explain, starthilfe=true}) => {
+  const box = A.h(`<div class="task"><div>${q}</div><div class="opts ${col?'col':''}"></div><div class="shz"></div><div class="fbx"></div></div>`);
   el.append(box);
   const o = shuffle ? A.shuffle(opts) : opts;
-  let tries = 0, done=false;
+  let tries = 0, done=false, hilfe=false;
   const wrap = box.querySelector('.opts'), fbx = box.querySelector('.fbx');
+  if(id && S.pflicht) S.pflicht(true);
+  /* Starthilfe: Wer sich vier Möglichkeiten nicht zutraut, lässt sich zwei
+     falsche wegnehmen. Das kostet einen Punkt und zählt als Hilfe - so kann
+     dieselbe Aufgabe auf zwei Niveaus bearbeitet werden, statt dass alle
+     dieselbe Kette durchlaufen. */
+  if(starthilfe && o.length >= 4){
+    const sh = box.querySelector('.shz');
+    const kn = A.h('<button class="btn ghost sm" type="button">Starthilfe: zwei Möglichkeiten weniger</button>');
+    sh.append(kn);
+    kn.onclick = () => {
+      if(done || hilfe) return;
+      hilfe = true; S.hint();
+      const falsche = [...wrap.children].filter((b,i)=>!o[i].ok);
+      A.shuffle(falsche).slice(0, 2).forEach(b => { b.disabled = true; b.classList.add('weg'); });
+      sh.innerHTML = '<p class="small muted">Zwei Möglichkeiten sind weg. Für diese Aufgabe gibt es jetzt einen Punkt weniger.</p>';
+    };
+  }
   o.forEach(op => {
     const b = A.h(`<button class="chip">${op.t}</button>`);
     /* Nur fuer den automatischen Durchlauf auf dem Testrechner: dort muss das
@@ -258,10 +319,12 @@ A.choice = (S, el, {id, q, opts, col=true, shuffle=true, onDone, explain}) => {
         /* Wer dranbleibt, bekommt noch etwas - wer aber einfach alles der Reihe
            nach antippt, bekommt nichts. Vorher war stumpfes Durchtippen bei drei
            Moeglichkeiten ein Drittel der Punkte geschenkt. */
-        id && S.score(id, tries===1 ? max : tries===2 ? Math.max(1,max-1) : 0);
+        const roh = tries===1 ? max : tries===2 ? Math.max(1,max-1) : 0;
+        id && S.score(id, hilfe ? Math.max(1, roh-1) : roh);
         const got = id ? (S.res[id]||0) : 0;
         A.ton.gut();
         fbx.innerHTML = `<div class="fb ok">${got?`<span class="plus">+${got}</span>`:''}${op.fb||'Richtig.'}${explain?' '+explain:''}</div>`;
+        if(id && S.pflicht) S.pflicht(false);
         onDone && onDone(tries);
       } else { A.ton.schlecht(); b.classList.add('wrong'); b.disabled=true;
         /* Nach zwei Fehlversuchen ist Schluss: die richtige Antwort wird gezeigt
@@ -276,6 +339,7 @@ A.choice = (S, el, {id, q, opts, col=true, shuffle=true, onDone, explain}) => {
           id && S.score(id, 0);
           fbx.innerHTML = `<div class="fb no">${op.fb||'Auch das ist es nicht.'}</div>
             <div class="fb info" style="margin-top:6px"><b>Richtig ist:</b> ${ro?ro.t:''}<br>${ro&&ro.fb?ro.fb:''}${explain?' '+explain:''}</div>`;
+          if(id && S.pflicht) S.pflicht(false);
           onDone && onDone(tries);
         } else {
           fbx.innerHTML = `<div class="fb no">${op.fb||'Noch nicht. Versuch es noch einmal.'} <b>Du hast noch einen Versuch.</b></div>`;
@@ -290,18 +354,47 @@ A.choice = (S, el, {id, q, opts, col=true, shuffle=true, onDone, explain}) => {
 /* Offene Aufgabe: selbst schreiben, dann mit festen Kriterien selbst pruefen.
    Der Text bleibt nur auf diesem Geraet (A.store.rooms[raum].texte) und steht
    im Lehrerbereich unter "Texte". Er geht nie in den Ergebniscode und nie ins Netz. */
+A.OFFEN_STOPP = ['nennen','nennt','werden','wurden','wieder','andere','anderen','anderes','deshalb','darauf','daraus','beispiel','warum','zwischen','sondern','welche','welcher','welches','können','sollte','müssen','möglich','etwas','eigenen','eigene','erklärt','erklären','begründet','begründen','schreibt','genannt','richtig','richtige','falsch','wichtig','wichtige','ungefähr','mindestens','höchstens','natürlich'];
 A.offen = (S, el, {id, auftrag, hilfen, kriterien, muster, minLen=60}) => {
   const max = S.def.tasks[S.task(id)]?.max ?? 1;
   const box = A.h(`<div class="task offen">
     <b>${auftrag}</b>
     ${hilfen && hilfen.length ? `<p class="speicher"><span>Wortspeicher</span>${hilfen.map(w=>`<i>${A.esc(w)}</i>`).join('')}</p>` : ''}
+    <div class="shz"><button class="btn ghost sm" type="button" data-anf>Starthilfe: Satzanfänge zeigen</button></div>
     <textarea class="otext" rows="5" placeholder="Schreib hier deine Antwort in ganzen Sätzen."></textarea>
     <p class="small muted olen"></p>
-    <button class="btn sm ofertig" type="button" disabled>Fertig – jetzt vergleichen</button>
+    <div class="row" style="gap:8px;flex-wrap:wrap">
+      <button class="btn sm ofertig" type="button" disabled>Fertig – jetzt vergleichen</button>
+      <button class="btn ghost sm oskip" type="button">Auslassen</button></div>
     <div class="ocheck"></div></div>`);
   el.append(box);
   const ta = box.querySelector('.otext'), btn = box.querySelector('.ofertig'),
         len = box.querySelector('.olen'), chk = box.querySelector('.ocheck');
+  /* Starthilfe fuer die Schreibaufgabe: Satzanfaenge. Sie kostet einen Punkt
+     und zaehlt als Hilfe. Wer sie nicht braucht, sieht sie nie. */
+  let shilfe = false;
+  /* Die Schreibaufgabe sperrt das Weiter - sonst ist ein ganzer Teil 2 mit zwei
+     Tipps erledigt. Wer wirklich nicht schreiben will, laesst sie ausdruecklich
+     aus; das steht dann mit null Punkten im Ergebnis und die Lehrkraft sieht es. */
+  if(S.pflicht) S.pflicht(true);
+  const skip = box.querySelector('.oskip');
+  skip.onclick = () => {
+    if(ta.readOnly) return;
+    ta.readOnly = true; btn.remove(); skip.remove();
+    S.score(id, 0);
+    chk.innerHTML = '<div class="fb no">Ausgelassen. Diese Aufgabe steht mit null Punkten im Ergebnis.</div>';
+    chk.insertAdjacentHTML('beforeend', `<div class="musterbox"><b>So könnte eine gute Antwort aussehen</b><p>${muster}</p></div>`);
+    if(S.pflicht) S.pflicht(false);
+  };
+  const anfKnopf = box.querySelector('[data-anf]');
+  anfKnopf.onclick = () => {
+    if(shilfe) return;
+    shilfe = true; S.hint();
+    anfKnopf.parentNode.innerHTML = `<div class="anfbox"><b>Fang zum Beispiel so an</b>
+      <ul><li>Zuerst …</li><li>Das liegt daran, dass …</li><li>Deshalb …</li><li>Wichtig ist außerdem, dass …</li></ul>
+      <p class="small muted">Diese Aufgabe zählt jetzt einen Punkt weniger.</p></div>`;
+    if(!ta.value.trim()) { ta.value = 'Zuerst '; ta.dispatchEvent(new Event('input')); ta.focus(); }
+  };
   const vor = A.store.rooms[S.def.id]?.texte?.[id];
   if(vor) ta.value = typeof vor === 'string' ? vor : (vor.t || '');
   /* Eine Mindestlaenge allein laesst sich mit "asdfasdf" erfuellen. Darum zaehlt
@@ -327,15 +420,29 @@ A.offen = (S, el, {id, auftrag, hilfen, kriterien, muster, minLen=60}) => {
        ausgefuehrte Antwort. Die Lehrkraft liest im Reiter "Texte" nach und
        kann die Punkte in ihrer Note korrigieren. */
     const klein = txt.toLowerCase();
-    const treffer = (hilfen||[]).filter(h => klein.includes(String(h).toLowerCase().slice(0,6))).length;
+    /* Die Punkte haengen am Inhalt, nicht an der Zeichenzahl. Fuer jedes
+       Kriterium wird geprueft, ob eines seiner Fachwoerter im Text steht.
+       Fuellsaetze mit Woertern aus dem Wortspeicher reichen damit nicht mehr. */
+    const kernWorte = k => (String(k).toLowerCase().match(/[a-zäöüß-]{6,}/g) || [])
+      .filter(w => !A.OFFEN_STOPP.includes(w));
+    const getroffen = (kriterien||[]).filter(k => {
+      const ks = kernWorte(k);
+      return ks.length ? ks.some(w => klein.includes(w.slice(0,6))) : false;
+    }).length;
+    const noetig = Math.max(2, Math.ceil((kriterien||[]).length / 2));
     const ausgefuehrt = txt.length >= 160 && woerter(txt).length >= 20;
-    const pkt = Math.min(max, 1 + (treffer>=2 ? 1 : 0) + (ausgefuehrt ? 1 : 0));
+    const roh = max <= 1 ? (getroffen >= 1 ? 1 : 0)
+      : Math.min(max, (ausgefuehrt ? 1 : 0) + (getroffen >= 2 ? 1 : 0) + (getroffen >= noetig ? 1 : 0));
+    const pkt = shilfe && roh > 0 ? Math.max(1, roh - 1) : roh;
     S.score(id, pkt);
-    ta.readOnly = true; btn.remove();
+    ta.readOnly = true; btn.remove(); skip.remove();
+    if(S.pflicht) S.pflicht(false);
     chk.innerHTML = `<div class="fb ${pkt>=max?'ok':'info'}"><span class="plus">+${pkt}</span>`
-      + (treffer>=2 ? 'Du hast die Fachwörter benutzt. ' : 'Nimm beim nächsten Mal mehr Wörter aus dem Wortspeicher. ')
-      + (ausgefuehrt ? 'Und du hast es wirklich ausgeführt.' : 'Etwas ausführlicher wäre noch mehr drin gewesen.')
-      + ' Deine Lehrkraft liest den Text nach.</div>';
+      + (getroffen >= noetig ? 'Du hast die wichtigen Punkte drin. '
+         : getroffen >= 2 ? 'Zwei wichtige Punkte stehen drin, ein paar fehlen noch. '
+         : 'Die Sache selbst kommt im Text noch zu kurz. Sieh gleich nach, was fehlt. ')
+      + (ausgefuehrt ? 'Ausgeführt hast du es. ' : 'Etwas ausführlicher wäre mehr drin gewesen. ')
+      + 'Deine Lehrkraft liest den Text nach und kann die Punkte ändern.</div>';
     chk.insertAdjacentHTML('beforeend', `<div class="musterbox"><b>So könnte eine gute Antwort aussehen</b><p>${muster}</p></div>
       <p class="okrit"><b>Vergleiche ehrlich: Was steht auch in deinem Text?</b></p>
       <div class="krits">${kriterien.map((k,i)=>`<label class="krit"><input type="checkbox" data-i="${i}"><span>${k}</span></label>`).join('')}</div>
@@ -389,8 +496,9 @@ A.ordne = (S, el, {id, auftrag, paare, extra = [], fb}) => {
            Durchprobieren ein sicherer Punkt. */
         const pkt = fehler===0 ? 2 : fehler<=paare.length ? 1 : 0;
         S.score(id, pkt);
-        fbx.innerHTML = `<div class="fb ok">${fehler===0 ? 'Alles richtig zugeordnet.' : fehler<=paare.length ? 'Jetzt stimmt alles.' : 'Jetzt stimmt alles — aber das war Probieren, nicht Zuordnen. Dafür gibt es keinen Punkt.'} ${fb||''}</div>`;
-        A.ton.gut(); S.lockNext(false);
+        fbx.innerHTML = `<div class="fb ok">${fehler===0 ? 'Alles richtig zugeordnet.' : fehler<=paare.length ? 'Jetzt stimmt alles.' : 'Jetzt stimmt alles — aber das war Probieren, nicht Zuordnen. Dafür gibt es keinen Punkt.'} ${fb||''}</div>`
+          + A.wortZeile(paare.map(p=>p[1]));
+        A.ton.gut(); S.pflicht && S.pflicht(false);
       }
     } else {
       fehler++; A.ton.schlecht();
@@ -398,7 +506,201 @@ A.ordne = (S, el, {id, auftrag, paare, extra = [], fb}) => {
       fbx.innerHTML = `<div class="fb no">Das passt hier nicht. Lies die Zeile noch einmal.</div>`;
     }
   });
-  S.lockNext(true, 'Ordne erst alle Wörter zu.');
+  S.pflicht && S.pflicht(true);
+  return box;
+};
+
+/* Zweite Grundform fuer das Basis-Niveau: Lueckentext. Dieselbe Sache wie
+   A.ordne, aber als zusammenhaengender Text statt als Zeilenliste - damit
+   nicht alle sechzehn Naechte mit derselben Aufgabe beginnen.
+   satz: Text mit ___ an den Luecken. loesungen: die Woerter in der Reihenfolge
+   der Luecken. extra: zusaetzliche falsche Woerter im Speicher. */
+/* Ein geloestes Wort wird anklickbar, wenn es im Wortspeicher erklaert ist.
+   Sonst steht die Erklaerung zwar in A.words, ist aber nirgends zu erreichen -
+   und das trifft genau die Woerter, die als Loesung verlangt werden. */
+A.wortZeile = woerter => {
+  const erklaert = woerter.filter(w => A.words[w]);
+  return erklaert.length
+    ? `<p class="wzeile"><span>Nachschlagen</span>${erklaert.map(w=>A.w(w)).join('')}</p>`
+    : '';
+};
+
+A.luecke = (S, el, {id, auftrag, satz, loesungen, extra = [], fb}) => {
+  const woerter = A.shuffle([...loesungen, ...extra]);
+  let k = 0;
+  const text = A.esc(satz).replace(/___/g, () => `<button class="lslot" type="button" data-i="${k++}">____</button>`);
+  const box = A.h(`<div class="task luecke">
+    <div>${auftrag}</div>
+    <div class="speicher" role="group" aria-label="Wortspeicher">${woerter.map(w=>`<button class="wchip" type="button" data-w="${A.esc(w)}">${A.esc(w)}</button>`).join('')}</div>
+    <p class="ltext">${text}</p>
+    <div class="fbx"></div></div>`);
+  el.append(box);
+  let gewaehlt = null, fehler = 0;
+  const chips = [...box.querySelectorAll('.wchip')], slots = [...box.querySelectorAll('.lslot')];
+  if(A.TESTLAUF) slots.forEach((sl,i)=>{ sl.dataset.soll = loesungen[i]; });
+  const fbx = box.querySelector('.fbx');
+  chips.forEach(c => c.onclick = () => {
+    if(c.classList.contains('weg')) return;
+    chips.forEach(x=>x.classList.remove('an')); c.classList.add('an'); gewaehlt = c;
+  });
+  const fertig = () => slots.every(s=>s.classList.contains('voll'));
+  slots.forEach(sl => sl.onclick = () => {
+    if(sl.classList.contains('voll')) return;
+    if(!gewaehlt){ A.hinweis('Tippe zuerst ein Wort oben an.'); return; }
+    const w = gewaehlt.dataset.w, i = +sl.dataset.i;
+    if(w === loesungen[i]){
+      sl.textContent = w; sl.classList.add('voll','ok');
+      gewaehlt.classList.add('weg'); gewaehlt.classList.remove('an'); gewaehlt = null;
+      A.ton.plus();
+      if(fertig()){
+        const pkt = fehler===0 ? 2 : fehler<=loesungen.length ? 1 : 0;
+        S.score(id, pkt);
+        fbx.innerHTML = `<div class="fb ok">${fehler===0 ? 'Jedes Wort sitzt.' : fehler<=loesungen.length ? 'Jetzt stimmt der Text.' : 'Jetzt stimmt der Text — aber das war Probieren. Dafür gibt es keinen Punkt.'} ${fb||''}</div>`
+          + A.wortZeile(loesungen);
+        A.ton.gut(); S.pflicht && S.pflicht(false);
+      }
+    } else {
+      fehler++; A.ton.schlecht();
+      sl.classList.add('nope'); setTimeout(()=>sl.classList.remove('nope'), 500);
+      fbx.innerHTML = `<div class="fb no">Das Wort passt hier nicht. Lies den Satz noch einmal ganz.</div>`;
+    }
+  });
+  S.pflicht && S.pflicht(true);
+  return box;
+};
+
+/* Dritte Grundform: Reihenfolge antippen. schritte in der richtigen
+   Reihenfolge uebergeben, angezeigt wird gemischt. */
+A.kette = (S, el, {id, auftrag, schritte, woerter = [], fb}) => {
+  const misch = A.shuffle(schritte.map((t,i)=>({t, i})));
+  const box = A.h(`<div class="task kette">
+    <div>${auftrag}</div>
+    <div class="kkarten">${misch.map(m=>`<button class="kkarte" type="button" data-i="${m.i}">${m.t}</button>`).join('')}</div>
+    <ol class="kfolge"></ol>
+    <div class="fbx"></div></div>`);
+  el.append(box);
+  let naechste = 0, fehler = 0;
+  const fbx = box.querySelector('.fbx'), folge = box.querySelector('.kfolge');
+  const karten = [...box.querySelectorAll('.kkarte')];
+  if(A.TESTLAUF) karten.forEach(k=>{ k.dataset.soll = k.dataset.i; });
+  karten.forEach(k => k.onclick = () => {
+    if(k.disabled) return;
+    if(+k.dataset.i === naechste){
+      k.disabled = true; k.classList.add('weg');
+      folge.insertAdjacentHTML('beforeend', `<li>${k.innerHTML}</li>`);
+      naechste++; A.ton.plus();
+      if(naechste === schritte.length){
+        const pkt = fehler===0 ? 2 : fehler<=2 ? 1 : 0;
+        S.score(id, pkt);
+        fbx.innerHTML = `<div class="fb ok">${fehler===0 ? 'Die Reihenfolge stimmt von Anfang bis Ende.' : fehler<=2 ? 'Jetzt stimmt die Reihenfolge.' : 'Jetzt stimmt sie — aber das war Probieren. Dafür gibt es keinen Punkt.'} ${fb||''}</div>`
+          + A.wortZeile(woerter);
+        A.ton.gut(); S.pflicht && S.pflicht(false);
+      } else {
+        fbx.innerHTML = `<div class="fb info">Und was kommt danach?</div>`;
+      }
+    } else {
+      fehler++; A.ton.schlecht();
+      k.classList.add('nope'); setTimeout(()=>k.classList.remove('nope'), 500);
+      fbx.innerHTML = `<div class="fb no">Noch nicht dran. Überleg, was davor passieren muss.</div>`;
+    }
+  });
+  S.pflicht && S.pflicht(true);
+  return box;
+};
+
+/* Profi-Runde: der zweite Durchgang einer Nacht, ohne Tastatur.
+   Fuenf kurze Fragen aus genau dieser Nacht, eine nach der anderen, mit
+   Serienzaehler und Zeitbalken. Vorher bestand Teil 2 in zehn von sechzehn
+   Naechten nur aus einem Schreibfeld - zwei Tipps, und der Teil war durch. */
+A.profi = (S, el, {id, lesson, anzahl = 5}) => {
+  const pool = (A.POOL || []).filter(f => f.l === (lesson ?? S.def.lesson));
+  if(!pool.length){ el.innerHTML = '<p class="small muted">Für diese Nacht gibt es keine Profi-Runde.</p>'; return null; }
+  const fragen = A.shuffle(pool.slice()).slice(0, Math.min(anzahl, pool.length));
+  const box = A.h(`<div class="task profi">
+    <div class="pfkopf"><span class="pfz">Frage <b>1</b> von ${fragen.length}</span>
+      <span class="pfserie"></span><span class="pfpts">Tempo-Punkte <b>0</b></span></div>
+    <div class="pfbar"><i></i></div>
+    <div class="pffrage"></div>
+    <div class="opts col pfopts"></div>
+    <div class="pffb"></div></div>`);
+  el.append(box);
+  const zEl = box.querySelector('.pfz b'), sEl = box.querySelector('.pfserie'),
+        pEl = box.querySelector('.pfpts b'), bar = box.querySelector('.pfbar i'),
+        fEl = box.querySelector('.pffrage'), oEl = box.querySelector('.pfopts'),
+        fbEl = box.querySelector('.pffb');
+  let i = 0, richtig = 0, serie = 0, beste = 0, tempo = 0, start = 0, raf = 0;
+  const ZEIT = 20000;
+  if(S.pflicht) S.pflicht(true);
+
+  const stoppUhr = () => { cancelAnimationFrame(raf); raf = 0; };
+  const uhr = () => {
+    const rest = Math.max(0, 1 - (performance.now() - start) / ZEIT);
+    bar.style.width = (rest * 100) + '%';
+    bar.classList.toggle('knapp', rest < .3);
+    if(rest > 0) raf = requestAnimationFrame(uhr);
+  };
+  S.cleanup.push(stoppUhr);
+
+  const zeige = () => {
+    if(i >= fragen.length) return ende();
+    const f = fragen[i];
+    zEl.textContent = i + 1;
+    sEl.textContent = serie >= 2 ? '🔥 ' + serie + ' in Folge' : '';
+    fEl.innerHTML = `<b>${A.esc(f.q)}</b>`;
+    fbEl.innerHTML = '';
+    oEl.innerHTML = '';
+    const opts = A.shuffle(f.o.map((t, k) => ({t, ok: k === 0})));
+    start = performance.now(); stoppUhr(); uhr();
+    opts.forEach(op => {
+      const b = A.h(`<button class="chip">${A.esc(op.t)}</button>`);
+      if(A.TESTLAUF) b.dataset.ok = op.ok ? '1' : '';
+      b.onclick = () => {
+        if(b.disabled) return;
+        stoppUhr();
+        const schnell = performance.now() - start < ZEIT;
+        oEl.querySelectorAll('button').forEach(x => x.disabled = true);
+        const rb = [...oEl.children].find((x, k) => opts[k].ok);
+        if(op.ok){
+          richtig++; serie++; if(serie > beste) beste = serie;
+          const bonus = (schnell ? 1 : 0) + (serie >= 3 ? 1 : 0);
+          tempo += 1 + bonus; pEl.textContent = tempo;
+          b.classList.add('right'); A.ton.plus();
+          fbEl.innerHTML = `<div class="fb ok"><span class="plus">+${1 + bonus}</span>${A.esc(f.w || 'Richtig.')}${serie>=3?' <b>Serie!</b>':''}</div>`;
+        } else {
+          serie = 0; b.classList.add('wrong'); rb && rb.classList.add('right'); A.ton.schlecht();
+          fbEl.innerHTML = `<div class="fb no">Nicht ganz. Richtig ist: <b>${A.esc(f.o[0])}</b><br>${A.esc(f.w || '')}</div>`;
+        }
+        const w = A.h('<button class="btn sm" type="button" style="margin-top:10px">' + (i + 1 < fragen.length ? 'Nächste Frage' : 'Runde beenden') + '</button>');
+        w.onclick = () => { i++; zeige(); };
+        fbEl.append(w);
+      };
+      oEl.append(b);
+    });
+  };
+
+  const ende = () => {
+    stoppUhr();
+    bar.parentNode.style.display = 'none';
+    const pkt = richtig >= fragen.length ? 3 : richtig >= fragen.length - 1 ? 2 : richtig >= Math.ceil(fragen.length/2) ? 1 : 0;
+    S.score(id, pkt);
+    if(S.pflicht) S.pflicht(false);
+    /* Bestmarke bleibt auf dem Geraet stehen: ein Grund, eine Nacht ein
+       zweites Mal zu spielen. */
+    const key = S.def.id;
+    const alt = (A.store.profiBest ??= {})[key] || 0;
+    const neuRekord = tempo > alt;
+    if(neuRekord){ A.store.profiBest[key] = tempo; A.save(); }
+    fEl.innerHTML = '';
+    oEl.innerHTML = '';
+    fbEl.innerHTML = `<div class="fb ${pkt>=2?'ok':'info'}"><span class="plus">+${pkt}</span>
+      <b>${richtig} von ${fragen.length}</b> richtig · ${tempo} Tempo-Punkte${beste>=3?' · längste Serie 🔥 '+beste:''}.
+      ${neuRekord ? 'Das ist deine neue Bestmarke für diese Nacht.' : 'Deine Bestmarke für diese Nacht: ' + alt + '.'}</div>`;
+    const nochmal = A.h('<button class="btn ghost sm" type="button" style="margin-top:10px">Noch einmal — es zählt der beste Versuch</button>');
+    nochmal.onclick = () => { box.remove(); A.profi(S, el, {id, lesson, anzahl}); };
+    fbEl.append(nochmal);
+  };
+
+  zeige();
   return box;
 };
 
@@ -457,21 +759,29 @@ A.signOf = r => A.SIGN[r.id] || ['\u2726', '#9fb4d8'];
 
 /* Vier Ziffern vor dem Lehrerbereich. Dahinter liegen alle Stationscodes im
    Klartext und die freien Texte aller Kinder, die dieses iPad benutzt haben. */
+A.LEHRERWORT = 'NACHTDIENST';   // steht in der LIESMICH, nicht im Spiel
 A.lehrerTor = () => {
   const soll = A.store.lehrerPin;
   if(!soll){
+    /* Beim ersten Mal reicht nicht, einfach eine Zahl zu setzen: sonst sperrt
+       das erste Kind, das den Knopf findet, die Lehrkraft vom Geraet aus.
+       Darum zuerst das Lehrerwort, das nur in der LIESMICH steht. */
     const m = A.modal(`<h3>Lehrerbereich einrichten</h3>
-      <p>Leg eine vierstellige Zahl fest. Ohne sie kommt niemand mehr hier hinein — auch du nicht,
-        also merk sie dir. Auf jedem iPad eine eigene; du kannst überall dieselbe nehmen.</p>
-      <input type="tel" id="lp" inputmode="numeric" maxlength="4" placeholder="z. B. 2605">
+      <p>Auf diesem iPad ist der Lehrerbereich noch nicht eingerichtet. Gib das <b>Lehrerwort</b> ein
+        (es steht in der LIESMICH, Abschnitt „Lehrerbereich") und leg danach eine vierstellige Zahl fest.
+        Ohne sie kommt niemand mehr hier hinein — auch du nicht, also merk sie dir.</p>
+      <input type="text" id="lw" autocapitalize="characters" autocomplete="off" placeholder="Lehrerwort">
+      <input type="tel" id="lp" inputmode="numeric" maxlength="4" placeholder="Vierstellige Zahl, z. B. 2605">
       <div id="lpFb"></div>
       <div class="nav"><button class="btn ghost" data-close>Abbrechen</button><button class="btn" id="lpOk">Festlegen</button></div>`);
     const ok = () => { const v = m.querySelector('#lp').value.trim();
+      const w = m.querySelector('#lw').value.trim().toUpperCase().replace(/[^A-ZÄÖÜ]/g,'');
+      if(w !== A.LEHRERWORT) return m.querySelector('#lpFb').innerHTML = '<div class="fb no">Das Lehrerwort stimmt nicht.</div>';
       if(!/^\d{4}$/.test(v)) return m.querySelector('#lpFb').innerHTML = '<div class="fb no">Genau vier Ziffern.</div>';
       A.store.lehrerPin = v; A.save(); m.remove(); A.go('lehrkraft'); };
     m.querySelector('#lpOk').onclick = ok;
     m.querySelector('#lp').onkeydown = e => e.key==='Enter' && ok();
-    m.querySelector('#lp').focus();
+    m.querySelector('#lw').focus();
     return;
   }
   const m = A.modal(`<h3>Lehrerbereich</h3><p>Deine vierstellige Zahl.</p>
@@ -510,7 +820,13 @@ A.hub = () => {
   </section>
   <div class="wrap">
     <div class="card-id"><div class="pic">${st.platz? A.esc(st.platz) : (A.who()[0]||'?').toUpperCase()}</div>
-      <div style="flex:1"><b>Azubi-Ausweis</b> · ${A.esc(A.who())} · ${got} von ${naechte.length} Nächten · ${stars} von ${maxStars} Sternen
+      <div style="flex:1"><b>Azubi-Ausweis</b> · ${A.esc(A.who())} · ${got} von ${naechte.length} Nächten · ${stars} von ${maxStars} Sternen${(()=>{
+        /* Tempo-Punkte aus den Profi-Runden: etwas, das ueber die einzelne
+           Stunde hinaus stehen bleibt und sich verbessern laesst. */
+        const bm = st.profiBest || {}; const n = Object.keys(bm).length;
+        const summe = Object.values(bm).reduce((x,y)=>x+y,0);
+        return n ? ` · <b>${summe}</b> Tempo-Punkte aus ${n} Profi-Runde${n>1?'n':''}` : '';
+      })()}
       <div class="stamps">${A.rooms.map(r=>`<span class="stamp ${st.rooms[r.id]?.stars?'got':''}" title="${A.esc(r.name)}">${typeof r.lesson==='number'?r.lesson:'★'}</span>`).join('')}</div></div></div>
     <div class="section-h"><h2>Das Nachtbuch</h2><span class="small" style="color:var(--dim)">Jede Nacht ein Fall. Die Zahl ist die Nummer der Nacht.</span></div>
     <p class="small muted" style="margin:-6px 0 14px">Die erste Nacht habt ihr im Unterricht besprochen, ohne iPad. Deshalb geht es hier bei Nacht 2 los.</p>
@@ -753,15 +1069,26 @@ A.step = (S, i) => {
   S.next = () => A.step(S, S.i+1);
   /* Ein gesperrtes "Weiter" ohne Grund sieht aus wie ein Fehler.
      Deshalb steht daneben, was noch fehlt. */
-  S.lockNext = (on=true, grund) => {
+  /* Zwei Sperren, die sich nicht gegenseitig aufheben: eine fuer Minispiele
+     (S.lockNext) und eine, die zaehlt, wie viele bewertete Aufgaben auf dieser
+     Seite noch offen sind (S.pflicht). Vorher liess sich jede Frage mit einem
+     Tipp auf "Weiter" ueberspringen - ein ganzer Teil 2 mit zwei Tipps. */
+  S.spielLock = false; S.lockGrund = ''; S.pflichtOffen = 0;
+  const setzeLock = (on, grund) => {
     if(!next) return;
     next.disabled = on;
     let hin = S.panel.querySelector('.lockhint');
     if(on){
       if(!hin){ hin = A.h('<p class="lockhint"></p>'); next.parentNode.insertBefore(hin, next); }
-      hin.textContent = grund || 'Spiel die Aufgabe oben zu Ende, dann geht es weiter.';
+      hin.textContent = grund;
     } else if(hin) hin.remove();
   };
+  const frischLock = () => setzeLock(S.spielLock || S.pflichtOffen > 0,
+    S.spielLock ? (S.lockGrund || 'Spiel die Aufgabe oben zu Ende, dann geht es weiter.')
+                : (S.pflichtOffen > 1 ? 'Beantworte erst die ' + S.pflichtOffen + ' Aufgaben auf dieser Seite.'
+                                      : 'Beantworte erst die Aufgabe, dann geht es weiter.'));
+  S.lockNext = (on=true, grund) => { S.spielLock = !!on; S.lockGrund = grund || ''; frischLock(); };
+  S.pflicht = an => { S.pflichtOffen = Math.max(0, S.pflichtOffen + (an ? 1 : -1)); frischLock(); };
   S.panel.querySelector('#sPrev').onclick = () => A.step(S, S.i-1);
   next && (next.onclick = S.next);
   /* Die Bühne gehört dem aktuellen Schritt. Ohne das bleiben Knöpfe des

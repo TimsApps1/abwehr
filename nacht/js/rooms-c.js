@@ -8,7 +8,7 @@ const P = h => `<div class="panel" style="background:var(--paper)">${h}</div>`;
 A.room({
   id:'zucker', no:13, lesson:13, name:'Der Studien-Baukasten', q:'Wirkt eine Zuckerpille?',
   code:'TEST',
-  tasks:[{id:'p7',max:2,k:'B',t:'Reichen zwanzig Leute?'},{id:'p0',max:2,k:'UF',t:'Begriffe aus der Studie'},{id:'p1',max:3,k:'E',t:'Eigenen Test bauen'},{id:'p2',max:3,k:'E',t:'Unfairen Test durchschauen'},
+  tasks:[{id:'p7',max:3,k:'B',t:'Reichen zwanzig Leute?'},{id:'p0',max:2,k:'UF',t:'Begriffe aus der Studie'},{id:'p1',max:3,k:'E',t:'Eigenen Test bauen'},{id:'p2',max:3,k:'E',t:'Unfairen Test durchschauen'},
          {id:'p3',max:2,k:'UF',t:'Was ein Placebo kann'},{id:'p4',max:2,k:'E',t:'Warum verblindet wird'},
          {id:'p6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'p5',max:3,k:'K',t:'Azubi-Karte Konzentrationspille'}],
   steps:[
@@ -25,9 +25,32 @@ A.room({
   { title:'Begriffe aus der Studie', lvl:1, render(S, el){
     el.innerHTML = '';
     S.stage.innerHTML = A.heroHTML(S.def);
-    A.ordne(S, el, {id:'p0', auftrag:'Ordne zu.',
-      paare:[['Die Pille ganz ohne Wirkstoff','Scheinmedikament'], ['Die Gruppe, die das echte Mittel bekommt','Testgruppe'], ['Niemand weiß, wer was bekommen hat','Blindversuch']], extra:['Wirkbereich'],
-      fb:'Mit diesen drei Wörtern baust du gleich deinen eigenen Test.'});
+    A.kette(S, el, {id:'p0', auftrag:'So läuft ein fairer Test ab. Tippe die Schritte in der richtigen Reihenfolge an.',
+      schritte:['Genug Freiwillige melden sich – mehrere hundert.',
+                'Das <b>Los</b> entscheidet, wer in welche Gruppe kommt.',
+                'Die <b>Testgruppe</b> bekommt das Mittel, die <b>Vergleichsgruppe</b> ein gleich aussehendes <b>Scheinmedikament</b>.',
+                'Bis zum Schluss weiß niemand, wer was bekommen hat (<b>Blindversuch</b>).',
+                'Erst am Ende werden die Umschläge geöffnet und die beiden Gruppen verglichen.'],
+      woerter:['Testgruppe','Vergleichsgruppe','Scheinmedikament','Blindversuch'],
+      fb:'Genau diese fünf Schritte stellst du gleich selbst ein.'});
+  }},
+  { title:'Der Test aus der Zeitung', lvl:2, render(S, el){
+    /* Eigene Aufgabe fuer p2. Vorher hing p2 am selben Knopfdruck wie p1 -
+       sechs Punkte aus einem einzigen Reglerstand, und im Lernfortschritt
+       standen zwei Zeilen, die nie getrennt erhoben wurden. */
+    el.innerHTML = `<p>In einer Zeitschrift steht eine Studie zu einem Mittel gegen Müdigkeit:</p>
+      <div class="task" style="background:#1a1f2b"><p><i>„140 Personen nahmen vier Wochen lang unsere Kapseln. Wer mitmachen wollte, konnte sich melden.
+      Eine zweite Gruppe von 140 Personen bekam nichts. Am Ende waren die Kapsel-Teilnehmer deutlich wacher.
+      Alle Beteiligten kannten ihre Gruppe, das Ergebnis wurde von unserem Team erhoben."</i></p></div>`;
+    A.choice(S, el, {id:'p2', q:'<b>Welche Regel fehlt hier am schwersten – also die, ohne die das Ergebnis am wenigsten wert ist?</b>',
+      explain:'Die Zahl der Personen ist hier das kleinste Problem. Dass sich die Gruppe selbst gemeldet hat und dass die Vergleichsgruppe gar nichts bekam, reicht schon, um den ganzen Unterschied zu erklären.',
+      opts:[
+      {t:'Die Gruppen wurden nicht ausgelost, und die Vergleichsgruppe bekam keine Zuckerpille', ok:true,
+       fb:'Richtig. Wer sich selbst meldet, will wach werden und strengt sich an. Und wer weiß, dass er nichts bekommt, erwartet auch nichts. Beides zusammen macht den Unterschied, nicht das Mittel.'},
+      {t:'Mit 140 Personen je Gruppe sind es viel zu wenige Teilnehmer, als dass sich daraus ein verlässliches Ergebnis ablesen ließe', fb:'140 ist nicht viel, aber auch nicht wenig. Mit ausgelosten Gruppen und einer Zuckerpille wäre diese Zahl brauchbar.'},
+      {t:'Vier Wochen sind eine zu kurze Zeit, um Müdigkeit zu messen', fb:'Vier Wochen reichen für Müdigkeit gut aus. Das Problem steckt woanders.'},
+      {t:'Das Team des Herstellers hat die Werte selbst erhoben', fb:'Das ist ein echter Einwand und einer der Gründe für den Blindversuch. Zwei andere Regeln fehlen hier aber noch deutlicher.'}
+    ]});
   }},
   { title:'Bau deinen Test', lvl:2, render(S, el){
     el.innerHTML = `<p>Plane selbst einen Test für die Kapseln. Stell die vier Regler ein, dann läuft der Test mit 200 erfundenen Personen.</p>`;
@@ -61,7 +84,7 @@ A.room({
         </div><p class="small muted" style="text-align:center">Punkte im Konzentrationstest, ${cfg.n} Personen</p>`);
       if(fair){ out.innerHTML = `<div class="fb ok"><b>Fairer Test.</b> Der Unterschied liegt bei ${diff.toFixed(0)} Punkten, also praktisch bei null.
         Mit allen vier Regeln zeigt sich: <b>Die Kapseln wirken nicht.</b> Die Begeisterung in den Kommentaren kam von etwas anderem.</div>`;
-        S.score('p1', 3); S.score('p2', 3); }
+        S.score('p1', 3); }
       else { const fehlt=[]; if(!cfg.los) fehlt.push('Die Gruppen wurden nicht ausgelost, also haben sich die Motivierten gemeldet.');
         if(!cfg.placebo) fehlt.push('Ohne Zuckerpille weiß jeder, dass er das Mittel bekommt – allein die Erwartung verbessert das Ergebnis.');
         if(!cfg.blind) fehlt.push('Wer weiß, wer die Kapsel hat, bewertet unbewusst freundlicher.');
@@ -127,12 +150,15 @@ A.room({
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = P(`<div class="peHead"><span class="peK">Eine große Dose um 18 Uhr</span><b id="nUhr">23:00 Uhr</b></div>
       <svg class="curve" id="cvN" style="height:230px"></svg>
-      <div class="nightbar"><input type="range" id="nT" min="2.5" max="12" step="0.1" value="5" aria-label="Uhrzeit"></div>
+      <div class="nightbar"><input type="range" id="nT" min="0.2" max="12" step="0.1" value="5" aria-label="Uhrzeit"></div>
       <div class="nightface"><div class="nfEye" id="nFace">😳</div>
         <div><b id="nTxt">hellwach</b><div class="small muted" id="nSub">Noch viel Koffein im Blut.</div></div>
         <div class="nfVal" id="nVal">—</div></div>
       <p class="small muted">Erfundene Person. Zieh den Regler durch die Nacht. Die Prozentzahl sagt, wie viel vom Höchststand noch im Blut ist.</p>`);
-    const k=A.simDose({form:'saft', drug:{ke:0.14, kl:7, E:0.1}});
+    /* Koffein aus einem Getränk: Spitze nach gut einer Stunde, Halbierung nach
+       rund fünf Stunden. Vorher stand hier die Spitze bei 2,5 Stunden - die
+       Richtung der Aussage stimmte, die Zahl stand auf einem zu spaeten Gipfel. */
+    const k=A.simDose({form:'brause', drug:{ka:12, ke:0.14, kl:9, E:0.02}});
     const peakN = k.peak().B;
     const c=new A.Curve(S.stage.querySelector('#cvN'),{tmax:12, start:18, ymax:peakN*1.18, yLabel:'Koffein im Blut', zones:false, look:'bars'});
     S.cleanup.push(()=>c.destroy());
@@ -145,7 +171,8 @@ A.room({
       c.now=t; c.draw();
       uhr.textContent=A.clockStr(18+t)+' Uhr';
       vv.textContent=pct+' %';   /* Anteil der hoechsten Menge, nicht der Dose */
-      if(pct>60){ face.textContent='😳'; txt.textContent='hellwach'; sub.textContent='So viel Koffein wie kurz nach der Dose.'; }
+      if(t < k.peak().t){ face.textContent='😬'; txt.textContent='wird gerade wach'; sub.textContent='Das Koffein ist noch auf dem Weg ins Blut.'; }
+      else if(pct>60){ face.textContent='😳'; txt.textContent='hellwach'; sub.textContent='Fast so viel wie auf dem Höchststand kurz nach 19 Uhr.'; }
       else if(pct>30){ face.textContent='😐'; txt.textContent='unruhig'; sub.textContent='Noch ein gutes Stück ist da. Einschlafen fällt schwer.'; }
       else if(pct>12){ face.textContent='🥱'; txt.textContent='langsam müde'; sub.textContent='Es wird weniger, aber es dauert.'; }
       else { face.textContent='😴'; txt.textContent='kann schlafen'; sub.textContent='Jetzt stört das Koffein kaum noch.'; }
@@ -154,7 +181,7 @@ A.room({
     el.innerHTML = `<div class="case"><div class="av">🎮</div><div><b>Herr Pfeiffer, 23:20 Uhr</b><br>
       „Mein Sohn, 14, zockt bis spät und trinkt dabei Energydrinks. Jetzt liegt er wach. Im Internet gibt es Melatonin-Gummis. Geben Sie mir welche?“</div></div>`;
     A.choice(S, el, {id:'n1', q:'<b>Die Dose war um 18 Uhr leer. Wie sieht es um 23 Uhr aus?</b>', opts:[
-      {t:'Es ist noch viel im Blut, der Abbau dauert Stunden.', ok:true, fb:'Genau. Um 23 Uhr sind noch rund drei Viertel da — auf die Hälfte geht es erst mitten in der Nacht.'},
+      {t:'Es ist noch viel im Blut, der Abbau dauert Stunden.', ok:true, fb:'Genau. Die Spitze war schon kurz nach 19 Uhr erreicht, aber um 23 Uhr ist immer noch gut die Hälfte davon da. Auf die Hälfte geht es erst kurz nach Mitternacht.'},
       {t:'Nach fünf Stunden ist alles längst wieder abgebaut', fb:'Schau auf die Kurve bei 23 Uhr. Da ist noch reichlich übrig.'},
       {t:'Koffein wirkt sowieso nur eine gute halbe Stunde lang', fb:'Die Wirkung setzt schnell ein, hält aber viele Stunden an.'},
       {t:'Das Koffein ist im Magen geblieben und kommt gar nicht ins Blut', fb:'Den Weg kennst du aus Stunde 3: Vom Darm geht es ins Blut.'}
@@ -163,8 +190,9 @@ A.room({
   { title:'Wach bleiben', lvl:1, render(S, el){
     el.innerHTML = '';
     S.stage.innerHTML = A.heroHTML(S.def);
-    A.ordne(S, el, {id:'n0', auftrag:'Ordne zu.',
-      paare:[['Steckt in Kaffee, Cola und Energydrinks','Koffein'], ['Wie lange ein Stoff im Körper wirkt','Wirkdauer'], ['Danach sollte man zuerst suchen, nicht nach einem Mittel','Ursache']], extra:['Nebenwirkung'],
+    A.luecke(S, el, {id:'n0', auftrag:'Setz die Wörter in den Text ein.',
+      satz:'In Kaffee, Cola und Energydrinks steckt ___ . Wie lange es wach hält, nennt man seine ___ — und die ist länger, als die meisten denken. Wer abends nicht einschlafen kann, sucht deshalb besser zuerst nach der ___ , statt gleich nach einem Mittel.',
+      loesungen:['Koffein','Wirkdauer','Ursache'], extra:['Nebenwirkung','Dosis'],
       fb:'Erst die Ursache, dann das Mittel.'});
   }},
   { title:'Was hält sonst noch wach?', lvl:2, render(S, el){
@@ -189,7 +217,7 @@ A.room({
     el.innerHTML = `<p>Stell die drei Prüffragen aus der letzten Station an diese Werbung.</p>`;
     A.choice(S, el, {id:'n3', q:'<b>Was fällt dir auf?</b>', opts:[
       {t:'Unten steht „Nahrungsergänzungsmittel“ — also gerade kein geprüftes Medikament, auch wenn die Seite danach aussieht.', ok:true, fb:'Genau. Ein Nahrungsergänzungsmittel muss keine Wirkung nachweisen. Und der Hersteller verdient daran.'},
-      {t:'Über 40.000 zufriedene Kunden sind doch ein ziemlich guter Beleg dafür', fb:'Viele Käufer sind kein Beleg für Wirkung — genauso wenig wie beim Wunder-Band.'},
+      {t:'Über 40.000 zufriedene Kunden und lauter gute Bewertungen — bei so vielen Leuten kann es ja wohl kaum an der Einbildung liegen, dass es hilft', fb:'Doch, genau das kann es. Viele Käufer sind kein Beleg für Wirkung — genauso wenig wie beim Wunder-Band in Nacht 7.'},
       {t:'Bei „ganz natürlich“ kann man sicher sein, dass es jedenfalls harmlos ist', fb:'Diesen Irrtum hast du beim Fingerhut schon selbst widerlegt.'}
     ]});
   }},
@@ -221,7 +249,7 @@ A.room({
   id:'fake', no:15, lesson:15, name:'Der Fake-Shop', q:'Warum nicht einfach im Internet bestellen?',
   code:'FAKE',
   tasks:[{id:'x0',max:2,k:'UF',t:'Echter Shop oder nicht'},{id:'x1',max:3,k:'B',t:'Warnzeichen im Shop finden'},{id:'x2',max:2,k:'UF',t:'Warum nur mit Rezept'},
-         {id:'x3',max:2,k:'E',t:'Fälschung erkennen'},{id:'x5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'x4',max:3,k:'B',t:'Azubi-Karte Notfall Unterzucker'}],
+         {id:'x3',max:2,k:'E',t:'Fälschung erkennen'},{id:'x5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'x4',max:3,k:'K',t:'Azubi-Karte Notfall Unterzucker'}],
   steps:[
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = '';
@@ -311,7 +339,7 @@ A.room({
 A.room({
   id:'amt', no:16, lesson:16, name:'Das Zulassungsamt', q:'Warum krieg ich das nicht einfach so?',
   code:'AMT',
-  tasks:[{id:'a0',max:2,k:'UF',t:'Die Waage der Zulassung'},{id:'a1',max:3,k:'B',t:'Drei Mittel einstufen'},{id:'a2',max:3,k:'B',t:'Folgen der Entscheidung'},
+  tasks:[{id:'a0',max:2,k:'UF',t:'Die Waage der Zulassung'},{id:'a1',max:3,k:'B',t:'Drei Mittel einstufen'},{id:'a2',max:3,k:'E',t:'Was die Daten über Jahre hergeben'},
          {id:'a3',max:2,k:'UF',t:'Warum so lange getestet wird'},{id:'a4',max:3,k:'K',t:'Azubi-Karte lauter Kunde'}],
   steps:[
   { title:'Drei Stufen', render(S, el){
@@ -327,9 +355,14 @@ A.room({
   { title:'Die Waage der Zulassung', lvl:1, render(S, el){
     el.innerHTML = '';
     S.stage.innerHTML = A.heroHTML(S.def);
-    A.ordne(S, el, {id:'a0', auftrag:'Ordne zu.',
-      paare:[['Was ein Mittel den Kranken bringt','Nutzen'], ['Was es anrichten kann','Risiko'], ['Die Stufe mit Beratung in der Apotheke','apothekenpflichtig']], extra:['Haltbarkeit'],
-      fb:'Nutzen gegen Risiko — das ist die ganze Arbeit einer Zulassung.'});
+    A.kette(S, el, {id:'a0', auftrag:'Vom Einfall bis in die Apotheke: Tippe die Stationen in der richtigen Reihenfolge an.',
+      schritte:['Im Labor wird ein Stoff gefunden, der etwas bewirken könnte.',
+                'Erste Versuche zeigen, ob er überhaupt ungefährlich ist – mit wenigen gesunden Freiwilligen.',
+                'Dann wird an mehreren tausend Kranken geprüft, ob er wirklich hilft.',
+                'Die Behörde wiegt <b>Nutzen</b> gegen <b>Risiko</b> ab und legt die Stufe fest: frei, <b>apothekenpflichtig</b> oder auf Rezept.',
+                'Auch danach wird weiter gesammelt: Seltene Nebenwirkungen fallen erst bei Millionen auf.'],
+      woerter:['Nutzen','Risiko','apothekenpflichtig'],
+      fb:'Jahre, nicht Wochen. Und die letzte Stufe hört nie auf.'});
   }},
   { title:'Deine Entscheidung', lvl:2, render(S, el){
     const mittel=[
@@ -362,7 +395,7 @@ A.room({
           /* Jeder Fehlgriff kostet. Vorher brachte blindes Durchtippen
              4 von 6 Punkten. */
           if(++done===3){ const pk = bad===0?3 : bad===1?2 : bad===2?1 : 0;
-            S.score('a1', pk); S.score('a2', pk); }
+            S.score('a1', pk); }
         } else { bad=(bad||0)+1; b.classList.add('wrong'); b.disabled=true;
           /* Auch die falsche Wahl bekommt ihre Folge. Sonst lernt nur, wer
              gleich richtig tippt, und der Rest sieht nie, was daran hing. */
@@ -371,6 +404,22 @@ A.room({
             + (f?`<div class="fb info" style="margin-top:6px"><b>Wäre es so gekommen:</b> ${f}</div>`:''); }
       });
     });
+  }},
+  { title:'Eine Stufe wird geändert', lvl:2, render(S, el){
+    /* Eigene Aufgabe fuer a2. Der Transfer geht auf einen Fall, der in der
+       Dreier-Einstufung nicht vorkam. */
+    el.innerHTML = `<p>Ein Mittel gegen Reiseübelkeit gibt es seit Jahren nur auf Rezept. Die Behörde hat jetzt
+      jahrelange Daten ausgewertet: Die bekannten Nebenwirkungen sind Müdigkeit und ein trockener Mund,
+      ernste Fälle wurden nicht gemeldet. Das Mittel wird auf <b>apothekenpflichtig</b> heruntergestuft.</p>`;
+    A.choice(S, el, {id:'a2', q:'<b>Was ändert sich dadurch – und was nicht?</b>',
+      explain:'Die Waage kippt nicht auf einmal. Sie wird neu gewogen, wenn genug Daten da sind.',
+      opts:[
+      {t:'Man bekommt es ohne Arzttermin, aber nur mit Beratung an der Theke – die Nebenwirkungen bleiben dieselben', ok:true,
+       fb:'Genau. Nicht das Mittel hat sich geändert, sondern das Wissen darüber. Bei bekanntem, überschaubarem Risiko reicht die Beratung.'},
+      {t:'Das Mittel ist jetzt jahrelang geprüft und damit sicher: Mit Nebenwirkungen muss man nach so langer Beobachtung nicht mehr rechnen, sonst wäre es ja nicht heruntergestuft worden', fb:'Geprüft war es von Anfang an. Müdigkeit und trockener Mund gibt es weiterhin – sie stehen im Beipackzettel, egal welche Stufe.'},
+      {t:'Es steht jetzt im Supermarkt neben den Kaugummis', fb:'Das wäre die Stufe darunter, frei verkäuflich. Apothekenpflichtig heißt: nur in der Apotheke und nur mit Beratung.'},
+      {t:'Die Behörde darf die Entscheidung später nicht mehr zurücknehmen', fb:'Doch. Melden sich auf einmal ernste Fälle, geht es zurück auf Rezept. Beobachtet wird weiter.'}
+    ]});
   }},
   { title:'Was sagen wir?', render(S, el){
     A.azubi(S, el, {id:'a4', kunde:'Der Kunde ist immer noch laut: „Das ist doch Bevormundung!“',
@@ -401,8 +450,8 @@ A.room({
 A.room({
   id:'haus', no:17, lesson:17, name:'Die Hausapotheke', q:'Was gehört hinein – und was nicht?',
   code:'HAUS', wide:true,
-  tasks:[{id:'h0',max:2,k:'UF',t:'Drei Fragen an jede Packung'},{id:'h1',max:3,k:'UF',t:'Hausapotheke sortieren'},{id:'h2',max:2,k:'UF',t:'Richtiger Ort'},
-         {id:'h3',max:2,k:'B',t:'Entsorgung'},{id:'h5',max:1,k:'K',t:'Die Reihenfrage (offen)'},{id:'h4',max:3,k:'B',t:'Die Reihenfrage beantworten'}],
+  tasks:[{id:'h0',max:2,k:'UF',t:'Drei Fragen an jede Packung'},{id:'h1',max:3,k:'UF',t:'Hausapotheke sortieren'},{id:'h2',max:2,k:'E',t:'Vom Mittel auf den Aufbewahrungsort schließen'},
+         {id:'h3',max:2,k:'B',t:'Entsorgung'},{id:'h5',max:2,k:'K',t:'Die Reihenfrage (offen)'},{id:'h4',max:3,k:'K',t:'Azubi-Karte: die Reihenfrage erklären'}],
   steps:[
   { title:'Der letzte Fall', render(S, el){
     S.stage.innerHTML = P(`<h3>Die Reihenfrage</h3><p style="font-size:22px;font-weight:700;color:var(--red)">Hilft das – und kann das schaden?</p>
@@ -413,13 +462,14 @@ A.room({
   { title:'Drei Fragen an jede Packung', lvl:1, render(S, el){
     el.innerHTML = '';
     S.stage.innerHTML = A.heroHTML(S.def);
-    A.ordne(S, el, {id:'h0', auftrag:'Ordne zu.',
-      paare:[['Wofür ist das Mittel überhaupt?','Zweck'], ['Wie viel und wie oft?','Menge'], ['Bis wann ist es haltbar?','Verfalldatum']], extra:['Preis'],
-      fb:'Fehlt eine Antwort, fliegt die Packung raus.'});
+    A.luecke(S, el, {id:'h0', auftrag:'Setz die Wörter in den Text ein.',
+      satz:'An jede Packung im Schrank stellst du drei Fragen. Erstens den ___ : Wofür ist das Mittel überhaupt? Zweitens die ___ : Wie viel und wie oft? Und drittens das ___ : Bis wann wirkt es sicher so, wie es soll?',
+      loesungen:['Zweck','Menge','Verfalldatum'], extra:['Preis','Risiko'],
+      fb:'Fehlt eine der drei Antworten, fliegt die Packung raus.'});
   }},
   { title:'Sortieren', lvl:2, render(S, el){
     S.stage.innerHTML = '';
-    el.innerHTML = '<p>Zwölf Dinge liegen vor dir. Räum den Schrank ein.</p>';
+    el.innerHTML = '<p>Acht Dinge liegen vor dir. Räum den Schrank ein.</p>';
     A.Judge(S.stage, {
       key:'hausapo', name:'Die Hausapotheke',
       briefT:'Was kommt in den Schrank?',
@@ -468,7 +518,7 @@ A.room({
       {t:'In den Gelben Sack zum übrigen Verpackungsmüll', fb:'Die leere Verpackung ja, der Inhalt nicht. Der gehört getrennt entsorgt.'}
     ]});
   }},
-  { title:'Die Reihenfrage', render(S, el){
+  { title:'Dienstschluss', render(S, el){
     A.azubi(S, el, {id:'h4', kunde:'Frau Arslan fragt zum Schluss: „Und woran merke ich, ob etwas in die Hausapotheke gehört?“',
       opts:[
         {t:'An drei Dingen: Ich weiß, wofür es ist, wie viel man nimmt und wie lange. Fehlt eines davon, gehört es nicht hinein.', ok:true, fb:'Das ist die Reihenfrage, auf einen Schrank angewendet: Hilft das — und kann das schaden?'},
@@ -478,7 +528,7 @@ A.room({
       ], arzt:'Im Zweifel fragt man in der Apotheke, die sortiert auch mit aus.'});
     const schluss = A.h(`<div class="azubi" style="margin-top:16px;text-align:center">
       <h3>🏅 Der Dienst ist zu Ende</h3>
-      <p>Siebzehn Nächte. Du weißt jetzt, wie ein Wirkstoff durch den Körper reist, warum die Menge entscheidet,
+      <p>Sechzehn Nächte. Du weißt jetzt, wie ein Wirkstoff durch den Körper reist, warum die Menge entscheidet,
         warum ein Mittel auch dort wirkt, wo es niemand haben will, und wie man prüft, ob etwas überhaupt hilft.</p>
       <button class="btn big gold" type="button" id="bSchluss">Dienstzeugnis abholen</button></div>`);
     el.append(schluss);

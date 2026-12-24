@@ -8,7 +8,7 @@ const P = (h) => `<div class="panel" style="background:var(--paper)">${h}</div>`
 A.room({
   id:'band', no:2, lesson:2, name:'Das Wunder-Band', q:'Macht das Band wirklich schneller?',
   code:'BAND', free:true,
-  tasks:[{id:'b5',max:2,k:'B',t:'Lohnt sich das Band?'},{id:'b0',max:2,k:'UF',t:'Begriffe zum Test'},{id:'b1',max:2,k:'E',t:'Testaufbau beurteilen'},{id:'b2',max:3,k:'E',t:'Störfaktor Üben erkennen'},
+  tasks:[{id:'b5',max:3,k:'B',t:'Lohnt sich das Band?'},{id:'b0',max:2,k:'UF',t:'Begriffe zum Test'},{id:'b1',max:2,k:'E',t:'Testaufbau beurteilen'},{id:'b2',max:3,k:'E',t:'Störfaktor Üben erkennen'},
          {id:'b3',max:2,k:'E',t:'Fairen Test bauen'},{id:'b4',max:3,k:'K',t:'Azubi-Karte Werbung'}],
   setup(S){ S.mess = {ohne:[], mit:[]}; },
   steps:[
@@ -17,14 +17,34 @@ A.room({
       <p style="font-size:19px;font-weight:700">⚡ Das TurboBand ⚡</p>
       <p>„Seit ich das Band trage, bin ich 12 % schneller!“ – Mia, 15<br>„Unglaublich, sofort besserer Start.“ – Tom</p>
       <p class="small muted">Nur heute: 24,90 € statt 39,90 €</p></div>`);
+    /* Die allererste Seite der Reihe war reiner Lesetext mit einem einzigen
+       Weiter-Knopf - rund neunzig Woerter, bevor irgendetwas passiert.
+       Jetzt steht die Frage sofort da, und sie kostet einen Tipp. */
     el.innerHTML = `<p>Eine Firma verkauft ein Armband und verspricht schnellere Reaktionen. Vier Kundenstimmen, ein Video, viele Herzchen.</p>
-      <p><b>Wir prüfen das selbst.</b> Zuerst misst du deine Reaktionszeit ohne Band, dann mit.</p>`;
+      <p><b>Was sagst du spontan?</b></p>
+      <div class="opts" id="bSpontan">
+        <button class="chip" type="button" data-v="nein">Glaube ich nicht</button>
+        <button class="chip" type="button" data-v="ja">Könnte stimmen</button>
+        <button class="chip" type="button" data-v="weiss">Keine Ahnung</button>
+      </div>
+      <div id="bSpFb"></div>`;
+    el.querySelectorAll('#bSpontan button').forEach(b => b.onclick = () => {
+      el.querySelectorAll('#bSpontan button').forEach(x => { x.disabled = true; });
+      b.classList.add('on'); A.ton.plus();
+      S.spontan = b.dataset.v;
+      el.querySelector('#bSpFb').innerHTML = `<div class="fb info">
+        ${b.dataset.v==='nein' ? 'Gutes Gefühl. Gleich zeigst du, dass es stimmt — mit Zahlen statt mit Meinung.'
+          : b.dataset.v==='ja' ? 'Kann ja sein. Genau deshalb prüft man es, statt zu glauben.'
+          : 'Ehrliche Antwort. Am Ende dieser Nacht hast du eine.'}
+        <b>Wir prüfen das selbst.</b> Zuerst misst du deine Reaktionszeit ohne Band, dann mit.</div>`;
+    });
   }},
   { title:'Begriffe zum Test', lvl:1, render(S, el){
     el.innerHTML = '';
     S.stage.innerHTML = A.heroHTML(S.def);
-    A.ordne(S, el, {id:'b0', auftrag:'Ordne zu: Was ist was in einem fairen Test?',
-      paare:[['Die Gruppe, die das echte Armband trägt','Testgruppe'], ['Die Gruppe mit dem wirkungslosen Armband','Vergleichsgruppe'], ['Dass man vom Üben allein schon schneller wird','Störfaktor']], extra:['Nebenwirkung'],
+    A.luecke(S, el, {id:'b0', auftrag:'Setz die Wörter in den Text ein.',
+      satz:'Wer wissen will, ob das Band wirkt, braucht zwei Gruppen. Die ___ trägt das echte Band. Die ___ trägt ein gleich aussehendes Band ohne Wirkung. Dass man vom Üben allein schon schneller wird, ist ein ___ — er würde das Ergebnis erklären, ohne dass das Band irgendetwas getan hätte.',
+      loesungen:['Testgruppe','Vergleichsgruppe','Störfaktor'], extra:['Nebenwirkung','Wirkbereich'],
       fb:'Ohne Vergleichsgruppe kann niemand sagen, ob das Armband gewirkt hat oder das Üben.'});
   }},
   { title:'Der Test', render(S, el){
@@ -74,7 +94,7 @@ A.room({
     A.choice(S, el, {id:'b1', q:'<b>Was fehlt unserem Test noch?</b>', opts:[
       {t:'Eine zweite Gruppe, die kein Band trägt, zum Vergleich', ok:true, fb:'Richtig. Ohne Vergleich weiß niemand, was auch ohne Band passiert wäre.'},
       {t:'Eine schönere Verpackung für das Band', fb:'Das ändert an der Messung nichts, nur am Eindruck.'},
-      {t:'Mehr Teilnehmer aus anderen Klassen', fb:'Mehr Leute helfen erst, wenn es überhaupt etwas zu vergleichen gibt.'}
+      {t:'Mehr Teilnehmer, am besten auch aus den anderen neunten Klassen', fb:'Mehr Leute helfen erst, wenn es überhaupt etwas zu vergleichen gibt.'}
     ]});
   }},
   { title:'Lohnt sich das Band?', lvl:2, render(S, el){
@@ -122,7 +142,7 @@ A.room({
 A.room({
   id:'formen', no:4, lesson:4, name:'Das Formen-Rennen', q:'Warum gibt es so viele Arzneiformen?',
   code:'FORM',
-  tasks:[{id:'f7',max:2,k:'B',t:'Immer die schnellste Form?'},{id:'f1',max:2,k:'E',t:'Vermutung zum Rennen'},{id:'f2',max:3,k:'UF',t:'Form und Person zuordnen'},
+  tasks:[{id:'f7',max:3,k:'B',t:'Immer die schnellste Form?'},{id:'f1',max:2,k:'E',t:'Vermutung zum Rennen'},{id:'f2',max:3,k:'UF',t:'Form und Person zuordnen'},
          {id:'f3',max:2,k:'UF',t:'Zerfallen ist nicht gelöst'},{id:'f4',max:2,k:'UF',t:'Schutzhülle und Magensäure'},
          {id:'f6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'f5',max:3,k:'K',t:'Azubi-Karte Erbrechen'}],
   steps:[
@@ -210,7 +230,7 @@ A.room({
     el.innerHTML = `<div class="case"><div class="av">⚖️</div><div>Die Brausetablette wirkt am schnellsten. Ein Azubi schließt daraus, man solle immer sie nehmen.</div></div>`;
     A.choice(S, el, {id:'f7', q:'<b>Wie beurteilst du das? Wäge ab.</b>', opts:[
       {t:'Schnell ist nicht immer gut. Wer stundenlang etwas braucht, fährt mit einer langsamen Form besser.', ok:true, fb:'Genau: Der Vorteil hängt davon ab, was man erreichen will.'},
-      {t:'Stimmt, schneller ist besser, weil der Schmerz früher weg ist.', fb:'Nur wenn es auf Tempo ankommt. Bei einer Behandlung über Tage zählt etwas anderes.'},
+      {t:'Stimmt, schneller ist immer besser: Der Schmerz ist früher weg, und wer leidet, will nicht noch eine halbe Stunde warten, bis sich eine Tablette im Magen auflöst.', fb:'Beim akuten Schmerz hast du recht. Wer über Tage behandelt wird, braucht aber nicht den frühen Gipfel, sondern einen gleichmäßigen Spiegel.'},
       {t:'Nein, Brausetabletten sind ungesund wegen der vielen Kohlensäure.', fb:'Darum geht es nicht. Die Frage ist, wofür man die Form braucht.'},
       {t:'Das kann man nicht beantworten, dazu müsste man die Kurve kennen.', fb:'Die Kurve kennst du. Entscheiden musst du trotzdem selbst.'}
     ]});
@@ -243,7 +263,7 @@ A.room({
 A.room({
   id:'tee', no:5, lesson:5, name:'Die halbe Tasse', q:'Ist im Tee noch Wirkstoff drin?',
   code:'TEE',
-  tasks:[{id:'t7',max:2,k:'B',t:'In den Saft mischen?'},{id:'t1',max:2,k:'E',t:'Vermutung Verdünnung'},{id:'t2',max:3,k:'UF',t:'Verdünnungsreihe'},
+  tasks:[{id:'t7',max:3,k:'B',t:'In den Saft mischen?'},{id:'t1',max:2,k:'E',t:'Vermutung Verdünnung'},{id:'t2',max:3,k:'UF',t:'Verdünnungsreihe'},
          {id:'t3',max:3,k:'UF',t:'Halbe Menge, halber Wirkstoff'},{id:'t5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'t4',max:3,k:'K',t:'Azubi-Karte'}],
   steps:[
   { title:'Der Fall', render(S, el){
@@ -344,7 +364,7 @@ A.room({
     el.innerHTML = `<div class="case"><div class="av">⚖️</div><div>Eine Mutter fragt, ob sie die Tropfen in ein großes Glas Apfelsaft geben darf, damit ihr Sohn sie nimmt.</div></div>`;
     A.choice(S, el, {id:'t7', q:'<b>Wie beurteilst du das? Wäge ab.</b>', opts:[
       {t:'Ein kleiner Schluck geht oft, ein großes Glas nicht: Was übrig bleibt, fehlt. Was zusammen geht, steht im Beipackzettel.', ok:true, fb:'Richtig: Vorteil sehen, Nachteil benennen, auf den Zettel verweisen.'},
-      {t:'Ja, Hauptsache er nimmt es überhaupt. Was im Glas ist, spielt keine Rolle.', fb:'Doch. Manche Getränke verändern die Aufnahme, und ein halb ausgetrunkenes Glas ist eine halbe Menge.'},
+      {t:'Ja, Hauptsache er nimmt es überhaupt: Hauptsache ist doch, dass der Wirkstoff in den Magen kommt, und dorthin kommt er mit jedem Getränk gleich gut.', fb:'Nicht gleich gut. Manche Getränke verändern die Aufnahme, und ein halb ausgetrunkenes Glas ist eine halbe Menge.'},
       {t:'Nein, Medikamente dürfen grundsätzlich nur mit Wasser genommen werden.', fb:'So streng ist es nicht. Es kommt auf das Mittel an, und das steht im Zettel.'},
       {t:'Sie soll die doppelte Menge hineingeben, damit genug ankommt.', fb:'Niemals. Das ist eine Mengenempfehlung, und sie ist gefährlich.'}
     ]});
@@ -377,7 +397,7 @@ A.room({
 A.room({
   id:'menge', no:6, lesson:6, name:'Im grünen Bereich', q:'Wie viel ist richtig – und wie oft?',
   code:'MENGE', wide:true,
-  tasks:[{id:'m7',max:2,k:'B',t:'Eine halbe mehr?'},{id:'m0',max:2,k:'UF',t:'Worum es bei der Menge geht'},{id:'m1',max:3,k:'E',t:'Doppelte Menge beurteilen'},{id:'m2',max:3,k:'E',t:'Acht Stunden im Wirkbereich'},
+  tasks:[{id:'m7',max:3,k:'B',t:'Eine halbe mehr?'},{id:'m0',max:2,k:'UF',t:'Worum es bei der Menge geht'},{id:'m1',max:3,k:'E',t:'Doppelte Menge beurteilen'},{id:'m2',max:3,k:'E',t:'Acht Stunden im Wirkbereich'},
          {id:'m3',max:2,k:'E',t:'Zu dichte Gaben erkannt und behoben'},{id:'m4',max:2,k:'K',t:'Beipackzettel lesen'},
          {id:'m6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'m5',max:3,k:'K',t:'Azubi-Karte doppelte Menge'}],
   steps:[
@@ -393,7 +413,7 @@ A.room({
     A.choice(S, el, {id:'m1', q:'<b>Wirkt die doppelte Menge doppelt so schnell?</b>', opts:[
       {t:'Nein. Die Kurve steigt davon nicht früher, sondern höher — und zwar bis hinauf in den roten Bereich.', ok:true, fb:'Genau. Auch die doppelte Menge muss erst durch Magen, Darm und Blut. Der Weg wird davon nicht kürzer.'},
       {t:'Ja, die doppelte Menge wirkt auch ungefähr doppelt so schnell.', fb:'Vergleich die beiden Kurven: Sie fangen zur selben Zeit an zu steigen.'},
-      {t:'Ja, weil der Körper eine größere Menge schneller aufnimmt als eine kleine.', fb:'Die Aufnahme braucht gleich lang, ob viel oder wenig unterwegs ist.'},
+      {t:'Ja, denn je mehr Wirkstoff im Darm liegt, desto mehr geht pro Minute ins Blut über — also ist auch die wirksame Menge früher erreicht.', fb:'Pro Minute geht wirklich mehr über. Trotzdem fangen beide Kurven zur selben Zeit an zu steigen: Der Weg durch Magen und Darm wird davon nicht kürzer.'},
       {t:'Nein, bei der doppelten Menge wehrt sich der Körper und es wirkt gar nichts.', fb:'Sie wirkt durchaus — nur eben zu stark, nicht gar nicht.'}
     ], explain:'Im roten Bereich werden Nebenwirkungen häufiger und stärker. Deshalb bringt mehr nicht mehr, sondern Ärger.'});
   }},
@@ -480,7 +500,7 @@ A.room({
     el.innerHTML = `<div class="case"><div class="av">⚖️</div><div>Ein Freund sagt dir: „Bei starken Schmerzen nehme ich einfach eine halbe Tablette mehr. Hat noch nie geschadet.“</div></div>`;
     A.choice(S, el, {id:'m7', q:'<b>Wie beurteilst du das? Wäge ab.</b>', opts:[
       {t:'Dass bisher nichts passiert ist, heißt nicht, dass nichts passiert. Magen und Nieren melden sich spät.', ok:true, fb:'Genau der Punkt: Kein Gefühl heißt nicht kein Risiko.'},
-      {t:'Wenn es ihm hilft und er es verträgt, ist das seine Entscheidung.', fb:'Seine Entscheidung ist es. Trotzdem gehört dazu, dass er weiß, was er riskiert.'},
+      {t:'Er ist erwachsen, es hilft ihm, und vertragen hat er es bisher auch: Damit ist das allein seine Entscheidung und wir haben uns da nicht einzumischen.', fb:'Die Entscheidung ist wirklich seine. Dazu gehört aber, dass er weiß, was er riskiert — und das zu sagen ist genau unsere Aufgabe.'},
       {t:'Eine halbe mehr ist so wenig, dass es sowieso keinen Unterschied macht.', fb:'Doch. Bei täglicher Einnahme summiert sich das.'},
       {t:'Er soll stattdessen zwei verschiedene Schmerzmittel gleichzeitig nehmen.', fb:'Das ist noch schlechter: zwei Mittel, zwei Risiken, und niemand behält den Überblick.'}
     ]});

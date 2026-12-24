@@ -49,7 +49,12 @@ A.simDose = (opt={}) => {
     /* Zäpfchen: der groesste Teil des Blutes aus dem Enddarm geht an der Leber
        vorbei. Vorher waren es 0,55 - der Unterschied zur Saftkurve lag dann bei
        7 Prozent und war im Bild nicht zu sehen, obwohl die Aufgabe ihn erklaert. */
-    fl.ZB = (f.kz||0)*x.Z*0.80; fl.ZL=(f.kz||0)*x.Z*0.20; // Zäpfchen: Teil umgeht die Leber
+    /* Zäpfchen: ein Teil des Blutes aus dem Enddarm geht an der Leber vorbei.
+       0,55 ist der in der Literatur ueblich genannte Wert, etwa die Haelfte.
+       Er schwankt von Mensch zu Mensch stark - genau das ist der Fachinhalt
+       der Aufgabe r10. (Kurz stand hier 0,80, damit der Abstand der Kurven
+       groesser aussieht. Das war die Grafik, die den Fachinhalt bestimmt.) */
+    fl.ZB = (f.kz||0)*x.Z*0.55; fl.ZL=(f.kz||0)*x.Z*0.45;
     fl.LB = d.kl*x.L*(1-E); fl.LR = d.kl*x.L*E;
     fl.BR = ke*x.B*d.fm; fl.BU = ke*x.B*(1-d.fm);
     fl.RU = d.kr*x.R;

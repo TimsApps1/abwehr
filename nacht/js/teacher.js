@@ -57,7 +57,7 @@ T.vErfassen = (el) => {
     <h3>Zuletzt erfasst <span class="small muted">(${t.results.length} insgesamt)</span></h3>
     <div class="scroll"><table class="stack"><tr><th>Wer</th><th>Station</th><th>Punkte</th><th>Note</th><th></th></tr>
       ${t.results.slice(-14).reverse().map((r,k)=>{ const room=A.rooms.find(x=>x.no===r.room);
-        const max = room ? T.maxOf(room) : 0;
+        const max = room ? T.maxOf(room, r.tasks) : 0;
         const pct = max ? Math.round(r.p/max*100) : 0;
         return `<tr><td><button class="btn ghost sm" data-nick="${t.results.length-1-k}">${A.esc(T.wer(r))} ✎</button></td><td>${room?A.esc(room.name):'Station '+r.room}</td>
           <td>${r.p} von ${max}</td><td><b>${max?A.grade(pct):'–'}</b></td>
@@ -132,7 +132,7 @@ T.vNoten = (el) => {
       hints += r.hints; });
     Object.keys(best).forEach(no => { const room=A.rooms.find(x=>x.no===+no); if(!room) return;
       room.tasks.forEach((tk,i)=>{ p += Math.min(best[no][i]||0, tk.max); });
-      m += T.maxOf(room); });
+      m += T.maxOf(room, best[no]); });
     const pct = m?Math.round(p/m*100):0;
     return {pz, k:T.keyName(key), n:Object.keys(best).length, p, m, pct, grade:m?A.grade(pct):'–', hints};
   }).sort((a,b)=>b.pct-a.pct);
@@ -188,13 +188,14 @@ T.vFortschritt = (el) => {
   const stat = A.rooms.map(room => {
     const rs = t.results.filter(r=>r.room===room.no);
     if(!rs.length) return null;
-    const max = T.maxOf(room);
     const best = {}; rs.forEach(r=>{ const k=T.key(r); best[k] ??= {p:0, tasks:[]};
       (r.tasks||[]).forEach((v,i)=>{ best[k].tasks[i] = Math.max(best[k].tasks[i]||0, v||0); }); });
-    Object.values(best).forEach(o => { o.p = room.tasks.reduce((x,tk,i)=>x+Math.min(o.tasks[i]||0, tk.max), 0); });
+    Object.values(best).forEach(o => { o.p = room.tasks.reduce((x,tk,i)=>x+Math.min(o.tasks[i]||0, tk.max), 0);
+      o.m = T.maxOf(room, o.tasks); });
     const vals = Object.values(best);
+    const summe = vals.reduce((s,r)=>s+r.m,0);
     return {name:room.name, lesson:room.lesson, kinder:vals.length,
-      pct: Math.round(vals.reduce((s,r)=>s+r.p,0)/(vals.length*max)*100),
+      pct: summe ? Math.round(vals.reduce((s,r)=>s+r.p,0)/summe*100) : 0,
       versuche: (rs.length/vals.length).toFixed(1).replace('.',','),
       hints: (rs.reduce((s,r)=>s+r.hints,0)/rs.length).toFixed(1).replace('.',',')};
   }).filter(Boolean);
@@ -431,11 +432,20 @@ T.vCodes = (el) => {
 
 /* Wie viele Punkte sind in einer Station überhaupt zu holen?
    Gerechnet wird nur mit den Teilen, die freigegeben sind. */
-T.maxOf = (room) => {
-  /* Nur die Freigabe bestimmt den Massstab. A.openParts gibt 2 zurueck, sobald
-     die Station auf DIESEM Geraet einmal mit dem Stationscode geoeffnet wurde -
-     also beim Vorbereiten. Das hat bisher jede Note verfaelscht. */
-  const v = A.clamp(A.store.release?.[room.id] ?? 2, 1, 2);
+T.maxOf = (room, tasks) => {
+  /* Der Massstab folgt dem, was das Kind abgegeben hat, nicht einer Einstellung
+     auf diesem Geraet. Hat die Lehrkraft die Freigabe gesetzt, gilt sie. Sonst
+     entscheidet das Ergebnis selbst: Punkte in einer Aufgabe aus Teil 2 heisst,
+     Teil 2 wurde gespielt und zaehlt mit. Vorher stand hier fest die 2 - wer
+     wie geplant nur Teil 1 spielen liess, bekam dadurch eine Note zu wenig. */
+  const set = A.store.release?.[room.id];
+  let v = 1;
+  if(set !== undefined) v = A.clamp(set, 1, 2);
+  else if(tasks){
+    const t2 = room.parts.find(p=>p.no===2);
+    const idx = t2 ? t2.tasks.map(tk => room.tasks.findIndex(x=>x.id===tk.id)) : [];
+    if(idx.some(i => i>=0 && (tasks[i]||0) > 0)) v = 2;
+  }
   return room.parts.filter(p=>p.no<=v).reduce((s,p)=>s+p.tasks.reduce((x,t)=>x+t.max,0), 0);
 };
 })();

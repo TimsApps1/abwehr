@@ -8,7 +8,7 @@ const P = h => `<div class="panel" style="background:var(--paper)">${h}</div>`;
 A.room({
   id:'schloss', no:7, lesson:7, name:'Schlüssel und Schloss', q:'Zwei Schmerztabletten vor dem Spiel – gute Idee?',
   code:'SCHLOSS',
-  tasks:[{id:'s7',max:2,k:'B',t:'Vorher schon eine nehmen?'},{id:'s0',max:2,k:'UF',t:'Schlüssel und Schloss'},{id:'s1',max:2,k:'E',t:'Vermutung: Weiß die Tablette, wohin?'},{id:'s2',max:3,k:'UF',t:'Schlösser im Körper finden'},
+  tasks:[{id:'s7',max:3,k:'B',t:'Vorher schon eine nehmen?'},{id:'s0',max:2,k:'UF',t:'Schlüssel und Schloss'},{id:'s1',max:2,k:'E',t:'Vermutung: Weiß die Tablette, wohin?'},{id:'s2',max:3,k:'UF',t:'Schlösser im Körper finden'},
          {id:'s3',max:2,k:'UF',t:'Nebenwirkung erklären'},{id:'s4',max:2,k:'E',t:'Grenzen des Modells'},
          {id:'s6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'s5',max:3,k:'K',t:'Azubi-Karte Sport'}],
   steps:[
@@ -46,8 +46,9 @@ A.room({
   { title:'Die Wörter dazu', lvl:1, render(S, el){
     el.innerHTML = '';
     S.stage.innerHTML = A.heroHTML(S.def);
-    A.ordne(S, el, {id:'s0', auftrag:'Ordne die Bilder den Fachwörtern zu.',
-      paare:[['Der Wirkstoff, der irgendwo hineinpasst','Schlüssel'], ['Die Stelle am Zellrand, an die er passt','Rezeptor'], ['Wirkung dort, wo sie niemand haben wollte','Nebenwirkung']], extra:['Beipackzettel'],
+    A.luecke(S, el, {id:'s0', auftrag:'Setz die Wörter in den Text ein.',
+      satz:'Ein Wirkstoff wirkt wie ein ___ . Er passt in eine bestimmte Stelle am Rand einer Zelle, den ___ . Dieselbe Stelle gibt es aber nicht nur dort, wo wir die Wirkung haben wollen. Deshalb entsteht an anderen Organen eine ___ .',
+      loesungen:['Schlüssel','Rezeptor','Nebenwirkung'], extra:['Beipackzettel','Wirkbereich'],
       fb:'Mit diesen drei Wörtern lässt sich der ganze Fall erklären.'});
   }},
   { title:'Wo passt der Schlüssel?', lvl:2, render(S, el){
@@ -119,8 +120,8 @@ A.room({
 A.room({
   id:'wespe', no:8, lesson:8, name:'Notfall-Ampel', q:'Wespenstich: kühlen oder 112?',
   code:'AMPEL',
-  tasks:[{id:'w0',max:2,k:'UF',t:'Die Begriffe zum Stich'},{id:'w1',max:3,k:'UF',t:'Anzeichen sortieren'},{id:'w2',max:2,k:'UF',t:'Histamin und Allergietablette'},
-         {id:'w3',max:2,k:'UF',t:'Adrenalin-Pen'},{id:'w5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'w4',max:3,k:'B',t:'Azubi-Karte Notfall'}],
+  tasks:[{id:'w0',max:2,k:'UF',t:'Die Begriffe zum Stich'},{id:'w1',max:3,k:'B',t:'Anzeichen nach Dringlichkeit einstufen'},{id:'w2',max:2,k:'E',t:'Modell auf die Allergie anwenden'},
+         {id:'w3',max:2,k:'UF',t:'Adrenalin-Pen'},{id:'w5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'w4',max:3,k:'K',t:'Azubi-Karte Notfall'}],
   steps:[
   { title:'Zwei Anrufe', render(S, el){
     S.stage.innerHTML = P(`<div class="case" style="background:#2fbf83;color:#06301f"><div class="av" style="background:#fff;color:#1b2130">🐝</div>
@@ -190,9 +191,9 @@ A.room({
       <p>Eine Allergietablette besetzt das Schloss, bevor Histamin hineinpasst. Der <b>Adrenalin-Pen</b> wirkt sofort in die andere Richtung: Er macht die Gefäße wieder eng und die Atemwege weit.</p>`);
     el.innerHTML='';
     A.choice(S, el, {id:'w2', q:'<b>Wie hilft eine Allergietablette?</b>', opts:[
-      {t:'Sie besetzt das Schloss an der Zelle, in das sonst das Histamin passt', ok:true, fb:'Richtig, dasselbe Modell wie bei der Schmerztablette.'},
+      {t:'Sie besetzt das Schloss an der Zelle, in das sonst das Histamin passt', ok:true, fb:'Richtig, dasselbe ' + ND.w('Modell') + ' wie bei der Schmerztablette.'},
       {t:'Sie zerlegt das Histamin im Blut, bis nichts mehr davon übrig ist', fb:'Nein, sie zerlegt nichts. Sie belegt nur den Platz, bevor Histamin ihn bekommt.'},
-      {t:'Sie löst den Stachel aus der Haut und stoppt so den Nachschub', fb:'Den Stachel entfernt man selbst. Die Tablette wirkt erst, wenn das Gift längst im Körper ist.'}
+      {t:'Sie macht das Gift an der Einstichstelle unschädlich, bevor es weiterwandert', fb:'Die Tablette wirkt im ganzen Körper, nicht an der Einstichstelle. Und sie wirkt erst, wenn das Gift längst im Blut ist. Übrigens: Eine Wespe lässt – anders als eine Honigbiene – keinen Stachel zurück.'}
     ]});
     A.choice(S, el, {id:'w3', q:'<b>Warum ruft man nach dem Adrenalin-Pen trotzdem 112?</b>', opts:[
       {t:'Weil seine Wirkung nachlässt, die Reaktion aber zurückkommen kann', ok:true, fb:'Genau. Denk an die Wirkkurve aus Nacht 3: Jede Wirkung geht auch wieder weg.'},
@@ -229,7 +230,7 @@ A.room({
   id:'fingerhut', no:9, lesson:9, name:'Der schmale Grat', q:'Wie kann dieselbe Pflanze helfen und schaden?',
   code:'HUT',
   tasks:[{id:'g0',max:2,k:'UF',t:'Pflanze, Wirkung, Nummer'},{id:'g1',max:2,k:'B',t:'Natürlich heißt nicht harmlos'},{id:'g2',max:3,k:'E',t:'Schmaler Wirkbereich'},
-         {id:'g3',max:2,k:'UF',t:'Pflanze ist kein Medikament'},{id:'g4',max:3,k:'B',t:'Azubi-Karte Giftnotruf'}],
+         {id:'g3',max:2,k:'UF',t:'Pflanze ist kein Medikament'},{id:'g4',max:3,k:'K',t:'Azubi-Karte Giftnotruf'}],
   steps:[
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = `<div class="plantcard">
@@ -302,7 +303,7 @@ A.room({
 A.room({
   id:'glas', no:10, lesson:10, name:'Störenfried im Glas', q:'Warum wirkt die Tablette nicht?',
   code:'GLAS',
-  tasks:[{id:'q7',max:2,k:'B',t:'Sicherheitshalber nur Wasser?'},{id:'q0',max:2,k:'UF',t:'Was im Glas ist'},{id:'q1',max:2,k:'E',t:'Vermutung Milch'},{id:'q2',max:3,k:'E',t:'Kurven vergleichen'},
+  tasks:[{id:'q7',max:3,k:'B',t:'Sicherheitshalber nur Wasser?'},{id:'q0',max:2,k:'UF',t:'Was im Glas ist'},{id:'q1',max:2,k:'E',t:'Vermutung Milch'},{id:'q2',max:3,k:'E',t:'Kurven vergleichen'},
          {id:'q3',max:2,k:'E',t:'Grapefruit erklären'},{id:'q4',max:2,k:'K',t:'Satz im Beipackzettel finden'},
          {id:'q6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'q5',max:3,k:'K',t:'Azubi-Karte'}],
   steps:[
@@ -324,9 +325,10 @@ A.room({
   { title:'Was im Glas ist', lvl:1, render(S, el){
     el.innerHTML = '';
     S.stage.innerHTML = A.heroHTML(S.def);
-    A.ordne(S, el, {id:'q0', auftrag:'Ordne jedem Getränk zu, was es anrichtet.',
-      paare:[['Macht bestimmte Antibiotika unwirksam','Milch'], ['Bremst den Abbau in der Leber','Grapefruitsaft'], ['Das Übliche zum Einnehmen','Leitungswasser']], extra:['Sprudelwasser'],
-      fb:'Was im Glas ist, entscheidet mit.'});
+    A.luecke(S, el, {id:'q0', auftrag:'Setz die Getränke in den Text ein.',
+      satz:'Was im Glas ist, entscheidet mit. ___ bindet bestimmte Antibiotika schon im Darm, sodass sie gar nicht erst ins Blut kommen. ___ bremst den Abbau in der Leber, dadurch bleibt zu viel Wirkstoff zu lange da. Zum Einnehmen passt fast immer ___ .',
+      loesungen:['Milch','Grapefruitsaft','Leitungswasser'], extra:['Sprudelwasser','Kamillentee'],
+      fb:'Zwei von drei Getränken ändern etwas — und zwar in verschiedene Richtungen.'});
   }},
   { title:'Drei Kurven', lvl:2, render(S, el){
     S.stage.innerHTML = P(`<h3>Wirkstoff im Blut, je nach Getränk</h3><svg class="curve" id="cvQ" style="height:250px"></svg>`);
@@ -369,7 +371,7 @@ A.room({
     el.innerHTML = `<div class="case"><div class="av">⚖️</div><div>Ein Azubi schlägt vor, man solle jedem Kunden einfach sagen: „Nehmen Sie alles nur mit Wasser.“</div></div>`;
     A.choice(S, el, {id:'q7', q:'<b>Wie beurteilst du das? Wäge ab.</b>', opts:[
       {t:'Als Faustregel ist das gut, als Auskunft zu wenig: Manche Mittel haben eigene Regeln, und die stehen im Beipackzettel.', ok:true, fb:'Richtig abgewogen: einfache Regel, aber kein Ersatz fürs Nachlesen.'},
-      {t:'Ja, das ist die sicherste Auskunft und spart allen Zeit.', fb:'Sicher ist sie, aber sie beantwortet die eigentliche Frage nicht.'},
+      {t:'Ja, sag einfach immer Wasser: Das ist die sicherste Auskunft, sie stimmt in den allermeisten Fällen, und wir sparen uns das lange Blättern im Beipackzettel.', fb:'Sicher ist sie. Nur beantwortet sie die Frage nicht, die der Kunde wirklich gestellt hat — und die stand im Zettel.'},
       {t:'Nein, so eine Pauschalregel ist falsch und verunsichert die Leute nur.', fb:'Zu streng. Wasser ist wirklich fast immer richtig.'},
       {t:'Das ist egal, weil die Wirkung durch Getränke höchstens um ein paar Prozent schwankt.', fb:'Nicht egal. Bei Grapefruit ging die Kurve in den roten Bereich.'}
     ]});
@@ -401,7 +403,7 @@ A.room({
 A.room({
   id:'zahn', no:11, lesson:11, name:'Der Zahnarzt-Detektiv', q:'Warum spürt man beim Zahnarzt nichts?',
   code:'ZAHN',
-  tasks:[{id:'z7',max:2,k:'B',t:'Bis Montag warten?'},{id:'z0',max:2,k:'UF',t:'Vom Zahn zum Kopf'},{id:'z1',max:3,k:'UF',t:'Einstichstelle finden'},{id:'z2',max:2,k:'UF',t:'Nerv als Kabel'},
+  tasks:[{id:'z7',max:3,k:'B',t:'Bis Montag warten?'},{id:'z0',max:2,k:'UF',t:'Vom Zahn zum Kopf'},{id:'z1',max:3,k:'E',t:'Aus den Anzeichen auf die Einstichstelle schließen'},{id:'z2',max:2,k:'UF',t:'Nerv als Kabel'},
          {id:'z3',max:2,k:'E',t:'Betäubung bei Entzündung'},{id:'z4',max:3,k:'K',t:'Azubi-Karte dicke Backe'}],
   steps:[
   { title:'Der Fall', render(S, el){
@@ -433,9 +435,13 @@ A.room({
   { title:'Vom Zahn zum Kopf', lvl:1, render(S, el){
     el.innerHTML = '';
     S.stage.innerHTML = A.heroHTML(S.def);
-    A.ordne(S, el, {id:'z0', auftrag:'Ordne zu.',
-      paare:[['Leitet den Schmerz zum Gehirn weiter','Nerv'], ['Schaltet diese Weiterleitung für Stunden aus','Betäubung'], ['Zeichen, das noch heute Nacht angesehen gehört','dicke Backe']], extra:['Karies'],
-      fb:'Das letzte davon ist der Grund für diesen Anruf.'});
+    A.kette(S, el, {id:'z0', auftrag:'Tippe die Schritte in der richtigen Reihenfolge an: Wie kommt der Zahnschmerz ins Gehirn – und wie hört er wieder auf?',
+      schritte:['Am Zahn entsteht ein Schmerzsignal.',
+                'Das Signal läuft über den <b>Nerv</b> Richtung Gehirn.',
+                'Im Gehirn kommt es an: Jetzt tut es weh.',
+                'Die <b>Betäubung</b> legt sich um den Nerv und unterbricht die Leitung.',
+                'Oben kommt nichts mehr an – der Schmerz ist weg, der Zahn aber nicht heil.'],
+      fb:'Die Betäubung heilt nichts. Sie unterbricht nur die Leitung — darum muss die dicke Backe trotzdem heute Nacht angesehen werden.'});
   }},
   { title:'Wo wurde gespritzt?', lvl:2, render(S, el){
     S.stage.innerHTML = P(`<h3>Die taube Stelle ist markiert</h3>
@@ -504,7 +510,7 @@ A.room({
     el.innerHTML = `<p>In entzündetem Gewebe ist es <b>saurer</b> als sonst. Den pH-Wert kennst du aus der Haut-Reihe und aus der Klassenarbeit.</p>`;
     A.choice(S, el, {id:'z3', q:'<b>Warum wirkt die Betäubung bei einer Entzündung schlechter?</b>', opts:[
       {t:'Im Sauren wird er so verändert, dass er kaum noch in den Nerv hineinkommt, wo er wirken müsste', ok:true, fb:'Genau. Er ist da, kommt aber nicht ans Ziel. Darum spritzt die Zahnärztin nach oder betäubt weiter weg.'},
-      {t:'Die Entzündung baut den Wirkstoff ab, bevor er überhaupt am Nerv ankommt', fb:'Abgebaut wird in der Leber, und das dauert viel länger als diese paar Minuten.'},
+      {t:'Die Entzündung baut den Wirkstoff gleich an Ort und Stelle ab, sodass am Nerv praktisch nichts mehr davon ankommt', fb:'Abgebaut wird in der Leber, und das dauert viel länger als die paar Minuten bis zur Wirkung. Der Wirkstoff ist am Nerv — er kommt nur nicht hinein.'},
       {t:'Durch die Schwellung ist im Gewebe kein Platz mehr für die Flüssigkeit', fb:'Platz ist nicht das Problem. Spritzen lässt sich die Betäubung ja offensichtlich.'},
       {t:'Die Bakterien in der Entzündung fressen den Wirkstoff einfach auf', fb:'Das tun sie nicht. Bakterien ernähren sich nicht von Betäubungsmitteln.'}
     ]});
@@ -516,7 +522,7 @@ A.room({
 A.room({
   id:'keim', no:12, lesson:12, name:'Die Superkeim-Schale', q:'Warum hilft das Antibiotikum nicht mehr?',
   code:'KEIM',
-  tasks:[{id:'k7',max:2,k:'B',t:'Den Rest aufheben?'},{id:'k0',max:2,k:'UF',t:'Bakterien oder Viren'},{id:'k1',max:2,k:'UF',t:'Bakterien oder Viren'},{id:'k2',max:3,k:'E',t:'Behandlung zu Ende geführt'},
+  tasks:[{id:'k7',max:3,k:'B',t:'Den Rest aufheben?'},{id:'k0',max:2,k:'UF',t:'Bakterien oder Viren'},{id:'k1',max:2,k:'UF',t:'Wogegen hilft ein Antibiotikum?'},{id:'k2',max:3,k:'E',t:'Behandlung zu Ende geführt'},
          {id:'k3',max:2,k:'UF',t:'Resistent wird wer?'},{id:'k5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'k4',max:3,k:'K',t:'Azubi-Karte ohne Rezept'}],
   setup(S){ S.dish = null; },
   steps:[
@@ -544,6 +550,8 @@ A.room({
   { title:'Die Petrischale', lvl:2, render(S, el){
     el.innerHTML = `<p>In der Schale sind 20 Bakterien. Ein paar davon sind von Natur aus widerstandsfähiger – das siehst du erst später.</p>
       <p><b>Verordnet sind 7 Tage.</b> Spiel die Tage durch. Nach drei Tagen fühlt man sich meistens wieder gut – du entscheidest, ob du dann aufhörst.</p>
+      <p class="small muted">Die körpereigene Abwehr arbeitet die ganze Zeit mit. Sie braucht ein paar Tage, bis sie auf Touren ist,
+      und sie schafft nur wenige Bakterien auf einmal. Beides kannst du in der Tabelle verfolgen.</p>
       <div class="row"><button class="btn" id="kDay">Tag weiter</button><button class="btn ghost" id="kStop">Behandlung beenden</button>
       <button class="btn ghost sm" id="kNew">Neue Schale</button></div>
       <div id="kOut" class="fb info" style="margin-top:10px"></div>
@@ -571,16 +579,19 @@ A.room({
       day++;
       if(!stopped){
         /* Das Antibiotikum wirkt nur auf die normalen Bakterien. Die
-           widerstandsfaehigen stehen es durch - genau das heisst resistent.
-           Sind die normalen weg, raeumt ab Tag 5 die koerpereigene Abwehr
-           die letzten auf, weil es nur noch wenige sind. Vorher starben die
-           resistenten am Mittel selbst, und das machte die Stunde kaputt. */
+           widerstandsfaehigen stehen es durch - genau das heisst resistent. */
         live().forEach(b=>{ if(!b.res && Math.random()<0.78) b.dead=true; });
-        if(day>=5) live().forEach(b=>{ if(b.res && Math.random()<0.6) b.dead=true; });
       }
       else { // nach dem Absetzen vermehren sich die Überlebenden
-        const l=live(); l.forEach(b=>{ if(Math.random()<0.55 && bac.length<40) bac.push({id:bac.length, res:b.res, dead:false}); });
+        const l=live(); l.forEach(b=>{ if(bac.length<40) bac.push({id:bac.length, res:b.res, dead:false}); });
       }
+      /* Die koerpereigene Abwehr arbeitet immer, auch nach dem Absetzen - sie
+         laesst sich nicht abschalten. Sie wird aber nur mit wenigen Bakterien
+         fertig. Solange hoechstens vier leben, raeumt sie auf; vermehren sie
+         sich wieder, kommt sie nicht mehr hinterher. Genau darauf beruht die
+         Lehre der Stunde. (Vorher stand diese Zeile im if(!stopped) - wer
+         absetzte, schaltete damit auch seine eigene Abwehr ab.) */
+      if(day >= 5 && live().length <= 5) live().forEach(b=>{ if(Math.random()<0.65) b.dead=true; });
       const n=live().filter(b=>!b.res).length, r=live().filter(b=>b.res).length;
       rows.push([day,n,r]);
       tab.insertAdjacentHTML('beforeend', `<tr><td>${day}</td><td>${n}</td><td>${r}</td></tr>`);
@@ -603,7 +614,7 @@ A.room({
   { title:'Wer wird resistent?', lvl:2, render(S, el){
     el.innerHTML = '';
     A.choice(S, el, {id:'k3', q:'<b>Was wird bei dieser Geschichte eigentlich widerstandsfähig?</b>', opts:[
-      {t:'Die Bakterien, nicht der Mensch, der sie in sich trägt', ok:true, fb:'Richtig, und das ist der wichtigste Satz dieser Nacht: <b>Resistent werden die Bakterien, nicht der Mensch.</b>'},
+      {t:'Die Bakterien', ok:true, fb:'Richtig, und das ist der wichtigste Satz dieser Nacht: <b>Resistent werden die Bakterien, nicht der Mensch.</b>'},
       {t:'Der Mensch', fb:'Ein häufiger Irrtum. Der Mensch gewöhnt sich nicht an Antibiotika.'},
       {t:'Das Antibiotikum', fb:'Das Mittel verändert sich nicht. Es verändert sich, auf wen es trifft.'},
       {t:'Die Viren', fb:'Viren spielen hier keine Rolle.'}
@@ -615,7 +626,7 @@ A.room({
     el.innerHTML = `<div class="case"><div class="av">⚖️</div><div>Nach fünf Tagen geht es dir gut, vier Tabletten sind übrig. Deine Mutter will sie für das nächste Mal aufheben.</div></div>`;
     A.choice(S, el, {id:'k7', q:'<b>Wie beurteilst du das? Wäge ab.</b>', opts:[
       {t:'Beides ist falsch: Die Packung gehört zu Ende genommen, solange sie verordnet ist — und übrig bleibt dann nichts zum Aufheben.', ok:true, fb:'Richtig. Aufheben und früh absetzen sind zwei Fehler auf einmal.'},
-      {t:'Aufheben ist sinnvoll, dann hat man beim nächsten Infekt gleich etwas da.', fb:'Beim nächsten Mal passt es vielleicht gar nicht — und man nimmt es ohne Nachfrage.'},
+      {t:'Aufheben ist vernünftig: Dann hat man beim nächsten Infekt gleich etwas da, muss nicht erst zum Arzt und wirft keine halbe Packung weg, die noch lange haltbar ist.', fb:'Haltbar ist sie. Nur passt dasselbe Mittel beim nächsten Mal vielleicht gar nicht, und genommen wird es dann ohne Nachfrage.'},
       {t:'Man soll sie in die Toilette werfen, damit niemand sie findet.', fb:'Nicht in die Toilette. Arzneireste gehören in den Restmüll oder in die Apotheke.'},
       {t:'Das ist egal, Antibiotika werden nach ein paar Tagen sowieso unwirksam.', fb:'Sie bleiben haltbar. Das Problem ist ein anderes.'}
     ]});
