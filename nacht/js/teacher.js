@@ -58,7 +58,7 @@ T.vErfassen = (el) => {
     <div class="scroll"><table class="stack"><tr><th>Wer</th><th>Station</th><th>Punkte</th><th>Note</th><th></th></tr>
       ${t.results.slice(-14).reverse().map((r,k)=>{ const room=A.rooms.find(x=>x.no===r.room);
         const max = room ? T.maxOf(room, r.tasks) : 0;
-        const pct = max ? Math.round(r.p/max*100) : 0;
+        const pct = max ? Math.min(100, Math.round(r.p/max*100)) : 0;
         return `<tr><td><button class="btn ghost sm" data-nick="${t.results.length-1-k}">${A.esc(T.wer(r))} ✎</button></td><td>${room?A.esc(room.name):'Station '+r.room}</td>
           <td>${r.p} von ${max}</td><td><b>${max?A.grade(pct):'–'}</b></td>
           <td><button class="btn ghost sm" data-del="${t.results.length-1-k}">✕</button></td></tr>`; }).join('')}
@@ -195,7 +195,7 @@ T.vFortschritt = (el) => {
     const vals = Object.values(best);
     const summe = vals.reduce((s,r)=>s+r.m,0);
     return {name:room.name, lesson:room.lesson, kinder:vals.length,
-      pct: summe ? Math.round(vals.reduce((s,r)=>s+r.p,0)/summe*100) : 0,
+      pct: summe ? Math.min(100, Math.round(vals.reduce((s,r)=>s+r.p,0)/summe*100)) : 0,
       versuche: (rs.length/vals.length).toFixed(1).replace('.',','),
       hints: (rs.reduce((s,r)=>s+r.hints,0)/rs.length).toFixed(1).replace('.',',')};
   }).filter(Boolean);
@@ -433,19 +433,15 @@ T.vCodes = (el) => {
 /* Wie viele Punkte sind in einer Station überhaupt zu holen?
    Gerechnet wird nur mit den Teilen, die freigegeben sind. */
 T.maxOf = (room, tasks) => {
-  /* Der Massstab folgt dem, was das Kind abgegeben hat, nicht einer Einstellung
-     auf diesem Geraet. Hat die Lehrkraft die Freigabe gesetzt, gilt sie. Sonst
-     entscheidet das Ergebnis selbst: Punkte in einer Aufgabe aus Teil 2 heisst,
-     Teil 2 wurde gespielt und zaehlt mit. Vorher stand hier fest die 2 - wer
-     wie geplant nur Teil 1 spielen liess, bekam dadurch eine Note zu wenig. */
+  /* Der Massstab folgt der Freigabe der Lehrkraft. Ist keine gesetzt, zaehlt
+     nur Teil 1, und Punkte aus Teil 2 sind Zugabe. Vorher wurde das volle
+     Maximum von Teil 2 in den Nenner genommen, sobald dort irgendeine Aufgabe
+     Punkte hatte: Ein Kind mit 8 von 13 in Teil 1 rutschte mit einem einzigen
+     Punkt in Teil 2 von der Drei auf die Vier. Wer es versucht, darf dafuer
+     nicht schlechter dastehen. */
   const set = A.store.release?.[room.id];
-  let v = 1;
-  if(set !== undefined) v = A.clamp(set, 1, 2);
-  else if(tasks){
-    const t2 = room.parts.find(p=>p.no===2);
-    const idx = t2 ? t2.tasks.map(tk => room.tasks.findIndex(x=>x.id===tk.id)) : [];
-    if(idx.some(i => i>=0 && (tasks[i]||0) > 0)) v = 2;
-  }
+  const v = set !== undefined ? A.clamp(set, 1, 2) : 1;
   return room.parts.filter(p=>p.no<=v).reduce((s,p)=>s+p.tasks.reduce((x,t)=>x+t.max,0), 0);
 };
+
 })();

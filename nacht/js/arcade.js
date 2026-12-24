@@ -27,7 +27,12 @@ A.Minute = {
   },
 
   run(){
-    const pool = A.shuffle(A.POOL);
+    /* Nur Fragen aus Naechten, die schon gespielt wurden. Vorher zog die
+       Minute aus allen sechzehn Naechten - in der zweiten Stunde waren neun
+       von zehn Fragen aus Stoff, den niemand haben konnte. */
+    const offen = A.rooms.filter(r => A.store.rooms[r.id]?.stars > 0 && typeof r.lesson === 'number').map(r => r.lesson);
+    const gefiltert = offen.length ? A.POOL.filter(q => offen.includes(q.l)) : A.POOL.filter(q => q.l <= 3);
+    const pool = A.shuffle(gefiltert.length >= 8 ? gefiltert : A.POOL);
     let i = 0, score = 0, streak = 0, best = 0, right = 0, wrong = [];
     let end = performance.now() + 60000, tick = 0, done = false;
 

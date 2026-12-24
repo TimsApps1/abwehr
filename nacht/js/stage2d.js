@@ -225,6 +225,7 @@
     const draw = () => A.reactBars(cv, res, need);
 
     let state = 'idle', t0 = 0, timer = 0;
+    pad.addEventListener('pointerdown', ev => { ev.preventDefault(); pad.onclick(); }, {passive:false});
     pad.onclick = () => {
       if (state === 'idle') {
         if (res[round].length >= need) return;
@@ -247,7 +248,7 @@
           big.textContent = 'Band anlegen'; sub.textContent = 'Nimm ein Haargummi, dann weiter tippen';
         }
         if (res.mit.length >= need) {
-          big.textContent = 'Fertig'; sub.textContent = 'Zehn Messungen sind da';
+          big.textContent = 'Fertig'; sub.textContent = 'Alle Messungen sind da';
           pad.disabled = true;
           opts.onDone && opts.onDone();
         }

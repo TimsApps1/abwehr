@@ -7,7 +7,7 @@ const P = h => `<div class="panel" style="background:var(--paper)">${h}</div>`;
 /* ===================== Stunde 13: Studien-Baukasten ===================== */
 A.room({
   id:'zucker', no:13, lesson:13, name:'Der Studien-Baukasten', q:'Wirkt eine Zuckerpille?',
-  code:'TEST',
+  code:'5042',
   tasks:[{id:'p7',max:3,k:'B',t:'Reichen zwanzig Leute?'},{id:'p0',max:2,k:'UF',t:'Begriffe aus der Studie'},{id:'p1',max:3,k:'E',t:'Eigenen Test bauen'},{id:'p2',max:3,k:'E',t:'Unfairen Test durchschauen'},
          {id:'p3',max:2,k:'UF',t:'Was ein Placebo kann'},{id:'p4',max:2,k:'E',t:'Warum verblindet wird'},
          {id:'p6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'p5',max:3,k:'K',t:'Azubi-Karte Konzentrationspille'}],
@@ -143,7 +143,7 @@ A.room({
 /* ===================== Stunde 14: Koffein-Nacht ===================== */
 A.room({
   id:'koffein', no:14, lesson:14, name:'Die Koffein-Nacht', q:'Helfen Melatonin-Gummis beim Einschlafen?',
-  code:'NACHT',
+  code:'5178',
   tasks:[{id:'n0',max:2,k:'UF',t:'Wach bleiben'},{id:'n1',max:3,k:'E',t:'Koffein über die Nacht'},{id:'n2',max:2,k:'UF',t:'Was wach hält'},
          {id:'n3',max:2,k:'B',t:'Gummis mit den Prüffragen'},{id:'n5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'n4',max:3,k:'K',t:'Azubi-Karte'}],
   steps:[
@@ -247,7 +247,7 @@ A.room({
 /* ===================== Stunde 15: Bestellung aus dem Netz ===================== */
 A.room({
   id:'fake', no:15, lesson:15, name:'Der Fake-Shop', q:'Warum nicht einfach im Internet bestellen?',
-  code:'FAKE',
+  code:'5261',
   tasks:[{id:'x0',max:2,k:'UF',t:'Echter Shop oder nicht'},{id:'x1',max:3,k:'B',t:'Warnzeichen im Shop finden'},{id:'x2',max:2,k:'UF',t:'Warum nur mit Rezept'},
          {id:'x3',max:2,k:'E',t:'Fälschung erkennen'},{id:'x5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'x4',max:3,k:'K',t:'Azubi-Karte Notfall Unterzucker'}],
   steps:[
@@ -338,7 +338,7 @@ A.room({
 /* ===================== Stunde 16: Zulassungsamt ===================== */
 A.room({
   id:'amt', no:16, lesson:16, name:'Das Zulassungsamt', q:'Warum krieg ich das nicht einfach so?',
-  code:'AMT',
+  code:'5355',
   tasks:[{id:'a0',max:2,k:'UF',t:'Die Waage der Zulassung'},{id:'a1',max:3,k:'B',t:'Drei Mittel einstufen'},{id:'a2',max:3,k:'E',t:'Was die Daten über Jahre hergeben'},
          {id:'a3',max:2,k:'UF',t:'Warum so lange getestet wird'},{id:'a4',max:3,k:'K',t:'Azubi-Karte lauter Kunde'}],
   steps:[
@@ -449,7 +449,7 @@ A.room({
 /* ===================== Stunde 17: Hausapotheke ===================== */
 A.room({
   id:'haus', no:17, lesson:17, name:'Die Hausapotheke', q:'Was gehört hinein – und was nicht?',
-  code:'HAUS', wide:true,
+  code:'5490', wide:true,
   tasks:[{id:'h0',max:2,k:'UF',t:'Drei Fragen an jede Packung'},{id:'h1',max:3,k:'UF',t:'Hausapotheke sortieren'},{id:'h2',max:2,k:'E',t:'Vom Mittel auf den Aufbewahrungsort schließen'},
          {id:'h3',max:2,k:'B',t:'Entsorgung'},{id:'h5',max:2,k:'K',t:'Die Reihenfrage (offen)'},{id:'h4',max:3,k:'K',t:'Azubi-Karte: die Reihenfrage erklären'}],
   steps:[

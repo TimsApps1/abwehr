@@ -147,7 +147,7 @@ A.POOL = [
 /* ===================== Nachtdienst-Schicht ===================== */
 A.room({
   id:'schicht', no:31, lesson:'alle', name:'Nachtdienst-Schicht', q:'Gemischte Fälle aus allen Stationen',
-  code:'SCHICHT', free:true,
+  code:'5603', free:true,
   /* Der Kompetenzbereich kommt aus der gezogenen Frage, nicht pauschal.
        Vorher waren alle zwanzig Punkte als Fachwissen verbucht. */
   tasks:Array.from({length:10},(_,i)=>({id:'q'+i, max:2, k:'UF', t:'Frage '+(i+1)})),
@@ -155,6 +155,10 @@ A.room({
     const open = A.rooms.filter(r=>A.store.rooms[r.id]?.stars>0 && typeof r.lesson==='number').map(r=>r.lesson);
     const pool = open.length>=2 ? A.POOL.filter(q=>open.includes(q.l)) : A.POOL;
     S.fragen = A.shuffle(pool.length>=10?pool:A.POOL).slice(0,10);
+    /* Eine eigene Aufgabenliste je Sitzung. Vorher wurde S.def.tasks selbst
+       ueberschrieben, dadurch standen im Lernfortschritt die Bezeichnungen
+       der zuletzt gezogenen Fragen - auch bei alten Ergebnissen. */
+    S.def.tasks = S.def.tasks.map(t => ({...t}));
     S.fragen.forEach((f,i)=>{ const t=S.def.tasks[i]; if(t && f.k){ t.k=f.k; t.t='Nacht '+f.l+': '+f.q.slice(0,42); } });
     S.nr = 0; S.right = 0;
   },

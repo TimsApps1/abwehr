@@ -7,7 +7,7 @@ const P = h => `<div class="panel" style="background:var(--paper)">${h}</div>`;
 /* ===================== Stunde 7: Schlüssel und Schloss ===================== */
 A.room({
   id:'schloss', no:7, lesson:7, name:'Schlüssel und Schloss', q:'Zwei Schmerztabletten vor dem Spiel – gute Idee?',
-  code:'SCHLOSS',
+  code:'4427',
   tasks:[{id:'s7',max:3,k:'B',t:'Vorher schon eine nehmen?'},{id:'s0',max:2,k:'UF',t:'Schlüssel und Schloss'},{id:'s1',max:2,k:'E',t:'Vermutung: Weiß die Tablette, wohin?'},{id:'s2',max:3,k:'UF',t:'Schlösser im Körper finden'},
          {id:'s3',max:2,k:'UF',t:'Nebenwirkung erklären'},{id:'s4',max:2,k:'E',t:'Grenzen des Modells'},
          {id:'s6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'s5',max:3,k:'K',t:'Azubi-Karte Sport'}],
@@ -47,9 +47,9 @@ A.room({
     el.innerHTML = '';
 
     A.luecke(S, el, {id:'s0', auftrag:'Setz die Wörter in den Text ein.',
-      satz:'Ein Wirkstoff wirkt wie ein ___ . Er passt in eine bestimmte Stelle am Rand einer Zelle, den ___ . Dieselbe Stelle gibt es aber nicht nur dort, wo wir die Wirkung haben wollen. Deshalb entsteht an anderen Organen eine ___ .',
-      loesungen:['Schlüssel','Rezeptor','Nebenwirkung'], extra:['Beipackzettel','Wirkbereich'],
-      fb:'Mit diesen drei Wörtern lässt sich der ganze Fall erklären.'});
+      satz:'Ein Wirkstoff wirkt wie ein ___ . Er passt genau in eine bestimmte Stelle im Körper, seinen ___ . Dieselbe Stelle gibt es aber nicht nur dort, wo wir die Wirkung haben wollen. Deshalb entsteht an anderen Organen eine ___ .',
+      loesungen:['Schlüssel','Wirkort','Nebenwirkung'], extra:['Beipackzettel','Wirkbereich'],
+      fb:'Mit diesen drei Wörtern lässt sich der ganze Fall erklären. Wie die Stelle genau aussieht, ist von Wirkstoff zu Wirkstoff verschieden: Bei der Schmerztablette ist es eine kleine Fabrik in der Zelle, bei der Allergietablette eine Stelle am Zellrand.'});
   }},
   { title:'Wo passt der Schlüssel?', lvl:2, render(S, el){
     el.innerHTML = `<p>Der Wirkstoff blockiert eine kleine Fabrik, die Botenstoffe für Schmerz herstellt. Dieselbe Fabrik gibt es an mehreren Stellen im Körper.</p>
@@ -79,9 +79,10 @@ A.room({
       {t:'Weil sich der Magen mit der Zeit an den Wirkstoff gewöhnt und empfindlich wird', fb:'Gewöhnung gibt es bei manchen Mitteln. Hier geht es aber um etwas anderes.'}
     ], explain:'Eine ' + A.w('Nebenwirkung') + ' ist also keine Panne, sondern dieselbe Wirkung am falschen Ort.'});
     A.choice(S, el, {id:'s4', q:'<b>Was stimmt am Bild von Schlüssel und Schloss nicht ganz?</b>', opts:[
-      {t:'Er passt oft nur ungefähr und geht wieder ab, statt stecken zu bleiben', ok:true, fb:'Gut beobachtet. Ein Modell zeigt das Wichtige und lässt den Rest weg.'},
+      {t:'Die Stelle ist hier gar kein Schloss am Zellrand, sondern eine kleine Fabrik in der Zelle', ok:true, fb:'Genau. Diese Schmerztablette blockiert ein Werkzeug <i>in</i> der Zelle. Ein echtes Schloss am Zellrand — einen <b>Rezeptor</b> — triffst du in Nacht 8 bei der Allergietablette. Ein Modell zeigt das Wichtige und lässt den Rest weg.'},
+      {t:'Der Schlüssel passt oft nur ungefähr und geht wieder ab, statt stecken zu bleiben', fb:'Stimmt auch, das ist aber der kleinere Haken. Schau noch einmal nach, <i>wo</i> die Stelle liegt, die der Wirkstoff blockiert.'},
       {t:'Es stimmt eigentlich vollständig, man muss es sich nur klein genug vorstellen', fb:'Kein Modell stimmt vollständig. Sonst wäre es nicht das Modell, sondern die Sache selbst.'},
-      {t:'Im Körper gibt es überhaupt keine Schlösser, das ist frei erfunden', fb:'Passende Stellen gibt es wirklich. Sie sehen nur nicht aus wie Türschlösser.'}
+      {t:'Im Körper gibt es überhaupt keine passenden Stellen, das ist frei erfunden', fb:'Passende Stellen gibt es wirklich. Sie sehen nur nicht aus wie Türschlösser.'}
     ]});
   }},
   { title:'Vorher schon eine nehmen?', lvl:2, render(S, el){
@@ -119,7 +120,7 @@ A.room({
 /* ===================== Stunde 8: Notfall-Ampel ===================== */
 A.room({
   id:'wespe', no:8, lesson:8, name:'Notfall-Ampel', q:'Wespenstich: kühlen oder 112?',
-  code:'AMPEL',
+  code:'4503',
   tasks:[{id:'w0',max:2,k:'UF',t:'Die Begriffe zum Stich'},{id:'w1',max:3,k:'B',t:'Anzeichen nach Dringlichkeit einstufen'},{id:'w2',max:2,k:'E',t:'Modell auf die Allergie anwenden'},
          {id:'w3',max:2,k:'UF',t:'Adrenalin-Pen'},{id:'w5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'w4',max:3,k:'K',t:'Azubi-Karte Notfall'}],
   steps:[
@@ -204,7 +205,7 @@ A.room({
   { title:'Was sagen wir?', render(S, el){
     A.azubi(S, el, {id:'w4', kunde:'Der Vater aus Anruf 2 ist noch dran: „Sie kriegt schlecht Luft. Was soll ich machen?“',
       opts:[
-        {t:'Rufen Sie sofort 112. Hat sie einen eigenen Adrenalin-Pen, benutzen Sie ihn jetzt. Bleiben Sie bei ihr.', ok:true, fb:'Richtig, und in dieser Reihenfolge: Notruf, Pen, bei ihr bleiben.'},
+        {t:'Wenn sie einen Adrenalin-Pen hat: sofort geben. Direkt danach 112 rufen und bei ihr bleiben.', ok:true, fb:'Richtig, und in dieser Reihenfolge: erst der Pen, dann der Notruf. Jede Minute ohne Adrenalin zählt, und telefonieren kann auch jemand anderes.'},
         {t:'Geben Sie ihr eine Allergietablette aus Ihrer Hausapotheke und warten Sie ab, ob es in den nächsten Minuten besser wird.', fb:'Bei Atemnot ist Abwarten gefährlich. Eine Tablette muss erst durch Magen und Darm — viel zu lange.'},
         {t:'Kühlen Sie die Einstichstelle mit einem feuchten Tuch und beobachten Sie genau, ob die Schwellung weiter zunimmt.', fb:'Das gilt für eine Schwellung am Arm. Bei Atemnot ist Beobachten die falsche Antwort.'},
         {t:'Setzen Sie sich ins Auto und fahren Sie mit ihr in die nächste Notaufnahme, das geht schneller als auf jemanden zu warten.', fb:'Selbst fahren kostet Zeit und ist riskant. Unter 112 kommt die Hilfe zu Ihnen.'},
@@ -228,7 +229,7 @@ A.room({
 /* ===================== Stunde 9: Fingerhut ===================== */
 A.room({
   id:'fingerhut', no:9, lesson:9, name:'Der schmale Grat', q:'Wie kann dieselbe Pflanze helfen und schaden?',
-  code:'HUT',
+  code:'4688',
   tasks:[{id:'g0',max:2,k:'UF',t:'Pflanze, Wirkung, Nummer'},{id:'g1',max:2,k:'B',t:'Natürlich heißt nicht harmlos'},{id:'g2',max:3,k:'E',t:'Schmaler Wirkbereich'},
          {id:'g3',max:2,k:'UF',t:'Pflanze ist kein Medikament'},{id:'g4',max:3,k:'K',t:'Azubi-Karte Giftnotruf'}],
   steps:[
@@ -302,7 +303,7 @@ A.room({
 /* ===================== Stunde 10: Störenfried im Glas ===================== */
 A.room({
   id:'glas', no:10, lesson:10, name:'Störenfried im Glas', q:'Warum wirkt die Tablette nicht?',
-  code:'GLAS',
+  code:'4714',
   tasks:[{id:'q7',max:3,k:'B',t:'Sicherheitshalber nur Wasser?'},{id:'q0',max:2,k:'UF',t:'Was im Glas ist'},{id:'q1',max:2,k:'E',t:'Vermutung Milch'},{id:'q2',max:3,k:'E',t:'Kurven vergleichen'},
          {id:'q3',max:2,k:'E',t:'Grapefruit erklären'},{id:'q4',max:2,k:'K',t:'Satz im Beipackzettel finden'},
          {id:'q6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'q5',max:3,k:'K',t:'Azubi-Karte'}],
@@ -344,9 +345,9 @@ A.room({
       {t:'Sie beschleunigt die Aufnahme, deshalb ist die Wirkung schneller vorbei', fb:'Die blaue Kurve ist nicht früher oben, sondern flacher. Es geht um weniger, nicht um schneller.'}
     ]});
     A.choice(S, el, {id:'q3', q:'<b>Und der Grapefruitsaft?</b>', opts:[
-      {t:'Er bremst den Abbau, dadurch steigt die Kurve in den roten Bereich', ok:true, fb:'Richtig. Der Wirkstoff kommt normal an, wird aber zu langsam abgebaut und sammelt sich an.'},
+      {t:'Er schaltet den Abbau in Darmwand und Leber aus, deshalb kommt viel mehr im Blut an als vorgesehen', ok:true, fb:'Richtig. Normalerweise baut ein Enzym schon beim ersten Durchgang einen Teil ab. Grapefruit hemmt dieses Enzym — die rote Kurve liegt höher und bleibt länger oben. Wer täglich nimmt, kommt so über den grünen Streifen hinaus.'},
       {t:'Er sorgt dafür, dass der Darm den Wirkstoff viel schneller aufnimmt als sonst', fb:'Dann müsste die rote Kurve früher steigen. Sie steigt aber nicht früher, sondern höher.'},
-      {t:'Er enthält selbst einen ähnlichen Stoff und wirkt deshalb wie eine zweite Tablette', fb:'Es kommt kein Wirkstoff dazu. Der vorhandene bleibt nur viel länger im Blut.'}
+      {t:'Er enthält selbst einen ähnlichen Stoff und wirkt deshalb wie eine zweite Tablette', fb:'Es kommt kein Wirkstoff dazu. Vom eigenen Wirkstoff geht nur weniger verloren.'}
     ], explain:'Dieser Effekt hält bei Grapefruit noch einen Tag an. Es reicht also nicht, nur den Abstand zu vergrößern.'});
   }},
   { title:'Im Beipackzettel nachsehen', lvl:2, render(S, el){
@@ -402,7 +403,7 @@ A.room({
 /* ===================== Stunde 11: Zahnarzt-Detektiv ===================== */
 A.room({
   id:'zahn', no:11, lesson:11, name:'Der Zahnarzt-Detektiv', q:'Warum spürt man beim Zahnarzt nichts?',
-  code:'ZAHN',
+  code:'4825',
   tasks:[{id:'z7',max:3,k:'B',t:'Bis Montag warten?'},{id:'z0',max:2,k:'UF',t:'Vom Zahn zum Kopf'},{id:'z1',max:3,k:'E',t:'Aus den Anzeichen auf die Einstichstelle schließen'},{id:'z2',max:2,k:'UF',t:'Nerv als Kabel'},
          {id:'z3',max:2,k:'E',t:'Betäubung bei Entzündung'},{id:'z4',max:3,k:'K',t:'Azubi-Karte dicke Backe'}],
   steps:[
@@ -521,7 +522,7 @@ A.room({
 /* ===================== Stunde 12: Superkeim-Schale ===================== */
 A.room({
   id:'keim', no:12, lesson:12, name:'Die Superkeim-Schale', q:'Warum hilft das Antibiotikum nicht mehr?',
-  code:'KEIM',
+  code:'4936',
   tasks:[{id:'k7',max:3,k:'B',t:'Den Rest aufheben?'},{id:'k0',max:2,k:'UF',t:'Bakterien oder Viren'},{id:'k1',max:2,k:'UF',t:'Wogegen hilft ein Antibiotikum?'},{id:'k2',max:3,k:'E',t:'Behandlung zu Ende geführt'},
          {id:'k3',max:2,k:'UF',t:'Resistent wird wer?'},{id:'k5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'k4',max:3,k:'K',t:'Azubi-Karte ohne Rezept'}],
   setup(S){ S.dish = null; },
@@ -550,15 +551,16 @@ A.room({
   { title:'Die Petrischale', lvl:2, render(S, el){
     el.innerHTML = `<p>In der Schale sind 20 Bakterien. Ein paar davon sind von Natur aus widerstandsfähiger – das siehst du erst später.</p>
       <p><b>Verordnet sind 7 Tage.</b> Spiel die Tage durch. Nach drei Tagen fühlt man sich meistens wieder gut – du entscheidest, ob du dann aufhörst.</p>
-      <p class="small muted">Die körpereigene Abwehr arbeitet die ganze Zeit mit. Sie braucht ein paar Tage, bis sie auf Touren ist,
-      und sie schafft nur wenige Bakterien auf einmal. Beides kannst du in der Tabelle verfolgen.</p>
+      <p class="small muted">Die Schale steht für die Infektion im Körper — deshalb arbeitet hier auch die körpereigene Abwehr mit.
+      Sie braucht ein paar Tage, bis sie auf Touren ist, und je mehr Bakterien da sind, desto weniger schafft sie.
+      Beides kannst du in der Tabelle verfolgen.</p>
       <div class="row"><button class="btn" id="kDay">Tag weiter</button><button class="btn ghost" id="kStop">Behandlung beenden</button>
       <button class="btn ghost sm" id="kNew">Neue Schale</button></div>
       <div id="kOut" class="fb info" style="margin-top:10px"></div>
       <table id="kTab" style="margin-top:10px"><tr><th>Tag</th><th>normale Bakterien</th><th>widerstandsfähige</th></tr></table>`;
     const out=el.querySelector('#kOut'), tab=el.querySelector('#kTab');
     let bac, day, stopped, rows;
-    const init=()=>{ bac = Array.from({length:20},(_,i)=>({id:i, res: i<2, dead:false}));
+    const init=()=>{ bac = Array.from({length:20},(_,i)=>({id:i, res: i<3, dead:false}));
       day=0; stopped=false; rows=[]; tab.querySelectorAll('tr:not(:first-child)').forEach(r=>r.remove());
       out.className='fb info'; out.innerHTML='Tag 0: 20 Bakterien. Noch nichts gegeben.'; paint(); };
     S.stage.innerHTML = P(`<div class="peHead"><span class="peK" id="kTag">Petrischale · Tag 0</span><b id="kZahl"></b></div>
@@ -575,34 +577,62 @@ A.room({
         : 'keine Bakterie lebt mehr';
     };
     const live=()=>bac.filter(b=>!b.dead);
+    let gewarnt = false;
     const step=()=>{
       day++;
       if(!stopped){
         /* Das Antibiotikum wirkt nur auf die normalen Bakterien. Die
            widerstandsfaehigen stehen es durch - genau das heisst resistent. */
         live().forEach(b=>{ if(!b.res && Math.random()<0.78) b.dead=true; });
-      }
-      else { // nach dem Absetzen vermehren sich die Überlebenden
-        const l=live(); l.forEach(b=>{ if(bac.length<40) bac.push({id:bac.length, res:b.res, dead:false}); });
+      } else {
+        /* Nach dem Absetzen verdoppeln sich die Ueberlebenden jeden Tag. */
+        live().forEach(b=>{ if(bac.length<60) bac.push({id:bac.length, res:b.res, dead:false}); });
       }
       /* Die koerpereigene Abwehr arbeitet immer, auch nach dem Absetzen - sie
-         laesst sich nicht abschalten. Sie wird aber nur mit wenigen Bakterien
-         fertig. Solange hoechstens vier leben, raeumt sie auf; vermehren sie
-         sich wieder, kommt sie nicht mehr hinterher. Genau darauf beruht die
-         Lehre der Stunde. (Vorher stand diese Zeile im if(!stopped) - wer
-         absetzte, schaltete damit auch seine eigene Abwehr ab.) */
-      if(day >= 5 && live().length <= 5) live().forEach(b=>{ if(Math.random()<0.65) b.dead=true; });
+         laesst sich nicht abschalten. Wie viel sie schafft, haengt davon ab,
+         wie viele Bakterien da sind: Bei wenigen raeumt sie auf, bei vielen
+         kommt sie nicht hinterher. Vorher war das eine feste Schwelle
+         ("hoechstens fuenf"), und damit fuehrte Absetzen an Tag 5 in 95 von
+         100 Faellen trotzdem zur Heilung - die Nacht belohnte genau das,
+         wovor sie warnt. */
+      const n0 = live().length;
+      /* Nachsimuliert mit je 3000 Laeufen: Durchhalten heilt in 100 % der
+         Faelle (im Schnitt an Tag 7,2), Absetzen nach Tag 3 fuehrt in 99 %
+         zur Resistenz-Warnung, nach Tag 5 in 60 %, nach den verordneten
+         7 Tagen nur noch in 11 %. */
+      const pAbwehr = Math.max(0, Math.min(0.7, 0.12 * (day - 2)) * (1 - n0 / 12));
+      if(pAbwehr > 0) live().forEach(b => { if(Math.random() < pAbwehr) b.dead = true; });
       const n=live().filter(b=>!b.res).length, r=live().filter(b=>b.res).length;
       rows.push([day,n,r]);
       tab.insertAdjacentHTML('beforeend', `<tr><td>${day}</td><td>${n}</td><td>${r}</td></tr>`);
       paint();
-      if(stopped && r>=6){ out.className='fb no';
-        out.innerHTML = `<b>Tag ${day}:</b> Jetzt sind fast nur noch widerstandsfähige Bakterien da, und sie vermehren sich. Beim nächsten Mal hilft dieses Antibiotikum nicht mehr. <b>Nimm eine neue Schale und halte die 7 Tage durch.</b>`; }
-      else if(stopped){ out.className='fb no'; out.innerHTML = `<b>Tag ${day}:</b> Du hast abgesetzt. Die Überlebenden vermehren sich wieder – und das sind genau die widerstandsfähigen.`; }
-      else if(n===0 && r>0 && day<5){ out.className='fb info'; out.innerHTML = `<b>Tag ${day}:</b> Die normalen Bakterien sind weg – deshalb fühlt man sich jetzt gesund. Die ${r} widerstandsfähigen leben aber noch. <b>Jetzt entscheidet sich alles:</b> weitermachen oder aufhören?`; }
-      else if(n===0 && r>0){ out.className='fb info'; out.innerHTML = `<b>Tag ${day}:</b> Noch ${r} widerstandsfähige übrig. Sie sind inzwischen so wenige, dass die körpereigene Abwehr mit ihnen fertig wird. Weiter so.`; }
-      else if(n===0 && r===0){ out.className='fb ok'; out.innerHTML = `<b>Tag ${day}:</b> Alle Bakterien sind weg, auch die widerstandsfähigen. Weil du durchgehalten hast, hatte die Abwehr am Ende leichtes Spiel. <b>Genau dafür nimmt man es so lange, wie es verordnet ist — nicht länger und nicht kürzer.</b>`;
-        S.score('k2', day<=8 ? 3 : 2); }
+      /* Die Rueckmeldung richtet sich nach dem, was in der Tabelle steht, nicht
+         danach, ob der Knopf "Behandlung beenden" gedrueckt wurde. Vorher stand
+         unter einer leeren Schale der Satz, die Ueberlebenden vermehrten sich. */
+      if(n===0 && r===0){
+        out.className='fb ok';
+        out.innerHTML = stopped
+          ? `<b>Tag ${day}:</b> Diesmal ist es gut ausgegangen: Es waren so wenige übrig, dass die Abwehr sie noch erwischt hat. Darauf kann sich niemand verlassen — sieh dir an, was passiert, wenn du früher aufhörst.`
+          : `<b>Tag ${day}:</b> Alle Bakterien sind weg, auch die widerstandsfähigen. Weil du durchgehalten hast, hatte die Abwehr am Ende leichtes Spiel. <b>Genau dafür nimmt man es so lange, wie es verordnet ist — nicht länger und nicht kürzer.</b>`;
+        S.score('k2', stopped ? 2 : (day<=9 ? 3 : 2));
+      }
+      else if(r>=6){
+        out.className='fb no';
+        out.innerHTML = `<b>Tag ${day}:</b> Jetzt sind fast nur noch widerstandsfähige Bakterien da, und sie vermehren sich schneller, als die Abwehr nachkommt. Beim nächsten Mal hilft dieses Antibiotikum nicht mehr. <b>Nimm eine neue Schale und halte die 7 Tage durch.</b>`;
+        if(!gewarnt){ gewarnt = true; S.score('k2', 1); }
+      }
+      else if(stopped){
+        out.className='fb no';
+        out.innerHTML = `<b>Tag ${day}:</b> Du hast abgesetzt. Von den ${n+r} Übriggebliebenen sind ${r} widerstandsfähig — und sie verdoppeln sich jeden Tag. Spiel weiter und sieh zu.`;
+      }
+      else if(n===0 && r>0 && day<5){
+        out.className='fb info';
+        out.innerHTML = `<b>Tag ${day}:</b> Die normalen Bakterien sind weg – deshalb fühlt man sich jetzt gesund. Die ${r} widerstandsfähigen leben aber noch. <b>Jetzt entscheidet sich alles:</b> weitermachen oder aufhören?`;
+      }
+      else if(n===0 && r>0){
+        out.className='fb info';
+        out.innerHTML = `<b>Tag ${day}:</b> Noch ${r} widerstandsfähige übrig. So wenige schafft die körpereigene Abwehr. Weiter so.`;
+      }
       else out.innerHTML = `<b>Tag ${day}:</b> ${n} normale, ${r} widerstandsfähige Bakterien.`;
     };
     el.querySelector('#kDay').onclick=step;

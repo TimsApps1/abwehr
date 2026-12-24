@@ -9,12 +9,12 @@
 const A = window.ND;
 
 A.FORMS = {
-  saft:    {name:'Saft',            T0:0, S0:1, kmg:2.2},
+  saft:    {name:'Saft',            T0:0, S0:1, kmg:3.3},
   tablette:{name:'Tablette',        T0:1, kd:1.4, kmg:2.0},
   brause:  {name:'Brausetablette',  T0:0, S0:1, kmg:3.6},
   huelle:  {name:'Tablette mit Schutzhülle', T0:1, coated:true, kmgT:1.1, kdG:1.8},
   zerkaut: {name:'Schutzhülle zerkaut', T0:0, S0:1, kmg:2.0, acid:1.6},
-  zaepf:   {name:'Zäpfchen',        Z0:1, kz:0.9},
+  zaepf:   {name:'Zäpfchen',        Z0:1, kz:0.5},   /* langsamer als eine geschluckte Loesung */
   spritze: {name:'Spritze in die Vene', B0:1}
 };
 
@@ -26,9 +26,13 @@ A.simDose = (opt={}) => {
   const f = A.FORMS[opt.form||'saft'];
   const d = Object.assign({}, A.DRUG, opt.drug||{});
   let ke = d.ke, E = d.E, kbind = 0;
-  /* Grapefruit bremst den Abbau so stark, dass die Kurve wirklich in den
-     roten Bereich steigt - sonst widerspricht die Grafik der Antwort. */
-  if(opt.grape){ ke *= 0.30; E *= 0.25; }
+  /* Grapefruit hemmt vor allem das Enzym in der Darmwand und in der Leber,
+     das den Wirkstoff beim ersten Durchgang abbaut. Deshalb wirkt es hier auf
+     E (den Anteil, der beim ersten Durchgang verlorengeht) und nur schwach auf
+     den spaeteren Abbau. Vorher war es umgekehrt - aus dem Grund, dass die
+     Kurve weit genug steigen sollte. Das war die Grafik, die den Fachinhalt
+     bestimmt. */
+  if(opt.grape){ E *= 0.05; ke *= 0.75; }
   /* Milch bindet so viel, dass die Kurve den Wirkbereich nicht erreicht. */
   if(opt.milk){ kbind = 3.0; }
   const amt = opt.amount ?? 1;
@@ -46,9 +50,6 @@ A.simDose = (opt={}) => {
     fl.SG = (f.kmg||0)*x.S;
     fl.SF = (f.acid||0)*x.S;                // Magensäure zerstört ungeschützten Wirkstoff
     fl.GL = d.ka*x.G; fl.GF = kbind*x.G;     // Aufnahme im Dünndarm; Milch hält fest
-    /* Zäpfchen: der groesste Teil des Blutes aus dem Enddarm geht an der Leber
-       vorbei. Vorher waren es 0,55 - der Unterschied zur Saftkurve lag dann bei
-       7 Prozent und war im Bild nicht zu sehen, obwohl die Aufgabe ihn erklaert. */
     /* Zäpfchen: ein Teil des Blutes aus dem Enddarm geht an der Leber vorbei.
        0,55 ist der in der Literatur ueblich genannte Wert, etwa die Haelfte.
        Er schwankt von Mensch zu Mensch stark - genau das ist der Fachinhalt

@@ -36,7 +36,7 @@ p{margin:.3em 0 .7em}
 .btn.light{background:var(--paper);color:var(--ink);box-shadow:0 3px 0 var(--line)}
 .btn.mint{background:var(--mint);box-shadow:0 3px 0 #1f8a5d}
 .btn.sm{min-height:40px;padding:6px 14px;font-size:15px}
-.chip{display:inline-flex;align-items:center;gap:.3em;min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid var(--line);background:var(--paper2);color:var(--ink);font-size:16px;font-weight:500}
+.chip{display:inline-flex;align-items:center;gap:.3em;min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid #48587d;background:var(--paper2);color:var(--ink);font-size:16px;font-weight:500}
 .chip.on{border-color:var(--gold);background:var(--gold);color:#10131d}
 .chip.right{border-color:var(--mint);background:var(--ok)}
 .chip.wrong{border-color:var(--red);background:var(--warn)}
@@ -562,6 +562,10 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .roomview.nostage{grid-template-columns:1fr}
 .roomview.nostage>.stage{display:none}
 .roomview.nostage>.panel{max-width:760px;margin:0 auto;width:100%}
+/* Ohne Bühne wurde das Panel auf volle Höhe gedehnt: bis zu 750 px leere
+   Fläche unter der letzten Zeile. */
+.roomview.nostage{grid-template-rows:auto;align-content:start}
+.roomview.nostage>.panel{align-self:start}
 /* Tippflächen: nichts unter 44 Pixel */
 .mgspot .spot{display:inline-block;padding:9px 8px;margin:1px 0;min-height:44px;line-height:26px}
 /* Die Trefferflaeche wird unsichtbar vergroessert, statt den Satz
@@ -844,3 +848,13 @@ input[type=range]{height:44px;touch-action:pan-y}
 .nbkopf{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
 .nbwahl{margin:0 0 6px;font-style:italic;color:#e7edf8;line-height:1.5}
 .nbfolge{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+
+/* Schon beantwortete Aufgabe beim Zurückblättern */
+.task.erledigt{border-style:dashed;opacity:.9}
+.task.erledigt p{margin:0 0 4px}
+
+/* Auflösung am Ende der Profi-Runde */
+.pfloes{margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:9px}
+.pfloes b{display:block;margin-bottom:6px;color:var(--gold);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+.pfloes p{margin:0 0 8px;font-size:14px;line-height:1.5}
+.pfloes i{color:#cdd6ea}

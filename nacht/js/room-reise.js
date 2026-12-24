@@ -117,7 +117,7 @@ A.room({
   id:'reise', no:3, lesson:3, lessonName:'Der Weg durch den Körper',
   name:'Die Reise des Wirkstoffs',
   q:'Wo bleibt der Fiebersaft im Körper?',
-  code:'REISE',
+  code:'4094',
   free:true,
   komp:'UF3',
   tasks:[{id:'r10',max:3,k:'B',t:'Saft oder Zäpfchen?'},{id:'r0',max:2,k:'UF',t:'Stationen im Körper'},
@@ -330,20 +330,26 @@ A.room({
     const saft = A.simDose({form:'saft'}), zae = A.simDose({form:'zaepf'});
     c.set([{fn:t=>saft(t).B, color:'#b81d22', w:4, label:'Saft'},
            {fn:t=>zae(t).B, color:'#2fbf83', w:4, dash:'7 5', label:'Zäpfchen'}]);
-    const sp = saft.peak().B, zp = zae.peak().B;
+    /* Verglichen wird die Flaeche unter der Kurve, nicht die Spitze. Beim
+       Zaepfchen kommt insgesamt mehr an, die Spitze liegt aber tiefer, weil
+       die Aufnahme laenger dauert. Vorher stand hier die Spitze - und damit
+       das Gegenteil dessen, was die Aufgabe erklaert. */
+    const flaeche = f => { let x = 0; for(let t = 0; t <= 24; t += 0.02) x += f(t).B * 0.02; return x; };
+    const fs = flaeche(saft), fz = flaeche(zae);
     el.innerHTML = `<p>Beim Zäpfchen geht etwa die Hälfte des Wirkstoffs ins Blut, <b>ohne vorher durch die Leber zu müssen</b>.
-      Die Spitze liegt deshalb <b>${Math.round((zp-sp)/sp*100)} Prozent höher</b> als beim Saft — und sie kommt etwas früher.
-      Im Bild ist das ein schmaler Abstand, und genau so klein ist er auch in Wirklichkeit.</p>
-      <table class="mini"><tr><th></th><th>höchster Wert im Blut</th><th>wann erreicht</th></tr>
-      <tr><td>Saft</td><td>100</td><td>${saft.peak().t.toFixed(1).replace('.',',')} h</td></tr>
-      <tr><td>Zäpfchen</td><td>${Math.round(zp/sp*100)}</td><td>${zae.peak().t.toFixed(1).replace('.',',')} h</td></tr></table>
+      Insgesamt kommt dadurch <b>${Math.round((fz-fs)/fs*100)} Prozent mehr</b> im Blut an als beim Saft.
+      Trotzdem liegt die <b>Spitze tiefer</b>: Aus dem Enddarm wird der Wirkstoff langsamer aufgenommen, er verteilt sich also über mehr Stunden.
+      Die gefärbte Fläche unter der Kurve zeigt beides — sieh dir an, welche der beiden Flächen größer ist.</p>
+      <table class="mini"><tr><th></th><th>Fläche unter der Kurve</th><th>höchster Wert</th><th>wann erreicht</th></tr>
+      <tr><td>Saft</td><td>100</td><td>100</td><td>${saft.peak().t.toFixed(1).replace('.',',')} h</td></tr>
+      <tr><td>Zäpfchen</td><td>${Math.round(fz/fs*100)}</td><td>${Math.round(zae.peak().B/saft.peak().B*100)}</td><td>${zae.peak().t.toFixed(1).replace('.',',')} h</td></tr></table>
       <p class="small muted">Wie groß der Anteil ist, der an der Leber vorbeigeht, schwankt von Mensch zu Mensch erheblich.
       Deshalb lässt sich beim Zäpfchen schlechter vorhersagen, wie viel wirklich ankommt — merk dir das für die letzte Aufgabe dieser Nacht.</p>`;
     A.choice(S, el, {id:'r7', q:'<b>Warum kommt beim Saft weniger Wirkstoff im Blut an als beim Zäpfchen?</b>', opts:[
       {t:'Weil das Blut aus dem Darm zuerst durch die Leber muss, und die baut unterwegs schon einen Teil ab', ok:true, fb:'Genau. Beim Zäpfchen geht ein Teil des Blutes an der Leber vorbei.'},
       {t:'Weil der Magensaft von dem Wirkstoff, der im Saft gelöst ist, unterwegs schon einen guten Teil zerstört, bevor er überhaupt in den Darm kommt', fb:'Bei diesem Wirkstoff nicht — er übersteht den Magen. Der Unterschied entsteht erst in der Leber.'},
       {t:'Weil in einem Löffel Saft von vornherein weniger Wirkstoff steckt', fb:'Nein, beide Male ist gleich viel drin. Nur ankommen tut unterschiedlich viel.'},
-      {t:'Weil der Darm Flüssigkeiten schlechter aufnimmt als der Enddarm', fb:'Der Darm nimmt sehr gut auf. Der Unterschied entsteht erst danach.'}
+      {t:'Weil der Darm Flüssigkeiten schlechter aufnimmt als der Enddarm', fb:'Umgekehrt: Der Darm nimmt sogar schneller auf — deshalb ist die Spitze beim Saft höher. Der Unterschied in der Gesamtmenge entsteht erst danach.'}
     ]});
     el.append(A.h(`<p class="small muted">Nebenbei erklärt das auch, warum eine Spritze in die Vene am schnellsten wirkt: Sie beginnt direkt im Blut.</p>`));
   }},

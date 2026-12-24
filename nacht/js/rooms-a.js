@@ -7,7 +7,7 @@ const P = (h) => `<div class="panel" style="background:var(--paper)">${h}</div>`
 /* ===================== Stunde 2: Wunder-Band ===================== */
 A.room({
   id:'band', no:2, lesson:2, name:'Das Wunder-Band', q:'Macht das Band wirklich schneller?',
-  code:'BAND', free:true,
+  code:'4071', free:true,
   tasks:[{id:'b5',max:3,k:'B',t:'Lohnt sich das Band?'},{id:'b0',max:2,k:'UF',t:'Begriffe zum Test'},{id:'b1',max:2,k:'E',t:'Testaufbau beurteilen'},{id:'b2',max:3,k:'E',t:'Störfaktor Üben erkennen'},
          {id:'b3',max:2,k:'E',t:'Fairen Test bauen'},{id:'b4',max:3,k:'K',t:'Azubi-Karte Werbung'}],
   setup(S){ S.mess = {ohne:[], mit:[]}; },
@@ -56,7 +56,13 @@ A.room({
     S.cleanup.push(()=>rt.destroy());
     el.innerHTML = `<p>Dreimal ohne Band, danach dreimal mit. Tippe, sobald das Feld grün wird.</p>
       <p class="small muted">Nach sechs Messungen geht es weiter.</p>
-      <p style="margin-top:12px"><button class="btn ghost sm" id="tgSkip">Das Feld reagiert nicht — mit Beispielwerten rechnen</button></p>`;
+      <p style="margin-top:12px" id="tgBox" hidden><button class="btn ghost sm" id="tgSkip">Das Feld reagiert nicht — mit Beispielwerten rechnen</button></p>`;
+    /* Der Ausweg erscheint erst nach zwanzig Sekunden ohne gueltige Messung.
+       Vorher stand er von Anfang an da und war der schnellste Weg durch die
+       Nacht, in der es um eigenes Messen geht. */
+    const tgT = setTimeout(() => { const bx = el.querySelector('#tgBox');
+      if(bx && S.mess.mit.length < 3) bx.hidden = false; }, 20000);
+    S.cleanup.push(() => clearTimeout(tgT));
     S.lockNext(S.mess.mit.length < 3);
     el.querySelector('#tgSkip').onclick = () => {
       S.mess.ohne.length = 0; S.mess.mit.length = 0;
@@ -140,7 +146,7 @@ A.room({
 /* ===================== Stunde 4: Arzneiformen ===================== */
 A.room({
   id:'formen', no:4, lesson:4, name:'Das Formen-Rennen', q:'Warum gibt es so viele Arzneiformen?',
-  code:'FORM',
+  code:'4152',
   tasks:[{id:'f7',max:3,k:'B',t:'Immer die schnellste Form?'},{id:'f1',max:2,k:'E',t:'Vermutung zum Rennen'},{id:'f2',max:3,k:'UF',t:'Form und Person zuordnen'},
          {id:'f3',max:2,k:'UF',t:'Zerfallen ist nicht gelöst'},{id:'f4',max:2,k:'UF',t:'Schutzhülle und Magensäure'},
          {id:'f6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'f5',max:3,k:'K',t:'Azubi-Karte Erbrechen'}],
@@ -155,10 +161,10 @@ A.room({
   { title:'Das Rennen', lvl:1, render(S, el){
     el.innerHTML = `<p><b>Erst tippen:</b> Welche Form bringt den Wirkstoff am schnellsten ins Blut?</p>`;
     A.choice(S, el, {id:'f1', q:'', opts:[
-      {t:'Die Brausetablette', ok:true, fb:'Richtig. Sie ist schon gelöst, wenn sie geschluckt wird.'},
+      {t:'Saft und Brausetablette, die sind beide schon gelöst', ok:true, fb:'Richtig, und zwar beide fast gleich schnell. Gelöst ist gelöst — der Wirkstoff muss nur noch aus dem Magen in den Darm.'},
+      {t:'Nur die Brausetablette, weil sie sprudelt', fb:'Sie sprudelt, aber das Sprudeln ist nicht der Grund. Entscheidend ist, dass der Wirkstoff schon gelöst ist — und das gilt für den Saft genauso.'},
       {t:'Die ganze Tablette', fb:'Die muss erst zerfallen und sich lösen, das kostet Zeit.'},
-      {t:'Die Tablette mit Schutzhülle', fb:'Die ist am langsamsten, sie öffnet sich erst im Darm.'},
-      {t:'Alle gleich schnell', fb:'Gleich viel Wirkstoff heißt nicht gleich schnell.'}
+      {t:'Die Tablette mit Schutzhülle', fb:'Die ist am langsamsten, sie öffnet sich erst im Darm.'}
     ]});
     S.stage.innerHTML = '<div class="panel" id="raceHost"></div>';
     const NAMEN = {brause:'Brausetablette', saft:'Saft', tablette:'Tablette', huelle:'mit Schutzhülle'};
@@ -194,7 +200,7 @@ A.room({
       {p:'Zweijähriges Kind mit Fieber', r:'Saft', why:'Lässt sich nach Gewicht abmessen und ist leicht zu schlucken.'},
       {p:'Kind, das alles sofort erbricht', r:'Zäpfchen', why:'Geht nicht durch den Magen, bleibt also drin.'},
       {p:'Prellung am Knie', r:'Salbe', why:'Wirkt vor allem dort, wo sie aufgetragen wird.'},
-      {p:'Erwachsener, der schnell Hilfe will', r:'Brausetablette', why:'Schon gelöst, kommt schneller ins Blut.'}
+      {p:'Erwachsener, der Tabletten nicht schlucken kann', r:'Brausetablette', why:'Wird in Wasser aufgelöst und getrunken — und ist dabei so schnell wie ein Saft.'}
     ];
     const forms=['Saft','Zäpfchen','Salbe','Brausetablette'];
     let open=pairs.length;
@@ -226,7 +232,7 @@ A.room({
     ]});
   }},
   { title:'Immer die schnellste Form?', lvl:2, render(S, el){
-    el.innerHTML = `<div class="case"><div class="av">⚖️</div><div>Die Brausetablette wirkt am schnellsten. Ein Azubi schließt daraus, man solle immer sie nehmen.</div></div>`;
+    el.innerHTML = `<div class="case"><div class="av">⚖️</div><div>Gelöste Formen wirken am schnellsten. Ein Azubi schließt daraus, man solle immer die Brausetablette nehmen.</div></div>`;
     A.choice(S, el, {id:'f7', q:'<b>Wie beurteilst du das? Wäge ab.</b>', opts:[
       {t:'Schnell ist nicht immer gut. Wer stundenlang etwas braucht, fährt mit einer langsamen Form besser.', ok:true, fb:'Genau: Der Vorteil hängt davon ab, was man erreichen will.'},
       {t:'Stimmt, schneller ist immer besser: Der Schmerz ist früher weg, und wer leidet, will nicht noch eine halbe Stunde warten, bis sich eine Tablette im Magen auflöst.', fb:'Beim akuten Schmerz hast du recht. Wer über Tage behandelt wird, braucht aber nicht den frühen Gipfel, sondern einen gleichmäßigen Spiegel.'},
@@ -261,7 +267,7 @@ A.room({
 /* ===================== Stunde 5: Verdünnung ===================== */
 A.room({
   id:'tee', no:5, lesson:5, name:'Die halbe Tasse', q:'Ist im Tee noch Wirkstoff drin?',
-  code:'TEE',
+  code:'4238',
   tasks:[{id:'t7',max:3,k:'B',t:'In den Saft mischen?'},{id:'t1',max:2,k:'E',t:'Vermutung Verdünnung'},{id:'t2',max:3,k:'UF',t:'Verdünnungsreihe'},
          {id:'t3',max:3,k:'UF',t:'Halbe Menge, halber Wirkstoff'},{id:'t5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'t4',max:3,k:'K',t:'Azubi-Karte'}],
   steps:[
@@ -395,7 +401,7 @@ A.room({
 /* ===================== Stunde 6: Im grünen Bereich ===================== */
 A.room({
   id:'menge', no:6, lesson:6, name:'Im grünen Bereich', q:'Wie viel ist richtig – und wie oft?',
-  code:'MENGE', wide:true,
+  code:'4316', wide:true,
   tasks:[{id:'m7',max:3,k:'B',t:'Eine halbe mehr?'},{id:'m0',max:2,k:'UF',t:'Worum es bei der Menge geht'},{id:'m1',max:3,k:'E',t:'Doppelte Menge beurteilen'},{id:'m2',max:3,k:'E',t:'Acht Stunden im Wirkbereich'},
          {id:'m3',max:2,k:'E',t:'Zu dichte Gaben erkannt und behoben'},{id:'m4',max:2,k:'K',t:'Beipackzettel lesen'},
          {id:'m6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'m5',max:3,k:'K',t:'Azubi-Karte doppelte Menge'}],

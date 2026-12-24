@@ -53,10 +53,10 @@ A.words = {
   /* Nachgetragen: Woerter, die in Zuordnungen und Aufgaben als Loesung
      verlangt werden. Vorher fehlte die Erklaerung genau dort, wo sie
      gebraucht wird - fuer alle, die Deutsch als zweite Sprache sprechen. */
-  'Rezeptor':'Das Schloss an einer Zelle. Nur ein Stoff, der hineinpasst wie ein Schlüssel, löst dort etwas aus.',
+  'Rezeptor':'Ein Schloss am Rand einer Zelle. Nur ein Stoff, der hineinpasst wie ein Schlüssel, löst dort etwas aus. Nicht jeder Wirkort ist ein Rezeptor: Manche Wirkstoffe blockieren stattdessen eine kleine Fabrik in der Zelle.',
   'Wirkort':'Die Stelle im Körper, an der ein Wirkstoff etwas bewirkt. Nicht überall, wo er hinkommt, wirkt er auch.',
   'Histamin':'Ein körpereigener Stoff. Bei einer Allergie wird viel davon frei: Die Haut schwillt, es juckt, der Blutdruck sackt ab.',
-  'Adrenalin-Pen':'Eine Spritze zum Selbstgeben. Sie wirkt sofort gegen eine schwere allergische Reaktion. Danach trotzdem immer 112 rufen.',
+  'Adrenalin-Pen':'Eine Spritze zum Selbstgeben. Sie wirkt sofort gegen eine schwere allergische Reaktion. Bei Atemnot zuerst den Pen geben, direkt danach 112 rufen.',
   'Testgruppe':'Die Gruppe in einer Studie, die das Mittel wirklich bekommt.',
   'Vergleichsgruppe':'Die Gruppe in einer Studie, die das Mittel nicht bekommt, sondern ein gleich aussehendes ohne Wirkstoff. Ohne sie weiß niemand, was ohne das Mittel passiert wäre.',
   'Scheinmedikament':'Sieht aus wie das Medikament, enthält aber keinen Wirkstoff. Anderes Wort: Placebo.',
@@ -384,11 +384,27 @@ A.Session = class{
   weiterAb(d){ if(!d) return; this.res = {...d.res}; this.hints = d.hints||0; }
   points(){ return this.part.tasks.reduce((s,t)=>s+(this.res[t.id]||0),0); }
   max(){ return this.part.tasks.reduce((s,t)=>s+t.max,0); }
-  stars(){ const p=this.points()/Math.max(1,this.max()); return p>=.85?3:p>=.55?2:p>0?1:0; }
+  /* Drei Sterne ab 75 statt 85 Prozent: Bei 85 brauchte es faktisch
+     Fehlerfreiheit im ersten Versuch, und der dritte Stern war fuer die
+     Haelfte des Kurses unerreichbar. */
+  stars(){ const p=this.points()/Math.max(1,this.max()); return p>=.75?3:p>=.50?2:p>0?1:0; }
 };
 
 /* Auswahlaufgabe. opts: [{t:'Text', ok:true, fb:'Rückmeldung'}] */
+/* Eine abgeschlossene Aufgabe wird beim Zurueckblaettern nicht neu gestellt.
+   Vorher liess sich jede Aufgabe so ausnutzen: zweimal falsch raten, die
+   Loesung ablesen, zurueck, vor, richtig antworten - volle Punktzahl. */
+A.schonBeantwortet = (S, el, id) => {
+  if(!id || !(id in S.res)) return false;
+  const t = S.def.tasks[S.task(id)];
+  el.append(A.h(`<div class="task erledigt"><p><b>Diese Aufgabe hast du schon beantwortet.</b></p>
+    <p class="small muted">Dafür stehen <b>${S.res[id]} von ${t ? t.max : '?'}</b> Punkten im Ergebnis.
+      Noch einmal antworten geht nicht — sonst wäre die Lösung ja längst bekannt.</p></div>`));
+  return true;
+};
+
 A.choice = (S, el, {id, q, opts, col=true, shuffle=true, onDone, explain, starthilfe=true}) => {
+  if(A.schonBeantwortet(S, el, id)) { onDone && onDone(true); return; }
   const box = A.h(`<div class="task"><div>${q}</div><div class="opts ${col?'col':''}"></div><div class="shz"></div><div class="fbx"></div></div>`);
   el.append(box);
   const o = shuffle ? A.shuffle(opts) : opts;
@@ -396,19 +412,19 @@ A.choice = (S, el, {id, q, opts, col=true, shuffle=true, onDone, explain, starth
   const wrap = box.querySelector('.opts'), fbx = box.querySelector('.fbx');
   if(id && S.pflicht) S.pflicht(true);
   /* Starthilfe: Wer sich vier Möglichkeiten nicht zutraut, lässt sich zwei
-     falsche wegnehmen. Das kostet einen Punkt und zählt als Hilfe - so kann
+     falsche wegnehmen. Das kostet keinen Punkt, zaehlt aber als Hilfe - so kann
      dieselbe Aufgabe auf zwei Niveaus bearbeitet werden, statt dass alle
      dieselbe Kette durchlaufen. */
-  if(starthilfe && o.length >= 4){
+  if(starthilfe && o.length >= 3){
     const sh = box.querySelector('.shz');
-    const kn = A.h('<button class="btn ghost sm" type="button">Starthilfe: zwei Möglichkeiten weniger</button>');
+    const kn = A.h('<button class="btn ghost sm" type="button">Starthilfe: Möglichkeiten einschränken</button>');
     sh.append(kn);
     kn.onclick = () => {
       if(done || hilfe) return;
       hilfe = true; S.hint();
       const falsche = [...wrap.children].filter((b,i)=>!o[i].ok);
-      A.shuffle(falsche).slice(0, 2).forEach(b => { b.disabled = true; b.classList.add('weg'); });
-      sh.innerHTML = '<p class="small muted">Zwei Möglichkeiten sind weg. Für diese Aufgabe gibt es jetzt einen Punkt weniger.</p>';
+      A.shuffle(falsche).slice(0, o.length >= 4 ? 2 : 1).forEach(b => { b.disabled = true; b.classList.add('weg'); });
+      sh.innerHTML = '<p class="small muted">Weniger Möglichkeiten — jetzt lies die übrigen in Ruhe. Punkte kostet das nichts.</p>';
     };
   }
   o.forEach(op => {
@@ -425,7 +441,9 @@ A.choice = (S, el, {id, q, opts, col=true, shuffle=true, onDone, explain, starth
            nach antippt, bekommt nichts. Vorher war stumpfes Durchtippen bei drei
            Moeglichkeiten ein Drittel der Punkte geschenkt. */
         const roh = tries===1 ? max : tries===2 ? Math.max(1,max-1) : 0;
-        id && S.score(id, hilfe ? Math.max(1, roh-1) : roh);
+        /* Hilfe kostet keinen Punkt mehr. Wer sie braucht, darf dafuer nicht
+           abgewertet werden - sie steht als Tipp im Lehrerbereich. */
+        id && S.score(id, roh);
         const got = id ? (S.res[id]||0) : 0;
         A.ton.gut();
         fbx.innerHTML = `<div class="fb ok">${got?`<span class="plus">+${got}</span>`:''}${op.fb||'Richtig.'}${explain?' '+explain:''}</div>`;
@@ -459,8 +477,9 @@ A.choice = (S, el, {id, q, opts, col=true, shuffle=true, onDone, explain, starth
 /* Offene Aufgabe: selbst schreiben, dann mit festen Kriterien selbst pruefen.
    Der Text bleibt nur auf diesem Geraet (A.store.rooms[raum].texte) und steht
    im Lehrerbereich unter "Texte". Er geht nie in den Ergebniscode und nie ins Netz. */
-A.OFFEN_STOPP = ['nennen','nennt','werden','wurden','wieder','andere','anderen','anderes','deshalb','darauf','daraus','beispiel','warum','zwischen','sondern','welche','welcher','welches','können','sollte','müssen','möglich','etwas','eigenen','eigene','erklärt','erklären','begründet','begründen','schreibt','genannt','richtig','richtige','falsch','wichtig','wichtige','ungefähr','mindestens','höchstens','natürlich'];
+/* A.OFFEN_STOPP wurde mit der Wortstamm-Bewertung der Schreibaufgabe entfernt. */
 A.offen = (S, el, {id, auftrag, hilfen, kriterien, muster, minLen=60}) => {
+  if(A.schonBeantwortet(S, el, id)) return;
   const max = S.def.tasks[S.task(id)]?.max ?? 1;
   const box = A.h(`<div class="task offen">
     <b>${auftrag}</b>
@@ -473,9 +492,13 @@ A.offen = (S, el, {id, auftrag, hilfen, kriterien, muster, minLen=60}) => {
       <button class="btn ghost sm oskip" type="button">Auslassen</button></div>
     <div class="ocheck"></div></div>`);
   el.append(box);
+  const ta0 = box.querySelector('.otext');
+  /* Auf dem iPad schiebt die Bildschirmtastatur den Abgeben-Knopf unter den
+     sichtbaren Rand. Darum beim Hineintippen an den Anfang der Aufgabe rollen. */
+  ta0.addEventListener('focus', () => setTimeout(() => box.scrollIntoView({behavior:'smooth', block:'start'}), 250));
   const ta = box.querySelector('.otext'), btn = box.querySelector('.ofertig'),
         len = box.querySelector('.olen'), chk = box.querySelector('.ocheck');
-  /* Starthilfe fuer die Schreibaufgabe: Satzanfaenge. Sie kostet einen Punkt
+  /* Starthilfe fuer die Schreibaufgabe: Satzanfaenge. Sie kostet keinen Punkt
      und zaehlt als Hilfe. Wer sie nicht braucht, sieht sie nie. */
   let shilfe = false;
   /* Die Schreibaufgabe sperrt das Weiter - sonst ist ein ganzer Teil 2 mit zwei
@@ -497,7 +520,7 @@ A.offen = (S, el, {id, auftrag, hilfen, kriterien, muster, minLen=60}) => {
     shilfe = true; S.hint();
     anfKnopf.parentNode.innerHTML = `<div class="anfbox"><b>Fang zum Beispiel so an</b>
       <ul><li>Zuerst …</li><li>Das liegt daran, dass …</li><li>Deshalb …</li><li>Wichtig ist außerdem, dass …</li></ul>
-      <p class="small muted">Diese Aufgabe zählt jetzt einen Punkt weniger.</p></div>`;
+      <p class="small muted">Punkte kostet das nichts. Deine Lehrkraft sieht nur, dass du die Starthilfe genommen hast.</p></div>`;
     if(!ta.value.trim()) { ta.value = 'Zuerst '; ta.dispatchEvent(new Event('input')); ta.focus(); }
   };
   const vor = A.store.rooms[S.def.id]?.texte?.[id];
@@ -517,47 +540,36 @@ A.offen = (S, el, {id, auftrag, hilfen, kriterien, muster, minLen=60}) => {
     const txt = ta.value.trim();
     const st = A.store.rooms[S.def.id] ??= {};
     (st.texte ??= {})[id] = {t:txt, auftrag, wann:Date.now()}; A.save();
-    /* Der Punkt gibt es fuer das Schreiben und Vergleichen, nicht fuer die
-       eigenen Haken. Wie gut der Text ist, entscheidet die Lehrkraft im
-       Reiter "Texte" - die Selbsteinschaetzung bleibt Lernmittel, nicht Note. */
-    /* Die Punkte haengen jetzt am Text, nicht nur daran, dass getippt wurde:
-       ein Punkt fuers Schreiben, einer fuer die Fachbegriffe, einer fuer eine
-       ausgefuehrte Antwort. Die Lehrkraft liest im Reiter "Texte" nach und
-       kann die Punkte in ihrer Note korrigieren. */
-    const klein = txt.toLowerCase();
-    /* Die Punkte haengen am Inhalt, nicht an der Zeichenzahl. Fuer jedes
-       Kriterium wird geprueft, ob eines seiner Fachwoerter im Text steht.
-       Fuellsaetze mit Woertern aus dem Wortspeicher reichen damit nicht mehr. */
-    const kernWorte = k => (String(k).toLowerCase().match(/[a-zäöüß-]{6,}/g) || [])
-      .filter(w => !A.OFFEN_STOPP.includes(w));
-    const getroffen = (kriterien||[]).filter(k => {
-      const ks = kernWorte(k);
-      return ks.length ? ks.some(w => klein.includes(w.slice(0,6))) : false;
-    }).length;
-    const noetig = Math.max(2, Math.ceil((kriterien||[]).length / 2));
+    /* Punkte nur noch fuer das, was sich ehrlich messen laesst: ein Punkt
+       fuer eine eigene, ausgefuehrte Antwort. Die restlichen Punkte vergibt
+       das Kind selbst, nachdem es seinen Text mit der Musterantwort
+       verglichen hat, und die Lehrkraft korrigiert sie im Reiter "Texte".
+       Vorher wurde nach Wortstaemmen gezaehlt: Ein Text, der das Gegenteil
+       behauptete, bekam die volle Punktzahl und dazu ein Lob. */
     const ausgefuehrt = txt.length >= 160 && woerter(txt).length >= 20;
-    const roh = max <= 1 ? (getroffen >= 1 ? 1 : 0)
-      : Math.min(max, (ausgefuehrt ? 1 : 0) + (getroffen >= 2 ? 1 : 0) + (getroffen >= noetig ? 1 : 0));
-    const pkt = shilfe && roh > 0 ? Math.max(1, roh - 1) : roh;
+    const grund = ausgefuehrt ? 1 : (txt.length >= minLen ? 1 : 0);
+    const pkt = grund;
     S.score(id, pkt);
     ta.readOnly = true; btn.remove(); skip.remove();
     if(S.pflicht) S.pflicht(false);
-    chk.innerHTML = `<div class="fb ${pkt>=max?'ok':'info'}"><span class="plus">+${pkt}</span>`
-      + (getroffen >= noetig ? 'Du hast die wichtigen Punkte drin. '
-         : getroffen >= 2 ? 'Zwei wichtige Punkte stehen drin, ein paar fehlen noch. '
-         : 'Die Sache selbst kommt im Text noch zu kurz. Sieh gleich nach, was fehlt. ')
-      + (ausgefuehrt ? 'Ausgeführt hast du es. ' : 'Etwas ausführlicher wäre mehr drin gewesen. ')
-      + 'Deine Lehrkraft liest den Text nach und kann die Punkte ändern.</div>';
+    chk.innerHTML = `<div class="fb info"><span class="plus">+${pkt}</span>`
+      + (ausgefuehrt ? 'Geschrieben und abgegeben. ' : 'Kurz, aber eigenständig. ')
+      + 'Ob der Inhalt stimmt, siehst du gleich selbst — vergleiche deinen Text Satz für Satz mit der Musterantwort. '
+      + 'Die übrigen Punkte vergibst du danach selbst; deine Lehrkraft liest den Text nach.</div>';
     chk.insertAdjacentHTML('beforeend', `<div class="musterbox"><b>So könnte eine gute Antwort aussehen</b><p>${muster}</p></div>
       <p class="okrit"><b>Vergleiche ehrlich: Was steht auch in deinem Text?</b></p>
       <div class="krits">${kriterien.map((k,i)=>`<label class="krit"><input type="checkbox" data-i="${i}"><span>${k}</span></label>`).join('')}</div>
       <div class="fbx"></div>
-      <p class="small muted">Die Haken geben keine Punkte. Sie sind dafür da, dass du selbst siehst, was in deinem Text noch fehlt. Deine Lehrkraft liest ihn nach: Er steht auf diesem iPad unter Lehrkraft → Texte.</p>`);
+      <p class="small muted">Setz nur Haken, die wirklich in deinem Text stehen. Jeder ehrliche Haken bringt einen Punkt. Deine Lehrkraft liest den Text nach — er steht auf diesem iPad unter Lehrkraft → Texte — und kann die Punkte ändern.</p>`);
     const fbx = chk.querySelector('.fbx');
     const zaehl = () => {
       const n = chk.querySelectorAll('input:checked').length;
+      /* Selbsteingeschaetzte Punkte, auf max-1 gedeckelt: Der erste Punkt
+         bleibt der fuer die eigene Antwort. */
+      const dazu = Math.min(Math.max(0, max - grund), n);
+      S.score(id, Math.min(max, pkt + dazu));
       fbx.innerHTML = `<div class="fb ${n===kriterien.length?'ok':n?'info':'no'}">
-        Davon stehen <b>${n} von ${kriterien.length}</b> in deinem Text.
+        Davon stehen <b>${n} von ${kriterien.length}</b> in deinem Text${dazu?`, das sind <b>+${dazu}</b>`:''}.
         ${n===kriterien.length?'Vollständig. Genau so erklärt man das am Tresen.':n?'Ergänze in Gedanken, was noch fehlt.':'Nimm dir die Musterantwort vor und vergleiche Satz für Satz. Daran siehst du am besten, was noch fehlt.'}</div>`;
     };
     chk.querySelectorAll('input').forEach(i=>i.onchange=zaehl);
@@ -570,12 +582,14 @@ A.offen = (S, el, {id, auftrag, hilfen, kriterien, muster, minLen=60}) => {
    Ein Stern. Stark strukturiert, Wortspeicher sichtbar, kein freies Schreiben.
    Steht am Anfang jeder Nacht und bereitet die Regelaufgabe vor. */
 A.ordne = (S, el, {id, auftrag, paare, extra = [], fb}) => {
+  if(A.schonBeantwortet(S, el, id)) return;
   const woerter = A.shuffle([...paare.map(p=>p[1]), ...extra]);
   const box = A.h(`<div class="task ordne">
     <div>${auftrag}</div>
+    <p class="small muted">Erst das Wort antippen, dann die Zeile, in die es gehört. Ziehen geht nicht.</p>
     <div class="speicher" role="group" aria-label="Wortspeicher">${woerter.map(w=>`<button class="wchip" type="button" data-w="${A.esc(w)}">${A.esc(w)}</button>`).join('')}</div>
     <div class="zeilen">${paare.map((p,i)=>`<div class="zeile" data-i="${i}">
-      <span class="zl">${p[0]}</span><button class="zslot" type="button" data-i="${i}">hier ablegen</button></div>`).join('')}</div>
+      <span class="zl">${p[0]}</span><button class="zslot" type="button" data-i="${i}">Wort hier antippen</button></div>`).join('')}</div>
     <div class="fbx"></div></div>`);
   el.append(box);
   let gewaehlt = null, fehler = 0;
@@ -631,6 +645,7 @@ A.wortZeile = woerter => {
 };
 
 A.luecke = (S, el, {id, auftrag, satz, loesungen, extra = [], fb}) => {
+  if(A.schonBeantwortet(S, el, id)) return;
   const woerter = A.shuffle([...loesungen, ...extra]);
   let k = 0;
   const text = A.esc(satz).replace(/___/g, () => `<button class="lslot" type="button" data-i="${k++}">____</button>`);
@@ -677,6 +692,7 @@ A.luecke = (S, el, {id, auftrag, satz, loesungen, extra = [], fb}) => {
 /* Dritte Grundform: Reihenfolge antippen. schritte in der richtigen
    Reihenfolge uebergeben, angezeigt wird gemischt. */
 A.kette = (S, el, {id, auftrag, schritte, woerter = [], fb}) => {
+  if(A.schonBeantwortet(S, el, id)) return;
   const misch = A.shuffle(schritte.map((t,i)=>({t, i})));
   const box = A.h(`<div class="task kette">
     <div>${auftrag}</div>
@@ -717,10 +733,18 @@ A.kette = (S, el, {id, auftrag, schritte, woerter = [], fb}) => {
    Fuenf kurze Fragen aus genau dieser Nacht, eine nach der anderen, mit
    Serienzaehler und Zeitbalken. Vorher bestand Teil 2 in zehn von sechzehn
    Naechten nur aus einem Schreibfeld - zwei Tipps, und der Teil war durch. */
-A.profi = (S, el, {id, lesson, anzahl = 5}) => {
-  const pool = (A.POOL || []).filter(f => f.l === (lesson ?? S.def.lesson));
-  if(!pool.length){ el.innerHTML = '<p class="small muted">Für diese Nacht gibt es keine Profi-Runde.</p>'; return null; }
-  const fragen = A.shuffle(pool.slice()).slice(0, Math.min(anzahl, pool.length));
+A.profi = (S, el, {id, lesson, anzahl = 5, versuch = 1}) => {
+  const n = lesson ?? S.def.lesson;
+  /* Aus dieser Nacht und aus allen fruehreren. Vorher kamen die fuenf Fragen
+     aus einem Vorrat von sechs bis acht - nach einem Durchgang kannte man
+     fast alle. Die aelteren Fragen sind ausserdem genau die Wiederholung,
+     die eine Reihe ueber sechzehn Stunden braucht. */
+  const eigene = (A.POOL || []).filter(f => f.l === n);
+  const frueher = (A.POOL || []).filter(f => f.l < n);
+  if(!eigene.length){ el.innerHTML = '<p class="small muted">Für diese Nacht gibt es keine Profi-Runde.</p>'; return null; }
+  const ausEigenen = Math.min(eigene.length, Math.max(3, anzahl - 2));
+  const fragen = A.shuffle(A.shuffle(eigene.slice()).slice(0, ausEigenen)
+    .concat(A.shuffle(frueher.slice()).slice(0, Math.max(0, anzahl - ausEigenen))));
   const box = A.h(`<div class="task profi">
     <div class="pfkopf"><span class="pfz">Frage <b>1</b> von ${fragen.length}</span>
       <span class="pfserie"></span><span class="pfpts">Tempo-Punkte <b>0</b></span></div>
@@ -734,15 +758,18 @@ A.profi = (S, el, {id, lesson, anzahl = 5}) => {
         fEl = box.querySelector('.pffrage'), oEl = box.querySelector('.pfopts'),
         fbEl = box.querySelector('.pffb');
   let i = 0, richtig = 0, serie = 0, beste = 0, tempo = 0, start = 0, raf = 0;
+  const falsch = [];
   const ZEIT = 20000;
   if(S.pflicht) S.pflicht(true);
 
+  let abgelaufen = false, zeitAus = null;
   const stoppUhr = () => { cancelAnimationFrame(raf); raf = 0; };
   const uhr = () => {
     const rest = Math.max(0, 1 - (performance.now() - start) / ZEIT);
     bar.style.width = (rest * 100) + '%';
     bar.classList.toggle('knapp', rest < .3);
     if(rest > 0) raf = requestAnimationFrame(uhr);
+    else if(!abgelaufen){ abgelaufen = true; zeitAus && zeitAus(); }
   };
   S.cleanup.push(stoppUhr);
 
@@ -755,7 +782,19 @@ A.profi = (S, el, {id, lesson, anzahl = 5}) => {
     fbEl.innerHTML = '';
     oEl.innerHTML = '';
     const opts = A.shuffle(f.o.map((t, k) => ({t, ok: k === 0})));
-    start = performance.now(); stoppUhr(); uhr();
+    start = performance.now(); stoppUhr(); abgelaufen = false;
+    /* Laeuft die Zeit ab, zaehlt die Frage als nicht beantwortet. Vorher lief
+       der Balken auf null und es passierte nichts. */
+    zeitAus = () => {
+      if(!oEl.querySelector('button:not(:disabled)')) return;
+      oEl.querySelectorAll('button').forEach(x => x.disabled = true);
+      serie = 0; falsch.push(f); A.ton.schlecht();
+      fbEl.innerHTML = '<div class="fb no">Zeit abgelaufen. Diese Frage zählt als nicht beantwortet.</div>';
+      const w = A.h('<button class="btn sm" type="button" style="margin-top:10px">' + (i + 1 < fragen.length ? 'Nächste Frage' : 'Runde beenden') + '</button>');
+      w.onclick = () => { i++; zeige(); };
+      fbEl.append(w);
+    };
+    uhr();
     opts.forEach(op => {
       const b = A.h(`<button class="chip">${A.esc(op.t)}</button>`);
       if(A.TESTLAUF) b.dataset.ok = op.ok ? '1' : '';
@@ -764,7 +803,6 @@ A.profi = (S, el, {id, lesson, anzahl = 5}) => {
         stoppUhr();
         const schnell = performance.now() - start < ZEIT;
         oEl.querySelectorAll('button').forEach(x => x.disabled = true);
-        const rb = [...oEl.children].find((x, k) => opts[k].ok);
         if(op.ok){
           richtig++; serie++; if(serie > beste) beste = serie;
           const bonus = (schnell ? 1 : 0) + (serie >= 3 ? 1 : 0);
@@ -772,8 +810,12 @@ A.profi = (S, el, {id, lesson, anzahl = 5}) => {
           b.classList.add('right'); A.ton.plus();
           fbEl.innerHTML = `<div class="fb ok"><span class="plus">+${1 + bonus}</span>${A.esc(f.w || 'Richtig.')}${serie>=3?' <b>Serie!</b>':''}</div>`;
         } else {
-          serie = 0; b.classList.add('wrong'); rb && rb.classList.add('right'); A.ton.schlecht();
-          fbEl.innerHTML = `<div class="fb no">Nicht ganz. Richtig ist: <b>${A.esc(f.o[0])}</b><br>${A.esc(f.w || '')}</div>`;
+          /* Die richtige Antwort wird in der Runde nicht gezeigt. Sonst kennt
+             man nach einem Durchgang alle Loesungen und holt sich im zweiten
+             die volle Punktzahl. Am Ende der Runde steht alles zusammen. */
+          serie = 0; b.classList.add('wrong'); A.ton.schlecht();
+          falsch.push(f);
+          fbEl.innerHTML = `<div class="fb no">Das war es nicht. Welche Antwort stimmt, siehst du am Ende der Runde.</div>`;
         }
         const w = A.h('<button class="btn sm" type="button" style="margin-top:10px">' + (i + 1 < fragen.length ? 'Nächste Frage' : 'Runde beenden') + '</button>');
         w.onclick = () => { i++; zeige(); };
@@ -786,7 +828,10 @@ A.profi = (S, el, {id, lesson, anzahl = 5}) => {
   const ende = () => {
     stoppUhr();
     bar.parentNode.style.display = 'none';
-    const pkt = richtig >= fragen.length ? 3 : richtig >= fragen.length - 1 ? 2 : richtig >= Math.ceil(fragen.length/2) ? 1 : 0;
+    let pkt = richtig >= fragen.length ? 3 : richtig >= fragen.length - 1 ? 2 : richtig >= Math.ceil(fragen.length/2) ? 1 : 0;
+    /* Jeder weitere Versuch zaehlt einen Punkt weniger. Sonst ist die volle
+       Punktzahl nur eine Frage der Wiederholungen. */
+    if(versuch > 1 && pkt > 0) pkt = Math.max(0, pkt - (versuch - 1));
     S.score(id, pkt);
     if(S.pflicht) S.pflicht(false);
     /* Bestmarke bleibt auf dem Geraet stehen: ein Grund, eine Nacht ein
@@ -800,8 +845,12 @@ A.profi = (S, el, {id, lesson, anzahl = 5}) => {
     fbEl.innerHTML = `<div class="fb ${pkt>=2?'ok':'info'}"><span class="plus">+${pkt}</span>
       <b>${richtig} von ${fragen.length}</b> richtig · ${tempo} Tempo-Punkte${beste>=3?' · längste Serie 🔥 '+beste:''}.
       ${neuRekord ? 'Das ist deine neue Bestmarke für diese Nacht.' : 'Deine Bestmarke für diese Nacht: ' + alt + '.'}</div>`;
-    const nochmal = A.h('<button class="btn ghost sm" type="button" style="margin-top:10px">Noch einmal — es zählt der beste Versuch</button>');
-    nochmal.onclick = () => { box.remove(); A.profi(S, el, {id, lesson, anzahl}); };
+    if(falsch.length) fbEl.insertAdjacentHTML('beforeend',
+      '<div class="pfloes"><b>Das waren die richtigen Antworten</b>'
+      + falsch.map(f => `<p><i>${A.esc(f.q)}</i><br>${A.esc(f.o[0])}${f.w ? ' — ' + A.esc(f.w) : ''}</p>`).join('')
+      + '</div>');
+    const nochmal = A.h('<button class="btn ghost sm" type="button" style="margin-top:10px">Noch einmal — dann zählt ein Punkt weniger</button>');
+    nochmal.onclick = () => { box.remove(); A.profi(S, el, {id, lesson, anzahl, versuch: versuch + 1}); };
     fbEl.append(nochmal);
   };
 
@@ -813,6 +862,7 @@ A.tip = (S, el, html) => { const d=A.h(`<details class="tip"><summary>Tipp anzei
 
 /* Azubi-Karte am Ende jedes Falls */
 A.azubi = (S, el, {id, kunde, opts, arzt}) => {
+  if(A.schonBeantwortet(S, el, id)) return;
   const c = A.h(`<div class="azubi"><h3>Azubi-Karte: Was sagen wir?</h3><p>${kunde}</p></div>`);
   el.append(c);
   A.choice(S, c, {id, q:'<b>Wähle die beste Antwort.</b>', opts});
@@ -1059,7 +1109,7 @@ A.askPlatz = () => {
 A.tryRoom = r => {
   if(!r) return;
   if(A.isOpen(r)) return A.go(r.id);
-  const m = A.modal(`<h2>${A.esc(r.name)}</h2><p>Diese Station öffnet deine Lehrkraft mit einem Code.</p><input id="cd" type="text" autocapitalize="characters" autocomplete="off" placeholder="Code">
+  const m = A.modal(`<h2>${A.esc(r.name)}</h2><p>Diese Station öffnet deine Lehrkraft mit einem Code.</p><input id="cd" type="tel" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Vierstelliger Code">
     <div class="nav"><button class="btn ghost" data-close>Zurück</button><button class="btn" id="cdOk">Öffnen</button></div><div id="cdFb"></div>`);
   const ok = () => { const v = m.querySelector('#cd').value.trim().toUpperCase();
     if(v===r.code){ A.store.unlocked[r.id]=1; A.save(); m.remove(); A.go(r.id); }
@@ -1188,10 +1238,27 @@ A.step = (S, i) => {
       hin.textContent = grund;
     } else if(hin) hin.remove();
   };
-  const frischLock = () => setzeLock(S.spielLock || S.pflichtOffen > 0,
-    S.spielLock ? (S.lockGrund || 'Spiel die Aufgabe oben zu Ende, dann geht es weiter.')
-                : (S.pflichtOffen > 1 ? 'Beantworte erst die ' + S.pflichtOffen + ' Aufgaben auf dieser Seite.'
-                                      : 'Beantworte erst die Aufgabe, dann geht es weiter.'));
+  /* Dritte Sperre: Aufgaben, die ein Raum selbst gebaut hat. Die rufen weder
+     S.pflicht noch S.lockNext, und damit liessen sich in elf von sechzehn
+     Naechten bewertete Aufgaben mit einem Tipp auf "Weiter" ueberspringen.
+     Gezaehlt wird, welche Aufgaben dieses Schrittes noch keinen Eintrag in
+     S.res haben - eine Null zaehlt als beantwortet. */
+  const stepAufgaben = tasksIn(S.def, S.i, S.i + 1).map(t => t.id);
+  const offeneEigene = () => stepAufgaben.filter(id => !(id in S.res)).length;
+  /* Notausgang. Manche Raumaufgaben vergeben ihre Punkte nur im Erfolgsfall;
+     ohne diesen Ausgang saesse ein Kind, das sie nicht loest, fuer immer fest.
+     Nach einer Minute geht es weiter - dann eben mit null Punkten. */
+  let frei = !!A.TESTFREI;   /* nur fuer automatische Durchlaeufe, nie im Spiel gesetzt */
+  const freiTimer = setTimeout(() => { frei = true; frischLock(); }, 60000);
+  S.cleanup.push(() => clearTimeout(freiTimer));
+  const frischLock = () => {
+    const eigen = frei ? 0 : offeneEigene();
+    const n = (frei ? 0 : S.pflichtOffen) + eigen;
+    setzeLock(S.spielLock || n > 0,
+      S.spielLock ? (S.lockGrund || 'Spiel die Aufgabe oben zu Ende, dann geht es weiter.')
+                  : (n > 1 ? 'Beantworte erst die ' + n + ' Aufgaben auf dieser Seite.'
+                           : 'Beantworte erst die Aufgabe, dann geht es weiter.'));
+  };
   S.lockNext = (on=true, grund) => { S.spielLock = !!on; S.lockGrund = grund || ''; frischLock(); };
   S.pflicht = an => { S.pflichtOffen = Math.max(0, S.pflichtOffen + (an ? 1 : -1)); frischLock(); };
   S.panel.querySelector('#sPrev').onclick = () => A.step(S, S.i-1);
@@ -1200,10 +1267,11 @@ A.step = (S, i) => {
      vorigen Schrittes stehen und lassen sich mitten in einer Aufgabe drücken. */
   if(!st.keepStage) S.stage.innerHTML = '';
   const pz = S.panel.querySelector('.spts b');
-  S.onScore = () => { if(!pz) return; pz.textContent = S.points(); pz.parentNode.classList.remove('up');
+  S.onScore = () => { frischLock(); if(!pz) return; pz.textContent = S.points(); pz.parentNode.classList.remove('up');
     void pz.parentNode.offsetWidth; pz.parentNode.classList.add('up'); };
   const rv = A.$('.roomview');
   st.render(S, body);
+  frischLock();
   /* Einmal je Teil meldet sich die Chefin mitten in der Nacht, nicht erst
      am Ende. Zweiter Schritt, damit der Einstieg nicht zugestellt wird. */
   if(S.i === 1 && typeof S.def.lesson === 'number' && !S.rufGezeigt){
@@ -1369,13 +1437,24 @@ A.TITEL = [
 A.ORDEN = [
   {id:'wespe', ab:3, t:'Notfall sicher', warum:'Bei Atemnot hast du gewählt statt beraten.'},
   {id:'keim',  ab:3, t:'Antibiotikum zu Ende', warum:'Du hast die Petrischale bis zum Ende verfolgt.'},
-  {id:'zucker',ab:3, t:'Testleser', warum:'Du hast einen Test auseinandergenommen und die Lücke gefunden.'},
-  {id:'fake',  ab:3, t:'Scharfes Auge', warum:'Du hast den falschen Laden erkannt, bevor etwas bestellt war.'},
+  {id:'zucker',ab:2, t:'Testleser', warum:'Du hast einen Test auseinandergenommen und die Lücke gefunden.'},
+  {id:'fake',  ab:2, t:'Scharfes Auge', warum:'Du hast den falschen Laden erkannt, bevor etwas bestellt war.'},
   {id:'amt',   ab:3, t:'Nutzen gegen Risiko', warum:'Du hast eine Zulassung entschieden und begründet.'},
   {id:'reise', ab:3, t:'Weg durch den Körper', warum:'Du erklärst nachts, was wo ankommt.'}
 ];
 A.titelFuer = anteil => A.TITEL.filter(x=>anteil>=x.ab).pop() || A.TITEL[0];
-A.ordenFuer = () => A.ORDEN.filter(o => (A.store.rooms[o.id]?.stars||0) >= o.ab);
+/* Drei Auszeichnungen haengen an der Ausdauer, nicht an der Leistung. Vorher
+   verlangten alle sechs drei Sterne in einer bestimmten Nacht. */
+A.ORDEN_AUSDAUER = [
+  {n:5,  t:'Fünf Nächte im Dienst', warum:'Du bist fünfmal wiedergekommen.'},
+  {n:10, t:'Zehn Nächte im Dienst', warum:'Zehn Nächte. Den halben Dienstplan hast du durch.'},
+  {n:16, t:'Alle Nächte angefangen', warum:'Keine einzige Nacht ausgelassen.'}
+];
+A.ordenFuer = () => {
+  const gespielt = A.rooms.filter(r => typeof r.lesson === 'number' && (A.store.rooms[r.id]?.stars||0) > 0).length;
+  return A.ORDEN_AUSDAUER.filter(o => gespielt >= o.n).slice(-1)
+    .concat(A.ORDEN.filter(o => (A.store.rooms[o.id]?.stars||0) >= o.ab));
+};
 
 A.dienstschluss = () => {
   window.scrollTo(0,0);
@@ -1384,9 +1463,13 @@ A.dienstschluss = () => {
   const sterne = inhaltlich.reduce((n,r)=>n+(st.rooms[r.id]?.stars||0),0);
   const max = inhaltlich.length*3;
   const datum = new Date().toLocaleDateString('de-DE',{day:'2-digit',month:'long',year:'numeric'});
-  const titel = A.titelFuer(max ? sterne/max : 0);
+  /* Der Titel haengt zur Haelfte an der Ausdauer. Vorher zaehlten nur Sterne,
+     und wer in jeder Nacht einen schaffte, blieb nach allen sechzehn Naechten
+     "Aushilfe" - genau das Kind, das die Reihe am noetigsten durchhaelt. */
+  const anteil = (max ? sterne/max : 0) * 0.5 + (geschafft.length / inhaltlich.length) * 0.5;
+  const titel = A.titelFuer(anteil);
   const orden = A.ordenFuer();
-  const naechster = A.TITEL.find(x => x.ab > (max ? sterne/max : 0));
+  const naechster = A.TITEL.find(x => x.ab > anteil);
   A.app().innerHTML = `
     <header class="top"><button class="btn ghost sm" id="dBack">‹ Apotheke</button>
       <span class="title">Dienstschluss</span></header>
@@ -1398,15 +1481,15 @@ A.dienstschluss = () => {
         <p class="uknick">${A.esc(A.who())}</p>
         <p class="uktitel">${A.esc(titel.t)}</p>
         <p class="uktwarum">${A.esc(titel.warum)}</p>
-        <p class="uktext">hat ${geschafft.length} von ${inhaltlich.length} Nächten im Dienst verbracht,
-          dabei <b>${sterne} von ${max} Sternen</b> gesammelt und weiß seitdem,
-          was ein Medikament im Körper tut, warum die Menge entscheidet und woran man erkennt,
-          ob etwas wirklich hilft.</p>
+        <p class="uktext">hat ${geschafft.length} von ${inhaltlich.length} Nächten im Dienst verbracht
+          und dabei <b>${sterne} von ${max} Sternen</b> gesammelt.${geschafft.length ? `
+          Dort ${geschafft.length === 1 ? 'wurde' : 'wurden'} unter anderem ${geschafft.slice(0,3).map(r=>A.CHEFIN_RUECK[r.id]).filter(Boolean).join(', ')}.` : ''}</p>
+        ${geschafft.length ? '' : '<p class="uktext">Bisher steht hier nur der Name. Spiel eine Nacht, dann steht hier, was du getan hast.</p>'}
         <div class="ukstempel">${inhaltlich.map(r=>`<span class="ukst ${st.rooms[r.id]?.stars?'got':''}">${r.lesson}</span>`).join('')}</div>
         ${orden.length ? '<div class="ukorden">' + orden.map(o=>`<span class="ukorden-i"><b>${A.esc(o.t)}</b><i>${A.esc(o.warum)}</i></span>`).join('') + '</div>' : ''}
         <p class="ukfuss">Frau Haverkamp, diensthabende Apothekerin · ${datum}</p>
       </div>
-      ${naechster ? `<p class="uknext">Nächster Titel: <b>${A.esc(naechster.t)}</b> ab ${Math.ceil(naechster.ab*max)} Sternen. ${(() => { const f = Math.max(1, Math.ceil(naechster.ab*max) - sterne); return f === 1 ? 'Dir fehlt noch einer.' : 'Dir fehlen noch ' + f + '.'; })()}</p>` : '<p class="uknext">Mehr geht nicht. Das ist der letzte Titel.</p>'}
+      ${naechster ? `<p class="uknext">Nächster Titel: <b>${A.esc(naechster.t)}</b>. Dahin kommst du über weitere Nächte und über Sterne — beides zählt gleich viel.</p>` : '<p class="uknext">Mehr geht nicht. Das ist der letzte Titel.</p>'}
       <div class="row" style="margin-top:10px">
         <button class="btn gold" id="dLetzte">Noch eine Schicht</button>
         <button class="btn ghost" id="dBack2">Zur Apotheke</button></div>
@@ -1428,7 +1511,7 @@ A.finishStep = () => ({ title:'Schichtende', render(S, el){
   /* Gesamtstand des Raums: alle gespielten Teile zusammen */
   const all = Object.values(store.parts);
   store.p = all.reduce((x,o)=>x+o.p,0); store.m = all.reduce((x,o)=>x+o.m,0);
-  store.stars = store.m ? (store.p/store.m>=.85?3:store.p/store.m>=.55?2:store.p>0?1:0) : 0;
+  store.stars = store.m ? (store.p/store.m>=.75?3:store.p/store.m>=.50?2:store.p>0?1:0) : 0;
   store.t = Date.now();
   A.save();
   const tasks = S.def.tasks.map(t=>S.res[t.id]||0);
@@ -1457,7 +1540,7 @@ A.finishStep = () => ({ title:'Schichtende', render(S, el){
     <div class="code" id="code">${code}</div>
     <div class="row" style="justify-content:center;margin-top:10px"><canvas id="qr" width="180" height="180" style="background:#fff;border-radius:12px"></canvas></div>
     <p class="small muted">Zeig deiner Lehrkraft den Spitznamen und den Code, oder schreib beides ab. ${A.store.nick?'':'<b>Achtung:</b> Du hast dir noch keinen Spitznamen gegeben.'}</p>
-    <div class="row"><button class="btn" id="bAgain">Noch einmal versuchen</button><button class="btn ghost" id="bHub">Zur Apotheke</button></div>`;
+    <div class="row"><button class="btn gold" id="bAgain">Noch einmal versuchen</button><button class="btn ghost" id="bHub">Zur Apotheke</button></div>`;
   /* Die Sterne kommen einzeln, mit Ton. Vorher standen drei Zeichen da. */
   setTimeout(()=>{ el.querySelectorAll('.stars.gross span').forEach((e,i)=>
     setTimeout(()=>{ e.classList.add('an'); if(i < stars) A.ton.plus(); }, 180 + i*260)); }, 60);
@@ -1516,6 +1599,10 @@ A.partMenu = (r) => {
 };
 
 /* Start */
-A.TESTLAUF = (location.hostname === 'localhost' || location.hostname === '127.0.0.1');
+/* Der Testlauf legt die Loesungen in data-Attribute, damit ein Skript die ganze
+   Reihe durchspielen kann. Er haengt ausdruecklich an ?testlauf=1 und nicht
+   mehr am Rechnernamen: Wer die App ueber einen lokalen Server auf die iPads
+   bringt, haette sonst die Loesungen mitverteilt. */
+A.TESTLAUF = /[?&]testlauf=1/.test(location.search);
 A.boot = () => { if(!location.hash) history.replaceState(null,'','#start'); A.route(); };
 })();

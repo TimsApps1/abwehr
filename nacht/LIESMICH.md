@@ -8,7 +8,7 @@ Läuft als Webseite im Browser, ohne Installation, auf iPad, iPhone, Rechner und
 ## 1. In zwei Minuten loslegen
 
 1. Seite auf den Schul-iPads öffnen.
-2. Jedes Kind tippt seine **Platznummer** ein. Keinen Namen.
+2. Jedes Kind gibt sich beim ersten Start einen **Spitznamen**. Keinen echten Namen. Welcher Spitzname zu welchem Kind gehört, notierst du selbst — die App speichert das nirgends.
 3. Kinder spielen die Station der heutigen Stunde. Jede Station hat **Teil 1** (Pflichtfall) und **Teil 2** (Profi-Aufgabe); unter *Lehrkraft → Freigabe* entscheidest du, was offen ist.
 4. Am Ende zeigt die App einen **Ergebniscode**. Du liest ihn unter *Lehrkraft → Codes erfassen* ein, entweder abgetippt oder mit der Kamera über den QR-Code.
 
@@ -18,7 +18,7 @@ Mehr braucht es nicht. Alles Weitere ist freiwillig.
 
 ## 2. Was drin ist
 
-### 17 Stationen, eine je Stunde der Reihe
+### 16 Nächte, eine je Stunde der Reihe, dazu zwei Extras
 
 | Stunde | Station | Worum es geht |
 |---|---|---|
@@ -32,13 +32,13 @@ Mehr braucht es nicht. Alles Weitere ist freiwillig.
 | 9 | Der schmale Grat | Schmaler und breiter Wirkbereich, Giftnotruf |
 | 10 | Störenfried im Glas | Milch und Grapefruit, Wechselwirkung |
 | 11 | Zahnarzt-Detektiv | Betäubung, warum sie manchmal nicht greift |
-| 12 | Der Superkeim | Resistenz, warum man ein Antibiotikum aufbraucht |
-| 13 | Die Zuckerpille | Studien bauen, Placebo, Verblindung |
+| 12 | Der Superkeim | Resistenz, warum man ein Antibiotikum so lange nimmt, wie es verordnet ist |
+| 13 | Der Studien-Baukasten | Studien bauen, Placebo, Verblindung |
 | 14 | Die lange Nacht | Koffein, Melatonin-Gummis prüfen |
 | 15 | Der Fake-Shop | Arzneimittelfälschungen erkennen |
 | 16 | Das Zulassungsamt | Zulassung, Nutzen und Risiko, Contergan |
 | 17 | Die Hausapotheke | Sortieren, Lagern, Entsorgen |
-| alle | Nachtdienst-Schicht | Zehn gemischte Fragen als Wiederholung |
+| alle | Nachtdienst-Schicht | Zehn gemischte Fragen als Wiederholung, nur aus gespielten Nächten |
 
 Jede Station steht für sich. Du kannst eine einzelne Stunde damit machen und die nächste ohne.
 
@@ -79,9 +79,11 @@ automatisch auf die alte, ruhige Ansicht mit Körperbild und Zeitregler zurück.
 Jede Station ist in zwei Kapitel zerlegt:
 
 - **Teil 1 · Der Fall** — der Pflichtteil bis zur Azubi-Karte, etwa eine halbe Stunde
-- **Teil 2** — die Profi-Aufgabe, zehn bis fünfzehn Minuten
+- **Teil 2** — Profi-Aufgabe und Profi-Runde, etwa fünfzehn Minuten
 
-Jeder Teil endet für sich mit Sternen und einem eigenen Ergebniscode. Du kannst heute Teil 1 freigeben und Teil 2 in einer späteren Stunde nachlegen; der Stand bleibt erhalten. Für die Noten zählt nur, was du freigegeben hast, und zwar pro Aufgabe der beste Versuch — Teil 1 und Teil 2 addieren sich also.
+Realistisch reichen 16 Unterrichtsstunden für die Teile 1. Teil 2 ist das, was du in Vertretungsstunden, als Hausaufgabe oder zur Differenzierung nachlegst.
+
+Jeder Teil endet für sich mit Sternen und einem eigenen Ergebniscode. Du kannst heute Teil 1 freigeben und Teil 2 in einer späteren Stunde nachlegen; der Stand bleibt erhalten. Für die Noten zählt als Maximum **nur, was du freigegeben hast**. Hast du nichts eingestellt, rechnet die App mit Teil 1; Punkte aus Teil 2 sind dann Zugabe und können die Note nur verbessern, nie verschlechtern.
 
 Freigeben geht auf zwei Wegen: *Lehrkraft → Freigabe* (gilt nur auf deinem Gerät, dazu die mündlich genannten Stationscodes) oder *Klassenraum online → Stationen freigeben* (gilt sofort auf allen angemeldeten iPads).
 
@@ -120,9 +122,23 @@ Gegen Störer:
 
 ---
 
+## 2a. In den Lehrerbereich kommen
+
+Beim **ersten Mal** auf einem Gerät:
+
+1. Auf der Startseite unten auf **Lehrkraft** tippen (lange auf das Wort drücken).
+2. Lehrerwort eingeben: **NACHTDIENST**
+3. Eine eigene vierstellige Zahl festlegen. Die gilt von da an auf diesem Gerät.
+
+Das Lehrerwort steht nur hier in dieser Datei. Es verhindert, dass das erste Kind, das neugierig tippt, selbst eine Zahl festlegt und dich damit aussperrt. Der eigentliche Schutz ist deine vierstellige Zahl — such dir keine, die auf dem iPad steht.
+
+Hast du die Zahl vergessen: Browserdaten der Seite löschen. Dann sind allerdings auch die erfassten Ergebnisse weg, also vorher unter *Lehrkraft → Sichern* herausschreiben.
+
+---
+
 ## 3. Bewerten
 
-**Lehrkraft → Noten** rechnet einen Notenvorschlag aus. Gezählt wird pro Station der beste Versuch. Schlüssel: ab 90 % eine 1, ab 75 % eine 2, ab 60 % eine 3, ab 45 % eine 4, ab 18 % eine 5.
+**Lehrkraft → Noten** rechnet einen Notenvorschlag aus. Gezählt wird pro Aufgabe der beste Versuch. Schlüssel: ab 90 % eine 1, ab 75 % eine 2, ab 60 % eine 3, ab 45 % eine 4, ab 18 % eine 5.
 
 **Lehrkraft → Lernfortschritt** zeigt:
 
@@ -211,7 +227,21 @@ Wenn du `tasks` änderst, ändert sich auch der Ergebniscode. Schon erfasste Cod
 
 ### Stationscodes
 
-Standardmäßig ist jede Station offen. Unter *Lehrkraft → Stationscodes* kannst du die Codepflicht einschalten; dort stehen dann die Codes. Mit dem Klassenraum online gibst du die Stationen stattdessen per Haken frei.
+Standardmäßig ist jede Station offen. Unter *Lehrkraft → Stationscodes* kannst du die Codepflicht einschalten; dort stehen die Codes auch in der App. Mit dem Klassenraum online gibst du die Stationen stattdessen per Haken frei.
+
+Die Codes sind vierstellige Zahlen, damit sie sich nicht aus dem Titel der Station erraten lassen:
+
+| Nacht | Code | Nacht | Code |
+|---|---|---|---|
+| 2 Das Wunder-Band | 4071 | 10 Störenfried im Glas | 4714 |
+| 3 Die Reise des Wirkstoffs | 4094 | 11 Zahnarzt-Detektiv | 4825 |
+| 4 Das Formen-Rennen | 4152 | 12 Der Superkeim | 4936 |
+| 5 Die halbe Tasse | 4238 | 13 Der Studien-Baukasten | 5042 |
+| 6 Im grünen Bereich | 4316 | 14 Die lange Nacht | 5178 |
+| 7 Schlüssel und Schloss | 4427 | 15 Der Fake-Shop | 5261 |
+| 8 Die Wespe | 4503 | 16 Das Zulassungsamt | 5355 |
+| 9 Der schmale Grat | 4688 | 17 Die Hausapotheke | 5490 |
+| | | Nachtdienst-Schicht | 5603 |
 
 ---
 
@@ -219,7 +249,7 @@ Standardmäßig ist jede Station offen. Unter *Lehrkraft → Stationscodes* kann
 
 | Problem | Das hilft |
 |---|---|
-| „Weiter" bleibt grau | Die Station wartet auf etwas: die Reise einmal durchlaufen lassen, alle zehn Messungen machen, alle Fragen beantworten. In Stunde 2 gibt es einen Knopf, um mit Beispielwerten weiterzurechnen. |
+| „Weiter" bleibt grau | Auf der Seite ist noch eine bewertete Aufgabe offen; darunter steht, welche. Kommt ein Kind gar nicht weiter, gibt die App nach einer Minute von selbst frei — die Aufgabe steht dann mit null Punkten im Ergebnis. In Stunde 2 erscheint nach zwanzig Sekunden ein Knopf, um mit Beispielwerten weiterzurechnen. |
 | Teil 2 lässt sich nicht öffnen | Du hast ihn noch nicht freigegeben: *Lehrkraft → Freigabe*, oder im Klassenraum unter *Stationen freigeben*. |
 | Ein Kind hat nur Teil 1 gemacht | Das ist vorgesehen. Für die Note zählt als Maximum nur, was freigegeben ist. |
 | Code wird nicht angenommen | Null und O werden gleich behandelt. Prüf die Bindestriche nicht, die sind egal. |
@@ -322,3 +352,34 @@ Platznummer". Alte Ergebnisse ohne Spitznamen werden weiter nach Platznummer gru
 
 Im Online-Klassenraum ist der Spitzname derselbe: Die Anmeldung übernimmt ihn, und wer
 sich dort anmeldet, hat ihn danach auch lokal.
+
+---
+
+## Was sich zuletzt geändert hat (Prüfrunde 5)
+
+Drei unabhängige Prüfungen (Fachdidaktik, Spieldesign, Lernpsychologie) haben die App auseinandergenommen. Das wurde daraufhin geändert:
+
+**Fachlich**
+- **Allergischer Notfall (Nacht 8):** Jetzt gilt in der App dieselbe Reihenfolge wie in der Leitlinie — bei Atemnot zuerst den Adrenalin-Pen, direkt danach 112. Vorher stand der Notruf zuerst.
+- **Schlüssel und Schloss (Nacht 7):** Die Schmerztablette blockiert ein Werkzeug *in* der Zelle, keinen Rezeptor am Zellrand. Der Lückentext verlangt jetzt „Wirkort"; der echte Rezeptor kommt in Nacht 8 bei der Allergietablette vor. Die Modellkritik-Aufgabe greift genau diese Grenze auf.
+- **Wirkkurven:** Saft und Brausetablette sind jetzt fast gleich schnell (beide sind schon gelöst) — vorher behauptete das Modell, der Saft sei langsamer. Das Zäpfchen wird langsamer aufgenommen als eine geschluckte Lösung und hat die kleinere Spitze, aber die größere Fläche: Genau daran ist die Profi-Aufgabe in Nacht 3 jetzt aufgehängt. Grapefruit wirkt im Modell dort, wo es auch in Wirklichkeit wirkt: auf den Abbau beim ersten Durchgang.
+- **Petrischale (Nacht 12):** Die körpereigene Abwehr arbeitet jetzt als Rate, die bei vielen Bakterien nicht hinterherkommt. Mit je 3000 Durchläufen nachgerechnet: Durchhalten heilt in 100 % der Fälle, Absetzen nach Tag 3 führt in 99 % zur Resistenz-Warnung, nach Tag 5 in 60 %, nach den verordneten 7 Tagen nur noch in 11 %. Die Rückmeldung richtet sich jetzt nach dem, was in der Tabelle steht.
+
+**Punkte und Noten**
+- Die **Schreibaufgabe** vergibt keine Punkte mehr nach Stichwörtern. Sie gibt einen Punkt für eine eigene, ausgeführte Antwort; die übrigen Punkte setzt das Kind selbst, nachdem es seinen Text mit der Musterantwort verglichen hat. Du liest den Text unter *Lehrkraft → Texte* nach und kannst die Punkte ändern. Vorher konnte ein Text, der das fachliche Gegenteil behauptete, die volle Punktzahl und ein Lob bekommen.
+- **Durchklicken** geht nicht mehr: „Weiter" bleibt gesperrt, solange eine bewertete Aufgabe der Seite offen ist. Nach einer Minute gibt die App von selbst frei, damit niemand feststeckt.
+- **Zurückblättern** bringt nichts mehr. Eine beantwortete Aufgabe wird nicht neu gestellt.
+- **Hilfen kosten keinen Punkt mehr.** Dass ein Kind die Starthilfe genommen hat, siehst du weiterhin unter *Lernfortschritt → Tipps je Versuch*.
+- **Der dritte Stern** gibt es ab 75 statt 85 Prozent.
+- **Profi-Runde:** Die Fragen kommen aus dieser und aus allen früheren Nächten (15 bis 115 statt 6 bis 8). Die Lösung steht erst am Ende der Runde. Läuft die Zeit ab, zählt die Frage als nicht beantwortet. Jeder weitere Versuch zählt einen Punkt weniger.
+- **Notdienst-Minute** zieht nur noch Fragen aus Nächten, die schon gespielt wurden.
+
+**Für die Kinder**
+- In sechs Nächten gibt es eine **Entscheidung mit Folge**: Was du rätst, entscheidest du, und am Ende der Nacht steht im Nachtbuch, was daraus wurde. Punkte gibt es dafür nicht.
+- **Frau Haverkamp** meldet sich jetzt auch mitten in der Nacht und erinnert an frühere Nächte.
+- Das **Dienstzeugnis** vergibt einen verdienten Titel (von „Aushilfe im Nachtdienst" bis „Apotheke vom Dienst") und Auszeichnungen. Der Titel hängt zur Hälfte an der Ausdauer, nicht nur an Sternen.
+
+**Bedienung**
+- Keine halbleeren Seiten mehr (von 43 auf 6 Schritte), deutlich sichtbare Antwortknöpfe, beim Schreiben rollt die Seite zum Textfeld.
+- Die Lösungen stehen nicht mehr im Quelltext. Der Testlauf für automatische Durchläufe hängt jetzt an `?testlauf=1` in der Adresse.
+- **Beamer-Ansicht** im Klassenraum: ein Schalter blendet die Namensliste aus, am Beamer bleibt nur das Klassenziel.

@@ -141,8 +141,11 @@ function vLive(body){
       <div class="bar" style="height:20px;margin-top:8px"><i style="width:${pct}%"></i></div>
       <p class="small muted">Ziel für heute: ${stZiel} Sterne.
       ${pct>=100?'<b>Geschafft.</b>':`Es fehlen noch ${stZiel-stTotal}.`}
-      Diese Ansicht ist für den Beamer gedacht: Hier sieht jeder, dass es auf alle ankommt.</p>
+      Hier sieht jeder, dass es auf alle ankommt.</p>
+      <p><button class="chip sm ${A.store.beamer?'on':''}" id="oBeam">${A.store.beamer?'Beamer-Ansicht an — Namen sind ausgeblendet':'Für den Beamer: Namen ausblenden'}</button></p>
     </div>` : ''}
+  ${A.store.beamer ? `<div class="panel"><h3 style="margin-top:0">${pl.length} angemeldet</h3>
+    <p class="small muted">Wer wie weit ist, steht nur im Lehrerbereich. Am Beamer sieht die Klasse nur das gemeinsame Ziel.</p></div>` : `
   <div class="panel">
     <div class="row" style="justify-content:space-between"><h3 style="margin:0">${pl.length} angemeldet</h3>
       <span><button class="chip sm ${meta.lock?'on':''}" id="oLock">${meta.lock?'keine neuen Anmeldungen':'Anmeldung offen'}</button>
@@ -155,11 +158,14 @@ function vLive(body){
       </div>
       <p class="small muted" style="margin-top:12px">Aktualisiert sich alle paar Sekunden von selbst.</p>`
     : `<p class="muted">Noch niemand angemeldet. Zeig das <b>Anmeldeschild</b> und nenn den Raumcode.</p>`}
-  </div>
+  </div>`}
   ${pl.length ? `<div class="panel" style="margin-top:16px"><h3>In Noten übernehmen</h3>
     <p class="small">Die Online-Ergebnisse zählen nicht automatisch für die Noten. Hol sie hier einmal herüber, dann stehen sie wie abgetippte Codes unter <b>Noten</b> und <b>Lernfortschritt</b>.</p>
     <div class="nav"><span></span><button class="btn mint" id="oTake">Ergebnisse übernehmen</button></div><div id="oTfb"></div></div>` : ''}`;
-  body.querySelector('#oLock').onclick = () => NET.setLock(O.code, !meta.lock).then(()=>T.open('online'), ()=>T.open('online'));
+  const beam = body.querySelector('#oBeam');
+  if(beam) beam.onclick = () => { A.store.beamer = !A.store.beamer; A.save(); T.open('online'); };
+  const lock = body.querySelector('#oLock');
+  if(lock) lock.onclick = () => NET.setLock(O.code, !meta.lock).then(()=>T.open('online'), ()=>T.open('online'));
   body.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => NET.removePlayer(O.code, b.dataset.rm).then(()=>T.open('online')));
   const c = body.querySelector('#oClr');
   c && (c.onclick = () => { const m = A.modal(`<h3>Liste leeren?</h3><p>Alle Einträge in diesem Raum werden gelöscht. Die Kinder müssen sich neu anmelden. Schon übernommene Ergebnisse bleiben bei dir.</p>
