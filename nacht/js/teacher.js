@@ -254,22 +254,28 @@ T.vSaison = (el) => {
       const m = room.tasks.reduce((s,x)=>s+x.max,0); const q = r.p/m;
       stars += q>=.85?3:q>=.55?2:q>0?1:0; p += r.p; });
     return {k:T.keyName(key), stations:Object.keys(best).length, stars, p};
-  }).sort((a,b)=>b.stars-a.stars || b.p-a.p);
+  }).sort((a,b)=>String(a.k).localeCompare(String(b.k),'de'));
+  /* Nach Namen sortiert, ohne Platzziffern und ohne Medaillen. Vorher baute
+     diese Ansicht genau die Rangliste, vor der sie darunter gewarnt hat. */
+  const stGes = tab.reduce((n,r)=>n+r.stars,0);
   el.innerHTML = `<div class="panel">
     <h2>Saison über die ganze Reihe</h2>
-    <p class="small muted">Sterne sammeln sich über alle Stationen. Pro Station gibt es bis zu drei. Das ist der Wettbewerb über mehrere Wochen, ohne dass jemand live gegeneinander spielen muss.</p>
-    ${tab.length ? tab.map((r,i)=>`<div style="margin-bottom:12px">
-      <div class="row" style="justify-content:space-between"><span>${i<3?['🥇','🥈','🥉'][i]+' ':''}<b>${A.esc(r.k)}</b>
+    <p class="small muted">Sterne sammeln sich über alle Stationen. Pro Station gibt es bis zu drei. Die Liste steht nach Namen, nicht nach Punkten — eine Reihenfolge brauchst du für deine Planung nicht.</p>
+    ${tab.length ? `<div class="panel" style="background:var(--night3);margin-bottom:16px">
+        <div class="row" style="justify-content:space-between"><b>Die Klasse zusammen</b><span class="stars">${stGes} ★</span></div>
+        <p class="small muted" style="margin:6px 0 0">Das ist die Zahl, die sich zum Aushängen eignet.</p></div>` : ''}
+    ${tab.length ? tab.map(r=>`<div style="margin-bottom:12px">
+      <div class="row" style="justify-content:space-between"><span><b>${A.esc(r.k)}</b>
         <span class="small muted">${r.stations} von ${total} Stationen</span></span>
         <span class="stars">${r.stars} ★</span></div>
       <div class="bar"><i style="width:${A.clamp(r.stars/(total*3)*100,2,100)}%"></i></div></div>`).join('')
       : '<p>Noch keine Codes erfasst.</p>'}
     <h3 style="margin-top:20px">Für die Wand</h3>
-    <p class="small muted">Denk daran: Ein Aushang ist eine Rangliste, auch mit Kürzeln — jedes Kind kennt sein eigenes. Wenn du etwas aushängst, dann besser den gemeinsamen Stand der Klasse als die Reihenfolge.</p>
-    <button class="btn ghost sm" id="sCsv">Tabelle kopieren</button><div id="sOut"></div>
+    <p class="small muted">Was sich aushängen lässt, ist der gemeinsame Stand der Klasse. Eine Namensliste mit Sternen ist auch mit Spitznamen eine Rangliste — jedes Kind kennt seinen eigenen.</p>
+    <button class="btn ghost sm" id="sCsv">Klassenstand kopieren</button><div id="sOut"></div>
   </div>`;
   el.querySelector('#sCsv').onclick = () => {
-    const txt = tab.map((r,i)=>`${i+1}. ${r.k} – ${r.stars} Sterne (${r.stations} Stationen)`).join('\n');
+    const txt = `Nachtdienst in der Apotheke — Stand der Klasse\n${stGes} Sterne zusammen, aus ${tab.length} Diensten.`;
     navigator.clipboard?.writeText(txt).then(
       ()=>el.querySelector('#sOut').innerHTML='<div class="fb ok">Kopiert.</div>',
       ()=>el.querySelector('#sOut').innerHTML=`<div class="fb info"><textarea style="min-height:140px">${A.esc(txt)}</textarea></div>`);

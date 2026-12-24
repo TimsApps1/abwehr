@@ -1,5 +1,5 @@
 /* Nachtdienst – Lehrerbereich, Reiter „Klassenraum online":
-   anmelden, Raum anlegen, Stationen freigeben, Rangliste live, Klassenrunde stellen. */
+   anmelden, Raum anlegen, Stationen freigeben, Stand der Klasse, Klassenrunde stellen. */
 (function(){
 'use strict';
 const A = window.ND, NET = window.NachtNet, T = A.Teacher;
@@ -26,7 +26,7 @@ function vLogin(el){
     <label for="lP">Passwort</label><input type="password" id="lP" autocomplete="current-password">
     <div class="nav"><span></span><button class="btn" id="lGo">Anmelden</button></div>
     <div id="lFb"></div>
-    <p class="small muted" style="margin-top:12px">Nur du kannst die Rangliste lesen und Räume öffnen. Die Geräte der Kinder dürfen ausschließlich ihren eigenen Eintrag schreiben.</p>
+    <p class="small muted" style="margin-top:12px">Nur du kannst die Liste lesen und Räume öffnen. Die Geräte der Kinder dürfen ausschließlich ihren eigenen Eintrag schreiben.</p>
   </div>`;
   const fb = el.querySelector('#lFb');
   const go = () => {
@@ -150,7 +150,7 @@ function vLive(body){
     ${pl.length ? `<div class="lst">
       ${pl.map((p,i)=>`<div class="row" style="justify-content:space-between;align-items:center">
         <span><b>${esc(p.name)}</b></span>
-        <span class="small">${p.st} ★ · ${p.a} von ${stations} Stationen · ${p.score} Punkte
+        <span class="small">${p.st} ★ · ${p.a} von ${stations} Stationen
           <button class="btn ghost sm" data-rm="${esc(p.id)}" aria-label="Eintrag löschen">×</button></span></div>`).join('')}
       </div>
       <p class="small muted" style="margin-top:12px">Aktualisiert sich alle paar Sekunden von selbst.</p>`
@@ -162,7 +162,7 @@ function vLive(body){
   body.querySelector('#oLock').onclick = () => NET.setLock(O.code, !meta.lock).then(()=>T.open('online'), ()=>T.open('online'));
   body.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => NET.removePlayer(O.code, b.dataset.rm).then(()=>T.open('online')));
   const c = body.querySelector('#oClr');
-  c && (c.onclick = () => { const m = A.modal(`<h3>Rangliste leeren?</h3><p>Alle Einträge in diesem Raum werden gelöscht. Die Kinder müssen sich neu anmelden. Schon übernommene Ergebnisse bleiben bei dir.</p>
+  c && (c.onclick = () => { const m = A.modal(`<h3>Liste leeren?</h3><p>Alle Einträge in diesem Raum werden gelöscht. Die Kinder müssen sich neu anmelden. Schon übernommene Ergebnisse bleiben bei dir.</p>
     <div class="nav"><button class="btn ghost" data-close>Abbrechen</button><button class="btn" id="cGo">Leeren</button></div>`);
     m.querySelector('#cGo').onclick = () => { m.remove(); NET.clearPlayers(O.code).then(()=>T.open('online')); }; });
   const take = body.querySelector('#oTake');

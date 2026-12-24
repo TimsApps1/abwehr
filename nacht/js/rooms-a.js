@@ -8,7 +8,7 @@ const P = (h) => `<div class="panel" style="background:var(--paper)">${h}</div>`
 A.room({
   id:'band', no:2, lesson:2, name:'Das Wunder-Band', q:'Macht das Band wirklich schneller?',
   code:'BAND', free:true,
-  tasks:[{id:'b0',max:2,k:'UF',t:'Begriffe zum Test'},{id:'b1',max:2,k:'E',t:'Testaufbau beurteilen'},{id:'b2',max:3,k:'E',t:'Störfaktor Üben erkennen'},
+  tasks:[{id:'b5',max:2,k:'B',t:'Lohnt sich das Band?'},{id:'b0',max:2,k:'UF',t:'Begriffe zum Test'},{id:'b1',max:2,k:'E',t:'Testaufbau beurteilen'},{id:'b2',max:3,k:'E',t:'Störfaktor Üben erkennen'},
          {id:'b3',max:2,k:'E',t:'Fairen Test bauen'},{id:'b4',max:3,k:'K',t:'Azubi-Karte Werbung'}],
   setup(S){ S.mess = {ohne:[], mit:[]}; },
   steps:[
@@ -72,17 +72,35 @@ A.room({
       {t:'Weil die Reaktion beim Tippen etwas anderes ist als die Reaktion beim Sport.', fb:'Darüber kann man streiten. Es erklärt aber nicht, woher der Unterschied kommt.'}
     ]});
     A.choice(S, el, {id:'b1', q:'<b>Was fehlt unserem Test noch?</b>', opts:[
-      {t:'Eine Gruppe ohne Band zum Vergleich', ok:true, fb:'Richtig. Ohne Vergleich weiß niemand, was auch ohne Band passiert wäre.'},
+      {t:'Eine zweite Gruppe, die kein Band trägt, zum Vergleich', ok:true, fb:'Richtig. Ohne Vergleich weiß niemand, was auch ohne Band passiert wäre.'},
       {t:'Eine schönere Verpackung für das Band', fb:'Das ändert an der Messung nichts, nur am Eindruck.'},
       {t:'Mehr Teilnehmer aus anderen Klassen', fb:'Mehr Leute helfen erst, wenn es überhaupt etwas zu vergleichen gibt.'}
     ]});
   }},
+  { title:'Lohnt sich das Band?', lvl:2, render(S, el){
+    el.innerHTML = `<div class="case"><div class="av">⚖️</div><div>Deine Freundin will das TurboBand kaufen. 25 Euro. Sie sagt: „Schaden kann es ja nicht.“</div></div>`;
+    A.choice(S, el, {id:'b5', q:'<b>Wie beurteilst du das? Wäge ab.</b>', opts:[
+      {t:'Schaden tut es kaum. Nur hat bisher niemand gezeigt, dass es etwas bringt — für 25 Euro zu wenig.', ok:true, fb:'Genau so klingt eine Abwägung: Risiko klein, Nutzen nicht belegt, Preis hoch.'},
+      {t:'Wenn sie daran glaubt, wirkt es bei ihr vielleicht wirklich. Dann hat sie für ihr Geld etwas bekommen.', fb:'Dass man sich besser fühlt, ist echt. Für ein verkauftes Versprechen reicht das trotzdem nicht.'},
+      {t:'Sie soll es kaufen und selbst ausprobieren. Wenn sie schneller wird, weiß sie es ja.', fb:'Genau das geht nicht: Ohne Vergleichsgruppe weiß sie nicht, ob das Band oder das Üben gewirkt hat.'},
+      {t:'Auf keinen Fall. Solche Bänder sind gefährlich und können den Kreislauf stören.', fb:'Das stimmt nicht. Gefährlich ist es nicht — nur wirkungslos und teuer.'}
+    ]});
+  }},
+  { title:'Was sagen wir?', render(S, el){
+    A.azubi(S, el, {id:'b4', kunde:'Ein Kunde zeigt dir das Video und fragt: „Soll ich das kaufen? Die sagen doch alle, es hilft.“',
+      opts:[
+        {t:'Die Stimmen beweisen nichts — niemand weiß, was ohne Band passiert wäre. Beweisen würde das nur ein Test, bei dem das Los entscheidet, wer welches Band trägt.', ok:true, fb:'So argumentiert man sauber: nicht „Blödsinn“, sondern der fehlende Vergleich.'},
+        {t:'Das ist glatter Betrug. Wer so etwas verkauft, nutzt gezielt aus, dass niemand nachrechnet. So etwas würde ich anzeigen, statt es überhaupt erst ins Regal zu stellen.', fb:'Zu weit. Vielleicht fühlen sich die Leute wirklich besser — bewiesen ist damit trotzdem nichts.'},
+        {t:'Probieren Sie es ruhig aus. Schaden kann es nicht, und wenn Sie sich damit besser fühlen, haben Sie doch genau das erreicht, was Sie wollten.', fb:'Als Apotheke empfiehlt man nichts, wofür kein Beleg vorliegt. Sonst ist jedes Versprechen gleich viel wert.'},
+        {t:'Das kann ich Ihnen nicht sagen. Fragen Sie besser jemanden, der sich mit Sportartikeln auskennt — wir verkaufen hier ja Medikamente.', fb:'Du weißt mehr als das. Du kannst genau erklären, warum der Beweis fehlt.'}
+      ], arzt:'Wer wegen Schmerzen oder Verletzungen zu solchen Mitteln greifen will, gehört zum Arzt.'});
+  }},
   { title:'Bau einen fairen Test', lvl:3, render(S, el){
     el.innerHTML = `<p>Du darfst den Test neu planen. Wähle für jede Zeile die faire Möglichkeit.</p>`;
     const qs=[
-      {q:'Wer bekommt das Band?', opts:[{t:'Das Los entscheidet', ok:true},{t:'Wer sich dafür meldet'},{t:'Die Sportlichsten zuerst'}]},
+      {q:'Wer bekommt das Band?', opts:[{t:'Das Los entscheidet, wer in welche Gruppe kommt', ok:true},{t:'Wer sich dafür meldet'},{t:'Die Sportlichsten zuerst'}]},
       {q:'Was bekommt die andere Gruppe?', opts:[{t:'Ein gleiches Band ohne Wirkung', ok:true},{t:'Gar nichts, die warten nur ab'},{t:'Ein Pflaster um das Handgelenk herum'}]},
-      {q:'Wie oft wird gemessen?', opts:[{t:'Erst alle üben, dann messen', ok:true},{t:'Einmal sofort, ganz zu Beginn'},{t:'Nur bei den Besten messen'}]}
+      {q:'Wie oft wird gemessen?', opts:[{t:'Erst alle gleich lange üben lassen, dann erst messen', ok:true},{t:'Einmal sofort, ganz zu Beginn'},{t:'Nur bei den Besten messen'}]}
     ];
     let ok=0;
     qs.forEach((it,i)=>{
@@ -97,15 +115,6 @@ A.room({
     });
     el.append(A.h(`<p class="small muted">Diese drei Regeln brauchst du später bei der Zuckerpille wieder.</p>`));
   }},
-  { title:'Was sagen wir?', render(S, el){
-    A.azubi(S, el, {id:'b4', kunde:'Ein Kunde zeigt dir das Video und fragt: „Soll ich das kaufen? Die sagen doch alle, es hilft.“',
-      opts:[
-        {t:'Die Stimmen beweisen nichts — niemand weiß, was ohne Band passiert wäre. Beweisen würde das nur ein Test, bei dem das Los entscheidet, wer welches Band trägt.', ok:true, fb:'So argumentiert man sauber: nicht „Blödsinn“, sondern der fehlende Vergleich.'},
-        {t:'Das ist glatter Betrug. Wer so etwas verkauft, nutzt gezielt aus, dass niemand nachrechnet. So etwas würde ich anzeigen, statt es überhaupt erst ins Regal zu stellen.', fb:'Zu weit. Vielleicht fühlen sich die Leute wirklich besser — bewiesen ist damit trotzdem nichts.'},
-        {t:'Probieren Sie es ruhig aus. Schaden kann es nicht, und wenn Sie sich damit besser fühlen, haben Sie doch genau das erreicht, was Sie wollten.', fb:'Als Apotheke empfiehlt man nichts, wofür kein Beleg vorliegt. Sonst ist jedes Versprechen gleich viel wert.'},
-        {t:'Das kann ich Ihnen nicht sagen. Fragen Sie besser jemanden, der sich mit Sportartikeln auskennt — wir verkaufen hier ja Medikamente.', fb:'Du weißt mehr als das. Du kannst genau erklären, warum der Beweis fehlt.'}
-      ], arzt:'Wer wegen Schmerzen oder Verletzungen zu solchen Mitteln greifen will, gehört zum Arzt.'});
-  }},
   A.finishStep()]
 });
 
@@ -113,9 +122,9 @@ A.room({
 A.room({
   id:'formen', no:4, lesson:4, name:'Das Formen-Rennen', q:'Warum gibt es so viele Arzneiformen?',
   code:'FORM',
-  tasks:[{id:'f1',max:2,k:'E',t:'Vermutung zum Rennen'},{id:'f2',max:3,k:'UF',t:'Form und Person zuordnen'},
+  tasks:[{id:'f7',max:2,k:'B',t:'Immer die schnellste Form?'},{id:'f1',max:2,k:'E',t:'Vermutung zum Rennen'},{id:'f2',max:3,k:'UF',t:'Form und Person zuordnen'},
          {id:'f3',max:2,k:'UF',t:'Zerfallen ist nicht gelöst'},{id:'f4',max:2,k:'UF',t:'Schutzhülle und Magensäure'},
-         {id:'f6',max:1,k:'K',t:'Erklär es selbst (offen)'},{id:'f5',max:3,k:'K',t:'Azubi-Karte Erbrechen'}],
+         {id:'f6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'f5',max:3,k:'K',t:'Azubi-Karte Erbrechen'}],
   steps:[
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = P(`<h3>Fünf Formen, ein Wirkstoff</h3><div class="shelf">
@@ -197,16 +206,14 @@ A.room({
       {t:'Weil die Hülle das Schlucken leichter macht und die Tablette sonst im Hals klebt', fb:'Rutschen tut sie besser. Dafür wäre aber keine säurefeste Hülle nötig.'}
     ]});
   }},
-  { title:'Erklär es selbst', lvl:3, render(S, el){
-    A.offen(S, el, {id:'f6',
-      auftrag:'Frau Dalca ruft morgen wieder an und fragt: „Warum bekommt mein Kind jetzt ein Zäpfchen und nicht noch einmal Saft?“ Schreib deine Antwort auf.',
-      hilfen:['Magen', 'Enddarm', 'Wirkstoff', 'aufnehmen', 'erbrechen'],
-      kriterien:[
-        'Der Saft muss durch den Magen und geht beim Erbrechen wieder mit hinaus.',
-        'Das Zäpfchen nimmt einen anderen Weg und kommt vom Enddarm aus ins Blut.',
-        'Deshalb bleibt der Wirkstoff auch dann im Körper, wenn das Kind erbricht.'
-      ],
-      muster:'Ein Saft muss zuerst in den Magen. Erbricht Ihr Kind, kommt der Wirkstoff wieder heraus, und niemand weiß, wie viel drin geblieben ist. Ein Zäpfchen geht nicht durch den Magen: Der Wirkstoff wird im Enddarm aufgenommen und kommt von dort ins Blut. Deshalb hilft es auch bei einem Kind, das nichts bei sich behält.'});
+  { title:'Immer die schnellste Form?', lvl:2, render(S, el){
+    el.innerHTML = `<div class="case"><div class="av">⚖️</div><div>Die Brausetablette wirkt am schnellsten. Ein Azubi schließt daraus, man solle immer sie nehmen.</div></div>`;
+    A.choice(S, el, {id:'f7', q:'<b>Wie beurteilst du das? Wäge ab.</b>', opts:[
+      {t:'Schnell ist nicht immer gut. Wer stundenlang etwas braucht, fährt mit einer langsamen Form besser.', ok:true, fb:'Genau: Der Vorteil hängt davon ab, was man erreichen will.'},
+      {t:'Stimmt, schneller ist besser, weil der Schmerz früher weg ist.', fb:'Nur wenn es auf Tempo ankommt. Bei einer Behandlung über Tage zählt etwas anderes.'},
+      {t:'Nein, Brausetabletten sind ungesund wegen der vielen Kohlensäure.', fb:'Darum geht es nicht. Die Frage ist, wofür man die Form braucht.'},
+      {t:'Das kann man nicht beantworten, dazu müsste man die Kurve kennen.', fb:'Die Kurve kennst du. Entscheiden musst du trotzdem selbst.'}
+    ]});
   }},
   { title:'Was sagen wir?', render(S, el){
     A.azubi(S, el, {id:'f5', kunde:'Herr Dalca wartet: „Sie hat den Saft erbrochen. Was soll ich tun?“',
@@ -218,6 +225,17 @@ A.room({
         {t:'Rufen Sie den Giftnotruf an, 0228 19240. Die sind rund um die Uhr besetzt und können Ihnen sagen, wie viel Ihre Tochter noch braucht.', fb:'Die Nummer gibt es wirklich, sie ist aber für Vergiftungen da. Hier ist unklar, wie wenig angekommen ist — das klärt 116 117.'}
       ], arzt:'Bei Kindern unter zwei Jahren, bei wiederholtem Erbrechen oder wenn das Kind schlapp wird: immer ärztlich klären lassen.'});
   }},
+  { title:'Erklär es selbst', lvl:3, render(S, el){
+    A.offen(S, el, {id:'f6',
+      auftrag:'Frau Dalca ruft morgen wieder an und fragt: „Warum bekommt mein Kind jetzt ein Zäpfchen und nicht noch einmal Saft?“ Schreib deine Antwort auf.',
+      hilfen:['Magen', 'Enddarm', 'Wirkstoff', 'aufnehmen', 'erbrechen'],
+      kriterien:[
+        'Der Saft muss durch den Magen und geht beim Erbrechen wieder mit hinaus.',
+        'Das Zäpfchen nimmt einen anderen Weg und kommt vom Enddarm aus ins Blut.',
+        'Deshalb bleibt der Wirkstoff auch dann im Körper, wenn das Kind erbricht.'
+      ],
+      muster:'Ein Saft muss zuerst in den Magen. Erbricht Ihr Kind, kommt der Wirkstoff wieder heraus, und niemand weiß, wie viel drin geblieben ist. Ein Zäpfchen geht nicht durch den Magen: Der Wirkstoff wird im Enddarm aufgenommen und kommt von dort ins Blut. Deshalb hilft es auch bei einem Kind, das nichts bei sich behält.'});
+  }},
   A.finishStep()]
 });
 
@@ -225,8 +243,8 @@ A.room({
 A.room({
   id:'tee', no:5, lesson:5, name:'Die halbe Tasse', q:'Ist im Tee noch Wirkstoff drin?',
   code:'TEE',
-  tasks:[{id:'t1',max:2,k:'E',t:'Vermutung Verdünnung'},{id:'t2',max:3,k:'UF',t:'Verdünnungsreihe'},
-         {id:'t3',max:3,k:'UF',t:'Halbe Menge, halber Wirkstoff'},{id:'t5',max:1,k:'K',t:'Erklär es selbst (offen)'},{id:'t4',max:3,k:'K',t:'Azubi-Karte'}],
+  tasks:[{id:'t7',max:2,k:'B',t:'In den Saft mischen?'},{id:'t1',max:2,k:'E',t:'Vermutung Verdünnung'},{id:'t2',max:3,k:'UF',t:'Verdünnungsreihe'},
+         {id:'t3',max:3,k:'UF',t:'Halbe Menge, halber Wirkstoff'},{id:'t5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'t4',max:3,k:'K',t:'Azubi-Karte'}],
   steps:[
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = P(`<h3>Eine Spritze Saft in einer großen Kanne Tee</h3>
@@ -322,16 +340,14 @@ A.room({
       {t:'Das macht keinen Unterschied, Hauptsache sie hat überhaupt etwas getrunken.', fb:'Vergleich, wie lange jede Kurve im grünen Streifen liegt. Der Unterschied ist deutlich.'}
     ], explain:'Deshalb mischt man Medikamente nie in große Mengen Getränk. Man weiß sonst nie, wie viel wirklich ankommt.'});
   }},
-  { title:'Erklär es selbst', lvl:3, render(S, el){
-    A.offen(S, el, {id:'t5',
-      auftrag:'Ein anderer Azubi findet es praktisch, Medikamente einfach in eine Kanne Tee zu rühren. Schreib ihm auf, warum das keine gute Idee ist.',
-      hilfen:['verdünnt', 'Menge', 'Schluck', 'ankommen'],
-      kriterien:[
-        'Der Wirkstoff ist nicht weg, sondern auf die ganze Kanne verteilt.',
-        'Wer nicht alles austrinkt, bekommt nur einen Teil der Menge ab.',
-        'Dann weiß niemand, wie viel wirklich im Kind angekommen ist.'
-      ],
-      muster:'Der Wirkstoff verschwindet nicht, er verteilt sich nur auf die ganze Kanne. In jedem Schluck steckt deshalb nur ein kleiner Teil. Trinkt das Kind die Hälfte, bekommt es auch nur die Hälfte. Danach weiß niemand mehr, wie viel wirklich angekommen ist – und genau das muss man wissen, bevor man über die nächste Gabe nachdenkt.'});
+  { title:'In den Saft mischen?', lvl:2, render(S, el){
+    el.innerHTML = `<div class="case"><div class="av">⚖️</div><div>Eine Mutter fragt, ob sie die Tropfen in ein großes Glas Apfelsaft geben darf, damit ihr Sohn sie nimmt.</div></div>`;
+    A.choice(S, el, {id:'t7', q:'<b>Wie beurteilst du das? Wäge ab.</b>', opts:[
+      {t:'Ein kleiner Schluck geht oft, ein großes Glas nicht: Was übrig bleibt, fehlt. Was zusammen geht, steht im Beipackzettel.', ok:true, fb:'Richtig: Vorteil sehen, Nachteil benennen, auf den Zettel verweisen.'},
+      {t:'Ja, Hauptsache er nimmt es überhaupt. Was im Glas ist, spielt keine Rolle.', fb:'Doch. Manche Getränke verändern die Aufnahme, und ein halb ausgetrunkenes Glas ist eine halbe Menge.'},
+      {t:'Nein, Medikamente dürfen grundsätzlich nur mit Wasser genommen werden.', fb:'So streng ist es nicht. Es kommt auf das Mittel an, und das steht im Zettel.'},
+      {t:'Sie soll die doppelte Menge hineingeben, damit genug ankommt.', fb:'Niemals. Das ist eine Mengenempfehlung, und sie ist gefährlich.'}
+    ]});
   }},
   { title:'Was sagen wir?', render(S, el){
     A.azubi(S, el, {id:'t4', kunde:'„Also, ist noch was drin oder nicht? Und muss ich jetzt nachgeben?“',
@@ -343,6 +359,17 @@ A.room({
         {t:'Wählen Sie 112, dann ist die Sache schnell geklärt.', fb:'112 ist für den Notfall. Hier ist niemand in Gefahr, hier fehlt eine Auskunft zur Menge — und die gibt 116 117.'}
       ], arzt:'Wenn unklar ist, wie viel ein Kind bekommen hat, immer ärztlich nachfragen.'});
   }},
+  { title:'Erklär es selbst', lvl:3, render(S, el){
+    A.offen(S, el, {id:'t5',
+      auftrag:'Ein anderer Azubi findet es praktisch, Medikamente einfach in eine Kanne Tee zu rühren. Schreib ihm auf, warum das keine gute Idee ist.',
+      hilfen:['verdünnt', 'Menge', 'Schluck', 'ankommen'],
+      kriterien:[
+        'Der Wirkstoff ist nicht weg, sondern auf die ganze Kanne verteilt.',
+        'Wer nicht alles austrinkt, bekommt nur einen Teil der Menge ab.',
+        'Dann weiß niemand, wie viel wirklich im Kind angekommen ist.'
+      ],
+      muster:'Der Wirkstoff verschwindet nicht, er verteilt sich nur auf die ganze Kanne. In jedem Schluck steckt deshalb nur ein kleiner Teil. Trinkt das Kind die Hälfte, bekommt es auch nur die Hälfte. Danach weiß niemand mehr, wie viel wirklich angekommen ist – und genau das muss man wissen, bevor man über die nächste Gabe nachdenkt.'});
+  }},
   A.finishStep()]
 });
 
@@ -350,9 +377,9 @@ A.room({
 A.room({
   id:'menge', no:6, lesson:6, name:'Im grünen Bereich', q:'Wie viel ist richtig – und wie oft?',
   code:'MENGE', wide:true,
-  tasks:[{id:'m0',max:2,k:'UF',t:'Worum es bei der Menge geht'},{id:'m1',max:3,k:'E',t:'Doppelte Menge beurteilen'},{id:'m2',max:3,k:'E',t:'Acht Stunden im Wirkbereich'},
+  tasks:[{id:'m7',max:2,k:'B',t:'Eine halbe mehr?'},{id:'m0',max:2,k:'UF',t:'Worum es bei der Menge geht'},{id:'m1',max:3,k:'E',t:'Doppelte Menge beurteilen'},{id:'m2',max:3,k:'E',t:'Acht Stunden im Wirkbereich'},
          {id:'m3',max:2,k:'E',t:'Zu dichte Gaben erkannt und behoben'},{id:'m4',max:2,k:'K',t:'Beipackzettel lesen'},
-         {id:'m6',max:1,k:'K',t:'Erklär es selbst (offen)'},{id:'m5',max:3,k:'K',t:'Azubi-Karte doppelte Menge'}],
+         {id:'m6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'m5',max:3,k:'K',t:'Azubi-Karte doppelte Menge'}],
   steps:[
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = P(`<h3>Wirkkurve: richtige und doppelte Menge</h3><svg class="curve" id="cvM" style="height:240px"></svg>
@@ -364,7 +391,7 @@ A.room({
       „Die normale Menge hilft nicht richtig. Ich gebe ihm jetzt einfach die doppelte, dann geht das Fieber schneller runter.“</div></div>
       <p>Schau dir beide Kurven an.</p>`;
     A.choice(S, el, {id:'m1', q:'<b>Wirkt die doppelte Menge doppelt so schnell?</b>', opts:[
-      {t:'Nein. Sie steigt nicht früher, sondern höher — bis in den roten Bereich.', ok:true, fb:'Genau. Auch die doppelte Menge muss erst durch Magen, Darm und Blut. Der Weg wird davon nicht kürzer.'},
+      {t:'Nein. Die Kurve steigt davon nicht früher, sondern höher — und zwar bis hinauf in den roten Bereich.', ok:true, fb:'Genau. Auch die doppelte Menge muss erst durch Magen, Darm und Blut. Der Weg wird davon nicht kürzer.'},
       {t:'Ja, die doppelte Menge wirkt auch ungefähr doppelt so schnell.', fb:'Vergleich die beiden Kurven: Sie fangen zur selben Zeit an zu steigen.'},
       {t:'Ja, weil der Körper eine größere Menge schneller aufnimmt als eine kleine.', fb:'Die Aufnahme braucht gleich lang, ob viel oder wenig unterwegs ist.'},
       {t:'Nein, bei der doppelten Menge wehrt sich der Körper und es wirkt gar nichts.', fb:'Sie wirkt durchaus — nur eben zu stark, nicht gar nicht.'}
@@ -422,13 +449,13 @@ A.room({
       <div class="row"><input type="range" id="addT" min="1" max="11" step="0.5" value="4" style="flex:1"><b id="addL">00:00</b></div>
       <button class="btn sm" id="addB">Gabe hinzufügen</button>
       <div id="pOut" class="fb info" style="margin-top:10px"></div>
-      <p class="small muted">Im Beipackzettel steht: frühestens nach sechs Stunden, höchstens vier Gaben am Tag.</p>
+      <p class="small muted">Im Beipackzettel steht: frühestens nach sechs Stunden, höchstens drei Gaben am Tag.</p>
       <p class="small muted">Probier ruhig auch einmal einen zu kleinen Abstand aus und schau, was dann passiert.</p>`;
     const out=el.querySelector('#pOut'), list=el.querySelector('#dList');
     const sl=el.querySelector('#addT'), lab=el.querySelector('#addL');
     const upd=()=>lab.textContent=A.clockStr(20+(+sl.value));
     sl.oninput=upd; upd();
-    el.querySelector('#addB').onclick=()=>{ if(doses.length>=4) return; doses.push({t0:+sl.value, amount:1}); doses.sort((a,b)=>a.t0-b.t0); redraw(); };
+    el.querySelector('#addB').onclick=()=>{ if(doses.length>=3) return; doses.push({t0:+sl.value, amount:1}); doses.sort((a,b)=>a.t0-b.t0); redraw(); };
     redraw();
   }},
   { title:'Der Beipackzettel', lvl:2, render(S, el){
@@ -437,7 +464,7 @@ A.room({
       <b>4. Wie ist der Saft einzunehmen?</b><br>
       Die Menge richtet sich nach dem <u>Körpergewicht</u>: 10 mg je Kilogramm.<br>
       Zwischen zwei Gaben müssen <u>mindestens 6 Stunden</u> liegen.<br>
-      Höchstens <u>4 Gaben</u> in 24 Stunden.
+      Höchstens <u>3 Gaben</u> in 24 Stunden.
       </div></div>
       <p class="small muted">Gekürzt auf den Abschnitt, auf den es ankommt.</p>`);
     el.innerHTML = `<p>Lies im Beipackzettel nach.</p>`;
@@ -449,16 +476,14 @@ A.room({
     ]});
     el.append(A.h(`<p class="small">Das Rechnen nach Gewicht übst du auf dem Arbeitsblatt. Hier geht es darum, die Angabe im Zettel überhaupt zu finden.</p>`));
   }},
-  { title:'Erklär es selbst', lvl:3, render(S, el){
-    A.offen(S, el, {id:'m6',
-      auftrag:'Schreib in eigenen Worten auf, warum die doppelte Menge Fiebersaft nicht schneller hilft. Beschreib dabei, was die Kurve zeigt.',
-      hilfen:['Wirkbereich', 'roter Bereich', 'Nebenwirkung', 'Weg durch den Körper'],
-      kriterien:[
-        'Auch die doppelte Menge muss erst durch Magen, Darm und Blut – der Weg wird nicht kürzer.',
-        'Die Kurve steigt nicht früher an, sondern höher und bleibt länger oben.',
-        'Oberhalb des Wirkbereichs nehmen die Nebenwirkungen zu, der Nutzen aber nicht.'
-      ],
-      muster:'Die doppelte Menge muss denselben Weg nehmen: Magen, Darm, Blut. Deshalb beginnt die Wirkung zur selben Zeit. Die Kurve steigt nicht früher, sondern höher und fällt später wieder ab. Sie geht dabei über den grünen Wirkbereich hinaus in den roten. Dort wird die Wirkung nicht besser, nur die Nebenwirkungen werden häufiger.'});
+  { title:'Eine halbe mehr?', lvl:2, render(S, el){
+    el.innerHTML = `<div class="case"><div class="av">⚖️</div><div>Ein Freund sagt dir: „Bei starken Schmerzen nehme ich einfach eine halbe Tablette mehr. Hat noch nie geschadet.“</div></div>`;
+    A.choice(S, el, {id:'m7', q:'<b>Wie beurteilst du das? Wäge ab.</b>', opts:[
+      {t:'Dass bisher nichts passiert ist, heißt nicht, dass nichts passiert. Magen und Nieren melden sich spät.', ok:true, fb:'Genau der Punkt: Kein Gefühl heißt nicht kein Risiko.'},
+      {t:'Wenn es ihm hilft und er es verträgt, ist das seine Entscheidung.', fb:'Seine Entscheidung ist es. Trotzdem gehört dazu, dass er weiß, was er riskiert.'},
+      {t:'Eine halbe mehr ist so wenig, dass es sowieso keinen Unterschied macht.', fb:'Doch. Bei täglicher Einnahme summiert sich das.'},
+      {t:'Er soll stattdessen zwei verschiedene Schmerzmittel gleichzeitig nehmen.', fb:'Das ist noch schlechter: zwei Mittel, zwei Risiken, und niemand behält den Überblick.'}
+    ]});
   }},
   { title:'Was sagen wir?', render(S, el){
     A.azubi(S, el, {id:'m5', kunde:'Herr Said drängelt: „Also, kann ich die doppelte Menge geben oder nicht?“',
@@ -469,6 +494,17 @@ A.room({
         {t:'Geben Sie statt der doppelten Menge Saft lieber zwei Zäpfchen gleichzeitig. Das verteilt sich im Körper viel besser und ist dadurch auch deutlich schonender für das Kind.', fb:'Das ist dasselbe Problem in anderer Form: Es bleibt die doppelte Menge Wirkstoff.'},
         {t:'Geben Sie die doppelte Menge und rufen Sie dabei 116 117 an, damit es jemand mitbekommt.', fb:'Der Anruf ist richtig, die Gabe davor nicht. Eine Menge gegen den Beipackzettel empfiehlt hier niemand, auch nicht mit Anruf.'}
       ], arzt:'Bei hohem Fieber über drei Tage, bei Säuglingen oder wenn das Kind sehr schlapp ist: ärztlich klären. Bei Krampfanfall oder Atemnot sofort 112.'});
+  }},
+  { title:'Erklär es selbst', lvl:3, render(S, el){
+    A.offen(S, el, {id:'m6',
+      auftrag:'Schreib in eigenen Worten auf, warum die doppelte Menge Fiebersaft nicht schneller hilft. Beschreib dabei, was die Kurve zeigt.',
+      hilfen:['Wirkbereich', 'roter Bereich', 'Nebenwirkung', 'Weg durch den Körper'],
+      kriterien:[
+        'Auch die doppelte Menge muss erst durch Magen, Darm und Blut – der Weg wird nicht kürzer.',
+        'Die Kurve steigt nicht früher an, sondern höher und bleibt länger oben.',
+        'Oberhalb des Wirkbereichs nehmen die Nebenwirkungen zu, der Nutzen aber nicht.'
+      ],
+      muster:'Die doppelte Menge muss denselben Weg nehmen: Magen, Darm, Blut. Deshalb beginnt die Wirkung zur selben Zeit. Die Kurve steigt nicht früher, sondern höher und fällt später wieder ab. Sie geht dabei über den grünen Wirkbereich hinaus in den roten. Dort wird die Wirkung nicht besser, nur die Nebenwirkungen werden häufiger.'});
   }},
   A.finishStep()]
 });

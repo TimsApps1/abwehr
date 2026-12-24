@@ -6,7 +6,7 @@ const A = window.ND;
 
 /* ---------- Körperbild ---------- */
 const STATIONS = [
-  {k:'S', n:'Magen',  x:228, y:214, r:28, t:'Hier wird nichts aufgenommen. Der Saft wird nur weitergeschoben.'},
+  {k:'S', n:'Magen',  x:228, y:214, r:28, t:'Hier wird fast nichts aufgenommen. Der Saft wird vor allem weitergeschoben.'},
   {k:'G', n:'Darm',   x:196, y:268, r:34, t:'Hier geht der Wirkstoff durch die dünne Wand ins Blut.'},
   {k:'L', n:'Leber',  x:166, y:210, r:30, t:'Die Leber baut den Wirkstoff ab. Alles Blut aus dem Darm kommt zuerst hier vorbei.'},
   {k:'B', n:'Herz',   x:188, y:146, r:24, t:'Das Herz pumpt das Blut mit dem Wirkstoff in den ganzen Körper.'},
@@ -120,7 +120,7 @@ A.room({
   code:'REISE',
   free:true,
   komp:'UF3',
-  tasks:[{id:'r0',max:2,k:'UF',t:'Stationen im Körper'},
+  tasks:[{id:'r10',max:2,k:'B',t:'Saft oder Zäpfchen?'},{id:'r0',max:2,k:'UF',t:'Stationen im Körper'},
     {id:'r1', max:2, k:'E', t:'Vermutung zum Weg'},
     {id:'r2', max:3, k:'UF', t:'Reihenfolge der Stationen'},
     {id:'r3', max:2, k:'UF', t:'Aufgabe der Leber'},
@@ -134,6 +134,7 @@ A.room({
     {id:'r9', max:3, k:'E',  t:'Ritt: Aufnahmestellen im Darm treffen'}
   ],
   setup(S){
+    A.vorladen3D && A.vorladen3D();   // laedt three.js im Hintergrund, sobald die Nacht offen ist
     S.plan = A.plan([{t0:0, form:'saft'}]);
     S.t = 0;
   },
@@ -146,7 +147,7 @@ A.room({
         <span class="hcveil"></span>
         <span class="hcring"></span>
         <div class="hcin">
-          <p class="hck">Stunde 3 · Der Weg durch den Körper</p>
+          <p class="hck">Nacht 3 · Der Weg durch den Körper</p>
           <h2>2 Uhr nachts. Das Telefon klingelt.</h2>
           <button class="btn gold big" id="rCall">Abnehmen</button>
         </div>
@@ -170,7 +171,7 @@ A.room({
         out.innerHTML = `
           <div class="fb ok"><b>${res.pts} Punkte.</b> ${res.uptake} von ${res.upMax} Aufnahmestellen getroffen (${pct} %),
           ${res.dose - res.lost} von ${res.dose} Teilchen kamen an der Leber vorbei, ${res.docked} sind angedockt.
-          <br><b>Dafür gibt es ${pct>=70?3:pct>=40?2:pct>0?1:0} von 3 Punkten für diese Stunde.</b>${pct<70?' Noch einmal fliegen zählt: Es gilt dein bester Versuch.':''}</div>
+          <br><b>Dafür gibt es ${pct>=70?3:pct>=40?2:pct>0?1:0} von 3 Punkten für diese Nacht.</b>${pct<70?' Noch einmal fliegen zählt: Es gilt dein bester Versuch.':''}</div>
           <p>Drei Dinge hast du dabei gesehen:</p>
           <ul>
             <li><b>Der Magen nimmt nichts auf.</b> Du bist an der Wand abgeprallt.</li>
@@ -216,8 +217,6 @@ A.room({
       paare:[['Hier löst sich die Tablette auf','Magen'], ['Hier geht der Wirkstoff ins Blut über','Darm'], ['Hier wird er umgebaut und abgebaut','Leber'], ['Hier verlässt er den Körper','Niere']], extra:['Lunge'],
       fb:'Diesen Weg fährst du gleich selbst ab.'});
   }},
-
-  /* --- 4. Reihenfolge ordnen --- */
   { title:'Die Kette', lvl:2, render(S, el){
     el.innerHTML = `<p>Bring die Stationen in die richtige Reihenfolge. Tippe sie nacheinander an.</p>`;
     /* Zwischen Darm und Leber liegt die Pfortader - auch sie fuehrt Blut.
@@ -246,12 +245,10 @@ A.room({
     draw();
     A.tip(S, el, `<p>Denk an die Reise: Aufgenommen wird im Darm. Das Blut aus dem Darm fließt durch die ${A.w('Pfortader')} zuerst zur Leber.</p>`);
   }},
-
-  /* --- 5. Leber und Niere --- */
   { title:'Wer räumt auf?', lvl:2, render(S, el){
     el.innerHTML = `<p>In der Reise wurden die gelben Punkte nach und nach grau. Grau heißt: wirkt nicht mehr.</p>`;
     A.choice(S, el, {id:'r3', q:'<b>Welches Organ macht den Wirkstoff unwirksam?</b>', opts:[
-      {t:'Die Leber', ok:true, fb:'Richtig. Die Leber verändert den Wirkstoff, danach wirkt er nicht mehr.'},
+      {t:'Die Leber, dort wird er umgebaut', ok:true, fb:'Richtig. Die Leber verändert den Wirkstoff, danach wirkt er nicht mehr.'},
       {t:'Der Magen', fb:'Der Magen löst auf und schiebt weiter. Verändert wird dort nichts.'},
       {t:'Die Nieren', fb:'Fast. Die Nieren scheiden die Reste aus, unwirksam macht sie die Leber.'},
       {t:'Das Herz', fb:'Das Herz pumpt nur. Es baut nichts ab.'}
@@ -263,8 +260,6 @@ A.room({
       {t:'Die Leber gibt sie über die Galle direkt nach draußen ab', fb:'Ein kleiner Teil geht tatsächlich diesen Weg. Der Hauptweg führt über die Nieren.'}
     ]});
   }},
-
-  /* --- 6. Wirkkurve --- */
   { title:'Die Wirkkurve', lvl:2, render(S, el){
     S.stage.innerHTML = `<div class="panel" style="background:var(--paper)"><h3 style="margin-bottom:2px">Wirkstoff im Blut, ab 22:00 Uhr</h3>
       <p class="small muted" style="margin-top:0">Setze erst deinen Finger dorthin, wo du die Spitze vermutest.</p>
@@ -300,8 +295,15 @@ A.room({
       c.marks = [{t:4, label:'2 Uhr: der Anruf', color:'#cfd9ee'}]; c.draw();
     };
   }},
-
-  /* --- 7. Azubi-Karte --- */
+  { title:'Saft oder Zäpfchen?', lvl:2, render(S, el){
+    el.innerHTML = `<div class="case"><div class="av">⚖️</div><div>Ein Kind spuckt jeden Saft wieder aus. Der Vater fragt, ob er einfach immer Zäpfchen nehmen soll.</div></div>`;
+    A.choice(S, el, {id:'r10', q:'<b>Wie beurteilst du das? Wäge ab.</b>', opts:[
+      {t:'Beim Erbrechen ist das Zäpfchen die bessere Wahl. Dauerhaft entscheidet aber der Arzt, denn auch beim Zäpfchen kommt nicht genau gleich viel an.', ok:true, fb:'Richtig abgewogen: Vorteil benennen, Grenze benennen, Entscheidung an die richtige Stelle geben.'},
+      {t:'Ja, Zäpfchen sind sowieso besser, weil sie die Leber umgehen und dadurch stärker wirken.', fb:'Stärker ist nicht besser. Genau deshalb entscheidet die Menge jemand mit Ausbildung.'},
+      {t:'Nein, Saft ist immer besser, weil man die Menge genauer abmessen kann.', fb:'Abmessen nützt nichts, wenn das Kind den Saft nicht bei sich behält.'},
+      {t:'Das ist egal, am Ende landet der Wirkstoff ja sowieso im Blut.', fb:'Nicht egal: Wie viel ankommt und wie schnell, hängt an der Form.'}
+    ]});
+  }},
   { title:'Was sagen wir?', render(S, el){
     S.stage.innerHTML = bodySVG();
     paintDots(S.stage.querySelector('svg'), S.plan(6.5), 0);
@@ -316,8 +318,6 @@ A.room({
       arzt:'Wenn das Fieber mehrere Tage bleibt, sehr hoch ist, das Kind sehr schlapp wirkt oder bei Säuglingen: zum Arzt, nachts über 116 117. Bei Atemnot oder Krampfanfall sofort 112.'
     });
   }},
-
-  /* --- 8. Profi --- */
   { title:'Profi-Aufgabe', lvl:3, render(S, el){
     S.stage.innerHTML = `<div class="panel" style="background:var(--paper)"><h3 style="margin-bottom:2px">Saft und Zäpfchen im Vergleich</h3>
       <p class="small muted" style="margin-top:0">Gleich viel Wirkstoff, zwei Wege.</p><svg class="curve" id="cv2"></svg></div>`;
@@ -332,7 +332,7 @@ A.room({
     el.innerHTML = `<p>Beim Zäpfchen kommt ein Teil des Wirkstoffs ins Blut, <b>ohne vorher durch die Leber zu müssen</b>.
       Die Spitze liegt deshalb rund <b>${Math.round((zp-sp)/sp*100)} Prozent höher</b> als beim Saft — und sie kommt etwas früher.</p>`;
     A.choice(S, el, {id:'r7', q:'<b>Warum kommt beim Saft weniger Wirkstoff im Blut an als beim Zäpfchen?</b>', opts:[
-      {t:'Weil das Blut aus dem Darm erst durch die Leber muss, die schon abbaut', ok:true, fb:'Genau. Beim Zäpfchen geht ein Teil des Blutes an der Leber vorbei.'},
+      {t:'Weil das Blut aus dem Darm zuerst durch die Leber muss, und die baut unterwegs schon einen Teil ab', ok:true, fb:'Genau. Beim Zäpfchen geht ein Teil des Blutes an der Leber vorbei.'},
       {t:'Weil der Magensaft den Wirkstoff aus dem Saft zu einem guten Teil zerstört', fb:'Bei diesem Wirkstoff nicht. Der Unterschied entsteht erst in der Leber.'},
       {t:'Weil in einem Löffel Saft von vornherein weniger Wirkstoff steckt', fb:'Nein, beide Male ist gleich viel drin. Nur ankommen tut unterschiedlich viel.'},
       {t:'Weil der Darm Flüssigkeiten schlechter aufnimmt als der Enddarm', fb:'Der Darm nimmt sehr gut auf. Der Unterschied entsteht erst danach.'}

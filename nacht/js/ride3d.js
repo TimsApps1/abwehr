@@ -762,13 +762,34 @@
     };
   }
 
+  /* Die sieben Dateien des Ritts sind zusammen ueber 600 KB. Im Schulnetz
+     stand der alte Bildschirm vorher sekundenlang unveraendert da und sah aus,
+     als sei nichts passiert. Jetzt gibt es eine sichtbare Ladeanzeige. */
+  function ladebild() {
+    const d = document.createElement('div');
+    d.className = 'rideload';
+    d.innerHTML = `<div class="rlin"><div class="rlring"></div>
+      <b>Der Ritt wird geladen</b>
+      <p>Einen Moment — die Bilder für den Flug durch den Körper kommen gerade an.</p></div>`;
+    document.body.appendChild(d);
+    return d;
+  }
+
   A.startRide = function (opts) {
+    const fertig = window.THREE && window.THREE.UnrealBloomPass;
+    const lade = fertig ? null : ladebild();
+    const weg = () => { if(lade) lade.remove(); };
     return A.need3D().then(ok => {
+      weg();
       if (!ok || !window.THREE) { opts && opts.onEnd && opts.onEnd({ fail: true }); return null; }
       const r = new Ride(opts);
       A.lastRide = r;
       r.start();
       return r;
-    });
+    }).catch(e => { weg(); opts && opts.onEnd && opts.onEnd({ fail: true }); return null; });
   };
+
+  /* Beim Betreten der Nacht 3 im Hintergrund vorladen, damit beim Start
+     nichts mehr zu warten ist. */
+  A.vorladen3D = () => { try { A.need3D(); } catch(e){} };
 })();

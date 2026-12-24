@@ -8,9 +8,9 @@ const P = h => `<div class="panel" style="background:var(--paper)">${h}</div>`;
 A.room({
   id:'zucker', no:13, lesson:13, name:'Der Studien-Baukasten', q:'Wirkt eine Zuckerpille?',
   code:'TEST',
-  tasks:[{id:'p0',max:2,k:'UF',t:'Begriffe aus der Studie'},{id:'p1',max:3,k:'E',t:'Eigenen Test bauen'},{id:'p2',max:3,k:'E',t:'Unfairen Test durchschauen'},
+  tasks:[{id:'p7',max:2,k:'B',t:'Reichen zwanzig Leute?'},{id:'p0',max:2,k:'UF',t:'Begriffe aus der Studie'},{id:'p1',max:3,k:'E',t:'Eigenen Test bauen'},{id:'p2',max:3,k:'E',t:'Unfairen Test durchschauen'},
          {id:'p3',max:2,k:'UF',t:'Was ein Placebo kann'},{id:'p4',max:2,k:'E',t:'Warum verblindet wird'},
-         {id:'p6',max:1,k:'K',t:'Erklär es selbst (offen)'},{id:'p5',max:3,k:'K',t:'Azubi-Karte Konzentrationspille'}],
+         {id:'p6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'p5',max:3,k:'K',t:'Azubi-Karte Konzentrationspille'}],
   steps:[
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = P(`<div class="post"><div class="hd"><span class="av" style="background:#ffcf3f"></span><span>fokus.booster</span></div>
@@ -80,10 +80,28 @@ A.room({
       {t:'Ja, bei vielen Beschwerden heilt sie genauso gut wie ein echtes Mittel', fb:'Das wäre zu viel verlangt. Ein gebrochener Arm heilt von Zucker nicht zusammen.'}
     ], explain:'Auch Pusten und ein buntes Pflaster auf dem Knie der kleinen Schwester wirken so.'});
     A.choice(S, el, {id:'p4', q:'<b>Warum darf auch die Ärztin nicht wissen, wer die echte Pille bekommt?</b>', opts:[
-      {t:'Weil sie sonst unbewusst anders bewertet', ok:true, fb:'Richtig. Darum wissen es bei guten Studien beide Seiten nicht.'},
+      {t:'Weil sie sonst unbewusst anders bewertet, ohne es zu merken', ok:true, fb:'Richtig. Darum wissen es bei guten Studien beide Seiten nicht.'},
       {t:'Damit sie niemanden aus Mitleid bevorzugen kann', fb:'Fast richtig. Es geht aber nicht um Absicht, sondern um unbewusste Einflüsse.'},
       {t:'Weil die Daten der Teilnehmer geschützt werden müssen', fb:'Datenschutz gibt es in Studien auch. Mit der Verblindung hat er nichts zu tun.'}
     ]});
+  }},
+  { title:'Reichen zwanzig Leute?', lvl:2, render(S, el){
+    el.innerHTML = `<div class="case"><div class="av">⚖️</div><div>Eine Firma schreibt: „Bei 20 Testpersonen hat unser Mittel geholfen.“ Ein Azubi findet das überzeugend.</div></div>`;
+    A.choice(S, el, {id:'p7', q:'<b>Wie beurteilst du das? Wäge ab.</b>', opts:[
+      {t:'Zwanzig sind zu wenig, und ohne Vergleichsgruppe fehlt der Maßstab.', ok:true, fb:'Zwei Einwände, beide tragen: zu klein und ohne Vergleich.'},
+      {t:'Zwanzig reichen, wenn es bei allen zwanzig geholfen hat.', fb:'Auch dann nicht. Ohne Vergleichsgruppe fehlt der Maßstab.'},
+      {t:'Das kann man so nicht sagen, dafür müsste man die Firma kennen.', fb:'Die Firma ist nicht der Punkt. Der Aufbau der Studie ist es.'},
+      {t:'Überzeugend ist es schon, man sollte es nur nicht weitersagen.', fb:'Wenn es nicht überzeugt, überzeugt es auch im Stillen nicht.'}
+    ]});
+  }},
+  { title:'Was sagen wir?', render(S, el){
+    A.azubi(S, el, {id:'p5', kunde:'Frau Thalmann wartet: „Also, haben Sie so etwas oder nicht?“',
+      opts:[
+        {t:'Die Kapseln sind nicht geprüft, und den Kommentaren fehlt der Vergleich. Für morgen hilft Ausschlafen mehr. Hält es an: zum Kinderarzt.', ok:true, fb:'Sehr gut: begründet, ohne zu belehren, und mit einem brauchbaren Rat.'},
+        {t:'Das ist reine Abzocke, so etwas führen wir hier grundsätzlich nicht. Da wird Eltern vor einer Klassenarbeit einfach das Geld aus der Tasche gezogen.', fb:'Der Ton verschließt das Gespräch, und die Kundin bekommt immer noch keine Erklärung.'},
+        {t:'Probieren Sie es ruhig aus, schaden wird es schon nicht. Wenn Ihr Sohn daran glaubt, geht er vielleicht ruhiger in die Arbeit.', fb:'Ob es schadet, wissen wir gar nicht — eben weil die Kapseln nie geprüft wurden.'},
+        {t:'Nehmen Sie statt der Kapseln lieber einen Energydrink für ihn mit, der wirkt wenigstens zuverlässig und ist deutlich billiger.', fb:'Das ist genau der Fall aus der nächsten Station — und ein ziemlich schlechter Rat.'}
+      ], arzt:'Bei anhaltenden Konzentrationsproblemen, Schlafstörungen oder starkem Leistungsdruck gehört das Thema zum Kinder- und Jugendarzt.'});
   }},
   { title:'Erklär es selbst', lvl:3, render(S, el){
     A.offen(S, el, {id:'p6',
@@ -96,15 +114,6 @@ A.room({
       ],
       muster:'Die Kommentare zeigen nur, dass sich Leute besser fühlen. Was ohne das Mittel passiert wäre, weiß niemand – vielleicht wäre es von allein besser geworden. Ein echter Beweis braucht zwei Gruppen: Die eine bekommt das Mittel, die andere ein gleich aussehendes ohne Wirkstoff. Wer in welche Gruppe kommt, entscheidet das Los, und bis zum Schluss weiß keine Seite Bescheid.'});
   }},
-  { title:'Was sagen wir?', render(S, el){
-    A.azubi(S, el, {id:'p5', kunde:'Frau Thalmann wartet: „Also, haben Sie so etwas oder nicht?“',
-      opts:[
-        {t:'Die Kapseln sind nicht geprüft, und den Kommentaren fehlt der Vergleich. Für morgen hilft Ausschlafen mehr. Hält es an: zum Kinderarzt.', ok:true, fb:'Sehr gut: begründet, ohne zu belehren, und mit einem brauchbaren Rat.'},
-        {t:'Das ist reine Abzocke, so etwas führen wir hier grundsätzlich nicht. Da wird Eltern vor einer Klassenarbeit einfach das Geld aus der Tasche gezogen.', fb:'Der Ton verschließt das Gespräch, und die Kundin bekommt immer noch keine Erklärung.'},
-        {t:'Probieren Sie es ruhig aus, schaden wird es schon nicht. Wenn Ihr Sohn daran glaubt, geht er vielleicht ruhiger in die Arbeit.', fb:'Ob es schadet, wissen wir gar nicht — eben weil die Kapseln nie geprüft wurden.'},
-        {t:'Nehmen Sie statt der Kapseln lieber einen Energydrink für ihn mit, der wirkt wenigstens zuverlässig und ist deutlich billiger.', fb:'Das ist genau der Fall aus der nächsten Station — und ein ziemlich schlechter Rat.'}
-      ], arzt:'Bei anhaltenden Konzentrationsproblemen, Schlafstörungen oder starkem Leistungsdruck gehört das Thema zum Kinder- und Jugendarzt.'});
-  }},
   A.finishStep()]
 });
 
@@ -113,7 +122,7 @@ A.room({
   id:'koffein', no:14, lesson:14, name:'Die Koffein-Nacht', q:'Helfen Melatonin-Gummis beim Einschlafen?',
   code:'NACHT',
   tasks:[{id:'n0',max:2,k:'UF',t:'Wach bleiben'},{id:'n1',max:3,k:'E',t:'Koffein über die Nacht'},{id:'n2',max:2,k:'UF',t:'Was wach hält'},
-         {id:'n3',max:2,k:'B',t:'Gummis mit den Prüffragen'},{id:'n5',max:1,k:'K',t:'Erklär es selbst (offen)'},{id:'n4',max:3,k:'K',t:'Azubi-Karte'}],
+         {id:'n3',max:2,k:'B',t:'Gummis mit den Prüffragen'},{id:'n5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'n4',max:3,k:'K',t:'Azubi-Karte'}],
   steps:[
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = P(`<div class="peHead"><span class="peK">Eine große Dose um 18 Uhr</span><b id="nUhr">23:00 Uhr</b></div>
@@ -179,10 +188,19 @@ A.room({
       <p class="small muted">Nahrungsergänzungsmittel</p></div>`);
     el.innerHTML = `<p>Stell die drei Prüffragen aus der letzten Station an diese Werbung.</p>`;
     A.choice(S, el, {id:'n3', q:'<b>Was fällt dir auf?</b>', opts:[
-      {t:'Unten steht „Nahrungsergänzungsmittel“ — also kein geprüftes Medikament.', ok:true, fb:'Genau. Ein Nahrungsergänzungsmittel muss keine Wirkung nachweisen. Und der Hersteller verdient daran.'},
+      {t:'Unten steht „Nahrungsergänzungsmittel“ — also gerade kein geprüftes Medikament, auch wenn die Seite danach aussieht.', ok:true, fb:'Genau. Ein Nahrungsergänzungsmittel muss keine Wirkung nachweisen. Und der Hersteller verdient daran.'},
       {t:'Über 40.000 zufriedene Kunden sind doch ein ziemlich guter Beleg dafür', fb:'Viele Käufer sind kein Beleg für Wirkung — genauso wenig wie beim Wunder-Band.'},
       {t:'Bei „ganz natürlich“ kann man sicher sein, dass es jedenfalls harmlos ist', fb:'Diesen Irrtum hast du beim Fingerhut schon selbst widerlegt.'}
     ]});
+  }},
+  { title:'Was sagen wir?', render(S, el){
+    A.azubi(S, el, {id:'n4', kunde:'Herr Pfeiffer wartet: „Soll ich ihm die Gummis geben?“',
+      opts:[
+        {t:'Davon rate ich ab: nicht geprüft, und bei Jugendlichen nur nach Rücksprache. Das Problem ist eher der Energydrink — um 23 Uhr wirkt er noch.', ok:true, fb:'Vollständig: Absage mit Grund, die wahre Ursache benannt, ein umsetzbarer Rat.'},
+        {t:'Ja, nehmen Sie die ruhig mit. Melatonin ist ein körpereigener Stoff, das ist also völlig natürlich und hilft erfahrungsgemäß gut beim Einschlafen.', fb:'Weder „natürlich“ noch „hilft gut“ ist hier belegt — und genau das war Ihre Prüffrage.'},
+        {t:'Geben Sie ihm statt der Gummis lieber Baldriantropfen aus der Apotheke, das ist seit Generationen bewährt und beruhigt ihn über Nacht.', fb:'Wieder ein Mittel statt der Ursache. Und auch das gehört bei einem Vierzehnjährigen besprochen.'},
+        {t:'Er soll abends einfach keine Energydrinks mehr trinken, dann schläft er auch wieder. Damit hat sich die Sache dann erledigt.', fb:'Der Hinweis stimmt — nur bleibt die Frage nach den Gummis völlig unbeantwortet.'}
+      ], arzt:'Wenn ein Jugendlicher über Wochen schlecht schläft, am Tag müde ist oder in der Schule abbaut: zum Kinder- und Jugendarzt.'});
   }},
   { title:'Erklär es selbst', lvl:3, render(S, el){
     A.offen(S, el, {id:'n5',
@@ -195,15 +213,6 @@ A.room({
       ],
       muster:'Koffein verschwindet nicht, sobald die Dose leer ist. Der Körper baut es nur langsam ab. Wer um 18 Uhr trinkt, hat um 23 Uhr noch rund drei Viertel davon im Körper – und genau das hält wach. Deshalb hilft nicht ein Mittel zum Einschlafen, sondern kein Koffein mehr nach dem Nachmittag.'});
   }},
-  { title:'Was sagen wir?', render(S, el){
-    A.azubi(S, el, {id:'n4', kunde:'Herr Pfeiffer wartet: „Soll ich ihm die Gummis geben?“',
-      opts:[
-        {t:'Davon rate ich ab: nicht geprüft, und bei Jugendlichen nur nach Rücksprache. Das Problem ist eher der Energydrink — um 23 Uhr wirkt er noch.', ok:true, fb:'Vollständig: Absage mit Grund, die wahre Ursache benannt, ein umsetzbarer Rat.'},
-        {t:'Ja, nehmen Sie die ruhig mit. Melatonin ist ein körpereigener Stoff, das ist also völlig natürlich und hilft erfahrungsgemäß gut beim Einschlafen.', fb:'Weder „natürlich“ noch „hilft gut“ ist hier belegt — und genau das war Ihre Prüffrage.'},
-        {t:'Geben Sie ihm statt der Gummis lieber Baldriantropfen aus der Apotheke, das ist seit Generationen bewährt und beruhigt ihn über Nacht.', fb:'Wieder ein Mittel statt der Ursache. Und auch das gehört bei einem Vierzehnjährigen besprochen.'},
-        {t:'Er soll abends einfach keine Energydrinks mehr trinken, dann schläft er auch wieder. Damit hat sich die Sache dann erledigt.', fb:'Der Hinweis stimmt — nur bleibt die Frage nach den Gummis völlig unbeantwortet.'}
-      ], arzt:'Wenn ein Jugendlicher über Wochen schlecht schläft, am Tag müde ist oder in der Schule abbaut: zum Kinder- und Jugendarzt.'});
-  }},
   A.finishStep()]
 });
 
@@ -212,7 +221,7 @@ A.room({
   id:'fake', no:15, lesson:15, name:'Der Fake-Shop', q:'Warum nicht einfach im Internet bestellen?',
   code:'FAKE',
   tasks:[{id:'x0',max:2,k:'UF',t:'Echter Shop oder nicht'},{id:'x1',max:3,k:'B',t:'Warnzeichen im Shop finden'},{id:'x2',max:2,k:'UF',t:'Warum nur mit Rezept'},
-         {id:'x3',max:2,k:'E',t:'Fälschung erkennen'},{id:'x5',max:1,k:'K',t:'Erklär es selbst (offen)'},{id:'x4',max:3,k:'B',t:'Azubi-Karte Notfall Unterzucker'}],
+         {id:'x3',max:2,k:'E',t:'Fälschung erkennen'},{id:'x5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'x4',max:3,k:'B',t:'Azubi-Karte Notfall Unterzucker'}],
   steps:[
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = '';
@@ -220,11 +229,11 @@ A.room({
       „Ich habe mir Abnehmspritzen im Internet bestellt, ohne Rezept. Seit einer Stunde zittere ich und schwitze stark.“</div></div>
       <p>Sie zeigt dir die Seite, auf der sie bestellt hat.</p>`;
     A.Spot(S.stage, {
-      key:'fakeshop', name:'Der Fake-Shop',
+      key:'fakeshop', name:'Der Fake-Shop', maxFehl:4,
       briefT:'Sechs Warnzeichen stecken in dieser Seite',
       brief:`<p>Du siehst gleich die Shopseite. Sechs Stellen darin sind Warnzeichen für einen unseriösen Händler.</p>
         <p>Tippe sie an. Für jedes gefundene Zeichen gibt es 15 Punkte und die Begründung dazu.
-        Wer danebentippt, verliert keine Punkte, bekommt aber einen Hinweis.</p>`,
+        <b>Lies die Seite, bevor du tippst:</b> Nach vier Fehlgriffen ist Schluss.</p>`,
       html:`<div class="shopsim">
         <div class="shophd"><span class="shoplogo">℞</span><span class="shopurl">eu-pharm-<i id="f1">direkt-guenstig-24.shop</i></span></div>
         <h4 class="shopt">Abnehmspritze, 4 Wochen</h4>
@@ -244,7 +253,7 @@ A.room({
         {sel:'#f5', why:'Überweisung auf ein Privatkonto im Ausland: Das Geld ist weg, und niemand haftet.'},
         {sel:'#f6', why:'Ohne Impressum weiß niemand, wer der Händler ist. In Deutschland ist ein Impressum Pflicht.'}
       ],
-      onDone(r){ S.score('x1', r.fehl<=1 ? 3 : r.fehl<=4 ? 2 : r.fehl<=8 ? 1 : 0); S.lockNext(false); }
+      onDone(r){ S.score('x1', r.gefunden<6 ? 0 : r.fehl===0 ? 3 : r.fehl<=2 ? 2 : 1); S.lockNext(false); }
     });
     S.lockNext(true);
   }},
@@ -255,7 +264,6 @@ A.room({
       paare:[['Gibt es nur mit Rezept vom Arzt','rezeptpflichtig'], ['Fehlt bei unseriösen Seiten fast immer','Impressum'], ['Ein Versprechen wie „wirkt sofort bei allem“','Warnzeichen']], extra:['Packungsbeilage'],
       fb:'Gleich suchst du diese Zeichen selbst.'});
   }},
-
   { title:'Was in der Spritze steckte', lvl:2, render(S, el){
     S.stage.innerHTML = P(`<h3>Echt oder gefälscht?</h3>
       <p>Die echte Spritze enthält einen Wirkstoff, der dem körpereigenen <b>Sattmacher-Botenstoff</b> nachgebaut ist. Er wurde in der Diabetes-Forschung entwickelt. Ältere Diabetes-Mittel machten eher dick, dieses nicht – so kam man auf den Einsatz beim Abnehmen.</p>
@@ -263,7 +271,7 @@ A.room({
       <p>In gefälschten Pens aus dem Netz wurde schon <b>Insulin</b> gefunden. Insulin senkt den Blutzucker. Zittern und Schwitzen sind genau die Anzeichen von Unterzucker.</p>`);
     el.innerHTML='';
     A.choice(S, el, {id:'x3', q:'<b>Was erklärt Zittern und Schwitzen am besten?</b>', opts:[
-      {t:'In der Fälschung steckte ein Stoff, der den Blutzucker senkt', ok:true, fb:'Richtig. Bei einer Fälschung weiß niemand, was wirklich drin ist.'},
+      {t:'In der Fälschung steckte ein Stoff, der den Blutzucker stark senkt', ok:true, fb:'Richtig. Bei einer Fälschung weiß niemand, was wirklich drin ist.'},
       {t:'Die Spritze war zu lange unterwegs und der Wirkstoff darin verdorben', fb:'Dann würde eher gar nichts passieren. Verdorbene Wirkstoffe wirken nicht stärker.'},
       {t:'Das ist eine ganz normale Nebenwirkung, die auch die echte Spritze macht', fb:'Zittern und Schwitzen so kurz nach dem Spritzen passen nicht zur echten Wirkung.'},
       {t:'Sie hat den ganzen Tag über zu wenig gegessen und ist deshalb unterzuckert', fb:'Möglich ist das. Nur erklärt es nicht, warum es ausgerechnet jetzt passiert.'}
@@ -273,17 +281,6 @@ A.room({
       {t:'Damit die Apotheken an der Beratung mitverdienen und im Geschäft bleiben', fb:'Darum geht es nicht. Beraten wird auch bei rezeptfreien Mitteln.'},
       {t:'Weil sie so teuer ist, dass die Krankenkasse den Einsatz vorher prüfen will', fb:'Der Preis ist nicht der Grund für die Rezeptpflicht, auch wenn er oft diskutiert wird.'}
     ]});
-  }},
-  { title:'Erklär es selbst', lvl:3, render(S, el){
-    A.offen(S, el, {id:'x5',
-      auftrag:'Schreib eine kurze Warnung für den Klassenchat: Woran erkennt man einen unseriösen Versandshop für Medikamente, und was kann im Paket stecken?',
-      hilfen:['kein Rezept nötig', 'Fälschung', 'anderer Wirkstoff', 'Versandapotheke'],
-      kriterien:[
-        'Verdächtig ist, wenn ein rezeptpflichtiges Mittel ohne Rezept angeboten wird.',
-        'Weitere Warnzeichen sind fehlendes Impressum, Druck durch Countdown und Zahlung ohne Schutz.',
-        'Im Paket kann ein ganz anderer Wirkstoff stecken, und niemand weiß, welcher.'
-      ],
-      muster:'Das deutlichste Warnzeichen: Ein Mittel, das es nur mit Rezept gibt, wird ohne Rezept angeboten. Dazu kommen fehlendes Impressum, ein Countdown, der zur Eile drängt, Bezahlung ohne Schutz und ein Versand aus dem Ausland. Was ankommt, ist oft eine Fälschung. In gefälschten Pens wurde schon Insulin gefunden – und niemand weiß vorher, was wirklich in der Packung ist.'});
   }},
   { title:'Was sagen wir?', render(S, el){
     A.azubi(S, el, {id:'x4', kunde:'Die Kundin stützt sich am Fenster ab und zittert stark.',
@@ -295,6 +292,17 @@ A.room({
         {t:'Rufen Sie 116 117 an und beschreiben Sie, was Sie gerade sehen.', fb:'116 117 ist für Fälle ohne akute Gefahr. Hier ist es ein Notfall: 112 — und sofort Traubenzucker.'}
       ], arzt:'Bei Verdacht auf schweren Unterzucker, bei Verwirrtheit oder Bewusstseinstrübung immer sofort 112.'});
     el.append(A.h(`<p class="small muted" style="margin-top:10px">Noch etwas zum Nachdenken: Wenn alle, die abnehmen wollen, diese Spritzen kaufen, fehlen sie Menschen mit Diabetes, die sie dringend brauchen. Das ist in den letzten Jahren wirklich passiert.</p>`));
+  }},
+  { title:'Erklär es selbst', lvl:3, render(S, el){
+    A.offen(S, el, {id:'x5',
+      auftrag:'Schreib eine kurze Warnung für den Klassenchat: Woran erkennt man einen unseriösen Versandshop für Medikamente, und was kann im Paket stecken?',
+      hilfen:['kein Rezept nötig', 'Fälschung', 'anderer Wirkstoff', 'Versandapotheke'],
+      kriterien:[
+        'Verdächtig ist, wenn ein rezeptpflichtiges Mittel ohne Rezept angeboten wird.',
+        'Weitere Warnzeichen sind fehlendes Impressum, Druck durch Countdown und Zahlung ohne Schutz.',
+        'Im Paket kann ein ganz anderer Wirkstoff stecken, und niemand weiß, welcher.'
+      ],
+      muster:'Das deutlichste Warnzeichen: Ein Mittel, das es nur mit Rezept gibt, wird ohne Rezept angeboten. Dazu kommen fehlendes Impressum, ein Countdown, der zur Eile drängt, Bezahlung ohne Schutz und ein Versand aus dem Ausland. Was ankommt, ist oft eine Fälschung. In gefälschten Pens wurde schon Insulin gefunden – und niemand weiß vorher, was wirklich in der Packung ist.'});
   }},
   A.finishStep()]
 });
@@ -351,8 +359,11 @@ A.room({
         if(box.dataset.d) return;
         if(b.dataset.v===m.r){ box.dataset.d=1; b.classList.add('right');
           box.querySelector('.fbx').innerHTML = `<div class="fb ok">${m.why}</div><div class="fb info" style="margin-top:6px"><b>Zehn Jahre später:</b> ${m.folge}</div>`;
-          if(++done===3){ S.score('a1', bad?2:3); S.score('a2', bad?2:3); }
-        } else { bad=1; b.classList.add('wrong'); b.disabled=true;
+          /* Jeder Fehlgriff kostet. Vorher brachte blindes Durchtippen
+             4 von 6 Punkten. */
+          if(++done===3){ const pk = bad===0?3 : bad===1?2 : bad===2?1 : 0;
+            S.score('a1', pk); S.score('a2', pk); }
+        } else { bad=(bad||0)+1; b.classList.add('wrong'); b.disabled=true;
           /* Auch die falsche Wahl bekommt ihre Folge. Sonst lernt nur, wer
              gleich richtig tippt, und der Rest sieht nie, was daran hing. */
           const f = (m.falsch||{})[b.dataset.v];
@@ -360,6 +371,15 @@ A.room({
             + (f?`<div class="fb info" style="margin-top:6px"><b>Wäre es so gekommen:</b> ${f}</div>`:''); }
       });
     });
+  }},
+  { title:'Was sagen wir?', render(S, el){
+    A.azubi(S, el, {id:'a4', kunde:'Der Kunde ist immer noch laut: „Das ist doch Bevormundung!“',
+      opts:[
+        {t:'Ich verstehe den Ärger. Bei diesem Mittel muss jemand Ihre Vorgeschichte kennen. Heute Nacht gebe ich Ihnen etwas anderes, morgen das Rezept.', ok:true, fb:'Vorbildlich: Ärger anerkennen, den Grund erklären, einen Weg anbieten.'},
+        {t:'Das sind nun einmal die Vorschriften, daran kann ich hier gar nichts ändern. Beschweren müssten Sie sich schon beim Gesetzgeber und nicht bei mir.', fb:'Sachlich richtig, erklärt aber nichts. Der Kunde bleibt genauso wütend, wie er gekommen ist.'},
+        {t:'Dann bestellen Sie es doch einfach im Internet, da bekommen Sie fast alles auch ohne Rezept geliefert. Ich habe es Ihnen nicht gesagt.', fb:'Nach der letzten Station wissen Sie genau, warum das ein gefährlicher Rat ist.'},
+        {t:'Sie wissen eben nicht, was gut für Sie ist, dafür haben wir ja die Ärzte. Vertrauen Sie einfach darauf, dass das seine Richtigkeit hat.', fb:'So redet niemand mit einem Kunden. Und erklärt ist damit immer noch nichts.'}
+      ], arzt:'Für ein Rezept zum Arzt, nachts über 116 117, wenn es nicht bis zum Morgen warten kann.'});
   }},
   { title:'Warum so lange testen?', lvl:3, render(S, el){
     S.stage.innerHTML = P(`<h3>Contergan</h3>
@@ -373,15 +393,6 @@ A.room({
       {t:'Weil die Hersteller unangenehme Ergebnisse aus den Studien lieber für sich behalten', fb:'Das ist vorgekommen und wird streng kontrolliert. Der Hauptgrund ist es nicht.'},
       {t:'Weil Menschen Jahre später anders auf denselben Wirkstoff reagieren als vorher', fb:'Die Menschen bleiben gleich. Was sich ändert, ist allein ihre Zahl.'}
     ]});
-  }},
-  { title:'Was sagen wir?', render(S, el){
-    A.azubi(S, el, {id:'a4', kunde:'Der Kunde ist immer noch laut: „Das ist doch Bevormundung!“',
-      opts:[
-        {t:'Ich verstehe den Ärger. Bei diesem Mittel muss jemand Ihre Vorgeschichte kennen. Heute Nacht gebe ich Ihnen etwas anderes, morgen das Rezept.', ok:true, fb:'Vorbildlich: Ärger anerkennen, den Grund erklären, einen Weg anbieten.'},
-        {t:'Das sind nun einmal die Vorschriften, daran kann ich hier gar nichts ändern. Beschweren müssten Sie sich schon beim Gesetzgeber und nicht bei mir.', fb:'Sachlich richtig, erklärt aber nichts. Der Kunde bleibt genauso wütend, wie er gekommen ist.'},
-        {t:'Dann bestellen Sie es doch einfach im Internet, da bekommen Sie fast alles auch ohne Rezept geliefert. Ich habe es Ihnen nicht gesagt.', fb:'Nach der letzten Station wissen Sie genau, warum das ein gefährlicher Rat ist.'},
-        {t:'Sie wissen eben nicht, was gut für Sie ist, dafür haben wir ja die Ärzte. Vertrauen Sie einfach darauf, dass das seine Richtigkeit hat.', fb:'So redet niemand mit einem Kunden. Und erklärt ist damit immer noch nichts.'}
-      ], arzt:'Für ein Rezept zum Arzt, nachts über 116 117, wenn es nicht bis zum Morgen warten kann.'});
   }},
   A.finishStep()]
 });
@@ -412,7 +423,7 @@ A.room({
     A.Judge(S.stage, {
       key:'hausapo', name:'Die Hausapotheke',
       briefT:'Was kommt in den Schrank?',
-      brief:`<p>Du bekommst nacheinander zwölf Dinge. Entscheide für jedes:</p>
+      brief:`<p>Du bekommst nacheinander acht Dinge. Entscheide für jedes:</p>
         <ul>
           <li><b>Gehört rein</b> – braucht man im Haus, hält sich, ist für alle gedacht.</li>
           <li><b>Gehört nicht rein</b> – gehört woanders hin oder nur einer Person.</li>
@@ -429,30 +440,23 @@ A.room({
         {t:'Sterile Mullkompressen, Packung zu', b:'rein', why:'Solange die Packung dicht ist, sind sie steril und gehören hinein.'},
         {t:'Eine Schere und eine Pinzette', b:'rein', why:'Zum Schneiden von Verband und zum Entfernen von Splittern.'},
         {t:'Fieberthermometer', b:'rein', why:'Ohne Messen weiß niemand, ob es wirklich Fieber ist.'},
-        {t:'Desinfektionsmittel für Wunden, haltbar', b:'rein', why:'Gehört zur Grundausstattung, solange es nicht abgelaufen ist.'},
-        {t:'Elastische Binde, ungeöffnet', b:'rein', why:'Für Verstauchungen. Hält lange und wird gebraucht.'},
         {t:'Antibiotikum vom letzten Winter, halbe Packung übrig', b:'weg',
          why:'Antibiotika werden immer aufgebraucht. Ein Rest gehört in die Entsorgung, nicht in den Schrank.'},
-        {t:'Augentropfen, vor vier Monaten geöffnet', b:'weg',
-         why:'Nach dem Öffnen sind Augentropfen nur wenige Wochen haltbar. Danach können Keime drin sein.'},
         {t:'Tablettenblister ohne Verpackung, niemand weiß mehr, was es ist', b:'weg',
          why:'Was man nicht sicher benennen kann, nimmt man nicht ein. Weg damit.'},
-        {t:'Hustensaft, Haltbarkeitsdatum vor zwei Jahren abgelaufen', b:'weg',
-         why:'Abgelaufen heißt: Niemand garantiert mehr, dass der Wirkstoff noch da ist.'},
         {t:'Das verschriebene Herzmittel der Großmutter', b:'raus',
          why:'Verschriebene Mittel gehören zu einer Person, nicht in den gemeinsamen Schrank.'},
         {t:'Nahrungsergänzungsmittel aus dem Supermarkt', b:'raus',
          why:'Kein Medikament. Es gehört zu den Lebensmitteln, nicht in die Hausapotheke.'}
       ],
-      onDone(r){ S.score('h1', r.richtig>=11 ? 3 : r.richtig>=8 ? 2 : 0); S.lockNext(false); }
+      onDone(r){ S.score('h1', r.richtig>=8 ? 3 : r.richtig>=6 ? 2 : r.richtig>=4 ? 1 : 0); S.lockNext(false); }
     });
     S.lockNext(true);
   }},
-
   { title:'Ort und Entsorgung', lvl:2, render(S, el){
     el.innerHTML='';
     A.choice(S, el, {id:'h2', q:'<b>Wo sollte die Hausapotheke stehen?</b>', opts:[
-      {t:'Kühl, trocken und für Kinder unerreichbar', ok:true, fb:'Richtig. Also nicht im Bad, dort ist es warm und feucht.'},
+      {t:'Kühl, trocken und für kleine Kinder nicht erreichbar', ok:true, fb:'Richtig. Also nicht im Bad, dort ist es warm und feucht.'},
       {t:'Im Badezimmerschrank, da sind alle anderen Sachen auch', fb:'Der klassische Ort und leider der schlechteste: warm und feucht.'},
       {t:'In der Küche über dem Herd, da hat man sie schnell zur Hand', fb:'Über dem Herd wird es beim Kochen deutlich zu warm.'},
       {t:'Im Auto, dann hat man sie unterwegs immer dabei', fb:'Im Auto wird es im Sommer sehr heiß und im Winter sehr kalt. Beides schadet.'}
@@ -463,17 +467,6 @@ A.room({
       {t:'In den Ausguss, mit viel Wasser nachspülen', fb:'Genauso schlecht wie die Toilette. Auch das Wasser aus dem Ausguss landet im Fluss.'},
       {t:'In den Gelben Sack zum übrigen Verpackungsmüll', fb:'Die leere Verpackung ja, der Inhalt nicht. Der gehört getrennt entsorgt.'}
     ]});
-  }},
-  { title:'Die Reihenfrage', lvl:3, render(S, el){
-    A.offen(S, el, {id:'h5',
-      auftrag:'Zum Schluss der ganzen Reihe: Beantworte die Frage, mit der alles angefangen hat – <b>Hilft das, und kann das schaden?</b> Nimm zwei Beispiele aus verschiedenen Stationen.',
-      hilfen:['Wirkbereich', 'Nebenwirkung', 'Beweis', 'Menge'],
-      kriterien:[
-        'Ob etwas hilft, zeigt nur ein fairer Test, keine Kundenstimme und keine Werbung.',
-        'Schaden kann jedes Mittel, wenn die Menge nicht stimmt oder es am falschen Ort wirkt.',
-        'Beides gehört zusammen: Man entscheidet nach Nutzen und Risiko, nicht nach einem von beiden.'
-      ],
-      muster:'Ob etwas hilft, weiß man erst nach einem fairen Test mit Vergleichsgruppe – beim Wunder-Band gab es den nie, bei einem zugelassenen Medikament schon. Schaden kann dagegen fast alles: Beim Fingerhut liegt zwischen Wirkung und Gefahr nur ein schmaler Bereich, und eine Schmerztablette geht auf den Magen, weil dasselbe Schloss dort auch sitzt. Deshalb fragt man immer beides zugleich und wägt Nutzen gegen Risiko ab.'});
   }},
   { title:'Die Reihenfrage', render(S, el){
     A.azubi(S, el, {id:'h4', kunde:'Frau Arslan fragt zum Schluss: „Und woran merke ich, ob etwas in die Hausapotheke gehört?“',
@@ -490,6 +483,17 @@ A.room({
       <button class="btn big gold" type="button" id="bSchluss">Dienstzeugnis abholen</button></div>`);
     el.append(schluss);
     schluss.querySelector('#bSchluss').onclick = () => A.dienstschluss();
+  }},
+  { title:'Die Reihenfrage', lvl:3, render(S, el){
+    A.offen(S, el, {id:'h5',
+      auftrag:'Zum Schluss der ganzen Reihe: Beantworte die Frage, mit der alles angefangen hat – <b>Hilft das, und kann das schaden?</b> Nimm zwei Beispiele aus verschiedenen Stationen.',
+      hilfen:['Wirkbereich', 'Nebenwirkung', 'Beweis', 'Menge'],
+      kriterien:[
+        'Ob etwas hilft, zeigt nur ein fairer Test, keine Kundenstimme und keine Werbung.',
+        'Schaden kann jedes Mittel, wenn die Menge nicht stimmt oder es am falschen Ort wirkt.',
+        'Beides gehört zusammen: Man entscheidet nach Nutzen und Risiko, nicht nach einem von beiden.'
+      ],
+      muster:'Ob etwas hilft, weiß man erst nach einem fairen Test mit Vergleichsgruppe – beim Wunder-Band gab es den nie, bei einem zugelassenen Medikament schon. Schaden kann dagegen fast alles: Beim Fingerhut liegt zwischen Wirkung und Gefahr nur ein schmaler Bereich, und eine Schmerztablette geht auf den Magen, weil dasselbe Schloss dort auch sitzt. Deshalb fragt man immer beides zugleich und wägt Nutzen gegen Risiko ab.'});
   }},
   A.finishStep()]
 });

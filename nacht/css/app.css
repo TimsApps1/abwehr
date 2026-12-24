@@ -101,7 +101,10 @@ p{margin:.3em 0 .7em}
 .roomview.full{grid-template-columns:1fr}
 .roomview.full .stage{order:0}
 .roomview.full .panel{order:1}
-.roomview.full .panel h2{display:none}
+/* Vorher verschwand mit der Ueberschrift auch die Niveau-Kennzeichnung.
+   Jetzt bleiben die Sterne stehen, nur der Titel wird klein. */
+.roomview.full .panel h2{font-size:17px;margin:0 0 10px;color:var(--dim);font-family:var(--body,inherit);font-weight:600}
+.roomview.full .panel h2 .lvl{font-size:13px}
 .roomview.full .panel .steps{margin-bottom:10px}
 .stage{position:relative;border-radius:var(--r);background:var(--night2);border:1px solid var(--night3);padding:10px;overflow:hidden}
 .panel{border-radius:var(--r);background:var(--paper);color:var(--ink);padding:18px 18px 16px;box-shadow:var(--shadow);border:1px solid var(--line)}
@@ -417,7 +420,12 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .mgbuck:not([disabled]):hover{border-color:var(--gold)}
 .mgbuck.ok{border-color:#36d195;background:rgba(18,80,55,.6)}
 .mgbuck.no{border-color:#e3262b;background:rgba(92,22,25,.6)}
-.mgbuck[disabled]{opacity:.55;cursor:default}
+/* Der richtige Korb darf nicht mit ausgeblendet werden - sonst sieht man nach
+   einer falschen Antwort nicht, welcher es gewesen waere. */
+.mgbuck[disabled]:not(.ok){opacity:.5;cursor:default}
+.mgbuck[disabled].ok{opacity:1;cursor:default;animation:bpuls .9s ease-out 2}
+@keyframes bpuls{0%,100%{box-shadow:0 0 0 0 rgba(54,209,149,0)}45%{box-shadow:0 0 0 6px rgba(54,209,149,.28)}}
+@media (prefers-reduced-motion:reduce){.mgbuck[disabled].ok{animation:none}}
 .mgpop{position:static;display:flex;flex-direction:column;gap:6px;margin-top:10px;pointer-events:none}
 .mgb{align-self:flex-start;max-width:min(100%,560px);padding:10px 15px;border-radius:12px;font-size:15px;line-height:1.3;
   background:rgba(7,10,19,.9);border-left:4px solid var(--gold);opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s;box-shadow:var(--shadow)}
@@ -607,8 +615,10 @@ input[type=range]{height:44px;touch-action:pan-y}
 .flag.miss{background:#f6d9da;color:#8a1b20;text-decoration:line-through;
   text-decoration-color:#c4343a;box-shadow:inset 0 0 0 2px #d4666b}
 /* Die anklickbaren Stellen im Fake-Shop sind als solche zu erkennen. */
-.mgspot .spot{text-decoration:underline;text-decoration-style:dotted;
-  text-decoration-color:rgba(255,206,120,.5);text-underline-offset:4px}
+/* Frueher waren hier alle sechs Loesungen vorab unterstrichen - man kam ohne
+   eine Zeile zu lesen auf drei Sterne. Jetzt ist die ganze Seite anfassbar. */
+.mgspot p, .mgspot li{border-radius:8px}
+.mgspot p:active, .mgspot li:active{background:rgba(255,206,120,.07)}
 /* Die Anzeigeleiste sieht nicht mehr aus wie ein zweiter Regler. */
 .gscale{height:10px;border-radius:5px;opacity:.9;pointer-events:none}
 .gmark{top:-5px;bottom:-5px}
@@ -688,3 +698,45 @@ input[type=range]{height:44px;touch-action:pan-y}
 .zslot.nope{animation:zw .45s}
 @keyframes zw{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 @media (prefers-reduced-motion:reduce){.zslot.nope{animation:none}}
+
+/* Der Kopfbalken klebt oben; ohne das hier verschwindet die Ergebniszeile darunter. */
+.panel, .stage, .roomview, .mg{scroll-margin-top:76px}
+
+/* Notdienst-Minute im Hochformat: Frage oben, darunter die Antworten, und
+   Zeit und Punkte unten in der Daumenzone statt 350 px darueber. */
+.mplay.umgedreht{display:flex;flex-direction:column;min-height:calc(100dvh - 76px)}
+.mplay.umgedreht #mQ{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.mplay.umgedreht .mtop{order:2;position:sticky;bottom:0;padding-top:10px;
+  background:linear-gradient(to top,var(--night) 60%,transparent);margin-top:auto}
+
+/* Ladeanzeige vor dem Wirkstoff-Ritt */
+.rideload{position:fixed;inset:0;z-index:120;display:grid;place-items:center;
+  background:radial-gradient(60% 60% at 50% 40%,#16203a,#070b14 85%)}
+.rlin{text-align:center;padding:0 28px;max-width:30ch}
+.rlin b{display:block;margin:20px 0 6px;font-family:var(--disp);font-size:24px;color:var(--gold)}
+.rlin p{margin:0;color:var(--dim);font-size:16px;line-height:1.5}
+.rlring{width:62px;height:62px;margin:0 auto;border-radius:50%;
+  border:5px solid rgba(255,206,120,.18);border-top-color:var(--gold);animation:rlspin 1s linear infinite}
+@keyframes rlspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.rlring{animation-duration:2.4s}}
+
+/* Hochformat: Buehne und Panel fuellen die Seite, statt unten 400 px Schwarz
+   stehen zu lassen. Die Navigationsknopfe sitzen dann in der Daumenzone. */
+@media(max-width:900px){
+  .roomview{min-height:calc(100dvh - 62px);align-items:stretch;align-content:stretch}
+  .roomview>.stage{flex:none}
+  .roomview>.panel{display:flex;flex-direction:column}
+  .roomview>.panel>.body{flex:1}
+  .roomview>.panel>.nav{margin-top:auto;padding-top:14px;position:sticky;bottom:0;
+    background:linear-gradient(to top,var(--paper) 62%,transparent)}
+  .roomview.nostage>.panel{min-height:calc(100dvh - 92px)}
+}
+
+/* Die drei Sterne am Ende einer Nacht fliegen einzeln ein. */
+.stars.gross{font-size:46px;letter-spacing:6px;margin:4px 0 10px}
+.stars.gross span{display:inline-block;opacity:0;transform:scale(.3) rotate(-25deg);
+  transition:opacity .34s ease-out,transform .34s cubic-bezier(.2,1.5,.4,1)}
+.stars.gross span.an{opacity:1;transform:none}
+.stars.gross span.off.an{opacity:.3}
+@media (prefers-reduced-motion:reduce){.stars.gross span{transition:opacity .2s}
+  .stars.gross span.an{transform:none}}

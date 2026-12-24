@@ -6,6 +6,12 @@ const P = h => `<div class="panel" style="background:var(--paper)">${h}</div>`;
 
 /* ---------- Fragenpool für Schicht und Quiz ---------- */
 A.POOL = [
+ /* Nacht 2 fehlte im Pool ganz - die erste Station der Reihe kam in keiner
+    Wiederholung, keiner Quiz-Show und keiner Notdienst-Minute vor. */
+ {l:2, k:'E', q:'Warum braucht ein Test eine Vergleichsgruppe?', o:['Sonst weiß niemand, ob das Mittel gewirkt hat','Damit mehr Leute mitmachen können','Damit der Test länger dauert','Damit es gerechter zugeht'], w:'Ohne Vergleich kann alles Mögliche die Wirkung erklären.'},
+ {l:2, k:'E', q:'Beim zweiten Durchgang ist jemand schneller. Was ist die nächstliegende Erklärung?', o:['Er hat beim ersten Mal geübt','Das Armband wirkt','Sein Blut ist dünner geworden','Der Raum war wärmer'], w:'Das heißt Störfaktor: Er erklärt das Ergebnis mit, ohne dass es am Mittel liegt.'},
+ {l:2, k:'B', q:'Vier begeisterte Kundenstimmen auf einer Werbeseite beweisen …', o:['… gar nichts','… dass es bei den meisten hilft','… dass es wissenschaftlich geprüft ist','… dass es wenigstens nicht schadet'], w:'Wer unzufrieden war, schreibt dort nichts.'},
+ {l:2, k:'E', q:'Was macht einen Test fair?', o:['Beide Gruppen werden gleich behandelt','Die Testgruppe bekommt mehr Zeit','Jeder sucht sich seine Gruppe aus','Nur die Schnellsten machen mit'], w:'Nur ein Unterschied darf übrig bleiben: das Mittel.'},
  {l:3, k:'UF', q:'Wo wird der Wirkstoff aus dem Fiebersaft fast vollständig ins Blut aufgenommen?', o:['Im Dünndarm','Im Magen','In der Mundhöhle','In der Leber'], w:'Die Darmwand ist dünn, der Magen schiebt nur weiter.'},
  {l:3, k:'UF', q:'Welches Organ macht den Wirkstoff unwirksam?', o:['Die Leber','Die Nieren','Das Herz','Der Magen'], w:'Die Leber baut ab, die Nieren scheiden die Reste aus.'},
  {l:3, k:'UF', q:'Warum wirkt ein Fiebersaft nur einige Stunden?', o:['Leber und Nieren räumen ihn weg','Der Magen verdaut ihn','Der Körper gewöhnt sich daran','Man schwitzt ihn wieder aus'], w:'Deshalb fällt die Wirkkurve wieder ab.'},
@@ -27,7 +33,7 @@ A.POOL = [
  {l:11, k:'UF', q:'Was macht eine Betäubung beim Zahnarzt?', o:['Sie blockiert den Nerv','Sie schaltet das Gehirn aus','Sie härtet den Zahn','Sie tötet die Bakterien'], w:'Alles hinter dieser Stelle wird taub, darum auch die Lippe.'},
  {l:11, k:'UF', q:'Warum wirkt eine Betäubung bei einer Entzündung schlechter?', o:['Im Sauren kommt sie kaum hinein','Die Entzündung baut sie wieder ab','Im Gewebe ist kein Platz mehr','Die Bakterien fressen sie auf'], w:'Sauer heißt hier: der pH-Wert ist niedrig.'},
  {l:12, k:'UF', q:'Wogegen helfen Antibiotika?', o:['Gegen Bakterien','Gegen Viren','Gegen beides','Gegen Erkältung'], w:'Eine Erkältung kommt fast immer von Viren.'},
- {l:12, k:'UF', q:'Wer wird resistent?', o:['Die Bakterien','Der Mensch','Das Antibiotikum','Die Viren'], w:'Der wichtigste Satz der Stunde.'},
+ {l:12, k:'UF', q:'Wer wird resistent?', o:['Die Bakterien','Der Mensch','Das Antibiotikum','Die Viren'], w:'Der wichtigste Satz dieser Nacht.'},
  {l:12, k:'UF', q:'Warum muss man ein Antibiotikum so lange nehmen wie verordnet?', o:['Sonst überleben die Zähesten','Damit die Packung auch leer wird','Damit es nicht schlecht wird','Damit der Körper sich gewöhnt'], w:'Genau das hast du in der Petrischale gesehen.'},
  {l:13, k:'E', q:'Was beweist eine gute Kundenbewertung über die Wirkung?', o:['Nichts, der Vergleich fehlt','Dass das Mittel wirkt','Dass es sicher ist','Dass es sein Geld wert ist'], w:'Niemand weiß, was ohne das Mittel passiert wäre.'},
  {l:13, k:'E', q:'Was ist ein Placebo?', o:['Ein Mittel ohne Wirkstoff','Ein besonders starkes Mittel','Ein Mittel aus Pflanzen','Ein gefälschtes Medikament'], w:'Es kann das Befinden bessern, heilt aber keine Krankheit.'},
@@ -53,7 +59,7 @@ A.room({
     const open = A.rooms.filter(r=>A.store.rooms[r.id]?.stars>0 && typeof r.lesson==='number').map(r=>r.lesson);
     const pool = open.length>=2 ? A.POOL.filter(q=>open.includes(q.l)) : A.POOL;
     S.fragen = A.shuffle(pool.length>=10?pool:A.POOL).slice(0,10);
-    S.fragen.forEach((f,i)=>{ const t=S.def.tasks[i]; if(t && f.k){ t.k=f.k; t.t='Stunde '+f.l+': '+f.q.slice(0,42); } });
+    S.fragen.forEach((f,i)=>{ const t=S.def.tasks[i]; if(t && f.k){ t.k=f.k; t.t='Nacht '+f.l+': '+f.q.slice(0,42); } });
     S.nr = 0; S.right = 0;
   },
   steps:[
@@ -80,7 +86,7 @@ A.room({
           <div><b>${S.right}</b><span class="small">auf Anhieb richtig</span></div>
           <div><b>${S.points()}</b><span class="small">Punkte</span></div></div>
           <div class="fortschritt">${S.fragen.map((_,i)=>`<i class="${i<S.nr?'done':i===S.nr?'now':''}"></i>`).join('')}</div>
-          <p class="small muted" style="margin:10px 0 0">Fall ${S.nr+1} von ${S.fragen.length} · aus Stunde ${f.l}</p></div>`);
+          <p class="small muted" style="margin:10px 0 0">Fall ${S.nr+1} von ${S.fragen.length} · aus Nacht ${f.l}</p></div>`);
       el.innerHTML = '';
       A.choice(S, el, {id:'q'+S.nr, q:`<b>${A.esc(f.q)}</b>`, opts: f.o.map((t,i)=>({t:A.esc(t), ok:i===0, fb:i===0?f.w:'Noch nicht.'})),
         onDone:(tries)=>{ if(tries===1) S.right++;
@@ -126,7 +132,7 @@ A.Quiz = {
     drawTeams();
     A.$('#qAdd').onclick = () => { if(q.teams.length>=6) return; q.teams.push('Team '+(q.teams.length+1)); q.scores.push(0); A.save(); drawTeams(); };
     const lessons = [...new Set(A.POOL.map(p=>p.l))].sort((a,b)=>a-b);
-    A.$('#qLess').innerHTML = lessons.map(l=>`<button class="chip ${q.lessons.includes(l)?'on':''}" data-l="${l}">Stunde ${l}</button>`).join('');
+    A.$('#qLess').innerHTML = lessons.map(l=>`<button class="chip ${q.lessons.includes(l)?'on':''}" data-l="${l}">Nacht ${l}</button>`).join('');
     A.$$('[data-l]').forEach(b => b.onclick = () => { const l=+b.dataset.l;
       const i=q.lessons.indexOf(l); if(i<0) q.lessons.push(l); else q.lessons.splice(i,1);
       b.classList.toggle('on'); A.save(); });
@@ -153,7 +159,7 @@ A.Quiz = {
       A.app().innerHTML = `
         <div style="min-height:100vh;display:flex;flex-direction:column;padding:16px;padding-top:max(16px,env(safe-area-inset-top))">
           <div class="row" style="justify-content:space-between">
-            <span class="badge">Frage ${i+1} von ${fragen.length} · Stunde ${f.l}</span>
+            <span class="badge">Frage ${i+1} von ${fragen.length} · Nacht ${f.l}</span>
             <span class="clock" id="qT" style="font-size:34px">–</span>
             <button class="btn ghost sm" id="qQuit">Beenden</button>
           </div>

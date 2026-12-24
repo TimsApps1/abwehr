@@ -90,7 +90,9 @@
           if (!ok) F.body.querySelector(`[data-b="${it.b}"]`).classList.add('ok');
           if (ok) richtig++;
           F.pop(it.why, ok ? 10 : 0, ok);
-          setTimeout(() => { i++; runde(); }, ok ? 1100 : 1800);
+          /* Die Begruendung lebt 1,5 s; vorher stand sie noch da, als die
+             naechste Karte schon lag. */
+          setTimeout(() => { F.popz && (F.popz.innerHTML = ''); i++; runde(); }, ok ? 1600 : 2300);
         };
       });
     }
@@ -190,7 +192,7 @@
           <div class="gheart"><span class="gh">\u{1FAC0}</span></div>
           <p class="gtext">Das Herz schlägt schwach. Stell eine Menge ein und gib sie.</p>
           <div class="gscale"><span class="gmark"></span></div>
-          <input type="range" min="0" max="100" value="0" step="1" class="grange" aria-label="Menge einstellen, von wenig bis viel">
+          <input type="range" min="0" max="100" value="8" step="1" class="grange" aria-label="Menge einstellen, von wenig bis viel">
           <p class="glabels"><span>wenig</span><span>viel</span></p>
           <ul class="glog"></ul>
           <button class="btn gold" type="button" id="gGo">Geben</button>
@@ -204,6 +206,10 @@
 
       F.body.querySelector('#gGo').onclick = () => {
         const v = +rng.value;
+        if (v === hoechste) {
+          txt.textContent = 'Dieselbe Menge noch einmal ändert nichts. Schieb den Regler ein Stück höher.';
+          return;
+        }
         if (v <= hoechste) {
           txt.textContent = 'Weniger als beim letzten Mal bringt nichts. Geh höher.';
           txt.className = 'gtext no'; return;

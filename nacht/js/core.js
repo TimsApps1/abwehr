@@ -60,18 +60,26 @@ document.addEventListener('click', e => {
 
 /* Spitznamen: offensichtlich Unpassendes abfangen. Keine Liste fängt alles ab,
    deshalb kann die Lehrkraft jeden Eintrag im Klassenraum löschen. */
-const RUDE = ['hitler','nazi','penis','pimmel','sex','porno','ficke','fick','arsch','hure','nutte',
-  'wichs','kacke','schlampe','hoden','titten','adolf','hurensohn','fotze','schwuchtel','schwul',
-  'spast','spasti','mongo','behindert','bitch','jude','juden','kanake','neger','missgeburt',
-  'opfer','hitla','vergas','ss','kkk','isis','corona','drogen','koks','heroin','crack','bong'];
+/* Teilwort-Treffer: lange, eindeutige Wortstaemme. Kurze Stuecke gehoeren
+   hier nicht hinein - 'ss' hat vorher Melissa, Messi und Klasse gesperrt. */
+const RUDE = ['hitler','hitla','adolf','nazi','hakenkreuz','vergas','penis','pimmel','porno',
+  'ficke','fick','arsch','hure','nutte','wichs','kacke','schlampe','hoden','titten','hurensohn',
+  'fotze','schwuchtel','spast','mongo','behindi','behindert','bitch','kanake','neger','missgeburt',
+  'vergewalt','schwanz','dildo','fettsack','fettsau','mobb','suizid','selbstmord','heroin','kokain',
+  'crackhead','meth','junkie','klokind','opfer','nutten','titte','bumsen','blowjob','schlampen'];
+/* Nur als ganzes Wort gesperrt: als Teil eines harmlosen Namens erlaubt. */
+const RUDE_GANZ = ['ss','kkk','isis','koks','sex','jude','juden','schwul','lesbe','bong','crack','kiffer','nigga','ns'];
 /* Ziffern, die wie Buchstaben aussehen, werden vorher zurueckgesetzt:
    sonst kommen P3nis, H1tler und W1chser durch. */
+A.rudeFalte = (name) => String(name).toLowerCase()
+  .replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/0/g,'o').replace(/4/g,'a')
+  .replace(/5\$/g,'s').replace(/5/g,'s').replace(/\$/g,'s').replace(/7/g,'t').replace(/8/g,'b');
 A.rude = (name) => {
-  const n = String(name).toLowerCase()
-    .replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/0/g,'o').replace(/4/g,'a')
-    .replace(/5\$/g,'s').replace(/5/g,'s').replace(/\$/g,'s').replace(/7/g,'t').replace(/8/g,'b')
-    .replace(/[^a-zäöüß]/g,'');
-  return RUDE.some(w => n.includes(w));
+  const roh = A.rudeFalte(name);
+  const n = roh.replace(/[^a-zäöüß]/g,'');
+  if(RUDE.some(w => n.includes(w))) return true;
+  const teile = roh.split(/[^a-zäöüß]+/).filter(Boolean);
+  return teile.some(t => RUDE_GANZ.includes(t)) || RUDE_GANZ.includes(n);
 };
 
 
@@ -240,18 +248,38 @@ A.choice = (S, el, {id, q, opts, col=true, shuffle=true, onDone, explain}) => {
   const wrap = box.querySelector('.opts'), fbx = box.querySelector('.fbx');
   o.forEach(op => {
     const b = A.h(`<button class="chip">${op.t}</button>`);
+    /* Nur fuer den automatischen Durchlauf auf dem Testrechner: dort muss das
+       Skript richtig antworten koennen. Auf jedem echten Geraet ist das aus. */
+    if(A.TESTLAUF) b.dataset.ok = op.ok ? '1' : '';
     b.onclick = () => {
       if(done) return; tries++;
       if(op.ok){ done=true; b.classList.add('right'); box.classList.add('done');
         const max = S.def.tasks.find(t=>t.id===id)?.max ?? 2;
-        /* Wer dranbleibt und es am Ende richtig hat, bekommt nicht null.
-           Vorher traf das vor allem die langsamen und die DaZ-Kinder. */
-        id && S.score(id, tries===1?max : tries===2?Math.max(1,max-1) : 1);
+        /* Wer dranbleibt, bekommt noch etwas - wer aber einfach alles der Reihe
+           nach antippt, bekommt nichts. Vorher war stumpfes Durchtippen bei drei
+           Moeglichkeiten ein Drittel der Punkte geschenkt. */
+        id && S.score(id, tries===1 ? max : tries===2 ? Math.max(1,max-1) : 0);
         const got = id ? (S.res[id]||0) : 0;
         A.ton.gut();
         fbx.innerHTML = `<div class="fb ok">${got?`<span class="plus">+${got}</span>`:''}${op.fb||'Richtig.'}${explain?' '+explain:''}</div>`;
         onDone && onDone(tries);
-      } else { A.ton.schlecht(); b.classList.add('wrong'); b.disabled=true; fbx.innerHTML = `<div class="fb no">${op.fb||'Noch nicht. Versuch es noch einmal.'}</div>`; }
+      } else { A.ton.schlecht(); b.classList.add('wrong'); b.disabled=true;
+        /* Nach zwei Fehlversuchen ist Schluss: die richtige Antwort wird gezeigt
+           und begruendet. Vorher konnte man sich mit Durchtippen zur Loesung
+           vorarbeiten und bekam dafuer immer noch einen Punkt. */
+        if(tries >= 2){
+          done = true; box.classList.add('done');
+          const rb = [...wrap.children].find((x,i)=>o[i].ok);
+          const ro = o.find(x=>x.ok);
+          if(rb){ rb.classList.add('right'); }
+          wrap.querySelectorAll('button').forEach(x=>x.disabled = true);
+          id && S.score(id, 0);
+          fbx.innerHTML = `<div class="fb no">${op.fb||'Auch das ist es nicht.'}</div>
+            <div class="fb info" style="margin-top:6px"><b>Richtig ist:</b> ${ro?ro.t:''}<br>${ro&&ro.fb?ro.fb:''}${explain?' '+explain:''}</div>`;
+          onDone && onDone(tries);
+        } else {
+          fbx.innerHTML = `<div class="fb no">${op.fb||'Noch nicht. Versuch es noch einmal.'} <b>Du hast noch einen Versuch.</b></div>`;
+        } }
     };
     wrap.append(b);
   });
@@ -275,7 +303,7 @@ A.offen = (S, el, {id, auftrag, hilfen, kriterien, muster, minLen=60}) => {
   const ta = box.querySelector('.otext'), btn = box.querySelector('.ofertig'),
         len = box.querySelector('.olen'), chk = box.querySelector('.ocheck');
   const vor = A.store.rooms[S.def.id]?.texte?.[id];
-  if(vor) ta.value = vor;
+  if(vor) ta.value = typeof vor === 'string' ? vor : (vor.t || '');
   /* Eine Mindestlaenge allein laesst sich mit "asdfasdf" erfuellen. Darum zaehlt
      auch, ob wirklich verschiedene Woerter dastehen. */
   const woerter = t => [...new Set(t.toLowerCase().match(/[a-zäöüß]{3,}/g) || [])];
@@ -294,13 +322,25 @@ A.offen = (S, el, {id, auftrag, hilfen, kriterien, muster, minLen=60}) => {
     /* Der Punkt gibt es fuer das Schreiben und Vergleichen, nicht fuer die
        eigenen Haken. Wie gut der Text ist, entscheidet die Lehrkraft im
        Reiter "Texte" - die Selbsteinschaetzung bleibt Lernmittel, nicht Note. */
-    S.score(id, max);
+    /* Die Punkte haengen jetzt am Text, nicht nur daran, dass getippt wurde:
+       ein Punkt fuers Schreiben, einer fuer die Fachbegriffe, einer fuer eine
+       ausgefuehrte Antwort. Die Lehrkraft liest im Reiter "Texte" nach und
+       kann die Punkte in ihrer Note korrigieren. */
+    const klein = txt.toLowerCase();
+    const treffer = (hilfen||[]).filter(h => klein.includes(String(h).toLowerCase().slice(0,6))).length;
+    const ausgefuehrt = txt.length >= 160 && woerter(txt).length >= 20;
+    const pkt = Math.min(max, 1 + (treffer>=2 ? 1 : 0) + (ausgefuehrt ? 1 : 0));
+    S.score(id, pkt);
     ta.readOnly = true; btn.remove();
-    chk.innerHTML = `<div class="musterbox"><b>So könnte eine gute Antwort aussehen</b><p>${muster}</p></div>
+    chk.innerHTML = `<div class="fb ${pkt>=max?'ok':'info'}"><span class="plus">+${pkt}</span>`
+      + (treffer>=2 ? 'Du hast die Fachwörter benutzt. ' : 'Nimm beim nächsten Mal mehr Wörter aus dem Wortspeicher. ')
+      + (ausgefuehrt ? 'Und du hast es wirklich ausgeführt.' : 'Etwas ausführlicher wäre noch mehr drin gewesen.')
+      + ' Deine Lehrkraft liest den Text nach.</div>';
+    chk.insertAdjacentHTML('beforeend', `<div class="musterbox"><b>So könnte eine gute Antwort aussehen</b><p>${muster}</p></div>
       <p class="okrit"><b>Vergleiche ehrlich: Was steht auch in deinem Text?</b></p>
       <div class="krits">${kriterien.map((k,i)=>`<label class="krit"><input type="checkbox" data-i="${i}"><span>${k}</span></label>`).join('')}</div>
       <div class="fbx"></div>
-      <p class="small muted">Für diese Aufgabe zählt, <b>dass</b> du geschrieben und ehrlich verglichen hast — den Punkt hast du schon. Wie gut dein Text ist, liest deine Lehrkraft selbst nach: Er steht auf diesem iPad unter Lehrkraft → Texte.</p>`;
+      <p class="small muted">Die Haken geben keine Punkte. Sie sind dafür da, dass du selbst siehst, was in deinem Text noch fehlt. Deine Lehrkraft liest ihn nach: Er steht auf diesem iPad unter Lehrkraft → Texte.</p>`);
     const fbx = chk.querySelector('.fbx');
     const zaehl = () => {
       const n = chk.querySelectorAll('input:checked').length;
@@ -328,6 +368,7 @@ A.ordne = (S, el, {id, auftrag, paare, extra = [], fb}) => {
   el.append(box);
   let gewaehlt = null, fehler = 0;
   const chips = [...box.querySelectorAll('.wchip')], slots = [...box.querySelectorAll('.zslot')];
+  if(A.TESTLAUF) slots.forEach((sl,i)=>{ sl.dataset.soll = paare[i][1]; });
   const fbx = box.querySelector('.fbx');
   chips.forEach(c => c.onclick = () => {
     if(c.classList.contains('weg')) return;
@@ -344,8 +385,11 @@ A.ordne = (S, el, {id, auftrag, paare, extra = [], fb}) => {
       gewaehlt.classList.add('weg'); gewaehlt.classList.remove('an'); gewaehlt = null;
       A.ton.plus();
       if(fertig()){
-        S.score(id, fehler===0 ? 2 : 1);
-        fbx.innerHTML = `<div class="fb ok">${fehler===0 ? 'Alles richtig zugeordnet.' : 'Jetzt stimmt alles.'} ${fb||''}</div>`;
+        /* Wer wild alles auf alles legt, bekommt nichts: sonst war das
+           Durchprobieren ein sicherer Punkt. */
+        const pkt = fehler===0 ? 2 : fehler<=paare.length ? 1 : 0;
+        S.score(id, pkt);
+        fbx.innerHTML = `<div class="fb ok">${fehler===0 ? 'Alles richtig zugeordnet.' : fehler<=paare.length ? 'Jetzt stimmt alles.' : 'Jetzt stimmt alles — aber das war Probieren, nicht Zuordnen. Dafür gibt es keinen Punkt.'} ${fb||''}</div>`;
         A.ton.gut(); S.lockNext(false);
       }
     } else {
@@ -411,6 +455,36 @@ A.SIGN = {
 };
 A.signOf = r => A.SIGN[r.id] || ['\u2726', '#9fb4d8'];
 
+/* Vier Ziffern vor dem Lehrerbereich. Dahinter liegen alle Stationscodes im
+   Klartext und die freien Texte aller Kinder, die dieses iPad benutzt haben. */
+A.lehrerTor = () => {
+  const soll = A.store.lehrerPin;
+  if(!soll){
+    const m = A.modal(`<h3>Lehrerbereich einrichten</h3>
+      <p>Leg eine vierstellige Zahl fest. Ohne sie kommt niemand mehr hier hinein — auch du nicht,
+        also merk sie dir. Auf jedem iPad eine eigene; du kannst überall dieselbe nehmen.</p>
+      <input type="tel" id="lp" inputmode="numeric" maxlength="4" placeholder="z. B. 2605">
+      <div id="lpFb"></div>
+      <div class="nav"><button class="btn ghost" data-close>Abbrechen</button><button class="btn" id="lpOk">Festlegen</button></div>`);
+    const ok = () => { const v = m.querySelector('#lp').value.trim();
+      if(!/^\d{4}$/.test(v)) return m.querySelector('#lpFb').innerHTML = '<div class="fb no">Genau vier Ziffern.</div>';
+      A.store.lehrerPin = v; A.save(); m.remove(); A.go('lehrkraft'); };
+    m.querySelector('#lpOk').onclick = ok;
+    m.querySelector('#lp').onkeydown = e => e.key==='Enter' && ok();
+    m.querySelector('#lp').focus();
+    return;
+  }
+  const m = A.modal(`<h3>Lehrerbereich</h3><p>Deine vierstellige Zahl.</p>
+    <input type="tel" id="lp" inputmode="numeric" maxlength="4" autocomplete="off">
+    <div id="lpFb"></div>
+    <div class="nav"><button class="btn ghost" data-close>Zurück</button><button class="btn" id="lpOk">Öffnen</button></div>`);
+  const ok = () => { if(m.querySelector('#lp').value.trim() === soll){ m.remove(); A.go('lehrkraft'); }
+    else m.querySelector('#lpFb').innerHTML = '<div class="fb no">Stimmt nicht.</div>'; };
+  m.querySelector('#lpOk').onclick = ok;
+  m.querySelector('#lp').onkeydown = e => e.key==='Enter' && ok();
+  m.querySelector('#lp').focus();
+};
+
 A.hub = () => {
   window.scrollTo(0,0);
   const st = A.store;
@@ -439,6 +513,7 @@ A.hub = () => {
       <div style="flex:1"><b>Azubi-Ausweis</b> · ${A.esc(A.who())} · ${got} von ${naechte.length} Nächten · ${stars} von ${maxStars} Sternen
       <div class="stamps">${A.rooms.map(r=>`<span class="stamp ${st.rooms[r.id]?.stars?'got':''}" title="${A.esc(r.name)}">${typeof r.lesson==='number'?r.lesson:'★'}</span>`).join('')}</div></div></div>
     <div class="section-h"><h2>Das Nachtbuch</h2><span class="small" style="color:var(--dim)">Jede Nacht ein Fall. Die Zahl ist die Nummer der Nacht.</span></div>
+    <p class="small muted" style="margin:-6px 0 14px">Die erste Nacht habt ihr im Unterricht besprochen, ohne iPad. Deshalb geht es hier bei Nacht 2 los.</p>
     <div class="rooms">${A.rooms.map(r=>{ const op=A.openParts(r), s=st.rooms[r.id]?.stars||0;
       const two = r.parts.length>1, pstate = two ? (op===1?'nur Teil 1':op>=2?'beide Teile':'') : '';
       const sg = A.signOf(r);
@@ -447,6 +522,8 @@ A.hub = () => {
         <span class="rhead"><span class="ico" aria-hidden="true">${sg[0]}</span><span class="no">${typeof r.lesson==='number'?'Nacht '+r.lesson:'Extra'}${pstate?' · '+pstate:''}</span></span>
         <span class="nm">${A.esc(r.name)}</span><span class="q">${A.esc(r.q)}</span>
         <span class="st"><span class="stars">${[1,2,3].map(i=>`<span class="${i<=s?'':'off'}">★</span>`).join('')}</span><span>${op?'öffnen':'Code nötig'}</span></span></button>`; }).join('')}</div>
+    ${got ? `<p style="margin-top:18px"><button class="btn ghost" id="bZeugnis">Dienstzeugnis ansehen</button>
+      <span class="small muted">Dein Stand über die ganze Reihe.</span></p>` : ''}
     <p style="margin-top:30px"><button class="btn ghost sm" id="bTeacher" title="gedrückt halten">Lehrkraft</button> <button class="btn ghost sm" id="bQuiz">Quiz-Show für den Beamer</button></p>
     <p class="small" style="color:var(--dim)">Diese App fragt keinen echten Namen ab. Ohne Klassenraum bleibt alles auf diesem Gerät.</p>
   </div>`;
@@ -458,12 +535,13 @@ A.hub = () => {
   /* Gedrückt halten statt antippen: ein Kind, das neugierig herumtippt,
      landet nicht versehentlich bei allen Stationscodes im Klartext. */
   (() => { const b = A.$('#bTeacher'); let t = null, lang = false;
-    const los = () => { lang = false; clearTimeout(t); t = setTimeout(()=>{ lang = true; A.ton.plus(); A.go('lehrkraft'); }, 1100); };
+    const los = () => { lang = false; clearTimeout(t); t = setTimeout(()=>{ lang = true; A.ton.plus(); A.lehrerTor(); }, 1100); };
     const stop = () => clearTimeout(t);
     b.addEventListener('pointerdown', los); ['pointerup','pointerleave','pointercancel'].forEach(e=>b.addEventListener(e, stop));
     b.onclick = ev => { ev.preventDefault(); if(!lang) A.hinweis('Zum Öffnen den Knopf gedrückt halten.'); };
   })();
   A.$('#bQuiz').onclick = () => A.go('quiz');
+  const bz = A.$('#bZeugnis'); bz && (bz.onclick = () => A.dienstschluss());
   A.$$('[data-room]').forEach(b => b.onclick = () => A.tryRoom(A.roomById(b.dataset.room)));
   if(!st.nick && !st.askedPlatz){ st.askedPlatz=1; A.save(); A.askPlatz(); }
 };
@@ -513,7 +591,7 @@ A.nameFehler = n => {
   if(!n) return 'Gib dir zuerst einen Spitznamen.';
   if(!/^[A-Za-zÄÖÜäöüß0-9 .\-]{2,16}$/.test(n))
     return 'Zwei bis sechzehn Zeichen, nur Buchstaben, Zahlen, Punkt und Strich.';
-  if(A.rude && A.rude(n)) return 'Such dir einen anderen Namen.';
+  if(A.rude && A.rude(n)) return 'Das Wort geht hier nicht. Nimm ein anderes oder würfle dir eins.';
   if(/^(.)\1+$/.test(n.replace(/\s/g,''))) return 'Das ist kein Name. Denk dir einen aus.';
   return null;
 };
@@ -633,7 +711,7 @@ A.wortspeicher = (wurzel) => {
   const walker = document.createTreeWalker(wurzel, NodeFilter.SHOW_TEXT, {
     acceptNode(n){
       if(!n.nodeValue || n.nodeValue.trim().length < 3) return NodeFilter.FILTER_REJECT;
-      if(n.parentElement.closest('button, .word, .wchip, .zslot, input, textarea, .code, h1, h2, h3, svg')) return NodeFilter.FILTER_REJECT;
+      if(n.parentElement.closest('button, .word, .wchip, .zslot, .zl, .chip, input, textarea, .code, h1, h2, h3, svg')) return NodeFilter.FILTER_REJECT;
       return NodeFilter.FILTER_ACCEPT;
     }
   });
@@ -698,6 +776,7 @@ A.step = (S, i) => {
   /* Auch die Lesetexte auf der Buehne, dort stehen die meisten Fachwoerter. */
   S.stage.querySelectorAll('.panel p, .panel li, .case, .post p').forEach(e=>A.wortspeicher(e));
   rv && rv.classList.toggle('full', !!st.full || S.i===0 || !!S.stage.querySelector('.mg'));
+  if(S.stage.querySelector('.mg')){ const pz2 = S.panel.querySelector('.spts'); if(pz2) pz2.hidden = true; }
   /* Jede Station beginnt mit ihrem Bild, nicht mit einer Textkarte. */
   if(S.i===0 && !S.stage.querySelector('.herocard')){
     const h = A.heroHTML(S.def);
@@ -736,7 +815,7 @@ A.CHEFIN = {
             'Lies den Zettel. Da steht es wirklich drin.'],
   zahn:    ['Dicke Backe nachts ist kein Fall fürs Abwarten.',
             'Der zahnärztliche Notdienst ist nicht umsonst die ganze Nacht da.'],
-  keim:    ['Packung zu Ende nehmen. Dafür streite ich mich jede Woche mit jemandem.',
+  keim:    ['So lange nehmen, wie es verordnet ist. Dafür streite ich mich jede Woche mit jemandem.',
             'Resistent werden die Bakterien. Nicht du. Das verwechseln sogar Erwachsene.'],
   zucker:  ['Vier Sterne auf einer Internetseite sind kein Beweis. Nicht mal fünf.',
             'Du hast heute gelernt, wie man einen Test auseinandernimmt. Das hält länger als diese Reihe.'],
@@ -750,9 +829,14 @@ A.CHEFIN = {
             'Das war die letzte Nacht. Du hast den ganzen Dienst durch.']
 };
 A.CHEFIN_STERNE = {
+  /* 'Volle Punktzahl' stand frueher auch bei 6 von 7 Punkten - die Figur hat
+     dem Kind im selben Bild etwas nachweislich Falsches gesagt. */
+  4: ['Volle Punktzahl. Ich schreib das ins Nachtbuch.',
+      'Alles getroffen. Das schafft hier nicht jeder.',
+      'Keine einzige daneben. Respekt.'],
   3: ['Drei Sterne. Dafür, dass du seit halb zwölf wach bist, geht das in Ordnung.',
       'Sauber. So einen Dienst hätte ich gern öfter.',
-      'Volle Punktzahl. Ich schreib das ins Nachtbuch.'],
+      'Stark. Das war Profi-Arbeit.'],
   2: ['Zwei Sterne. Solide Nacht.',
       'Das meiste saß. Der Rest kommt noch.',
       'Ordentlich. Beim nächsten Mal holst du den dritten.'],
@@ -760,8 +844,8 @@ A.CHEFIN_STERNE = {
       'Hat gewackelt. Drangeblieben bist du trotzdem.',
       'Nicht dein bester Dienst. Passiert.']
 };
-A.chefinHTML = (r, stars) => {
-  const a = A.CHEFIN[r.id], b = A.CHEFIN_STERNE[stars];
+A.chefinHTML = (r, stars, voll) => {
+  const a = A.CHEFIN[r.id], b = A.CHEFIN_STERNE[voll ? 4 : stars];
   if(!a) return '';
   const zeile1 = a[Math.floor(Math.random()*a.length)];
   const zeile2 = b ? b[Math.floor(Math.random()*b.length)] : '';
@@ -839,7 +923,7 @@ A.finishStep = () => ({ title:'Fall abgeschlossen', render(S, el){
     el.querySelector('#bHub2').onclick = () => A.go('start');
     return;
   }
-  el.innerHTML = `<p class="stars" style="font-size:44px">${[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">★</span>`).join('')}</p>
+  el.innerHTML = `<p class="stars gross">${[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">★</span>`).join('')}</p>
     <p>Du hast <b>${p} von ${m} Punkten</b>. ${stars===3?'Stark, das war Profi-Arbeit.':stars===2?'Gut gemacht. Mit der Profi-Aufgabe holst du den dritten Stern.':'Geschafft. Schau dir die Aufgaben noch einmal an, dann geht mehr.'}</p>
     <h3>Dein Ergebniscode</h3>
     ${A.store.nick ? `<p class="codenick">${A.esc(A.store.nick)}</p>` : ''}
@@ -847,8 +931,11 @@ A.finishStep = () => ({ title:'Fall abgeschlossen', render(S, el){
     <div class="row" style="justify-content:center;margin-top:10px"><canvas id="qr" width="180" height="180" style="background:#fff;border-radius:12px"></canvas></div>
     <p class="small muted">Zeig deiner Lehrkraft den Spitznamen und den Code, oder schreib beides ab. ${A.store.nick?'':'<b>Achtung:</b> Du hast dir noch keinen Spitznamen gegeben.'}</p>
     <div class="row"><button class="btn" id="bAgain">Noch einmal versuchen</button><button class="btn ghost" id="bHub">Zur Apotheke</button></div>`;
-  if(stars) A.ton.stern();
-  const ch = A.chefinHTML(S.def, stars);
+  /* Die Sterne kommen einzeln, mit Ton. Vorher standen drei Zeichen da. */
+  setTimeout(()=>{ el.querySelectorAll('.stars.gross span').forEach((e,i)=>
+    setTimeout(()=>{ e.classList.add('an'); if(i < stars) A.ton.plus(); }, 180 + i*260)); }, 60);
+  if(stars) setTimeout(()=>A.ton.stern(), 180 + stars*260 + 150);
+  const ch = A.chefinHTML(S.def, stars, p >= m);
   if(ch) el.insertAdjacentHTML('afterbegin', ch);
   const nxt0 = S.def.parts.find(x=>x.no===S.part.no+1);
   if(nxt0 && A.partOpen(S.def, nxt0.no))
@@ -897,5 +984,6 @@ A.partMenu = (r) => {
 };
 
 /* Start */
+A.TESTLAUF = (location.hostname === 'localhost' || location.hostname === '127.0.0.1');
 A.boot = () => { if(!location.hash) history.replaceState(null,'','#start'); A.route(); };
 })();

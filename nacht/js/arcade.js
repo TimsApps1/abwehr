@@ -34,7 +34,7 @@ A.Minute = {
     A.app().innerHTML = `
       <header class="top"><button class="btn ghost sm" id="mQuit">‹ Abbrechen</button>
         <span class="title">Notdienst-Minute</span><span class="who">${A.esc(A.who())}</span></header>
-      <div class="mplay">
+      <div class="mplay umgedreht">
         <div class="mtop"><div class="mtime"><i id="mBar"></i></div>
           <div class="row" style="justify-content:space-between;padding:6px 2px">
             <span class="small" id="mSec">60 s</span>
@@ -96,7 +96,7 @@ A.Minute = {
         <div class="mhero">
           ${neu ? `<span class="badge gold">Neue Bestmarke</span>` : ''}
           <div class="mbig">${score}</div>
-          <p class="lead">${right} Fälle richtig, längste Serie ${best}.
+          <p class="lead">${right} ${right===1?'Fall':'Fälle'} richtig, längste Serie ${best}.
             ${neu ? 'Besser als alles, was du vorher hattest.' : `Deine Bestmarke steht bei ${A.store.minuteBest}.`}</p>
           <div class="row" style="justify-content:center"><button class="btn big" id="mAgain">Nochmal</button>
             <button class="btn ghost" id="mOut">Zur Apotheke</button></div>
@@ -105,7 +105,7 @@ A.Minute = {
           ${wrong.slice(0,5).map(q=>`<div style="margin-bottom:12px"><b>${A.esc(q.q)}</b><br>
             <span style="color:var(--mint)">${A.esc(q.o[0])}</span><br>
             <span class="small muted">${A.esc(q.w||'')}</span></div>`).join('')}
-          <p class="small muted">Wer die drei kennt, kommt beim nächsten Mal weiter.</p></div>` : ''}
+          <p class="small muted">Wer ${Math.min(5,wrong.length)===1?'die hier':`diese ${Math.min(5,wrong.length)}`} kennt, kommt beim nächsten Mal weiter.</p></div>` : ''}
       </div>`;
     A.$('#mAgain').onclick = () => A.Minute.run();
     A.$('#mOut').onclick = () => A.go('start');
