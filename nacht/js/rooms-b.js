@@ -95,9 +95,9 @@ A.room({
          {id:'w3',max:2,k:'UF',t:'Adrenalin-Pen'},{id:'w4',max:3,k:'B',t:'Azubi-Karte Notfall'}],
   steps:[
   { title:'Zwei Anrufe', render(S, el){
-    S.stage.innerHTML = P(`<div class="case" style="background:#2fbf83;color:#06301f"><div class="av" style="background:#fff">🐝</div>
+    S.stage.innerHTML = P(`<div class="case" style="background:#2fbf83;color:#06301f"><div class="av" style="background:#fff;color:#1b2130">🐝</div>
       <div><b>Anruf 1</b><br>Beim Grillen saß eine Wespe in der Limodose. Nach dem Stich ist der Arm dick und heiß.</div></div>
-      <div class="case" style="background:#b81d22"><div class="av" style="background:#fff">🚨</div>
+      <div class="case" style="background:#b81d22"><div class="av" style="background:#fff;color:#1b2130">🚨</div>
       <div><b>Anruf 2</b><br>Ein Mädchen hat nach einem Stich Atemnot und am ganzen Körper Ausschlag.</div></div>`);
     el.innerHTML = `<p>Beide rufen am selben Abend an. <b>Entscheide zuerst aus dem Bauch:</b> Welcher Fall ist der Notfall?</p>`;
     A.choice(S, el, {id:null, q:'', opts:[
@@ -354,14 +354,15 @@ A.room({
     const spots=[{x:236,y:72,ok:true},{x:170,y:150,ok:false},{x:124,y:178,ok:false},{x:160,y:40,ok:false}];
     const g=S.stage.querySelector('#spots');
     spots.forEach((s,i)=>{ const c=document.createElementNS('http://www.w3.org/2000/svg','circle');
-      c.setAttribute('cx',s.x); c.setAttribute('cy',s.y); c.setAttribute('r',14);
-      c.setAttribute('fill','#fff'); c.setAttribute('stroke','#1b2130'); c.setAttribute('stroke-width','3');
+      c.setAttribute('cx',s.x); c.setAttribute('cy',s.y); c.setAttribute('r',15);
+      c.setAttribute('fill','rgba(255,255,255,.18)'); c.setAttribute('stroke','#fff'); c.setAttribute('stroke-width','3');
+      c.setAttribute('stroke-dasharray','5 4'); c.setAttribute('class','zspot');
       c.style.cursor='pointer';
       c.onclick=()=>{ if(g.dataset.d) return;
-        if(s.ok){ g.dataset.d=1; c.setAttribute('fill','#2fbf83');
+        if(s.ok){ g.dataset.d=1; c.setAttribute('fill','#36d195'); c.setAttribute('stroke-dasharray',''); c.setAttribute('stroke','#0b1120');
           el.querySelector('#zFb').innerHTML='<div class="fb ok">Richtig. Gespritzt wird <b>vor</b> der tauben Stelle, am Anfang des Nervs. Alles, was dahinter an diesem Nerv hängt, wird taub – darum auch die Lippe.</div>';
           S.score('z1', S.badZ?2:3);
-        } else { S.badZ=1; c.setAttribute('fill','#e3262b');
+        } else { S.badZ=1; c.setAttribute('fill','#e3262b'); c.setAttribute('stroke-dasharray','');
           el.querySelector('#zFb').innerHTML='<div class="fb no">Dort ist schon alles taub. Überleg, von welcher Seite das Signal kommt.</div>'; };
       };
       g.append(c); });

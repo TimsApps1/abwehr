@@ -263,7 +263,7 @@ A.hub = () => {
       const two = r.parts.length>1, pstate = two ? (op===1?'nur Teil 1':op>=2?'beide Teile':'') : '';
       const sg = A.signOf(r);
       return `<button class="room ${op?'':'locked'} ${s?'done':''}" data-room="${r.id}" style="--acc:${sg[1]}">
-        <span class="glow" aria-hidden="true"></span>
+        ${A.picOf(r)?`<img class="rpic" src="${A.picOf(r)}" alt="" loading="lazy"><span class="rveil"></span>`:'<span class="glow" aria-hidden="true"></span>'}
         <span class="rhead"><span class="ico" aria-hidden="true">${sg[0]}</span><span class="no">Stunde ${r.lesson}${pstate?' · '+pstate:''}</span></span>
         <span class="nm">${A.esc(r.name)}</span><span class="q">${A.esc(r.q)}</span>
         <span class="st"><span class="stars">${[1,2,3].map(i=>`<span class="${i<=s?'':'off'}">★</span>`).join('')}</span><span>${op?'öffnen':'Code nötig'}</span></span></button>`; }).join('')}</div>
@@ -359,6 +359,23 @@ A.openRoom = (r, partNo) => {
   A.step(S, 0);
 };
 
+/* ---------- Bilder: ein Motiv je Station ---------- */
+A.PIC = { band:'band', reise:'apotheke-nacht', formen:'formen', tee:'tee', menge:'menge',
+  schloss:'schloss', wespe:'wespe', fingerhut:'fingerhut', glas:'glas', zahn:'zahn',
+  keim:'keim', zucker:'zucker', koffein:'koffein', fake:'fake', amt:'amt', haus:'haus' };
+A.picOf = r => A.PIC[r.id] ? 'bilder/' + A.PIC[r.id] + '.jpg' : '';
+A.heroHTML = (r, titel, knopf) => {
+  const src = A.picOf(r); if(!src) return '';
+  return `<div class="herocard">
+    <img src="${src}" alt="" loading="lazy">
+    <span class="hcveil"></span>
+    <div class="hcin">
+      <p class="hck">Stunde ${r.no} \u00b7 ${A.esc(r.name)}</p>
+      <h2>${titel || A.esc(r.q)}</h2>
+      ${knopf || ''}
+    </div></div>`;
+};
+
 A.step = (S, i) => {
   const steps = S.steps;
   S.i = A.clamp(i, 0, steps.length-1);
@@ -372,7 +389,14 @@ A.step = (S, i) => {
   S.lockNext = (on=true) => { if(next) next.disabled = on; };
   S.panel.querySelector('#sPrev').onclick = () => A.step(S, S.i-1);
   next && (next.onclick = S.next);
+  const rv = A.$('.roomview');
+  rv && rv.classList.toggle('full', !!st.full || S.i===0);
   st.render(S, body);
+  /* Jede Station beginnt mit ihrem Bild, nicht mit einer Textkarte. */
+  if(S.i===0 && !S.stage.querySelector('.herocard')){
+    const h = A.heroHTML(S.def);
+    if(h) S.stage.insertAdjacentHTML('afterbegin', h);
+  }
   if(window.innerWidth<=900 && S.i>0) S.panel.scrollIntoView({behavior:'smooth', block:'start'});
   else S.panel.scrollTop = 0;
 };

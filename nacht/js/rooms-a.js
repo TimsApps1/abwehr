@@ -232,12 +232,19 @@ A.room({
       <input type="range" id="vr" min="0" max="5" value="0" step="1">
       <div id="vOut" class="fb info"></div>`;
     const steps=[{v:'1 Glas',f:1},{v:'2 Gläser',f:2},{v:'4 Gläser',f:4},{v:'10 Gläser',f:10},{v:'100 Gläser',f:100},{v:'1000 Gläser',f:1000}];
+    S.stage.innerHTML = P(`<div class="peHead"><span class="peK">Dieselbe Menge Wirkstoff</span><b id="vTitel">1 Glas</b></div>
+      <div class="glasses" id="vGl"></div>
+      <div class="totbar"><span class="rcK">Wirkstoff insgesamt</span><div class="totb"><i></i></div>
+        <span class="small muted" id="vTot">bleibt gleich — es wird nur Wasser dazugegossen</span></div>`);
+    const gl=S.stage.querySelector('#vGl'), ti=S.stage.querySelector('#vTitel');
     const draw=(i)=>{
-      const s=steps[i]; const alpha=A.clamp(1/s.f,0.02,1);
-      S.stage.innerHTML = P(`<h3>${s.v}</h3>
-        <div style="height:140px;border-radius:14px;background:rgba(227,38,43,${alpha});border:2px solid var(--line);display:grid;place-items:center">
-        <span style="font-weight:700;color:${alpha>0.35?'#fff':'var(--ink)'}">${alpha<0.06?'sieht aus wie Wasser':'gefärbt'}</span></div>
-        <p class="small muted">Die Farbe steht für den Wirkstoff. Die Menge Wirkstoff bleibt gleich, nur die Flüssigkeit wird mehr.</p>`);
+      const s=steps[i], alpha=A.clamp(1/s.f, 0.015, 1);
+      const zeigen=Math.min(s.f, 12);
+      ti.textContent = s.v;
+      gl.innerHTML = Array.from({length:zeigen},()=>
+        `<span class="glas"><i style="background:rgba(227,38,43,${alpha});box-shadow:0 0 ${12*alpha}px rgba(227,38,43,${alpha})"></i></span>`).join('')
+        + (s.f>zeigen ? `<span class="glasx">× ${Math.round(s.f/zeigen)}</span>` : '')
+        + `<span class="glasnote">${alpha<0.06?'sieht aus wie Wasser':alpha<0.3?'kaum noch gefärbt':'deutlich gefärbt'}</span>`;
       el.querySelector('#vOut').innerHTML = `In jedem Schluck ist jetzt <b>ein ${s.f===1?'Ganzes':s.f+'stel'}</b> der Wirkstoffmenge. Insgesamt ist aber <b>immer noch alles da</b>.`;
     };
     el.querySelector('#vr').oninput = e => draw(+e.target.value);

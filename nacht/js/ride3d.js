@@ -23,17 +23,23 @@
   /* ---------- Abschnitte der Reise ---------- */
   // s = zurückgelegter Weg. Jeder Abschnitt hat eine eigene Welt.
   const SEC = [
-    { id: 'magen', name: 'Magen', to: 70, t0: 22.0, wall: 0x7d8420, fog: 0x161a06, rib: 0xd8e24a,
+    { id: 'magen', name: 'Magen', to: 70, t0: 22.0, tipT: 'Zieh mit dem Finger',
+      tip: 'Du bist der Wirkstoff. Leg den Finger auf den Bildschirm und zieh — dahin fliegst du. Im Magen kommst du durch die Wand nicht durch. Flieg einfach weiter bis zum Tor.', wall: 0x7d8420, fog: 0x161a06, rib: 0xd8e24a,
       lit: 0xe8f08a, say: ['Du bist der Wirkstoff.', 'Die Tablette ist zerfallen. Jetzt schwimmst du im Magen.', 'Zieh mit dem Finger — so steuerst du.'] },
-    { id: 'darm', name: 'Dünndarm', to: 180, t0: 22.4, wall: 0xc06a4e, fog: 0x200a06, rib: 0xffc07a,
+    { id: 'darm', name: 'Dünndarm', to: 180, t0: 22.4, tipT: 'Flieg in die grünen Stellen',
+      tip: 'Hier wirst du aufgenommen — aber nur an den grün leuchtenden Stellen an der Wand. Flieg mitten hinein. Es gibt elf davon, jede gibt dir Punkte.', wall: 0xc06a4e, fog: 0x200a06, rib: 0xffc07a,
       lit: 0xffc2a0, say: ['Im Magen wird fast nichts aufgenommen. Hier im Darm schon.', 'Flieg in die leuchtenden Stellen an der Wand. Nur so kommst du ins Blut.'] },
-    { id: 'leber', name: 'Leber', to: 280, t0: 22.9, wall: 0x7a1f2e, fog: 0x1a0308, rib: 0xff6b5a,
+    { id: 'leber', name: 'Leber', to: 280, t0: 22.9, tipT: 'Weich den Scheren aus',
+      tip: 'Alles Blut aus dem Darm läuft zuerst durch die Leber. Die roten Enzym-Scheren drehen sich quer durch den Gang. Jeder Treffer kostet dich eines deiner sechs Teilchen — und was hier verloren geht, kommt oben nie an.', wall: 0x7a1f2e, fog: 0x1a0308, rib: 0xff6b5a,
       lit: 0xff9c86, say: ['Alles Blut aus dem Darm läuft zuerst durch die Leber.', 'Die Enzym-Scheren zerlegen, was sie erwischen. Weich ihnen aus.'] },
-    { id: 'blut', name: 'Blutbahn', to: 400, t0: 23.4, wall: 0x8f1b26, fog: 0x14030a, rib: 0xff9aa6,
+    { id: 'blut', name: 'Blutbahn', to: 400, t0: 23.4, tipT: 'Drück JETZT zur richtigen Zeit',
+      tip: 'Jetzt geht es schnell. Schau unten auf den Balken „im Blut“. Drück auf JETZT, wenn du glaubst, dass gerade am meisten von dir im Blut ist. Du hast nur einen Versuch.', wall: 0x8f1b26, fog: 0x14030a, rib: 0xff9aa6,
       lit: 0xffb8bd, say: ['Jetzt bist du im großen Kreislauf. Jede Minute einmal durch den ganzen Körper.', 'Pass auf, wann am meisten von dir im Blut ist, und drück dann JETZT.'] },
-    { id: 'kopf', name: 'Wirkort im Kopf', to: 500, t0: 0.4, wall: 0x2d3f8a, fog: 0x050818, rib: 0x8fd4ff,
+    { id: 'kopf', name: 'Wirkort im Kopf', to: 500, t0: 0.4, tipT: 'Flieg durch die blauen Ringe',
+      tip: 'Hier tut es weh. Jeder blaue Ring ist ein Andockplatz. Flieg mitten durch — bei jedem Andocken dockt eines deiner Teilchen an und das Fieber oben rechts sinkt.', wall: 0x2d3f8a, fog: 0x050818, rib: 0x8fd4ff,
       lit: 0xbfe4ff, say: ['Hier tut es weh. An diesen Stellen kannst du andocken.', 'Jedes Andocken senkt das Fieber. Flieg durch die Ringe.'] },
-    { id: 'niere', name: 'Niere', to: 610, t0: 3.2, wall: 0x2a6a63, fog: 0x04120f, rib: 0x7ef0d8,
+    { id: 'niere', name: 'Niere', to: 610, t0: 3.2, tipT: 'Jetzt nur noch zuschauen',
+      tip: 'Du hast es geschafft. Die Niere filtert dich wieder heraus. Schau zu, wie der Balken fällt und das Fieber wieder steigt — genau das hat Frau Bergmann um 2 Uhr gemerkt.', wall: 0x2a6a63, fog: 0x04120f, rib: 0x7ef0d8,
       lit: 0xa8f2e2, say: ['Die Niere filtert dich wieder heraus.', 'Was verbraucht ist, geht in den Urin. Deshalb lässt die Wirkung nach.'] }
   ];
   (function () { let f = 0; SEC.forEach(s => { s.from = f; f = s.to; }); })();
@@ -72,12 +78,16 @@
       '<div class="rhud">' +
       ' <div class="rtop">' +
       '  <div class="rbox rclock"><b class="rt">22:00</b><span class="rs">Magen</span></div>' +
+      '  <div class="rbox rpts"><span class="rl">Punkte</span><b class="rp">0</b></div>' +
       '  <div class="rbox rfev"><span class="rl">Fieber</span><b class="rf">39,4</b><span class="ru">°C</span>' +
       '   <div class="rtherm"><i></i></div></div>' +
       ' </div>' +
       ' <div class="rorbs"><span class="rl">Wirkstoff <b class="rn">6/6</b></span><div class="rdots"></div></div>' +
       ' <div class="rblood"><span class="rl">im Blut</span><div class="rbar"><i></i></div></div>' +
       ' <div class="rsay"></div>' +
+      ' <div class="rpop"></div>' +
+      ' <div class="rbrief"><div class="rbin"><span class="rbk"></span><h3 class="rbt"></h3><p class="rbp"></p>' +
+      '  <button class="btn gold big rbgo" type="button">Los!</button></div></div>' +
       ' <button class="rnow" type="button">JETZT</button>' +
       ' <button class="rquit" type="button" aria-label="Reise verlassen">✕</button>' +
       '</div>' +
@@ -85,7 +95,7 @@
     document.body.appendChild(el);
     R.el = el;
     const q = c => el.querySelector(c);
-    const cv = q('.rcv'), hud = { t: q('.rt'), s: q('.rs'), f: q('.rf'), th: q('.rtherm i'), dots: q('.rdots'), n: q('.rn'), bar: q('.rbar i'), say: q('.rsay'), now: q('.rnow'), fade: q('.rfade') };
+    const cv = q('.rcv'), hud = { t: q('.rt'), s: q('.rs'), f: q('.rf'), p: q('.rp'), th: q('.rtherm i'), dots: q('.rdots'), n: q('.rn'), pop: q('.rpop'), brief: q('.rbrief'), bar: q('.rbar i'), say: q('.rsay'), now: q('.rnow'), fade: q('.rfade') };
 
     /* Renderer */
     const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: false, alpha: false, powerPreference: 'high-performance' });
@@ -323,9 +333,10 @@
     const St = {
       s: 0, speed: 0, px: 0, py: 0, tx: 0, ty: 0, vx: 0, vy: 0,
       uptake: 0, lost: 0, docked: 0, fever: 39.4, blood: 0, nowHit: null, nowBest: 1e9,
-      flash: 0, shake: 0, t: 0, said: -1, bounce: 0, lastHit: -99
+      flash: 0, shake: 0, t: 0, said: -1, bounce: 0, lastHit: -99, pts: 0, paused: false
     };
-    const SPEED = { magen: 9.5, darm: 11, leber: 12.5, blut: 19, kopf: 12, niere: 10 };
+    const explain = !!R.opts.explain;
+    const SPEED = { magen: 6.2, darm: 7.2, leber: 8.2, blut: 12.5, kopf: 7.6, niere: 8 };
 
     /* Steuerung */
     let dragging = false;
@@ -369,6 +380,26 @@
       if (sayQ.length) { const n = sayQ.shift(); hud.say.textContent = n.t; hud.say.classList.add('on'); sayT = n.ms / 1000; }
     }
     function flash(col) { St.flash = 1; hud.fade.style.background = col; }
+    /* Lob: kurze Blase mitten im Bild, sagt gleich warum */
+    function pop(txt, plus, kind) {
+      const e = document.createElement('div');
+      e.className = 'rpopi' + (kind ? ' ' + kind : '');
+      e.innerHTML = A.esc(txt) + (plus ? '<b>+' + plus + '</b>' : '');
+      hud.pop.appendChild(e);
+      setTimeout(() => { if (e.parentNode) e.parentNode.removeChild(e); }, 1500);
+      if (plus) { St.pts += plus; hud.p.textContent = St.pts; }
+    }
+    /* Erklärung vor dem Abschnitt. Beim zweiten Mal ist sie aus. */
+    function brief(sec, go) {
+      if (!explain || !sec.tip) { go(); return; }
+      St.paused = true;
+      el.querySelector('.rbk').textContent = sec.name;
+      el.querySelector('.rbt').textContent = sec.tipT;
+      el.querySelector('.rbp').textContent = sec.tip;
+      hud.brief.classList.add('on');
+      const b = el.querySelector('.rbgo');
+      b.onclick = () => { hud.brief.classList.remove('on'); St.paused = false; go(); };
+    }
 
     /* JETZT-Knopf (Beobachtungsauftrag) */
     hud.now.addEventListener('click', () => {
@@ -378,8 +409,9 @@
       St.nowBest = Math.abs(St.nowHit - peak);
       hud.now.classList.add('used');
       hud.now.textContent = hhmm(St.nowHit);
-      say(St.nowBest < .45 ? 'Gut getroffen. Genau jetzt ist am meisten von dir im Blut.'
-        : 'Notiert: ' + hhmm(St.nowHit) + '. Wir schauen gleich, wann es wirklich am meisten war.', 3200);
+      if (St.nowBest < .45) pop('Genau richtig! Jetzt ist am meisten im Blut.', 30, 'ok');
+      else if (St.nowBest < 1.2) pop('Fast. Knapp daneben.', 15, 'ok');
+      else pop('Notiert: ' + hhmm(St.nowHit), 0, 'bad');
     });
     // Spitze: am Übergang in den Kopf, also zwei Stunden nach der Gabe
     const PEAK_S = SEC[4].from;
@@ -402,6 +434,21 @@
       if (dt > .055) { slow++; if (slow === 40) lower(); } else if (slow > 0) slow--;
 
       const sec = secAt(St.s);
+
+      /* Abschnittswechsel: erst erklären, dann weiterfliegen */
+      const si0 = SEC.indexOf(sec);
+      if (si0 > St.said && !St.paused) {
+        St.said = si0;
+        if (sec.id === 'kopf' && St.lost >= DOSE) sayNow(['Von dir ist nichts mehr übrig. Es gibt nichts zum Andocken — das Fieber bleibt.']);
+        else sayNow(sec.say.slice());
+        brief(sec, () => { });
+      }
+      if (St.paused) {
+        pMat.uniforms.uTime.value = St.t;
+        if (composer && quality === 2) composer.render(); else renderer.render(scene, camera);
+        return;
+      }
+
       /* Tempo */
       const want = SPEED[sec.id] || 11;
       St.speed += (want - St.speed) * Math.min(1, dt * 1.4);
@@ -577,13 +624,14 @@
           if (it.type === 'gate') {
             const d = Math.hypot(St.px - it.x, St.py - it.y);
             it.hit = true;
-            if (d < it.rr) { flash('rgba(242,255,122,.45)'); say('Durch den Pförtner. Jetzt geht es in den Darm.', 2600); }
+            if (d < it.rr) { flash('rgba(242,255,122,.45)'); pop('Durch den Pförtner!', 5, 'ok'); say('Jetzt geht es in den Darm.', 2400); }
             else { St.shake = .6; say('Am Pförtner vorbei. Du wirst trotzdem weitergeschoben.', 2600); }
           } else if (it.type === 'up') {
             const ix = Math.cos(it.a) * it.r, iy = Math.sin(it.a) * it.r;
             if (Math.hypot(St.px - ix, St.py - iy) < 1.15) {
               it.hit = true; St.uptake++; flash('rgba(110,255,166,.30)');
-              if (St.uptake === 1) say('Aufgenommen. Du bist jetzt im Blut — aber noch längst nicht am Ziel.', 2800);
+              pop('Aufgenommen! Durch die Darmwand ins Blut.', 10, 'ok');
+              if (St.uptake === 1) say('Genau so. Aufgenommen wird im Darm, nicht im Magen.', 2600);
             }
           } else if (it.type === 'blade') {
             const c = Math.cos(it.rot), s2 = Math.sin(it.rot);
@@ -593,7 +641,8 @@
               const o2 = orbs.find(x => x.userData.alive && !x.userData.docked);
               if (o2) { o2.userData.alive = false; St.lost++; paintDots(); }
               St.shake = .55; flash('rgba(255,58,42,.35)');
-              if (St.lost === 1) say('Erwischt. Ein Teil von dir ist zerlegt — das ist der First-Pass-Effekt.', 3200);
+              pop('Erwischt — ein Teilchen zerlegt', 0, 'bad');
+              if (St.lost === 1) say('Das ist der First-Pass-Effekt: Die Leber baut ab, bevor du wirken kannst.', 3200);
               else if (St.lost === DOSE) say('Alles zerlegt. So kommt nichts am Wirkort an.', 3200);
             }
           } else if (it.type === 'rec') {
@@ -604,7 +653,8 @@
                 it.hit = true; o2.userData.docked = true; St.docked++; paintDots();
                 St.fever = Math.max(37.2, St.fever - .34);
                 flash('rgba(120,210,255,.32)');
-                if (St.docked === 1) say('Angedockt. Schau auf das Fieber.', 2600);
+                pop('Angedockt! Das Fieber sinkt.', 20, 'ok');
+                if (St.docked === 1) say('Jedes angedockte Teilchen senkt das Fieber ein Stück.', 2600);
               }
             }
           } else if (it.type === 'filter') {
@@ -636,13 +686,6 @@
       /* Fieber steigt am Ende wieder */
       if (sec.id === 'niere') St.fever = Math.min(39.2, St.fever + dt * .11);
 
-      /* Texte je Abschnitt */
-      const si = SEC.indexOf(sec);
-      if (si > St.said) {
-        St.said = si;
-        if (sec.id === 'kopf' && St.lost >= DOSE) sayNow(['Von dir ist nichts mehr übrig. Es gibt nichts zum Andocken — das Fieber bleibt.']);
-        else sayNow(sec.say.slice());
-      }
       pumpSay(dt);
 
       if (St.flash > 0) { St.flash -= dt * 2.4; hud.fade.style.opacity = Math.max(0, St.flash * .9); }
@@ -672,7 +715,8 @@
       const res = {
         abort: !!abort, uptake: St.uptake, upMax: UP_N, lost: St.lost, dose: DOSE,
         docked: St.docked, recMax: REC_N, nowHit: St.nowHit, peak: peakClock(),
-        nowGood: St.nowHit !== null && St.nowBest < .45
+        nowGood: St.nowHit !== null && St.nowBest < .45,
+        pts: St.pts, stars: St.pts >= 200 ? 3 : St.pts >= 130 ? 2 : St.pts >= 60 ? 1 : 0
       };
       if (abort) { R.stop(); R.opts.onEnd && R.opts.onEnd(res); return; }
       const box = el.querySelector('.rend');
@@ -680,6 +724,8 @@
         '<div class="rendc">' +
         '<p class="rk">06:00 Uhr</p>' +
         '<h2>Die Nacht ist vorbei</h2>' +
+        '<div class="rpts2"><b>' + res.pts + '</b><span>Punkte</span>' +
+        '<span class="rstars">' + [1,2,3].map(i => '<i class="' + (i <= res.stars ? '' : 'off') + '">★</i>').join('') + '</span></div>' +
         '<ul class="rlist">' +
         '<li><b>' + res.uptake + ' von ' + res.upMax + '</b> Aufnahmestellen im Darm getroffen</li>' +
         '<li><b>' + (res.dose - res.lost) + ' von ' + res.dose + '</b> Teilchen kamen an der Leber vorbei</li>' +
@@ -691,10 +737,15 @@
         '<p class="rp">' + (res.docked >= 4
           ? 'Das Fieber ist gesunken. Aber gegen Morgen steigt es wieder — weil die Niere dich herausgefiltert hat.'
           : 'Zu wenig angedockt: Das Fieber ist kaum gesunken. Probier es noch einmal und flieg durch mehr Ringe.') + '</p>' +
+        '<label class="rchk"><input type="checkbox" id="rExp"' + (R.opts.explain ? ' checked' : '') + '> Erklärungen vor jedem Abschnitt zeigen</label>' +
         '<div class="rbtns"><button class="btn gold" id="rAgain">Noch einmal</button><button class="btn" id="rOut">Weiter zu den Aufgaben</button></div>' +
         '</div>';
       box.classList.add('on');
-      box.querySelector('#rAgain').addEventListener('click', () => { R.stop(); A.startRide(R.opts); });
+      const chk = box.querySelector('#rExp');
+      box.querySelector('#rAgain').addEventListener('click', () => {
+        const o = Object.assign({}, R.opts, { explain: chk.checked });
+        R.stop(); A.startRide(o);
+      });
       box.querySelector('#rOut').addEventListener('click', () => { R.stop(); R.opts.onEnd && R.opts.onEnd(res); });
     };
   }

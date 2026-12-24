@@ -100,36 +100,73 @@ A.room({
     S.t = 0;
   },
   steps:[
-  /* --- 1. Der Fall --- */
-  { title:'2 Uhr nachts: der Anruf', render(S, el){
-    S.stage.innerHTML = bodySVG();
-    paintDots(S.stage.querySelector('svg'), S.plan(-1), 0);
-    el.innerHTML = `
-      <div class="case"><div class="av">📞</div><div>
-        <b>Frau Bergmann, 2:10 Uhr</b><br>
-        „Ich habe meiner Tochter um 22 Uhr Fiebersaft gegeben. Das Fieber war weg. Jetzt ist es wieder da.
-        <b>War der Saft kaputt?</b>“</div></div>
-      <p>Ein anderer Azubi sagt: <i>„Der Saft bleibt im Bauch und schickt von dort Signale an den Kopf.“</i></p>
-      <p>Bevor wir antworten, schicken wir den Wirkstoff selbst durch den Körper und schauen zu.</p>
-      <p class="small muted">Gelber Punkt = Wirkstoff. Grauer Punkt = Rest, der nicht mehr wirkt.</p>`;
-  }},
+  /* --- 1. Der Anruf als Szene, danach sofort der Ritt --- */
+  { title:'2 Uhr nachts', full:true, render(S, el){
+    S.stage.innerHTML = `
+      <div class="herocard" id="rHero">
+        <img src="bilder/apotheke-nacht.jpg" alt="Apotheke bei Nacht, das Notdiensttelefon leuchtet">
+        <span class="hcveil"></span>
+        <span class="hcring"></span>
+        <div class="hcin">
+          <p class="hck">Stunde 3 · Der Weg durch den Körper</p>
+          <h2>2 Uhr nachts. Das Telefon klingelt.</h2>
+          <button class="btn gold big" id="rCall">Abnehmen</button>
+        </div>
+      </div>`;
+    el.innerHTML = `<div id="rOut2"><p class="small muted">Nimm ab. Danach steuerst du den Wirkstoff selbst durch den Körper.</p></div>`;
+    const out = el.querySelector('#rOut2');
+    S.lockNext(true);
+    let ride = null;
+    S.cleanup.push(()=>{ if(ride) ride.stop(); });
 
-  /* --- 2. Vermutung --- */
-  { title:'Erst vermuten', lvl:1, render(S, el){
-    el.innerHTML = `<p>Du gibst gleich einen Löffel Saft. Was glaubst du: <b>Wohin geht der Wirkstoff zuerst, nachdem er im Magen war?</b></p>`;
-    A.choice(S, el, {id:'r1', q:'', opts:[
-      {t:'In den Darm, von dort ins Blut', ok:true, fb:'Genau. Aufgenommen wird fast alles im Darm, nicht im Magen.'},
-      {t:'Vom Magen direkt ins Blut', fb:'Kaum. Die Magenwand ist dick, hier wird fast nichts aufgenommen.'},
-      {t:'Vom Magen direkt in den Kopf', fb:'Es gibt keinen Weg vom Magen in den Kopf. Dazwischen liegt immer das Blut.'},
-      {t:'Er bleibt im Magen und bewirkt von dort etwas', fb:'Das ist die Vermutung des anderen Azubis. Wir prüfen sie gleich.'}
-    ]});
-    el.append(A.h(`<p class="small muted">Deine Vermutung zählt, auch wenn sie falsch ist. Danach siehst du, was wirklich passiert.</p>`));
-  }},
+    const losRitt = () => {
+      A.startRide({ explain: !A.store.rideDone, onEnd(res){
+        ride = null;
+        if(!res.abort) { A.store.rideDone = (A.store.rideDone||0) + 1; A.save(); }
+        if(res.fail){ out.innerHTML=''; flat(S, el); return; }
+        if(res.abort && !res.docked && !res.uptake) return;
+        if(S.res.r8 === undefined && res.nowHit !== null)
+          S.score('r8', res.nowGood ? 2 : Math.abs(res.nowHit - res.peak) < 1.2 ? 1 : 0);
+        const pct = Math.round(res.uptake / res.upMax * 100);
+        out.innerHTML = `
+          <div class="fb ok"><b>${res.pts} Punkte.</b> ${res.uptake} von ${res.upMax} Aufnahmestellen getroffen (${pct} %),
+          ${res.dose - res.lost} von ${res.dose} Teilchen kamen an der Leber vorbei, ${res.docked} sind angedockt.</div>
+          <p>Drei Dinge hast du dabei gesehen:</p>
+          <ul>
+            <li><b>Der Magen nimmt nichts auf.</b> Du bist an der Wand abgeprallt.</li>
+            <li><b>Der Darm nimmt auf.</b> Nur an den leuchtenden Stellen bist du ins Blut gekommen.</li>
+            <li><b>Die Leber baut ab, bevor du wirkst.</b> Jedes verlorene Teilchen kam nie oben an.</li>
+          </ul>
+          <button class="btn sm ghost" id="rAgain2">Noch einmal fliegen</button>`;
+        out.querySelector('#rAgain2').onclick = losRitt;
+        S.lockNext(false);
+      }}).then(r => { ride = r; });
+    };
 
-  /* --- 3. Die Reise, interaktiv --- */
-  { title:'Die Reise', render(S, el){
-    if(A.webgl()) return ride3d(S, el);
-    return flat(S, el);
+    const szene = () => A.scene({
+      img: 'bilder/apotheke-nacht.jpg',
+      alt: 'Apotheke bei Nacht',
+      onEnd(r){
+        if(S.res.r1 === undefined && r.answers.r1 !== undefined) S.score('r1', r.answers.r1 ? 2 : 0);
+        losRitt();
+      },
+      beats:[
+        { glow:{x:55,y:74}, say:['„Ich habe meiner Tochter um 22 Uhr Fiebersaft gegeben. Das Fieber war weg.“',
+                                 '„Jetzt ist es wieder da. <b>War der Saft kaputt?</b>“'],
+          who:'Frau Bergmann, 2:10 Uhr', btn:'Und jetzt?' },
+        { say:['Ein anderer Azubi ist sich sicher: <i>„Der Saft bleibt im Bauch und schickt von dort Signale an den Kopf.“</i>'],
+          btn:'Stimmt das?' },
+        { ask:{ id:'r1', q:'Wohin geht der Wirkstoff, nachdem er im Magen war?', opts:[
+            {t:'In den Darm, von dort ins Blut', ok:true, fb:'Genau. Gleich siehst du selbst, warum.'},
+            {t:'Vom Magen direkt ins Blut', fb:'Die Magenwand ist dick. Gleich merkst du das selbst.'},
+            {t:'Vom Magen direkt in den Kopf', fb:'Dazwischen liegt immer das Blut. Du wirst sehen.'},
+            {t:'Er bleibt im Magen und wirkt von dort', fb:'Das ist die Vermutung des anderen Azubis. Wir prüfen sie jetzt.'}
+          ]}, btn:'Weiter' },
+        { line:'Finden wir es heraus.<br>Du bist jetzt der Wirkstoff.', big:true, btn:'Los!' }
+      ]
+    });
+
+    S.stage.querySelector('#rCall').onclick = szene;
   }},
 
   /* --- 4. Reihenfolge ordnen --- */
@@ -251,53 +288,6 @@ A.room({
   A.finishStep()
   ]
 });
-
-/* Die Reise in 3D: Du bist der Wirkstoff und steuerst selbst. */
-function ride3d(S, el){
-  S.stage.innerHTML = `
-    <div class="rideteaser">
-      <div class="rtglow"></div>
-      <div class="rtin">
-        <p class="rtk">Stunde 3 · Der Weg durch den Körper</p>
-        <h2 class="rth">Der Wirkstoff-Ritt</h2>
-        <p class="rtp">Du bist der Wirkstoff. Zieh mit dem Finger und steuere dich selbst durch Magen, Darm, Leber, Blut, Kopf und Niere.</p>
-        <button class="btn gold big" id="rGo">Reise starten</button>
-        <p class="rtn">Dauert etwa eine Minute. Du kannst sie so oft wiederholen, wie du willst.</p>
-      </div>
-    </div>`;
-  el.innerHTML = `<div id="rOut2"></div>`;
-  const out = el.querySelector('#rOut2');
-  out.innerHTML = `<p>Beim Ritt gibt es einen <b>Auftrag</b>: Drück auf <b>JETZT</b>, sobald du glaubst, dass am meisten Wirkstoff im Blut ist.</p>
-    <p class="small muted">Tippe oben auf „Reise starten“. Danach geht es hier weiter.</p>`;
-  S.lockNext(true);
-
-  let ride = null;
-  S.cleanup.push(()=>{ if(ride) ride.stop(); });
-
-  S.stage.querySelector('#rGo').onclick = () => {
-    A.startRide({ onEnd(res){
-      ride = null;
-      if(res.fail){ out.innerHTML=''; flat(S, el); return; }
-      if(res.abort && !res.docked && !res.uptake) return;
-      if(S.res.r8 === undefined && res.nowHit !== null)
-        S.score('r8', res.nowGood ? 2 : Math.abs(res.nowHit - res.peak) < 1.2 ? 1 : 0);
-      const pct = Math.round(res.uptake / res.upMax * 100);
-      out.innerHTML = `
-        <div class="fb ok"><b>Reise geschafft.</b> Du hast ${res.uptake} von ${res.upMax} Aufnahmestellen getroffen (${pct} %),
-        ${res.dose - res.lost} von ${res.dose} Teilchen kamen an der Leber vorbei und ${res.docked} sind am Wirkort angedockt.</div>
-        <p>Drei Dinge hast du dabei gesehen:</p>
-        <ul>
-          <li><b>Der Magen nimmt nichts auf.</b> Du bist an der Wand abgeprallt.</li>
-          <li><b>Der Darm nimmt auf.</b> Nur an den leuchtenden Stellen bist du ins Blut gekommen.</li>
-          <li><b>Die Leber baut ab, bevor du wirkst.</b> Jedes verlorene Teilchen kam nie oben an.</li>
-        </ul>
-        ${res.nowHit !== null ? `<p>Deine Beobachtung: <b>${A.clockStr(res.nowHit>=22?res.nowHit-22:res.nowHit+2)} h nach der Gabe</b>. Am meisten im Blut war es nach etwa <b>2 Stunden</b>.</p>` : ''}
-        <button class="btn sm ghost" id="rAgain2">Noch einmal fliegen</button>`;
-      out.querySelector('#rAgain2').onclick = () => S.stage.querySelector('#rGo').click();
-      S.lockNext(false);
-    }}).then(r => { ride = r; });
-  };
-}
 
 /* Die ruhige Ansicht: flaches Körperbild mit Zeitregler. Rückfallebene, wenn 3D nicht geht. */
 function flat(S, el){
