@@ -8,9 +8,9 @@ const P = h => `<div class="panel" style="background:var(--paper)">${h}</div>`;
 A.room({
   id:'zucker', no:13, lesson:13, name:'Der Studien-Baukasten', q:'Wirkt eine Zuckerpille?',
   code:'TEST',
-  tasks:[{id:'p1',max:3,k:'E',t:'Eigenen Test bauen'},{id:'p2',max:3,k:'E',t:'Unfairen Test durchschauen'},
+  tasks:[{id:'p0',max:2,k:'UF',t:'Begriffe aus der Studie'},{id:'p1',max:3,k:'E',t:'Eigenen Test bauen'},{id:'p2',max:3,k:'E',t:'Unfairen Test durchschauen'},
          {id:'p3',max:2,k:'UF',t:'Was ein Placebo kann'},{id:'p4',max:2,k:'E',t:'Warum verblindet wird'},
-         {id:'p6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'p5',max:3,k:'K',t:'Azubi-Karte Konzentrationspille'}],
+         {id:'p6',max:1,k:'K',t:'Erklär es selbst (offen)'},{id:'p5',max:3,k:'K',t:'Azubi-Karte Konzentrationspille'}],
   steps:[
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = P(`<div class="post"><div class="hd"><span class="av" style="background:#ffcf3f"></span><span>fokus.booster</span></div>
@@ -21,6 +21,13 @@ A.room({
       „Mein Sohn schreibt morgen Mathe. Im Internet gibt es diese Konzentrationskapseln, alle in den Kommentaren sagen, es hilft. Haben Sie so etwas da?“</div></div>
       <p>Ein Azubi nickt: <i>„Die wirken bestimmt, 1248 Leute können sich nicht irren.“</i></p>
       <p>Du erinnerst dich an das Wunder-Band. Damals war die Frage: <b>Lag es am Band oder an etwas anderem?</b></p>`;
+  }},
+  { title:'Begriffe aus der Studie', lvl:1, render(S, el){
+    el.innerHTML = '';
+    S.stage.innerHTML = A.heroHTML(S.def);
+    A.ordne(S, el, {id:'p0', auftrag:'Ordne zu.',
+      paare:[['Die Pille ganz ohne Wirkstoff','Scheinmedikament'], ['Die Gruppe, die das echte Mittel bekommt','Testgruppe'], ['Niemand weiß, wer was bekommen hat','Blindversuch']], extra:['Wirkbereich'],
+      fb:'Mit diesen drei Wörtern baust du gleich deinen eigenen Test.'});
   }},
   { title:'Bau deinen Test', lvl:2, render(S, el){
     el.innerHTML = `<p>Plane selbst einen Test für die Kapseln. Stell die vier Regler ein, dann läuft der Test mit 200 erfundenen Personen.</p>`;
@@ -105,17 +112,17 @@ A.room({
 A.room({
   id:'koffein', no:14, lesson:14, name:'Die Koffein-Nacht', q:'Helfen Melatonin-Gummis beim Einschlafen?',
   code:'NACHT',
-  tasks:[{id:'n1',max:3,k:'E',t:'Koffein über die Nacht'},{id:'n2',max:2,k:'UF',t:'Was wach hält'},
-         {id:'n3',max:2,k:'B',t:'Gummis mit den Prüffragen'},{id:'n5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'n4',max:3,k:'K',t:'Azubi-Karte'}],
+  tasks:[{id:'n0',max:2,k:'UF',t:'Wach bleiben'},{id:'n1',max:3,k:'E',t:'Koffein über die Nacht'},{id:'n2',max:2,k:'UF',t:'Was wach hält'},
+         {id:'n3',max:2,k:'B',t:'Gummis mit den Prüffragen'},{id:'n5',max:1,k:'K',t:'Erklär es selbst (offen)'},{id:'n4',max:3,k:'K',t:'Azubi-Karte'}],
   steps:[
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = P(`<div class="peHead"><span class="peK">Eine große Dose um 18 Uhr</span><b id="nUhr">23:00 Uhr</b></div>
       <svg class="curve" id="cvN" style="height:230px"></svg>
-      <div class="nightbar"><input type="range" id="nT" min="0" max="12" step="0.1" value="5" aria-label="Uhrzeit"></div>
+      <div class="nightbar"><input type="range" id="nT" min="2.5" max="12" step="0.1" value="5" aria-label="Uhrzeit"></div>
       <div class="nightface"><div class="nfEye" id="nFace">😳</div>
         <div><b id="nTxt">hellwach</b><div class="small muted" id="nSub">Noch viel Koffein im Blut.</div></div>
         <div class="nfVal" id="nVal">—</div></div>
-      <p class="small muted">Erfundene Person, 50 kg. Zieh den Regler durch die Nacht.</p>`);
+      <p class="small muted">Erfundene Person. Zieh den Regler durch die Nacht. Die Prozentzahl sagt, wie viel vom Höchststand noch im Blut ist.</p>`);
     const k=A.simDose({form:'saft', drug:{ke:0.14, kl:7, E:0.1}});
     const peakN = k.peak().B;
     const c=new A.Curve(S.stage.querySelector('#cvN'),{tmax:12, start:18, ymax:peakN*1.18, yLabel:'Koffein im Blut', zones:false, look:'bars'});
@@ -128,9 +135,9 @@ A.room({
       const t=+sl.value, b=k(t).B, pct=Math.round(b/peakN*100);
       c.now=t; c.draw();
       uhr.textContent=A.clockStr(18+t)+' Uhr';
-      vv.textContent=pct+' %';
+      vv.textContent=pct+' %';   /* Anteil der hoechsten Menge, nicht der Dose */
       if(pct>60){ face.textContent='😳'; txt.textContent='hellwach'; sub.textContent='So viel Koffein wie kurz nach der Dose.'; }
-      else if(pct>30){ face.textContent='😐'; txt.textContent='unruhig'; sub.textContent='Noch gut die Hälfte ist da. Einschlafen fällt schwer.'; }
+      else if(pct>30){ face.textContent='😐'; txt.textContent='unruhig'; sub.textContent='Noch ein gutes Stück ist da. Einschlafen fällt schwer.'; }
       else if(pct>12){ face.textContent='🥱'; txt.textContent='langsam müde'; sub.textContent='Es wird weniger, aber es dauert.'; }
       else { face.textContent='😴'; txt.textContent='kann schlafen'; sub.textContent='Jetzt stört das Koffein kaum noch.'; }
     };
@@ -138,11 +145,18 @@ A.room({
     el.innerHTML = `<div class="case"><div class="av">🎮</div><div><b>Herr Pfeiffer, 23:20 Uhr</b><br>
       „Mein Sohn, 14, zockt bis spät und trinkt dabei Energydrinks. Jetzt liegt er wach. Im Internet gibt es Melatonin-Gummis. Geben Sie mir welche?“</div></div>`;
     A.choice(S, el, {id:'n1', q:'<b>Die Dose war um 18 Uhr leer. Wie sieht es um 23 Uhr aus?</b>', opts:[
-      {t:'Es ist noch viel im Blut, der Abbau dauert Stunden.', ok:true, fb:'Genau. Nach fünf Stunden ist oft noch die Hälfte da.'},
+      {t:'Es ist noch viel im Blut, der Abbau dauert Stunden.', ok:true, fb:'Genau. Um 23 Uhr sind noch rund drei Viertel da — auf die Hälfte geht es erst mitten in der Nacht.'},
       {t:'Nach fünf Stunden ist alles längst wieder abgebaut', fb:'Schau auf die Kurve bei 23 Uhr. Da ist noch reichlich übrig.'},
       {t:'Koffein wirkt sowieso nur eine gute halbe Stunde lang', fb:'Die Wirkung setzt schnell ein, hält aber viele Stunden an.'},
       {t:'Das Koffein ist im Magen geblieben und kommt gar nicht ins Blut', fb:'Den Weg kennst du aus Stunde 3: Vom Darm geht es ins Blut.'}
-    ], explain:'Für Jugendliche gelten etwa 3 mg Koffein pro Kilogramm Körpergewicht am Tag als unbedenklich. Eine große Dose liegt für eine 50-kg-Person schon über diesem Wert.'});
+    ], explain:'Schon eine große Dose bringt einen Jugendlichen über das, was Fachleute für einen ganzen Tag noch für unbedenklich halten. Wie viel Koffein drin ist, steht auf der Dose.'});
+  }},
+  { title:'Wach bleiben', lvl:1, render(S, el){
+    el.innerHTML = '';
+    S.stage.innerHTML = A.heroHTML(S.def);
+    A.ordne(S, el, {id:'n0', auftrag:'Ordne zu.',
+      paare:[['Steckt in Kaffee, Cola und Energydrinks','Koffein'], ['Wie lange ein Stoff im Körper wirkt','Wirkdauer'], ['Danach sollte man zuerst suchen, nicht nach einem Mittel','Ursache']], extra:['Nebenwirkung'],
+      fb:'Erst die Ursache, dann das Mittel.'});
   }},
   { title:'Was hält sonst noch wach?', lvl:2, render(S, el){
     el.innerHTML = `<p>Tippe alles an, was abends das Einschlafen erschwert.</p>`;
@@ -179,7 +193,7 @@ A.room({
         'Deshalb ist auch Stunden später noch ein guter Teil davon im Blut.',
         'Wer spät einschlafen will, muss das Koffein also früh am Tag weglassen.'
       ],
-      muster:'Koffein verschwindet nicht, sobald die Dose leer ist. Der Körper baut es nur langsam ab: Nach etwa fünf Stunden ist oft noch die Hälfte im Blut. Wer um 18 Uhr trinkt, hat um 23 Uhr also immer noch reichlich davon im Körper – und genau das hält wach. Deshalb hilft nicht ein Mittel zum Einschlafen, sondern kein Koffein mehr nach dem Nachmittag.'});
+      muster:'Koffein verschwindet nicht, sobald die Dose leer ist. Der Körper baut es nur langsam ab. Wer um 18 Uhr trinkt, hat um 23 Uhr noch rund drei Viertel davon im Körper – und genau das hält wach. Deshalb hilft nicht ein Mittel zum Einschlafen, sondern kein Koffein mehr nach dem Nachmittag.'});
   }},
   { title:'Was sagen wir?', render(S, el){
     A.azubi(S, el, {id:'n4', kunde:'Herr Pfeiffer wartet: „Soll ich ihm die Gummis geben?“',
@@ -197,8 +211,8 @@ A.room({
 A.room({
   id:'fake', no:15, lesson:15, name:'Der Fake-Shop', q:'Warum nicht einfach im Internet bestellen?',
   code:'FAKE',
-  tasks:[{id:'x1',max:3,k:'B',t:'Warnzeichen im Shop finden'},{id:'x2',max:2,k:'UF',t:'Warum nur mit Rezept'},
-         {id:'x3',max:2,k:'E',t:'Fälschung erkennen'},{id:'x5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'x4',max:3,k:'B',t:'Azubi-Karte Notfall Unterzucker'}],
+  tasks:[{id:'x0',max:2,k:'UF',t:'Echter Shop oder nicht'},{id:'x1',max:3,k:'B',t:'Warnzeichen im Shop finden'},{id:'x2',max:2,k:'UF',t:'Warum nur mit Rezept'},
+         {id:'x3',max:2,k:'E',t:'Fälschung erkennen'},{id:'x5',max:1,k:'K',t:'Erklär es selbst (offen)'},{id:'x4',max:3,k:'B',t:'Azubi-Karte Notfall Unterzucker'}],
   steps:[
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = '';
@@ -230,14 +244,22 @@ A.room({
         {sel:'#f5', why:'Überweisung auf ein Privatkonto im Ausland: Das Geld ist weg, und niemand haftet.'},
         {sel:'#f6', why:'Ohne Impressum weiß niemand, wer der Händler ist. In Deutschland ist ein Impressum Pflicht.'}
       ],
-      onDone(r){ S.score('x1', r.fehl<=1 ? 3 : r.fehl<=4 ? 2 : 1); S.lockNext(false); }
+      onDone(r){ S.score('x1', r.fehl<=1 ? 3 : r.fehl<=4 ? 2 : r.fehl<=8 ? 1 : 0); S.lockNext(false); }
     });
     S.lockNext(true);
+  }},
+  { title:'Echter Shop oder nicht', lvl:1, render(S, el){
+    el.innerHTML = '';
+    S.stage.innerHTML = A.heroHTML(S.def);
+    A.ordne(S, el, {id:'x0', auftrag:'Ordne zu.',
+      paare:[['Gibt es nur mit Rezept vom Arzt','rezeptpflichtig'], ['Fehlt bei unseriösen Seiten fast immer','Impressum'], ['Ein Versprechen wie „wirkt sofort bei allem“','Warnzeichen']], extra:['Packungsbeilage'],
+      fb:'Gleich suchst du diese Zeichen selbst.'});
   }},
 
   { title:'Was in der Spritze steckte', lvl:2, render(S, el){
     S.stage.innerHTML = P(`<h3>Echt oder gefälscht?</h3>
       <p>Die echte Spritze enthält einen Wirkstoff, der dem körpereigenen <b>Sattmacher-Botenstoff</b> nachgebaut ist. Er wurde in der Diabetes-Forschung entwickelt. Ältere Diabetes-Mittel machten eher dick, dieses nicht – so kam man auf den Einsatz beim Abnehmen.</p>
+      <p class="small muted">Für Jugendliche sind solche Mittel nicht gedacht: Sie sind für Erwachsene mit einer bestimmten Erkrankung zugelassen, und wer in dem Alter abnehmen möchte, bespricht das mit einer Ärztin, nicht mit einem Shop.</p>
       <p>In gefälschten Pens aus dem Netz wurde schon <b>Insulin</b> gefunden. Insulin senkt den Blutzucker. Zittern und Schwitzen sind genau die Anzeichen von Unterzucker.</p>`);
     el.innerHTML='';
     A.choice(S, el, {id:'x3', q:'<b>Was erklärt Zittern und Schwitzen am besten?</b>', opts:[
@@ -269,7 +291,8 @@ A.room({
         {t:'Das klingt nach Unterzucker. Können Sie sicher schlucken, nehmen Sie sofort Traubenzucker. Ich rufe 112. Die Packung bitte mitnehmen.', ok:true, fb:'Richtig und in dieser Reihenfolge. In Station 13 war Traubenzucker die Schein-Pille, hier ist er echte Erste Hilfe.'},
         {t:'Setzen Sie sich erst einmal hin und warten Sie ein paar Minuten ab. So ein Zittern nach einer Spritze legt sich meistens von allein wieder.', fb:'Bei Unterzucker kann es innerhalb von Minuten schlimmer werden. Abwarten ist hier gefährlich.'},
         {t:'Trinken Sie erst einmal ein großes Glas Wasser, das hilft dem Kreislauf, und dann sehen wir weiter, wie es Ihnen geht.', fb:'Wasser bringt keinen Zucker ins Blut. Genau der fehlt hier aber.'},
-        {t:'Gehen Sie damit gleich morgen früh zu Ihrer Hausärztin und nehmen Sie die Packung mit, damit sie weiß, was Sie gespritzt haben.', fb:'Viel zu spät. Die Anzeichen sprechen für einen Notfall, nicht für einen Termin.'}
+        {t:'Gehen Sie damit gleich morgen früh zu Ihrer Hausärztin und nehmen Sie die Packung mit, damit sie weiß, was Sie gespritzt haben.', fb:'Viel zu spät. Die Anzeichen sprechen für einen Notfall, nicht für einen Termin.'},
+        {t:'Rufen Sie 116 117 an und beschreiben Sie, was Sie gerade sehen.', fb:'116 117 ist für Fälle ohne akute Gefahr. Hier ist es ein Notfall: 112 — und sofort Traubenzucker.'}
       ], arzt:'Bei Verdacht auf schweren Unterzucker, bei Verwirrtheit oder Bewusstseinstrübung immer sofort 112.'});
     el.append(A.h(`<p class="small muted" style="margin-top:10px">Noch etwas zum Nachdenken: Wenn alle, die abnehmen wollen, diese Spritzen kaufen, fehlen sie Menschen mit Diabetes, die sie dringend brauchen. Das ist in den letzten Jahren wirklich passiert.</p>`));
   }},
@@ -280,7 +303,7 @@ A.room({
 A.room({
   id:'amt', no:16, lesson:16, name:'Das Zulassungsamt', q:'Warum krieg ich das nicht einfach so?',
   code:'AMT',
-  tasks:[{id:'a1',max:3,k:'B',t:'Drei Mittel einstufen'},{id:'a2',max:3,k:'B',t:'Folgen der Entscheidung'},
+  tasks:[{id:'a0',max:2,k:'UF',t:'Die Waage der Zulassung'},{id:'a1',max:3,k:'B',t:'Drei Mittel einstufen'},{id:'a2',max:3,k:'B',t:'Folgen der Entscheidung'},
          {id:'a3',max:2,k:'UF',t:'Warum so lange getestet wird'},{id:'a4',max:3,k:'K',t:'Azubi-Karte lauter Kunde'}],
   steps:[
   { title:'Drei Stufen', render(S, el){
@@ -293,17 +316,30 @@ A.room({
       „Warum krieg ich das nicht einfach so? Ich bin erwachsen, ich weiß selbst, was gut für mich ist!“ Er wird laut.</div></div>
       <p>Heute bist du das Zulassungsamt. Du entscheidest über drei erfundene Mittel.</p>`;
   }},
+  { title:'Die Waage der Zulassung', lvl:1, render(S, el){
+    el.innerHTML = '';
+    S.stage.innerHTML = A.heroHTML(S.def);
+    A.ordne(S, el, {id:'a0', auftrag:'Ordne zu.',
+      paare:[['Was ein Mittel den Kranken bringt','Nutzen'], ['Was es anrichten kann','Risiko'], ['Die Stufe mit Beratung in der Apotheke','apothekenpflichtig']], extra:['Haltbarkeit'],
+      fb:'Nutzen gegen Risiko — das ist die ganze Arbeit einer Zulassung.'});
+  }},
   { title:'Deine Entscheidung', lvl:2, render(S, el){
     const mittel=[
       {n:'Halsbonbons mit Salbei', info:'Lindert Kratzen im Hals. Keine bekannten Nebenwirkungen.', r:'frei',
        why:'Kleines Risiko, kleiner Nutzen. So etwas darf ins Regal.',
-       folge:'Gute Entscheidung. Niemand kommt damit zu Schaden.'},
+       folge:'Gute Entscheidung. Niemand kommt damit zu Schaden.',
+       falsch:{apotheke:'Zehn Jahre später: Für ein Salbeibonbon muss jedes Mal jemand hinter der Theke stehen. Die Apotheken sind voll, und wer wirklich Beratung braucht, wartet länger.',
+               rezept:'Zehn Jahre später: Wer Halskratzen hat, braucht einen Arzttermin. Die Praxen sind verstopft, und viele kaufen stattdessen im Ausland.'}},
       {n:'Starkes Schmerzmittel', info:'Hilft gut gegen Schmerzen. Kann auf Magen und Nieren gehen, bei Dauergebrauch ernsthaft.', r:'apotheke',
        why:'Nutzen groß, Risiko mittel. Beratung ist nötig, ein Rezept wäre übertrieben.',
-       folge:'Nach zehn Jahren: Weil es nur mit Beratung abgegeben wird, nehmen weniger Leute es monatelang am Stück. Die Zahl der Magenblutungen bleibt niedrig.'},
+       folge:'Nach zehn Jahren: Weil es nur mit Beratung abgegeben wird, nehmen weniger Leute es monatelang am Stück. Die Zahl der Magenblutungen bleibt niedrig.',
+       falsch:{frei:'Zehn Jahre später: Es steht neben den Kaugummis. Manche nehmen es monatelang jeden Tag, ohne dass jemand nachfragt. Die Zahl der Magenblutungen steigt.',
+               rezept:'Zehn Jahre später: Wer am Wochenende Zahnschmerzen hat, bekommt nichts. Viele greifen zu alten Packungen von Verwandten, in denen niemand mehr weiß, was drin ist.'}},
       {n:'Neues Mittel gegen Bluthochdruck', info:'Senkt den Blutdruck stark. Die Menge muss zur Person passen, sonst wird der Blutdruck zu niedrig.', r:'rezept',
        why:'Hier muss jemand die Person kennen und die Menge festlegen. Das kann nur der Arzt.',
-       folge:'Nach zehn Jahren: Jetzt nehmen es Millionen. Dabei fällt eine seltene Nebenwirkung auf, die in der Studie mit 3000 Personen niemand gesehen hatte. Weil es Rezepte gibt, lassen sich die Betroffenen schnell finden und warnen.'}
+       folge:'Nach zehn Jahren: Jetzt nehmen es Millionen. Dabei fällt eine seltene Nebenwirkung auf, die in der Studie mit 3000 Personen niemand gesehen hatte. Weil es Rezepte gibt, lassen sich die Betroffenen schnell finden und warnen.',
+       falsch:{frei:'Zehn Jahre später: Leute mit ohnehin niedrigem Blutdruck nehmen es auch, weil es gesund klingt. Es gibt Stürze und Krankenhausaufenthalte, und niemand kann sagen, wer es überhaupt genommen hat.',
+               apotheke:'Zehn Jahre später: Die Beratung an der Theke reicht nicht. Niemand kennt die Werte der Person, die Menge passt oft nicht, und die Wirkung schwankt von Mensch zu Mensch.'}}
     ];
     el.innerHTML = `<p>Lies jeden Fall und wähle die Stufe.</p>`;
     let done=0, bad=0;
@@ -317,7 +353,11 @@ A.room({
           box.querySelector('.fbx').innerHTML = `<div class="fb ok">${m.why}</div><div class="fb info" style="margin-top:6px"><b>Zehn Jahre später:</b> ${m.folge}</div>`;
           if(++done===3){ S.score('a1', bad?2:3); S.score('a2', bad?2:3); }
         } else { bad=1; b.classList.add('wrong'); b.disabled=true;
-          box.querySelector('.fbx').innerHTML = `<div class="fb no">Überleg noch einmal: Wie groß ist hier das Risiko im Verhältnis zum Nutzen?</div>`; }
+          /* Auch die falsche Wahl bekommt ihre Folge. Sonst lernt nur, wer
+             gleich richtig tippt, und der Rest sieht nie, was daran hing. */
+          const f = (m.falsch||{})[b.dataset.v];
+          box.querySelector('.fbx').innerHTML = `<div class="fb no">Überleg noch einmal: Wie groß ist hier das Risiko im Verhältnis zum Nutzen?</div>`
+            + (f?`<div class="fb info" style="margin-top:6px"><b>Wäre es so gekommen:</b> ${f}</div>`:''); }
       });
     });
   }},
@@ -325,6 +365,7 @@ A.room({
     S.stage.innerHTML = P(`<h3>Contergan</h3>
       <p>Ende der 1950er Jahre kam in Deutschland ein Schlafmittel auf den Markt, das als besonders harmlos beworben wurde, auch für Schwangere. Es war nicht ausreichend geprüft. Mehrere tausend Kinder kamen mit schweren Fehlbildungen zur Welt.</p>
       <p>Daraus entstand das heutige Arzneimittelrecht: Jedes neue Medikament muss jahrelang getestet werden, in mehreren Stufen, bevor es verkauft werden darf.</p>
+      <p>Die Betroffenen leben heute, sind erwachsen und setzen sich seit Jahrzehnten selbst für Aufklärung und Entschädigung ein. Viele von ihnen haben an den Regeln mitgearbeitet, die es heute gibt.</p>
       <p class="small muted">Wir zeigen hier bewusst keine Fotos von Betroffenen.</p>`);
     el.innerHTML='';
     A.choice(S, el, {id:'a3', q:'<b>Warum fallen manche Nebenwirkungen erst auf, wenn Millionen ein Mittel nehmen?</b>', opts:[
@@ -349,14 +390,21 @@ A.room({
 A.room({
   id:'haus', no:17, lesson:17, name:'Die Hausapotheke', q:'Was gehört hinein – und was nicht?',
   code:'HAUS', wide:true,
-  tasks:[{id:'h1',max:3,k:'UF',t:'Hausapotheke sortieren'},{id:'h2',max:2,k:'UF',t:'Richtiger Ort'},
-         {id:'h3',max:2,k:'B',t:'Entsorgung'},{id:'h5',max:3,k:'K',t:'Die Reihenfrage (offen)'},{id:'h4',max:3,k:'B',t:'Die Reihenfrage beantworten'}],
+  tasks:[{id:'h0',max:2,k:'UF',t:'Drei Fragen an jede Packung'},{id:'h1',max:3,k:'UF',t:'Hausapotheke sortieren'},{id:'h2',max:2,k:'UF',t:'Richtiger Ort'},
+         {id:'h3',max:2,k:'B',t:'Entsorgung'},{id:'h5',max:1,k:'K',t:'Die Reihenfrage (offen)'},{id:'h4',max:3,k:'B',t:'Die Reihenfrage beantworten'}],
   steps:[
   { title:'Der letzte Fall', render(S, el){
     S.stage.innerHTML = P(`<h3>Die Reihenfrage</h3><p style="font-size:22px;font-weight:700;color:var(--red)">Hilft das – und kann das schaden?</p>
       <p>Seit Stunde 2 begleitet dich diese Frage. Heute beantwortest du sie ein letztes Mal, für einen ganzen Schrank.</p>`);
     el.innerHTML = `<div class="case"><div class="av">🧳</div><div><b>Familie Arslan, kurz vor der Reise</b><br>
       „Wir räumen unsere Hausapotheke aus. Da liegt so viel drin. Was kann weg?“</div></div>`;
+  }},
+  { title:'Drei Fragen an jede Packung', lvl:1, render(S, el){
+    el.innerHTML = '';
+    S.stage.innerHTML = A.heroHTML(S.def);
+    A.ordne(S, el, {id:'h0', auftrag:'Ordne zu.',
+      paare:[['Wofür ist das Mittel überhaupt?','Zweck'], ['Wie viel und wie oft?','Menge'], ['Bis wann ist es haltbar?','Verfalldatum']], extra:['Preis'],
+      fb:'Fehlt eine Antwort, fliegt die Packung raus.'});
   }},
   { title:'Sortieren', lvl:2, render(S, el){
     S.stage.innerHTML = '';
@@ -396,7 +444,7 @@ A.room({
         {t:'Nahrungsergänzungsmittel aus dem Supermarkt', b:'raus',
          why:'Kein Medikament. Es gehört zu den Lebensmitteln, nicht in die Hausapotheke.'}
       ],
-      onDone(r){ S.score('h1', r.richtig>=11 ? 3 : r.richtig>=8 ? 2 : 1); S.lockNext(false); }
+      onDone(r){ S.score('h1', r.richtig>=11 ? 3 : r.richtig>=8 ? 2 : 0); S.lockNext(false); }
     });
     S.lockNext(true);
   }},
@@ -435,8 +483,13 @@ A.room({
         {t:'Je mehr drin ist, desto besser ist man vorbereitet. Im Notfall ärgert man sich sonst, dass gerade das Passende fehlt.', fb:'Umgekehrt: Ein voller Schrank, in dem niemand den Überblick hat, ist gefährlich.'},
         {t:'Das kann nur der Apotheker entscheiden, dafür hat er schließlich studiert. Bringen Sie den Schrank einfach einmal mit.', fb:'Beratung hilft. Diese drei Fragen können Sie aber selbst beantworten — genau das war diese Reihe.'}
       ], arzt:'Im Zweifel fragt man in der Apotheke, die sortiert auch mit aus.'});
-    el.append(A.h(`<div class="azubi" style="margin-top:14px;text-align:center"><h3>🏅 Nachtdienst bestanden</h3>
-      <p>Du hast gelernt, wie ein Wirkstoff durch den Körper reist, warum die Menge entscheidet, warum ein Mittel auch dort wirkt, wo es niemand haben will, und wie man prüft, ob etwas überhaupt hilft.</p></div>`));
+    const schluss = A.h(`<div class="azubi" style="margin-top:16px;text-align:center">
+      <h3>🏅 Der Dienst ist zu Ende</h3>
+      <p>Siebzehn Nächte. Du weißt jetzt, wie ein Wirkstoff durch den Körper reist, warum die Menge entscheidet,
+        warum ein Mittel auch dort wirkt, wo es niemand haben will, und wie man prüft, ob etwas überhaupt hilft.</p>
+      <button class="btn big gold" type="button" id="bSchluss">Dienstzeugnis abholen</button></div>`);
+    el.append(schluss);
+    schluss.querySelector('#bSchluss').onclick = () => A.dienstschluss();
   }},
   A.finishStep()]
 });

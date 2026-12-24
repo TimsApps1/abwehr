@@ -6,51 +6,54 @@ const P = h => `<div class="panel" style="background:var(--paper)">${h}</div>`;
 
 /* ---------- Fragenpool für Schicht und Quiz ---------- */
 A.POOL = [
- {l:3, q:'Wo wird der Wirkstoff aus dem Fiebersaft fast vollständig ins Blut aufgenommen?', o:['Im Dünndarm','Im Magen','In der Mundhöhle','In der Leber'], w:'Die Darmwand ist dünn, der Magen schiebt nur weiter.'},
- {l:3, q:'Welches Organ macht den Wirkstoff unwirksam?', o:['Die Leber','Die Nieren','Das Herz','Der Magen'], w:'Die Leber baut ab, die Nieren scheiden die Reste aus.'},
- {l:3, q:'Warum wirkt ein Fiebersaft nur einige Stunden?', o:['Leber und Nieren räumen ihn weg','Der Magen verdaut ihn','Der Körper gewöhnt sich daran','Man schwitzt ihn wieder aus'], w:'Deshalb fällt die Wirkkurve wieder ab.'},
- {l:4, q:'Welche Arzneiform bringt den Wirkstoff am schnellsten ins Blut?', o:['Die Brausetablette','Die Tablette mit Hülle','Das Zäpfchen','Die Salbe'], w:'Schon gelöst heißt schneller aufgenommen.'},
- {l:4, q:'Warum darf man eine Tablette mit Schutzhülle nicht zerkauen?', o:['Der Magensaft zerstört sonst viel','Sie wirkt sonst viel zu stark','Sie schmeckt dann ziemlich bitter','Sie bleibt sonst im Hals kleben'], w:'Die Hülle soll sich erst im Darm öffnen.'},
- {l:4, q:'Ein Kind erbricht den Saft sofort. Welche Form hilft weiter?', o:['Das Zäpfchen','Noch einmal derselbe Saft','Die Brausetablette','Die Salbe auf der Brust'], w:'Das Zäpfchen geht nicht durch den Magen.'},
- {l:5, q:'Ein Medikament ist in einer Kanne Tee verrührt und nicht mehr zu sehen. Was gilt?', o:['Er ist noch da, nur verdünnt','Er ist beim Rühren vergangen','Er ist zu Wasser geworden','Er liegt unten am Boden'], w:'Wie Zucker im Tee: nicht zu sehen und trotzdem da.'},
- {l:5, q:'Wer nur die halbe Tasse trinkt, bekommt …', o:['… etwa die halbe Menge','… trotzdem die ganze Menge','… überhaupt keinen Wirkstoff','… mehr als die ganze Menge'], w:'Darum mischt man Medikamente nicht in große Mengen.'},
- {l:6, q:'Wirkt die doppelte Menge doppelt so schnell?', o:['Nein, höher und länger','Ja, doppelt so schnell','Ja, sogar viermal so schnell','Nein, sie wirkt dann gar nicht'], w:'Auch die doppelte Menge muss erst durch Magen, Darm und Blut.'},
- {l:6, q:'Wonach richtet sich die Menge Fiebersaft für ein Kind?', o:['Nach dem Gewicht','Nach dem Alter in Jahren','Nach der Höhe des Fiebers','Nach der Körpergröße'], w:'So steht es im Beipackzettel.'},
- {l:7, q:'Warum macht eine Schmerztablette manchmal Bauchweh?', o:['Dasselbe Schloss sitzt im Magen','Die Tablette kratzt die Wand auf','Man trinkt zu wenig Wasser dazu','Der Magen reagiert allergisch'], w:'Eine Nebenwirkung ist dieselbe Wirkung am falschen Ort.'},
- {l:7, q:'Was macht ein Schmerzmittel bei einer Verletzung?', o:['Es schaltet das Warnsignal ab','Es heilt die Verletzung aus','Es kühlt die verletzte Stelle','Es stärkt den Muskel darum'], w:'Darum ist Weiterspielen riskant.'},
- {l:8, q:'Dicke Schwellung nur am Arm nach einem Wespenstich. Was tun?', o:['Kühlen und beobachten','Sofort den Notruf 112','Den Adrenalin-Pen benutzen','Gar nichts weiter machen'], w:'Nur an der Stichstelle ist meist harmlos.'},
- {l:8, q:'Atemnot und Ausschlag am ganzen Körper nach einem Stich. Was tun?', o:['112 und Pen benutzen','Die Stelle gut kühlen','Tablette und abwarten','Montag zum Hausarzt'], w:'Alles, was die Atmung oder den ganzen Körper betrifft, ist ein Notfall.'},
- {l:9, q:'„Natürlich ist immer harmlos.“ Stimmt das?', o:['Nein, vieles ist giftig','Ja, Natur schadet nicht','Nur bei Pilzen nicht','Nur bei Beeren nicht'], w:'Fingerhut, Tollkirsche, Eibe: alles natürlich, alles giftig.'},
- {l:9, q:'Was heißt „Die Dosis macht das Gift“?', o:['Dieselbe Substanz hilft oder schadet','Jedes Gift wirkt tödlich','Medikamente sind stets gefährlich','Gift wirkt nur in kleinen Mengen'], w:'Beim Fingerhut ist der Wirkbereich besonders schmal.'},
- {l:10, q:'Was kann Milch mit manchen Wirkstoffen machen?', o:['Sie hält sie im Darm fest','Sie verstärkt die Wirkung','Sie beschleunigt die Aufnahme','Sie verlängert die Wirkung'], w:'Darum Tabletten mit Wasser nehmen.'},
- {l:10, q:'Was macht Grapefruitsaft mit manchen Medikamenten?', o:['Er bremst den Abbau','Er schwächt die Wirkung','Er macht sie haltbarer','Er beschleunigt die Aufnahme'], w:'Der Effekt hält noch einen Tag an.'},
- {l:11, q:'Was macht eine Betäubung beim Zahnarzt?', o:['Sie blockiert den Nerv','Sie schaltet das Gehirn aus','Sie härtet den Zahn','Sie tötet die Bakterien'], w:'Alles hinter dieser Stelle wird taub, darum auch die Lippe.'},
- {l:11, q:'Warum wirkt eine Betäubung bei einer Entzündung schlechter?', o:['Im Sauren kommt sie kaum hinein','Die Entzündung baut sie wieder ab','Im Gewebe ist kein Platz mehr','Die Bakterien fressen sie auf'], w:'Sauer heißt hier: der pH-Wert ist niedrig.'},
- {l:12, q:'Wogegen helfen Antibiotika?', o:['Gegen Bakterien','Gegen Viren','Gegen beides','Gegen Erkältung'], w:'Eine Erkältung kommt fast immer von Viren.'},
- {l:12, q:'Wer wird resistent?', o:['Die Bakterien','Der Mensch','Das Antibiotikum','Die Viren'], w:'Der wichtigste Satz der Stunde.'},
- {l:12, q:'Warum muss man ein Antibiotikum so lange nehmen wie verordnet?', o:['Sonst überleben die Zähesten','Damit die Packung auch leer wird','Damit es nicht schlecht wird','Damit der Körper sich gewöhnt'], w:'Genau das hast du in der Petrischale gesehen.'},
- {l:13, q:'Was beweist eine gute Kundenbewertung über die Wirkung?', o:['Nichts, der Vergleich fehlt','Dass das Mittel wirkt','Dass es sicher ist','Dass es sein Geld wert ist'], w:'Niemand weiß, was ohne das Mittel passiert wäre.'},
- {l:13, q:'Was ist ein Placebo?', o:['Ein Mittel ohne Wirkstoff','Ein besonders starkes Mittel','Ein Mittel aus Pflanzen','Ein gefälschtes Medikament'], w:'Es kann das Befinden bessern, heilt aber keine Krankheit.'},
- {l:13, q:'Was macht einen Test fair?', o:['Los, Placebo, beide ahnungslos','Möglichst viele Kundenstimmen','Ein bekannter Hersteller','Ein schöner Versuchsaufbau'], w:'Diese drei Regeln hast du selbst gebaut.'},
- {l:14, q:'Wie lange bleibt Koffein nach einem Energydrink im Blut?', o:['Viele Stunden lang','Etwa zwanzig Minuten','Etwa eine Stunde','Bis man einschläft'], w:'Auch Stunden später ist noch ein guter Teil davon im Blut.'},
- {l:14, q:'Sind Melatonin-Gummis ein geprüftes Medikament?', o:['Nein, nur ein Ergänzungsmittel','Ja, wie jedes Schlafmittel','Ja, weil sie natürlich sind','Ja, in jeder Apotheke'], w:'Für Jugendliche nur nach Rücksprache mit dem Kinderarzt.'},
- {l:15, q:'Was ist das größte Risiko bei einer Bestellung ohne Rezept im Internet?', o:['Ein ganz anderer Wirkstoff','Der sehr hohe Preis','Die lange Lieferzeit','Der schlechte Kundendienst'], w:'In gefälschten Pens wurde schon Insulin gefunden.'},
- {l:16, q:'Wonach richtet sich, ob ein Mittel frei, nur in der Apotheke oder nur mit Rezept zu bekommen ist?', o:['Nach Nutzen und Risiko','Nach dem Verkaufspreis','Nach dem Hersteller','Nach der Arzneiform'], w:'Je größer das Risiko, desto strenger die Regel.'},
- {l:16, q:'Warum muss jedes neue Medikament jahrelang getestet werden?', o:['Ungeprüftes kann schwer schaden','Damit es teurer verkauft wird','Weil die Apotheken das wollen','Damit es länger haltbar bleibt'], w:'Daraus entstand nach dem Contergan-Fall das heutige Arzneimittelrecht.'},
- {l:17, q:'Was gehört nicht in die Hausapotheke?', o:['Antibiotika-Reste','Pflaster in Streifen','Fieberthermometer','Wunddesinfektion'], w:'Reste gehören nie in den Schrank.'},
- {l:17, q:'Wohin mit abgelaufenen Medikamenten?', o:['In den Restmüll','In die Toilette','In den Ausguss','In den Gelben Sack'], w:'Nie ins Wasser, dort sind die Wirkstoffe kaum zu entfernen.'},
- {l:17, q:'Wo steht die Hausapotheke am besten?', o:['Kühl und kindersicher','Im Badezimmerschrank','Im Schrank über dem Herd','Im Handschuhfach im Auto'], w:'Das Bad ist der klassische und schlechteste Ort.'}
+ {l:3, k:'UF', q:'Wo wird der Wirkstoff aus dem Fiebersaft fast vollständig ins Blut aufgenommen?', o:['Im Dünndarm','Im Magen','In der Mundhöhle','In der Leber'], w:'Die Darmwand ist dünn, der Magen schiebt nur weiter.'},
+ {l:3, k:'UF', q:'Welches Organ macht den Wirkstoff unwirksam?', o:['Die Leber','Die Nieren','Das Herz','Der Magen'], w:'Die Leber baut ab, die Nieren scheiden die Reste aus.'},
+ {l:3, k:'UF', q:'Warum wirkt ein Fiebersaft nur einige Stunden?', o:['Leber und Nieren räumen ihn weg','Der Magen verdaut ihn','Der Körper gewöhnt sich daran','Man schwitzt ihn wieder aus'], w:'Deshalb fällt die Wirkkurve wieder ab.'},
+ {l:4, k:'UF', q:'Welche Arzneiform bringt den Wirkstoff am schnellsten ins Blut?', o:['Die Brausetablette','Die Tablette mit Hülle','Das Zäpfchen','Die Salbe'], w:'Schon gelöst heißt schneller aufgenommen.'},
+ {l:4, k:'UF', q:'Warum darf man eine Tablette mit Schutzhülle nicht zerkauen?', o:['Der Magensaft zerstört sonst viel','Sie wirkt sonst viel zu stark','Sie schmeckt dann ziemlich bitter','Sie bleibt sonst im Hals kleben'], w:'Die Hülle soll sich erst im Darm öffnen.'},
+ {l:4, k:'UF', q:'Ein Kind erbricht den Saft sofort. Welche Form hilft weiter?', o:['Das Zäpfchen','Noch einmal derselbe Saft','Die Brausetablette','Die Salbe auf der Brust'], w:'Das Zäpfchen geht nicht durch den Magen.'},
+ {l:5, k:'UF', q:'Ein Medikament ist in einer Kanne Tee verrührt und nicht mehr zu sehen. Was gilt?', o:['Er ist noch da, nur verdünnt','Er ist beim Rühren vergangen','Er ist zu Wasser geworden','Er liegt unten am Boden'], w:'Wie Zucker im Tee: nicht zu sehen und trotzdem da.'},
+ {l:5, k:'UF', q:'Wer nur die halbe Tasse trinkt, bekommt …', o:['… etwa die halbe Menge','… trotzdem die ganze Menge','… überhaupt keinen Wirkstoff','… mehr als die ganze Menge'], w:'Darum mischt man Medikamente nicht in große Mengen.'},
+ {l:6, k:'E', q:'Wirkt die doppelte Menge doppelt so schnell?', o:['Nein, höher und länger','Ja, doppelt so schnell','Ja, sogar viermal so schnell','Nein, sie wirkt dann gar nicht'], w:'Auch die doppelte Menge muss erst durch Magen, Darm und Blut.'},
+ {l:6, k:'E', q:'Wonach richtet sich die Menge Fiebersaft für ein Kind?', o:['Nach dem Gewicht','Nach dem Alter in Jahren','Nach der Höhe des Fiebers','Nach der Körpergröße'], w:'So steht es im Beipackzettel.'},
+ {l:7, k:'UF', q:'Warum macht eine Schmerztablette manchmal Bauchweh?', o:['Dasselbe Schloss sitzt im Magen','Die Tablette kratzt die Wand auf','Man trinkt zu wenig Wasser dazu','Der Magen reagiert allergisch'], w:'Eine Nebenwirkung ist dieselbe Wirkung am falschen Ort.'},
+ {l:7, k:'UF', q:'Was macht ein Schmerzmittel bei einer Verletzung?', o:['Es schaltet das Warnsignal ab','Es heilt die Verletzung aus','Es kühlt die verletzte Stelle','Es stärkt den Muskel darum'], w:'Darum ist Weiterspielen riskant.'},
+ {l:8, k:'B', q:'Dicke Schwellung nur am Arm nach einem Wespenstich. Was tun?', o:['Kühlen und beobachten','Sofort den Notruf 112','Den Adrenalin-Pen benutzen','Gar nichts weiter machen'], w:'Nur an der Stichstelle ist meist harmlos.'},
+ {l:8, k:'B', q:'Atemnot und Ausschlag am ganzen Körper nach einem Stich. Was tun?', o:['112 und Pen benutzen','Die Stelle gut kühlen','Tablette und abwarten','Montag zum Hausarzt'], w:'Alles, was die Atmung oder den ganzen Körper betrifft, ist ein Notfall.'},
+ {l:9, k:'B', q:'„Natürlich ist immer harmlos.“ Stimmt das?', o:['Nein, vieles ist giftig','Ja, Natur schadet nicht','Nur bei Pilzen nicht','Nur bei Beeren nicht'], w:'Fingerhut, Tollkirsche, Eibe: alles natürlich, alles giftig.'},
+ {l:9, k:'B', q:'Was heißt „Die Dosis macht das Gift“?', o:['Dieselbe Substanz hilft oder schadet','Jedes Gift wirkt tödlich','Medikamente sind stets gefährlich','Gift wirkt nur in kleinen Mengen'], w:'Beim Fingerhut ist der Wirkbereich besonders schmal.'},
+ {l:10, k:'E', q:'Was kann Milch mit manchen Wirkstoffen machen?', o:['Sie hält sie im Darm fest','Sie verstärkt die Wirkung','Sie beschleunigt die Aufnahme','Sie verlängert die Wirkung'], w:'Darum Tabletten mit Wasser nehmen.'},
+ {l:10, k:'E', q:'Was macht Grapefruitsaft mit manchen Medikamenten?', o:['Er bremst den Abbau','Er schwächt die Wirkung','Er macht sie haltbarer','Er beschleunigt die Aufnahme'], w:'Der Effekt hält noch einen Tag an.'},
+ {l:11, k:'UF', q:'Was macht eine Betäubung beim Zahnarzt?', o:['Sie blockiert den Nerv','Sie schaltet das Gehirn aus','Sie härtet den Zahn','Sie tötet die Bakterien'], w:'Alles hinter dieser Stelle wird taub, darum auch die Lippe.'},
+ {l:11, k:'UF', q:'Warum wirkt eine Betäubung bei einer Entzündung schlechter?', o:['Im Sauren kommt sie kaum hinein','Die Entzündung baut sie wieder ab','Im Gewebe ist kein Platz mehr','Die Bakterien fressen sie auf'], w:'Sauer heißt hier: der pH-Wert ist niedrig.'},
+ {l:12, k:'UF', q:'Wogegen helfen Antibiotika?', o:['Gegen Bakterien','Gegen Viren','Gegen beides','Gegen Erkältung'], w:'Eine Erkältung kommt fast immer von Viren.'},
+ {l:12, k:'UF', q:'Wer wird resistent?', o:['Die Bakterien','Der Mensch','Das Antibiotikum','Die Viren'], w:'Der wichtigste Satz der Stunde.'},
+ {l:12, k:'UF', q:'Warum muss man ein Antibiotikum so lange nehmen wie verordnet?', o:['Sonst überleben die Zähesten','Damit die Packung auch leer wird','Damit es nicht schlecht wird','Damit der Körper sich gewöhnt'], w:'Genau das hast du in der Petrischale gesehen.'},
+ {l:13, k:'E', q:'Was beweist eine gute Kundenbewertung über die Wirkung?', o:['Nichts, der Vergleich fehlt','Dass das Mittel wirkt','Dass es sicher ist','Dass es sein Geld wert ist'], w:'Niemand weiß, was ohne das Mittel passiert wäre.'},
+ {l:13, k:'E', q:'Was ist ein Placebo?', o:['Ein Mittel ohne Wirkstoff','Ein besonders starkes Mittel','Ein Mittel aus Pflanzen','Ein gefälschtes Medikament'], w:'Es kann das Befinden bessern, heilt aber keine Krankheit.'},
+ {l:13, k:'E', q:'Was macht einen Test fair?', o:['Los, Placebo, beide ahnungslos','Möglichst viele Kundenstimmen','Ein bekannter Hersteller','Ein schöner Versuchsaufbau'], w:'Diese drei Regeln hast du selbst gebaut.'},
+ {l:14, k:'E', q:'Wie lange bleibt Koffein nach einem Energydrink im Blut?', o:['Viele Stunden lang','Etwa zwanzig Minuten','Etwa eine Stunde','Bis man einschläft'], w:'Auch Stunden später ist noch ein guter Teil davon im Blut.'},
+ {l:14, k:'E', q:'Sind Melatonin-Gummis ein geprüftes Medikament?', o:['Nein, nur ein Ergänzungsmittel','Ja, wie jedes Schlafmittel','Ja, weil sie natürlich sind','Ja, in jeder Apotheke'], w:'Für Jugendliche nur nach Rücksprache mit dem Kinderarzt.'},
+ {l:15, k:'B', q:'Was ist das größte Risiko bei einer Bestellung ohne Rezept im Internet?', o:['Ein ganz anderer Wirkstoff','Der sehr hohe Preis','Die lange Lieferzeit','Der schlechte Kundendienst'], w:'In gefälschten Pens wurde schon Insulin gefunden.'},
+ {l:16, k:'B', q:'Wonach richtet sich, ob ein Mittel frei, nur in der Apotheke oder nur mit Rezept zu bekommen ist?', o:['Nach Nutzen und Risiko','Nach dem Verkaufspreis','Nach dem Hersteller','Nach der Arzneiform'], w:'Je größer das Risiko, desto strenger die Regel.'},
+ {l:16, k:'B', q:'Warum muss jedes neue Medikament jahrelang getestet werden?', o:['Ungeprüftes kann schwer schaden','Damit es teurer verkauft wird','Weil die Apotheken das wollen','Damit es länger haltbar bleibt'], w:'Daraus entstand nach dem Contergan-Fall das heutige Arzneimittelrecht.'},
+ {l:17, k:'B', q:'Was gehört nicht in die Hausapotheke?', o:['Antibiotika-Reste','Pflaster in Streifen','Fieberthermometer','Wunddesinfektion'], w:'Reste gehören nie in den Schrank.'},
+ {l:17, k:'B', q:'Wohin mit abgelaufenen Medikamenten?', o:['In den Restmüll','In die Toilette','In den Ausguss','In den Gelben Sack'], w:'Nie ins Wasser, dort sind die Wirkstoffe kaum zu entfernen.'},
+ {l:17, k:'B', q:'Wo steht die Hausapotheke am besten?', o:['Kühl und kindersicher','Im Badezimmerschrank','Im Schrank über dem Herd','Im Handschuhfach im Auto'], w:'Das Bad ist der klassische und schlechteste Ort.'}
 ];
 
 /* ===================== Nachtdienst-Schicht ===================== */
 A.room({
   id:'schicht', no:31, lesson:'alle', name:'Nachtdienst-Schicht', q:'Gemischte Fälle aus allen Stationen',
   code:'SCHICHT', free:true,
+  /* Der Kompetenzbereich kommt aus der gezogenen Frage, nicht pauschal.
+       Vorher waren alle zwanzig Punkte als Fachwissen verbucht. */
   tasks:Array.from({length:10},(_,i)=>({id:'q'+i, max:2, k:'UF', t:'Frage '+(i+1)})),
   setup(S){
     const open = A.rooms.filter(r=>A.store.rooms[r.id]?.stars>0 && typeof r.lesson==='number').map(r=>r.lesson);
     const pool = open.length>=2 ? A.POOL.filter(q=>open.includes(q.l)) : A.POOL;
     S.fragen = A.shuffle(pool.length>=10?pool:A.POOL).slice(0,10);
+    S.fragen.forEach((f,i)=>{ const t=S.def.tasks[i]; if(t && f.k){ t.k=f.k; t.t='Stunde '+f.l+': '+f.q.slice(0,42); } });
     S.nr = 0; S.right = 0;
   },
   steps:[
@@ -70,10 +73,16 @@ A.room({
         S.lockNext(false); return;
       }
       const f = S.fragen[S.nr];
-      S.stage.innerHTML = P(`<div class="small muted">Fall ${S.nr+1} von ${S.fragen.length} · Stunde ${f.l}</div>
-        <h2 style="margin:6px 0 0">${A.esc(f.q)}</h2>`);
+      /* Frage und Antworten stehen zusammen. Vorher lagen 600 Pixel leere
+         Flaeche dazwischen, weil die Frage oben auf der Buehne stand. */
+      S.stage.innerHTML = P(`<div class="schichtstand">
+          <div class="kpi"><div><b>${S.nr}</b><span class="small">von ${S.fragen.length} erledigt</span></div>
+          <div><b>${S.right}</b><span class="small">auf Anhieb richtig</span></div>
+          <div><b>${S.points()}</b><span class="small">Punkte</span></div></div>
+          <div class="fortschritt">${S.fragen.map((_,i)=>`<i class="${i<S.nr?'done':i===S.nr?'now':''}"></i>`).join('')}</div>
+          <p class="small muted" style="margin:10px 0 0">Fall ${S.nr+1} von ${S.fragen.length} · aus Stunde ${f.l}</p></div>`);
       el.innerHTML = '';
-      A.choice(S, el, {id:'q'+S.nr, q:'', opts: f.o.map((t,i)=>({t:A.esc(t), ok:i===0, fb:i===0?f.w:'Noch nicht.'})),
+      A.choice(S, el, {id:'q'+S.nr, q:`<b>${A.esc(f.q)}</b>`, opts: f.o.map((t,i)=>({t:A.esc(t), ok:i===0, fb:i===0?f.w:'Noch nicht.'})),
         onDone:(tries)=>{ if(tries===1) S.right++;
           setTimeout(()=>{ S.nr++; run(); }, 1400); }});
     };

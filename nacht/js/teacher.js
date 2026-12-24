@@ -17,7 +17,7 @@ T.open = (tab) => {
     <header class="top"><button class="btn ghost sm" id="tBack">‹ Apotheke</button><span class="title">Lehrkraft · ${A.esc(t.name)}</span></header>
     <div class="wrap">
       <div class="tabs">
-        ${[['erfassen','Codes erfassen'],['noten','Noten'],['fortschritt','Lernfortschritt'],['saison','Saison'],['klasse','Kürzel'],['codes','Freigabe'],['online','Klassenraum online']]
+        ${[['erfassen','Codes erfassen'],['noten','Noten'],['fortschritt','Lernfortschritt'],['saison','Saison'],['klasse','Kürzel'],['texte','Texte'],['codes','Freigabe'],['online','Klassenraum online']]
           .map(([k,n])=>`<button class="chip ${T.tab===k?'on':''}" data-tab="${k}">${n}</button>`).join('')}
       </div>
       <div id="tBody"></div>
@@ -25,7 +25,7 @@ T.open = (tab) => {
     </div>`;
   A.$('#tBack').onclick = () => A.go('start');
   A.$$('[data-tab]').forEach(b => b.onclick = () => T.open(b.dataset.tab));
-  ({erfassen:T.vErfassen, noten:T.vNoten, fortschritt:T.vFortschritt, saison:T.vSaison, klasse:T.vKlasse, codes:T.vCodes, online:T.vOnline})[T.tab](A.$('#tBody'));
+  ({erfassen:T.vErfassen, noten:T.vNoten, fortschritt:T.vFortschritt, saison:T.vSaison, klasse:T.vKlasse, texte:T.vTexte, codes:T.vCodes, online:T.vOnline})[T.tab](A.$('#tBody'));
 };
 
 /* ---------- 1. Codes erfassen ---------- */
@@ -44,8 +44,9 @@ T.vErfassen = (el) => {
   </div>`;
   el.innerHTML = start + `<div class="panel">
     <h2>Ergebniscodes erfassen</h2>
-    <p>Tippe den Code ein, den das Kind dir zeigt, oder scanne den QR-Code mit der Kamera-App und füge ihn hier ein. Mehrere Codes gehen auch untereinander.</p>
-    <textarea id="eIn" placeholder="LMQ4-HD7K-2XT&#10;R8PX-2NQV-K44"></textarea>
+    <p>Tippe den Code ein, den das Kind dir zeigt, oder scanne den QR-Code mit der Kamera-App und füge ihn hier ein.
+      Mehrere Codes gehen auch untereinander. <b>Steht hinter einem Code ein Name, gilt er nur für diesen Code</b> — so kannst du eine ganze Reihe auf einmal erfassen.</p>
+    <textarea id="eIn" placeholder="LMQ4-HD7K-2XT Nachteule&#10;R8PX-2NQV-K44 Koffein-Kater"></textarea>
     <label for="eNick" class="small" style="display:block;margin-top:10px">Spitzname des Kindes <span class="muted">(steht über seinem Code)</span></label>
     <input type="text" id="eNick" maxlength="16" autocomplete="off" placeholder="zum Beispiel Nachteule" list="eNickL">
     <datalist id="eNickL">${[...new Set(t.results.map(r=>r.nick).filter(Boolean))].map(n=>`<option value="${A.esc(n)}">`).join('')}</datalist>
@@ -54,20 +55,26 @@ T.vErfassen = (el) => {
   </div>
   <div class="panel" style="margin-top:14px">
     <h3>Zuletzt erfasst <span class="small muted">(${t.results.length} insgesamt)</span></h3>
-    <div class="scroll"><table class="stack"><tr><th>Wer</th><th>Station</th><th>Punkte</th><th>Note</th><th>Hilfen</th><th></th></tr>
+    <div class="scroll"><table class="stack"><tr><th>Wer</th><th>Station</th><th>Punkte</th><th>Note</th><th></th></tr>
       ${t.results.slice(-14).reverse().map((r,k)=>{ const room=A.rooms.find(x=>x.no===r.room);
         const max = room ? T.maxOf(room) : 0;
         const pct = max ? Math.round(r.p/max*100) : 0;
-        return `<tr><td><b>${A.esc(T.wer(r))}</b></td><td>${room?A.esc(room.name):'Station '+r.room}</td>
-          <td>${r.p} von ${max}</td><td><b>${max?A.grade(pct):'–'}</b></td><td>${r.hints}</td>
+        return `<tr><td><button class="btn ghost sm" data-nick="${t.results.length-1-k}">${A.esc(T.wer(r))} ✎</button></td><td>${room?A.esc(room.name):'Station '+r.room}</td>
+          <td>${r.p} von ${max}</td><td><b>${max?A.grade(pct):'–'}</b></td>
           <td><button class="btn ghost sm" data-del="${t.results.length-1-k}">✕</button></td></tr>`; }).join('')}
     </table></div></div>`;
   const out = el.querySelector('#eOut');
   el.querySelector('#eGo').onclick = () => {
-    const lines = el.querySelector('#eIn').value.split(/[\s,;]+/).filter(Boolean);
-    const nick = el.querySelector('#eNick').value.replace(/\s+/g,' ').trim().slice(0,16) || '';
-    let ok=0, bad=[], dup=0;
-    lines.forEach(line => {
+    /* Je Zeile ein Code, dahinter darf ein eigener Spitzname stehen.
+       Vorher bekamen alle Codes einer Sammel-Erfassung denselben Namen. */
+    const lines = el.querySelector('#eIn').value.split(/[\n;]+/).map(z=>z.trim()).filter(Boolean);
+    const nick0 = el.querySelector('#eNick').value.replace(/\s+/g,' ').trim().slice(0,16) || '';
+    let ok=0, bad=[], dup=0, namen=new Set();
+    lines.forEach(zeile => {
+      const teile = zeile.split(/[\s,]+/).filter(Boolean);
+      const line = teile.shift();
+      const nick = teile.join(' ').slice(0,16) || nick0;
+      if(nick) namen.add(nick);
       const d = A.decode(line);
       if(!d){ bad.push(line); return; }
       const room = A.rooms.find(x=>x.no===d.room);
@@ -79,13 +86,26 @@ T.vErfassen = (el) => {
     });
     A.save();
     out.innerHTML = T.msg = `<div class="fb ${bad.length?'no':'ok'}" style="margin-top:10px">
-      ${ok} Code${ok===1?'':'s'} übernommen${nick?` für <b>${A.esc(nick)}</b>`:''}.${dup?` ${dup} war${dup===1?'':'en'} schon erfasst.`:''}
-      ${ok && !nick ? '<br>Ohne Spitzname wird nach Platznummer sortiert. Du kannst den Namen später in der Liste nachtragen.' : ''}
+      ${ok} Code${ok===1?'':'s'} übernommen${namen.size===1?` für <b>${A.esc([...namen][0])}</b>`:namen.size>1?` für ${namen.size} Kinder`:''}.${dup?` ${dup} war${dup===1?'':'en'} schon erfasst.`:''}
+      ${ok && !namen.size ? '<br>Ohne Spitzname wird nach Platznummer sortiert. Tipp unten in der Liste auf den Namen, um ihn nachzutragen.' : ''}
       ${bad.length?`<br><b>Nicht lesbar:</b> ${bad.map(b=>A.esc(b)).join(', ')}. Bitte Schreibweise prüfen, Ziffer 0 und Buchstabe O werden automatisch gleich behandelt.`:''}</div>`;
     if(ok){ T.open('erfassen'); setTimeout(()=>{ T.msg=''; }, 100); }
   };
   el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
     t.results.splice(+b.dataset.del,1); A.save(); T.open('erfassen'); });
+  /* Spitzname nachtragen oder richtigstellen. */
+  el.querySelectorAll('[data-nick]').forEach(b => b.onclick = () => {
+    const i = +b.dataset.nick, r = t.results[i];
+    const m = A.modal(`<h3>Spitzname eintragen</h3>
+      <p class="small muted">Gilt nur für diesen einen Code.</p>
+      <input type="text" id="nn" maxlength="16" value="${A.esc(r.nick||'')}" placeholder="zum Beispiel Nachteule">
+      <div class="nav"><button class="btn ghost" data-close>Abbrechen</button><button class="btn" id="nnOk">Übernehmen</button></div>`);
+    const sp = m.querySelector('#nn');
+    const fertig = () => { r.nick = sp.value.replace(/\s+/g,' ').trim().slice(0,16); A.save(); m.remove(); T.open('erfassen'); };
+    m.querySelector('#nnOk').onclick = fertig;
+    sp.onkeydown = e => e.key==='Enter' && fertig();
+    sp.focus();
+  });
 };
 
 T.kuerzel = (platz) => { const t=db(); const e=t.klasse.find(k=>k.platz===platz); return e?e.kuerzel:(platz?'Platz '+platz:'–'); };
@@ -125,10 +145,10 @@ T.vNoten = (el) => {
       <div><b>${avg} %</b><span class="small">Schnitt der Klasse</span></div>
       <div><b>${A.grade(avg)}</b><span class="small">entspricht Note</span></div></div>
     <div class="scroll"><table class="stack">
-      <tr><th>Spitzname</th><th>Platz</th><th>Stationen</th><th>Punkte</th><th>Prozent</th><th>Note</th><th>Hilfen</th></tr>
+      <tr><th>Spitzname</th><th>Platz</th><th>Stationen</th><th>Punkte</th><th>Prozent</th><th>Note</th></tr>
       ${rows.map(r=>`<tr><td><b>${A.esc(r.k)}</b></td><td>${r.pz||'–'}</td><td>${r.n}</td><td>${r.p} von ${r.m}</td>
         <td><div class="bar"><i style="width:${r.pct}%"></i></div><span class="small">${r.pct} %</span></td>
-        <td style="font-size:20px"><b>${r.grade}</b></td><td>${r.hints}</td></tr>`).join('')}
+        <td style="font-size:20px"><b>${r.grade}</b></td></tr>`).join('')}
     </table></div>
     <div class="nav"><span class="small muted">Das ist ein Vorschlag, keine Note. Die Entscheidung bleibt bei dir.</span>
       <button class="btn ghost sm" id="nCsv">Als Tabelle kopieren</button></div>
@@ -245,7 +265,7 @@ T.vSaison = (el) => {
       <div class="bar"><i style="width:${A.clamp(r.stars/(total*3)*100,2,100)}%"></i></div></div>`).join('')
       : '<p>Noch keine Codes erfasst.</p>'}
     <h3 style="margin-top:20px">Für die Wand</h3>
-    <p class="small muted">Wenn du die Tabelle aushängst, nimm nur die Kürzel. So sieht die Klasse den Stand, ohne dass jemand bloßgestellt wird.</p>
+    <p class="small muted">Denk daran: Ein Aushang ist eine Rangliste, auch mit Kürzeln — jedes Kind kennt sein eigenes. Wenn du etwas aushängst, dann besser den gemeinsamen Stand der Klasse als die Reihenfolge.</p>
     <button class="btn ghost sm" id="sCsv">Tabelle kopieren</button><div id="sOut"></div>
   </div>`;
   el.querySelector('#sCsv').onclick = () => {
@@ -322,6 +342,45 @@ T.vKlasse = (el) => {
 };
 
 /* ---------- 6. Stationscodes ---------- */
+/* ---------- Texte: was die Kinder in den offenen Aufgaben geschrieben haben ---------- */
+/* Diese Texte liegen nur auf diesem Geraet und gehen nie ins Netz. Sie stecken
+   auch nicht im Ergebniscode - deshalb sind hier nur die Texte dieses iPads zu
+   sehen, nicht die der ganzen Klasse. */
+T.vTexte = (el) => {
+  const eintraege = [];
+  A.rooms.forEach(r => {
+    const tx = A.store.rooms[r.id]?.texte; if(!tx) return;
+    Object.entries(tx).forEach(([id, o]) => {
+      const t = typeof o === 'string' ? {t:o} : (o||{});
+      if(!t.t) return;
+      const auf = r.tasks.find(x=>x.id===id);
+      eintraege.push({raum:r, id, titel:auf?auf.t:id, auftrag:t.auftrag||'', text:t.t, wann:t.wann});
+    });
+  });
+  eintraege.sort((a,b)=>(b.wann||0)-(a.wann||0));
+  el.innerHTML = `<div class="panel">
+    <h3>Geschriebene Antworten auf diesem iPad</h3>
+    <p class="small muted">In den Profi-Aufgaben schreiben die Kinder selbst und vergleichen danach mit einer Musterantwort.
+      Für die App zählt nur, <b>dass</b> geschrieben wurde — <b>wie gut</b>, entscheidest du hier.
+      ${A.store.nick ? `Dieses Gerät gehört zu <b>${A.esc(A.store.nick)}</b>.` : 'Auf diesem Gerät ist kein Spitzname hinterlegt.'}</p>
+    ${eintraege.length ? eintraege.map((e,i)=>`
+      <div class="tcard">
+        <div class="tchead"><b>Stunde ${e.raum.lesson} · ${A.esc(e.raum.name)}</b>
+          <span class="small muted">${e.wann?new Date(e.wann).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):''}</span></div>
+        ${e.auftrag?`<p class="small muted tcauf">${e.auftrag}</p>`:''}
+        <p class="tctext">${A.esc(e.text)}</p>
+        <div class="row"><button class="btn ghost sm" data-kopie="${i}">Text kopieren</button></div>
+      </div>`).join('')
+      : '<p class="small muted">Auf diesem Gerät wurde noch keine offene Aufgabe geschrieben.</p>'}
+    <div id="txOut"></div></div>`;
+  el.querySelectorAll('[data-kopie]').forEach(b => b.onclick = () => {
+    const e = eintraege[+b.dataset.kopie];
+    navigator.clipboard?.writeText(e.text).then(
+      ()=>el.querySelector('#txOut').innerHTML='<div class="fb ok">Text in die Zwischenablage kopiert.</div>',
+      ()=>el.querySelector('#txOut').innerHTML='<div class="fb no">Das Kopieren hat nicht geklappt. Markier den Text von Hand.</div>');
+  });
+};
+
 T.vCodes = (el) => {
   const st = A.store;
   st.release ??= {};
@@ -367,7 +426,10 @@ T.vCodes = (el) => {
 /* Wie viele Punkte sind in einer Station überhaupt zu holen?
    Gerechnet wird nur mit den Teilen, die freigegeben sind. */
 T.maxOf = (room) => {
-  const v = A.openParts(room) || 2;
+  /* Nur die Freigabe bestimmt den Massstab. A.openParts gibt 2 zurueck, sobald
+     die Station auf DIESEM Geraet einmal mit dem Stationscode geoeffnet wurde -
+     also beim Vorbereiten. Das hat bisher jede Note verfaelscht. */
+  const v = A.clamp(A.store.release?.[room.id] ?? 2, 1, 2);
   return room.parts.filter(p=>p.no<=v).reduce((s,p)=>s+p.tasks.reduce((x,t)=>x+t.max,0), 0);
 };
 })();

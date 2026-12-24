@@ -46,7 +46,10 @@ A.simDose = (opt={}) => {
     fl.SG = (f.kmg||0)*x.S;
     fl.SF = (f.acid||0)*x.S;                // Magensäure zerstört ungeschützten Wirkstoff
     fl.GL = d.ka*x.G; fl.GF = kbind*x.G;     // Aufnahme im Dünndarm; Milch hält fest
-    fl.ZB = (f.kz||0)*x.Z*0.55; fl.ZL=(f.kz||0)*x.Z*0.45; // Zäpfchen: Teil umgeht die Leber
+    /* Zäpfchen: der groesste Teil des Blutes aus dem Enddarm geht an der Leber
+       vorbei. Vorher waren es 0,55 - der Unterschied zur Saftkurve lag dann bei
+       7 Prozent und war im Bild nicht zu sehen, obwohl die Aufgabe ihn erklaert. */
+    fl.ZB = (f.kz||0)*x.Z*0.80; fl.ZL=(f.kz||0)*x.Z*0.20; // Zäpfchen: Teil umgeht die Leber
     fl.LB = d.kl*x.L*(1-E); fl.LR = d.kl*x.L*E;
     fl.BR = ke*x.B*d.fm; fl.BU = ke*x.B*(1-d.fm);
     fl.RU = d.kr*x.R;
@@ -108,7 +111,7 @@ A.Curve = class{
   vOf(py){ return A.clamp(1-(py-this.pt)/(this.H-this.pt-this.pb),0,1)*this.o.ymax; }
   draw(){
     const svg=this.svg, o=this.o; const W=this.W=svg.clientWidth||600, H=this.H=svg.clientHeight||200;
-    this.pl=46; this.pr=(o.zones!==false?62:22); this.pt=12; this.pb=30;
+    this.pl=46; this.pr=(o.zones!==false?78:22); this.pt=12; this.pb=30;
     svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
     const xl=this.pl, xr=W-this.pr, yb0=H-this.pb;
     const HALO='#141c2e';
@@ -173,9 +176,13 @@ A.Curve = class{
         }
       }
     });
+    /* Zwei Kurven mit aehnlicher Spitze schoben ihre Beschriftungen
+       uebereinander. Darum jede weitere Beschriftung etwas versetzen. */
+    let lbl = 0;
     for(const s2 of this.series){ if(!s2.label) continue; let m=0,tm=0; const tEnd=Math.min(o.tmax, s2.until??o.tmax);
       for(let k=0;k<=90;k++){const t=tEnd*k/90,v=s2.fn(t); if(v>m){m=v;tm=t;}}
-      const X=A.clamp(this.x(tm),xl+34,xr-66), Y=Math.max(this.pt+13,this.y(Math.min(m,o.ymax))-10);
+      const vers = lbl++ ? 20 : 0;
+      const X=A.clamp(this.x(tm)+ (vers?46:0),xl+34,xr-66), Y=Math.max(this.pt+13,this.y(Math.min(m,o.ymax))-10-vers);
       g+=`<text x="${X}" y="${Y}" text-anchor="middle" font-size="13" font-weight="700" fill="${s2.color||'#ffcf3f'}" paint-order="stroke" stroke="${HALO}" stroke-width="5" stroke-linejoin="round">${A.esc(s2.label)}</text>`; }
     for(const mk of this.marks){ const X=this.x(mk.t);
       g+=`<line x1="${X}" x2="${X}" y1="${this.pt}" y2="${yb0}" stroke="${mk.color||'#ffcf3f'}" stroke-width="2" stroke-dasharray="5 4"/>

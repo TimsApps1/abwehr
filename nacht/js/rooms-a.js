@@ -8,7 +8,7 @@ const P = (h) => `<div class="panel" style="background:var(--paper)">${h}</div>`
 A.room({
   id:'band', no:2, lesson:2, name:'Das Wunder-Band', q:'Macht das Band wirklich schneller?',
   code:'BAND', free:true,
-  tasks:[{id:'b1',max:2,k:'E',t:'Testaufbau beurteilen'},{id:'b2',max:3,k:'E',t:'Störfaktor Üben erkennen'},
+  tasks:[{id:'b0',max:2,k:'UF',t:'Begriffe zum Test'},{id:'b1',max:2,k:'E',t:'Testaufbau beurteilen'},{id:'b2',max:3,k:'E',t:'Störfaktor Üben erkennen'},
          {id:'b3',max:2,k:'E',t:'Fairen Test bauen'},{id:'b4',max:3,k:'K',t:'Azubi-Karte Werbung'}],
   setup(S){ S.mess = {ohne:[], mit:[]}; },
   steps:[
@@ -20,6 +20,13 @@ A.room({
     el.innerHTML = `<p>Eine Firma verkauft ein Armband und verspricht schnellere Reaktionen. Vier Kundenstimmen, ein Video, viele Herzchen.</p>
       <p><b>Wir prüfen das selbst.</b> Zuerst misst du deine Reaktionszeit ohne Band, dann mit.</p>`;
   }},
+  { title:'Begriffe zum Test', lvl:1, render(S, el){
+    el.innerHTML = '';
+    S.stage.innerHTML = A.heroHTML(S.def);
+    A.ordne(S, el, {id:'b0', auftrag:'Ordne zu: Was ist was in einem fairen Test?',
+      paare:[['Die Gruppe, die das echte Armband trägt','Testgruppe'], ['Die Gruppe mit dem wirkungslosen Armband','Vergleichsgruppe'], ['Dass man vom Üben allein schon schneller wird','Störfaktor']], extra:['Nebenwirkung'],
+      fb:'Ohne Vergleichsgruppe kann niemand sagen, ob das Armband gewirkt hat oder das Üben.'});
+  }},
   { title:'Der Test', render(S, el){
     S.stage.innerHTML = '<div class="panel" id="rtHost"></div>';
     const rt = new A.React(S.stage.querySelector('#rtHost'), { need:5, res:S.mess,
@@ -27,7 +34,10 @@ A.room({
     S.cleanup.push(()=>rt.destroy());
     el.innerHTML = `<p>Fünfmal ohne Band, danach fünfmal mit. Tippe, sobald das Feld grün wird.</p>
       <p class="small muted">Erst wenn alle zehn Messungen da sind, geht es weiter.</p>
-      <p><button class="btn ghost sm" id="tgSkip">Messung klappt nicht: mit Beispielwerten rechnen</button></p>`;
+      <details class="tip" style="margin-top:12px"><summary>Das Feld reagiert nicht</summary>
+        <p class="small">Tippe mitten ins Feld, sobald es grün wird. Wenn das iPad gar nicht mitmacht,
+          kannst du mit den Messwerten einer anderen Gruppe weiterrechnen.</p>
+        <p><button class="btn ghost sm" id="tgSkip">Mit Beispielwerten rechnen</button></p></details>`;
     S.lockNext(S.mess.mit.length < 5);
     el.querySelector('#tgSkip').onclick = () => {
       S.mess.ohne.length = 0; S.mess.mit.length = 0;
@@ -105,7 +115,7 @@ A.room({
   code:'FORM',
   tasks:[{id:'f1',max:2,k:'E',t:'Vermutung zum Rennen'},{id:'f2',max:3,k:'UF',t:'Form und Person zuordnen'},
          {id:'f3',max:2,k:'UF',t:'Zerfallen ist nicht gelöst'},{id:'f4',max:2,k:'UF',t:'Schutzhülle und Magensäure'},
-         {id:'f6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'f5',max:3,k:'K',t:'Azubi-Karte Erbrechen'}],
+         {id:'f6',max:1,k:'K',t:'Erklär es selbst (offen)'},{id:'f5',max:3,k:'K',t:'Azubi-Karte Erbrechen'}],
   steps:[
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = P(`<h3>Fünf Formen, ein Wirkstoff</h3><div class="shelf">
@@ -204,7 +214,8 @@ A.room({
         {t:'Wenn ein Kind den Saft nicht bei sich behält, gibt es Zäpfchen — die gehen nicht durch den Magen. Was für Ihre Tochter passt, klären Sie bitte unter 116 117.', ok:true, fb:'Richtig: die Form erklären, die Menge dem ärztlichen Dienst überlassen.'},
         {t:'Geben Sie den Saft gleich noch einmal, am besten mit etwas Süßem dazu. Beim zweiten Mal bleibt er meistens drin, und dann wirkt er ja auch ganz wie vorgesehen.', fb:'Nie eine zweite Gabe empfehlen. Niemand weiß, wie viel vom ersten Mal im Kind geblieben ist.'},
         {t:'Nehmen Sie eine von Ihren Tabletten und geben Sie ihr die Hälfte davon. Das ist derselbe Wirkstoff, nur eben für Erwachsene gemacht.', fb:'Arzneimittel für Erwachsene gehören nie an ein Kleinkind — auch nicht halbiert.'},
-        {t:'Warten Sie bis morgen früh und gehen Sie dann zum Kinderarzt. Über Nacht wird das Fieber von allein wieder etwas sinken.', fb:'Bei einem fiebernden Kleinkind, das erbricht, ist Abwarten zu wenig.'}
+        {t:'Warten Sie bis morgen früh und gehen Sie dann zum Kinderarzt. Über Nacht wird das Fieber von allein wieder etwas sinken.', fb:'Bei einem fiebernden Kleinkind, das erbricht, ist Abwarten zu wenig.'},
+        {t:'Rufen Sie den Giftnotruf an, 0228 19240. Die sind rund um die Uhr besetzt und können Ihnen sagen, wie viel Ihre Tochter noch braucht.', fb:'Die Nummer gibt es wirklich, sie ist aber für Vergiftungen da. Hier ist unklar, wie wenig angekommen ist — das klärt 116 117.'}
       ], arzt:'Bei Kindern unter zwei Jahren, bei wiederholtem Erbrechen oder wenn das Kind schlapp wird: immer ärztlich klären lassen.'});
   }},
   A.finishStep()]
@@ -215,7 +226,7 @@ A.room({
   id:'tee', no:5, lesson:5, name:'Die halbe Tasse', q:'Ist im Tee noch Wirkstoff drin?',
   code:'TEE',
   tasks:[{id:'t1',max:2,k:'E',t:'Vermutung Verdünnung'},{id:'t2',max:3,k:'UF',t:'Verdünnungsreihe'},
-         {id:'t3',max:3,k:'UF',t:'Halbe Menge, halber Wirkstoff'},{id:'t5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'t4',max:3,k:'K',t:'Azubi-Karte'}],
+         {id:'t3',max:3,k:'UF',t:'Halbe Menge, halber Wirkstoff'},{id:'t5',max:1,k:'K',t:'Erklär es selbst (offen)'},{id:'t4',max:3,k:'K',t:'Azubi-Karte'}],
   steps:[
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = P(`<h3>Eine Spritze Saft in einer großen Kanne Tee</h3>
@@ -286,7 +297,9 @@ A.room({
         `<span class="glas"><i style="background:rgba(227,38,43,${alpha});box-shadow:0 0 ${12*alpha}px rgba(227,38,43,${alpha})"></i></span>`).join('')
         + (s.f>zeigen ? `<span class="glasx">× ${Math.round(s.f/zeigen)}</span>` : '')
         + `<span class="glasnote">${alpha<0.06?'sieht aus wie Wasser':alpha<0.3?'kaum noch gefärbt':'deutlich gefärbt'}</span>`;
-      el.querySelector('#vOut').innerHTML = `In jedem Schluck ist jetzt <b>ein ${s.f===1?'Ganzes':s.f+'stel'}</b> der Wirkstoffmenge. Insgesamt ist aber <b>immer noch alles da</b>.`;
+      /* Bezug ist das Glas, nicht der Schluck - darauf baut die naechste Aufgabe auf. */
+      const BRUCH = {1:'die ganze', 2:'die halbe', 4:'ein Viertel der', 10:'ein Zehntel der', 100:'ein Hundertstel der', 1000:'ein Tausendstel der'};
+      el.querySelector('#vOut').innerHTML = `In jedem Glas ist jetzt <b>${BRUCH[s.f] || ('ein ' + s.f + '-tel der')}</b> Wirkstoffmenge. Zusammengenommen ist aber <b>immer noch alles da</b>.`;
     };
     el.querySelector('#vr').oninput = e => draw(+e.target.value);
     draw(0);
@@ -299,14 +312,14 @@ A.room({
   { title:'Die halbe Tasse', lvl:2, render(S, el){
     S.stage.innerHTML = P(`<h3>Wirkstoff im Blut</h3><svg class="curve" id="cvT" style="height:220px"></svg>`);
     const c=new A.Curve(S.stage.querySelector('#cvT'),{tmax:8, look:'fill'}); S.cleanup.push(()=>c.destroy());
-    const ganz=A.simDose({form:'saft'}), halb=A.simDose({form:'saft',amount:0.35});
+    const ganz=A.simDose({form:'saft'}), halb=A.simDose({form:'saft',amount:0.5});
     c.set([{fn:t=>ganz(t).B,color:'#2fbf83',w:4,label:'ganze Menge'},{fn:t=>halb(t).B,color:'#b81d22',w:4,dash:'7 5',label:'halbe Menge'}]);
     el.innerHTML = `<p>Frau Okonkwos Tochter hat nur die Hälfte getrunken.</p>`;
     A.choice(S, el, {id:'t3', q:'<b>Was heißt das?</b>', opts:[
-      {t:'Sie hat zu wenig bekommen — die rote Kurve erreicht den grünen Streifen nicht.', ok:true, fb:'Genau. Die rote Kurve bleibt unter dem grünen Streifen: Es wirkt kaum etwas.'},
+      {t:'Sie ist nur kurz im grünen Streifen und fällt früh wieder heraus.', ok:true, fb:'Genau: Die rote Kurve kratzt nur kurz am grünen Streifen, die grüne bleibt Stunden darin.'},
       {t:'Sie hat trotzdem die volle Menge bekommen, der Tee war ja überall gleich stark.', fb:'Gleichmäßig verteilt war er. Aber die Hälfte davon steht noch in der Tasse.'},
-      {t:'Sie hat zu viel bekommen, weil der Wirkstoff im heißen Tee stärker wird.', fb:'Nein, zu wenig. Heißer Tee macht einen Wirkstoff nicht stärker.'},
-      {t:'Das macht keinen Unterschied, Hauptsache sie hat überhaupt etwas getrunken.', fb:'Vergleich die beiden Kurven. Der Unterschied ist deutlich zu sehen.'}
+      {t:'Sie hat zu viel bekommen, weil der Wirkstoff im heißen Tee stärker wird.', fb:'Nein, es ist weniger. Heißer Tee macht einen Wirkstoff nicht stärker.'},
+      {t:'Das macht keinen Unterschied, Hauptsache sie hat überhaupt etwas getrunken.', fb:'Vergleich, wie lange jede Kurve im grünen Streifen liegt. Der Unterschied ist deutlich.'}
     ], explain:'Deshalb mischt man Medikamente nie in große Mengen Getränk. Man weiß sonst nie, wie viel wirklich ankommt.'});
   }},
   { title:'Erklär es selbst', lvl:3, render(S, el){
@@ -326,7 +339,8 @@ A.room({
         {t:'Der Wirkstoff ist noch da, nur verdünnt. Weil die Hälfte stehen blieb, kam auch nur die Hälfte an. Ob nachgegeben wird, klären Sie bitte über 116 117.', ok:true, fb:'Vollständig: erklärt, warnt und überlässt die Menge dem ärztlichen Dienst.'},
         {t:'Dann geben Sie ihr den Rest aus der Tasse jetzt einfach noch. Was übrig ist, ist ja genau die Menge, die noch fehlt.', fb:'Klingt plausibel, ist aber eine Mengenempfehlung — und die ist nicht unsere Aufgabe.'},
         {t:'Im Tee ist nichts mehr drin, das sehen Sie ja. Holen Sie sich eine neue Flasche und fangen Sie noch einmal von vorne an.', fb:'Fachlich falsch: verdünnt heißt nicht weg. Und wieder eine Mengenempfehlung.'},
-        {t:'Mischen Sie es das nächste Mal lieber in ein großes Glas Cola. Da schmeckt man es überhaupt nicht mehr heraus, und das Kind trinkt es dann auch ohne Murren aus.', fb:'Damit wiederholt sich das Problem nur: In einem großen Glas weiß wieder niemand, wie viel ankommt.'}
+        {t:'Mischen Sie es das nächste Mal lieber in ein großes Glas Cola. Da schmeckt man es überhaupt nicht mehr heraus, und das Kind trinkt es dann auch ohne Murren aus.', fb:'Damit wiederholt sich das Problem nur: In einem großen Glas weiß wieder niemand, wie viel ankommt.'},
+        {t:'Wählen Sie 112, dann ist die Sache schnell geklärt.', fb:'112 ist für den Notfall. Hier ist niemand in Gefahr, hier fehlt eine Auskunft zur Menge — und die gibt 116 117.'}
       ], arzt:'Wenn unklar ist, wie viel ein Kind bekommen hat, immer ärztlich nachfragen.'});
   }},
   A.finishStep()]
@@ -336,9 +350,9 @@ A.room({
 A.room({
   id:'menge', no:6, lesson:6, name:'Im grünen Bereich', q:'Wie viel ist richtig – und wie oft?',
   code:'MENGE', wide:true,
-  tasks:[{id:'m1',max:3,k:'E',t:'Doppelte Menge beurteilen'},{id:'m2',max:3,k:'E',t:'Acht Stunden im Wirkbereich'},
+  tasks:[{id:'m0',max:2,k:'UF',t:'Worum es bei der Menge geht'},{id:'m1',max:3,k:'E',t:'Doppelte Menge beurteilen'},{id:'m2',max:3,k:'E',t:'Acht Stunden im Wirkbereich'},
          {id:'m3',max:2,k:'E',t:'Zu dichte Gaben erkannt und behoben'},{id:'m4',max:2,k:'K',t:'Beipackzettel lesen'},
-         {id:'m6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'m5',max:3,k:'K',t:'Azubi-Karte doppelte Menge'}],
+         {id:'m6',max:1,k:'K',t:'Erklär es selbst (offen)'},{id:'m5',max:3,k:'K',t:'Azubi-Karte doppelte Menge'}],
   steps:[
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = P(`<h3>Wirkkurve: richtige und doppelte Menge</h3><svg class="curve" id="cvM" style="height:240px"></svg>
@@ -356,6 +370,13 @@ A.room({
       {t:'Nein, bei der doppelten Menge wehrt sich der Körper und es wirkt gar nichts.', fb:'Sie wirkt durchaus — nur eben zu stark, nicht gar nicht.'}
     ], explain:'Im roten Bereich werden Nebenwirkungen häufiger und stärker. Deshalb bringt mehr nicht mehr, sondern Ärger.'});
   }},
+  { title:'Worum es bei der Menge geht', lvl:1, render(S, el){
+    el.innerHTML = '';
+    S.stage.innerHTML = A.heroHTML(S.def);
+    A.ordne(S, el, {id:'m0', auftrag:'Ordne zu.',
+      paare:[['Der Bereich, in dem das Mittel hilft','Wirkbereich'], ['Die Zeit, die zwischen zwei Gaben liegen muss','Abstand'], ['Danach richtet sich die Menge bei Kindern','Gewicht']], extra:['Geschmack'],
+      fb:'Alle drei stehen im Beipackzettel.'});
+  }},
   { title:'Acht Stunden im Griff', lvl:2, render(S, el){
     S.stage.innerHTML = P(`<h3>Deine Planung</h3><svg class="curve" id="cvP" style="height:260px"></svg>
       <div class="row" style="margin-top:8px"><span class="small muted">Ziel: möglichst lange im grünen Streifen, nie im roten.</span></div>`);
@@ -364,21 +385,32 @@ A.room({
     let erstesMal = true;          /* der Aufbau selbst ist noch kein Versuch */
     const redraw=()=>{
       const pl=A.plan(doses.map(d=>({...d, form:'saft'})));
-      c.marks = doses.map((d,i)=>({t:d.t0, label:'Gabe '+(i+1), color:'#1b2130'}));
+      c.marks = doses.map((d,i)=>({t:d.t0, label:'Gabe '+(i+1), color:'#cfd9ee'}));
       c.set([{fn:t=>pl(t).B, color:'#b81d22', w:4}]);
       let green=0, red=0;
       for(let t=0;t<=12;t+=0.05){ const b=pl(t).B; if(b>=A.ZONE.low&&b<=A.ZONE.high) green+=0.05; if(b>A.ZONE.high) red+=0.05; }
-      const ok = green>=6.5 && red<0.2;
-      out.className = 'fb '+(red>=0.2?'no':ok?'ok':'info');
+      /* Der Beipackzettel steht ueber der Kurve: Ein zu kleiner Abstand ist auch
+         dann falsch, wenn die Kurve schoen aussieht. */
+      let minAbst = 99;
+      for(let i=1;i<doses.length;i++) minAbst = Math.min(minAbst, doses[i].t0 - doses[i-1].t0);
+      const abstandOk = doses.length < 2 || minAbst >= 5.99;
+      const ok = green>=6.5 && red<0.2 && abstandOk;
+      out.className = 'fb '+((red>=0.2||!abstandOk)?'no':ok?'ok':'info');
       out.innerHTML = `Im Wirkbereich: <b>${green.toFixed(1).replace('.',',')} Stunden</b>. Im roten Bereich: <b>${red.toFixed(1).replace('.',',')} Stunden</b>.
-        ${red>=0.2?'<br>Zu viel. Die Gaben liegen zu dicht beieinander.':ok?'<br>Sehr gut. So hält die Wirkung über die Nacht.':'<br>Noch nicht genug Stunden abgedeckt. Versuch eine weitere Gabe mit genug Abstand.'}`;
+        ${!abstandOk?'<br><b>Zwischen zwei Gaben müssen sechs Stunden liegen.</b> Deine liegen '+minAbst.toFixed(1).replace('.',',')+' Stunden auseinander. Danach richtet man sich, nicht nach der Kurve.'
+          :red>=0.2?'<br>Zu viel. Die Wirkung geht in den roten Bereich.'
+          :ok?'<br>Sehr gut. So hält die Wirkung über die Nacht, und der Abstand stimmt.'
+          :'<br>Noch nicht genug Stunden abgedeckt. Versuch eine weitere Gabe mit genug Abstand.'}`;
       if(!erstesMal){
         if(ok) S.score('m2', 3); else if(green>=4.5 && red<0.2) S.score('m2', 2);
         /* Punkt fuer das Erkennen: wer den roten Bereich sieht UND danach eine
            Planung ohne roten Bereich hinbekommt, hat verstanden, worum es geht.
            Vorher gab es die zwei Punkte nur fuer den Fehler selbst. */
-        if(red>=0.2) gesehen = true;
-        if(gesehen && red<0.2 && green>=4.5) S.score('m3', 2);
+        /* Zwei Punkte fuer das Erkennen - wer von Anfang an regelkonform plant,
+           bekommt sie genauso wie wer den Fehler sieht und behebt. */
+        if(red>=0.2 || !abstandOk) gesehen = true;
+        if(ok) S.score('m3', 2);
+        else if(gesehen && red<0.2 && abstandOk && green>=4.5) S.score('m3', 2);
       }
       erstesMal = false;
       list.innerHTML = doses.map((d,i)=>`<span class="chip">Gabe ${i+1}: ${A.clockStr(20+d.t0)}${i?` <button class="word" data-del="${i}" style="text-decoration:none">✕</button>`:''}</span>`).join('');
@@ -434,7 +466,8 @@ A.room({
         {t:'Bitte nicht. Die doppelte Menge wirkt nicht schneller, nur stärker — und damit steigen die Nebenwirkungen. Die Menge steht nach Gewicht im Zettel. Bei Sorgen: 116 117.', ok:true, fb:'Klare Absage, Begründung, Verweis auf Zettel und Bereitschaftsdienst.'},
         {t:'Einmal ist schon in Ordnung, wenn das Fieber so hoch ist. Beim nächsten Mal halten Sie sich dann wieder an den Beipackzettel.', fb:'Nein. Eine Mengenempfehlung gegen den Beipackzettel gibt es in der Apotheke nicht — auch nicht einmalig.'},
         {t:'Nein, das ist verboten und dafür könnten Sie Ärger bekommen. Halten Sie sich einfach an das, was auf der Packung steht.', fb:'Die Richtung stimmt. Aber „verboten“ überzeugt niemanden, und um Ärger geht es hier nicht.'},
-        {t:'Geben Sie statt der doppelten Menge Saft lieber zwei Zäpfchen gleichzeitig. Das verteilt sich im Körper viel besser und ist dadurch auch deutlich schonender für das Kind.', fb:'Das ist dasselbe Problem in anderer Form: Es bleibt die doppelte Menge Wirkstoff.'}
+        {t:'Geben Sie statt der doppelten Menge Saft lieber zwei Zäpfchen gleichzeitig. Das verteilt sich im Körper viel besser und ist dadurch auch deutlich schonender für das Kind.', fb:'Das ist dasselbe Problem in anderer Form: Es bleibt die doppelte Menge Wirkstoff.'},
+        {t:'Geben Sie die doppelte Menge und rufen Sie dabei 116 117 an, damit es jemand mitbekommt.', fb:'Der Anruf ist richtig, die Gabe davor nicht. Eine Menge gegen den Beipackzettel empfiehlt hier niemand, auch nicht mit Anruf.'}
       ], arzt:'Bei hohem Fieber über drei Tage, bei Säuglingen oder wenn das Kind sehr schlapp ist: ärztlich klären. Bei Krampfanfall oder Atemnot sofort 112.'});
   }},
   A.finishStep()]

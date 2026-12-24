@@ -8,9 +8,9 @@ const P = h => `<div class="panel" style="background:var(--paper)">${h}</div>`;
 A.room({
   id:'schloss', no:7, lesson:7, name:'Schlüssel und Schloss', q:'Zwei Schmerztabletten vor dem Spiel – gute Idee?',
   code:'SCHLOSS',
-  tasks:[{id:'s1',max:2,k:'E',t:'Vermutung: Weiß die Tablette, wohin?'},{id:'s2',max:3,k:'UF',t:'Schlösser im Körper finden'},
+  tasks:[{id:'s0',max:2,k:'UF',t:'Schlüssel und Schloss'},{id:'s1',max:2,k:'E',t:'Vermutung: Weiß die Tablette, wohin?'},{id:'s2',max:3,k:'UF',t:'Schlösser im Körper finden'},
          {id:'s3',max:2,k:'UF',t:'Nebenwirkung erklären'},{id:'s4',max:2,k:'E',t:'Grenzen des Modells'},
-         {id:'s6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'s5',max:3,k:'K',t:'Azubi-Karte Sport'}],
+         {id:'s6',max:1,k:'K',t:'Erklär es selbst (offen)'},{id:'s5',max:3,k:'K',t:'Azubi-Karte Sport'}],
   steps:[
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = P(`<h3>Ein Schlüssel, drei Schlösser</h3>
@@ -42,6 +42,13 @@ A.room({
       {t:'Ja, ein Wirkstoff sammelt sich dort, wo im Körper gerade etwas entzündet ist.', fb:'Das wäre praktisch. So gezielt sucht sich im Körper aber nichts seinen Weg.'},
       {t:'Nur bei einer Salbe bleibt er an Ort und Stelle, bei einer Tablette nicht.', fb:'Bei Salben stimmt das halbwegs. Gefragt ist aber, ob er überhaupt den Weg kennt.'}
     ]});
+  }},
+  { title:'Die Wörter dazu', lvl:1, render(S, el){
+    el.innerHTML = '';
+    S.stage.innerHTML = A.heroHTML(S.def);
+    A.ordne(S, el, {id:'s0', auftrag:'Ordne die Bilder den Fachwörtern zu.',
+      paare:[['Der Wirkstoff, der irgendwo hineinpasst','Schlüssel'], ['Die Stelle am Zellrand, an die er passt','Rezeptor'], ['Wirkung dort, wo sie niemand haben wollte','Nebenwirkung']], extra:['Beipackzettel'],
+      fb:'Mit diesen drei Wörtern lässt sich der ganze Fall erklären.'});
   }},
   { title:'Wo passt der Schlüssel?', lvl:2, render(S, el){
     el.innerHTML = `<p>Der Wirkstoff blockiert eine kleine Fabrik, die Botenstoffe für Schmerz herstellt. Dieselbe Fabrik gibt es an mehreren Stellen im Körper.</p>
@@ -102,8 +109,8 @@ A.room({
 A.room({
   id:'wespe', no:8, lesson:8, name:'Notfall-Ampel', q:'Wespenstich: kühlen oder 112?',
   code:'AMPEL',
-  tasks:[{id:'w1',max:3,k:'UF',t:'Anzeichen sortieren'},{id:'w2',max:2,k:'UF',t:'Histamin und Allergietablette'},
-         {id:'w3',max:2,k:'UF',t:'Adrenalin-Pen'},{id:'w5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'w4',max:3,k:'B',t:'Azubi-Karte Notfall'}],
+  tasks:[{id:'w0',max:2,k:'UF',t:'Die Begriffe zum Stich'},{id:'w1',max:3,k:'UF',t:'Anzeichen sortieren'},{id:'w2',max:2,k:'UF',t:'Histamin und Allergietablette'},
+         {id:'w3',max:2,k:'UF',t:'Adrenalin-Pen'},{id:'w5',max:1,k:'K',t:'Erklär es selbst (offen)'},{id:'w4',max:3,k:'B',t:'Azubi-Karte Notfall'}],
   steps:[
   { title:'Zwei Anrufe', render(S, el){
     S.stage.innerHTML = P(`<div class="case" style="background:#2fbf83;color:#06301f"><div class="av" style="background:#fff;color:#1b2130">🐝</div>
@@ -117,6 +124,13 @@ A.room({
       {t:'Beide gleich', fb:'Nein, der Unterschied ist groß.'}
     ]});
     el.append(A.h(`<p class="small muted">Gleich sortierst du die Anzeichen selbst.</p>`));
+  }},
+  { title:'Die Begriffe zum Stich', lvl:1, render(S, el){
+    el.innerHTML = '';
+    S.stage.innerHTML = A.heroHTML(S.def);
+    A.ordne(S, el, {id:'w0', auftrag:'Ordne zu.',
+      paare:[['Der Stoff, der Schwellung und Juckreiz macht','Histamin'], ['Das Mittel, das ihn an der Zelle blockiert','Allergietablette'], ['Die Spritze bei einer schweren Reaktion','Adrenalin-Pen']], extra:['Antibiotikum'],
+      fb:'Welches davon wann dran ist, entscheidest du gleich selbst.'});
   }},
   { title:'Die Ampel', lvl:2, render(S, el){
     S.stage.innerHTML = '';
@@ -156,7 +170,7 @@ A.room({
         {t:'Schwindel, blasse Haut, der Kreislauf sackt ab', b:'rot',
          why:'Kreislauf betroffen heißt 112, auch wenn die Atmung noch geht.'}
       ],
-      onDone(r){ S.score('w1', r.richtig>=8 ? 3 : r.richtig>=6 ? 2 : 1); S.lockNext(false); }
+      onDone(r){ S.score('w1', r.richtig>=8 ? 3 : r.richtig>=6 ? 2 : r.richtig>=3 ? 1 : 0); S.lockNext(false); }
     });
     S.lockNext(true);
   }},
@@ -194,7 +208,8 @@ A.room({
         {t:'Rufen Sie sofort 112. Hat sie einen eigenen Adrenalin-Pen, benutzen Sie ihn jetzt. Bleiben Sie bei ihr.', ok:true, fb:'Richtig, und in dieser Reihenfolge: Notruf, Pen, bei ihr bleiben.'},
         {t:'Geben Sie ihr eine Allergietablette aus Ihrer Hausapotheke und warten Sie ab, ob es in den nächsten Minuten besser wird.', fb:'Bei Atemnot ist Abwarten gefährlich. Eine Tablette muss erst durch Magen und Darm — viel zu lange.'},
         {t:'Kühlen Sie die Einstichstelle mit einem feuchten Tuch und beobachten Sie genau, ob die Schwellung weiter zunimmt.', fb:'Das gilt für eine Schwellung am Arm. Bei Atemnot ist Beobachten die falsche Antwort.'},
-        {t:'Setzen Sie sich ins Auto und fahren Sie mit ihr in die nächste Notaufnahme, das geht schneller als auf jemanden zu warten.', fb:'Selbst fahren kostet Zeit und ist riskant. Unter 112 kommt die Hilfe zu Ihnen.'}
+        {t:'Setzen Sie sich ins Auto und fahren Sie mit ihr in die nächste Notaufnahme, das geht schneller als auf jemanden zu warten.', fb:'Selbst fahren kostet Zeit und ist riskant. Unter 112 kommt die Hilfe zu Ihnen.'},
+        {t:'Rufen Sie 116 117 an, dort sitzt der ärztliche Bereitschaftsdienst und kann Ihnen sagen, was jetzt zu tun ist.', fb:'Falsche Nummer. 116 117 ist für Fälle ohne akute Gefahr. Bei Atemnot ist es 112, sofort.'}
       ], arzt:'Wer eine bekannte Allergie hat, trägt den Pen immer bei sich, auch auf Klassenfahrt, und die Lehrkräfte wissen Bescheid.'});
   }},
   A.finishStep()]
@@ -204,7 +219,7 @@ A.room({
 A.room({
   id:'fingerhut', no:9, lesson:9, name:'Der schmale Grat', q:'Wie kann dieselbe Pflanze helfen und schaden?',
   code:'HUT',
-  tasks:[{id:'g1',max:2,k:'B',t:'Natürlich heißt nicht harmlos'},{id:'g2',max:3,k:'E',t:'Schmaler Wirkbereich'},
+  tasks:[{id:'g0',max:2,k:'UF',t:'Pflanze, Wirkung, Nummer'},{id:'g1',max:2,k:'B',t:'Natürlich heißt nicht harmlos'},{id:'g2',max:3,k:'E',t:'Schmaler Wirkbereich'},
          {id:'g3',max:2,k:'UF',t:'Pflanze ist kein Medikament'},{id:'g4',max:3,k:'B',t:'Azubi-Karte Giftnotruf'}],
   steps:[
   { title:'Der Fall', render(S, el){
@@ -222,6 +237,13 @@ A.room({
       {t:'Nur bei Pilzen stimmt das nicht, die sind ja auch keine Pflanzen.', fb:'Bei vielen Blütenpflanzen stimmt es genauso wenig. Pilze sind nicht die Ausnahme.'}
     ]});
   }},
+  { title:'Pflanze, Wirkung, Nummer', lvl:1, render(S, el){
+    el.innerHTML = '';
+    S.stage.innerHTML = A.heroHTML(S.def);
+    A.ordne(S, el, {id:'g0', auftrag:'Ordne zu.',
+      paare:[['Gartenpflanze mit einem herzwirksamen Stoff','Fingerhut'], ['Der schmale Bereich, in dem ein Stoff hilft','Wirkbereich'], ['Nummer bei Verdacht auf eine Vergiftung','0228 19240']], extra:['Heilpflanze'],
+      fb:'Natürlich heißt nicht harmlos.'});
+  }},
   { title:'Medizin und Gift', lvl:2, render(S, el){
     S.stage.innerHTML = '';
     el.innerHTML = `<p>Dasselbe Mittel aus derselben Pflanze: zu wenig tut nichts, zu viel bringt das Herz durcheinander.
@@ -233,7 +255,7 @@ A.room({
         <ul>
           <li>Zu wenig: nichts passiert. Du darfst höher gehen.</li>
           <li>Getroffen: der Herzschlag wird ruhig und kräftig.</li>
-          <li>Zu viel: der Herzschlag stolpert. Dieser Patient ist verloren.</li>
+          <li>Zu viel: der Herzschlag stolpert. Dann muss die Gabe sofort gestoppt werden.</li>
         </ul>
         <p>Darum: <b>niedrig anfangen, in kleinen Schritten höher.</b> Wird der Herzschlag kräftiger, bist du nah dran. Fünf Gaben pro Patient, je früher du triffst, desto mehr Punkte.</p>`,
       onDone(r){ S.score('g2', r.treffer>=3 ? 3 : r.treffer>=2 ? 2 : r.treffer ? 1 : 0); S.lockNext(false); }
@@ -261,7 +283,8 @@ A.room({
         {t:'Rufen Sie sofort den Giftnotruf: 0228 19240. Nehmen Sie ein Stück der Pflanze mit zum Arzt. Fingerhut ist in allen Teilen giftig.', ok:true, fb:'Richtig: Giftnotruf, Arzt, Pflanzenteil mitnehmen. Genau so steht es in jeder Anleitung.'},
         {t:'Warten Sie erst einmal ab, ob ihm überhaupt schlecht wird. Bei einem einzelnen Blatt passiert einem Dreijährigen meistens gar nichts.', fb:'Bei einer bekannt giftigen Pflanze wartet man nicht ab, schon gar nicht bei einem dreijährigen Kind.'},
         {t:'Geben Sie ihm ein großes Glas Milch zu trinken, das bindet das Gift im Magen und verdünnt es gleichzeitig.', fb:'Ein alter Hausmittel-Irrtum. Milch kann die Aufnahme mancher Gifte sogar beschleunigen.'},
-        {t:'Lassen Sie ihn erbrechen, am besten mit Salzwasser, damit das Gift wieder herauskommt, bevor es wirken kann.', fb:'Erbrechen auszulösen ist gefährlich und wird seit Langem nicht mehr empfohlen. Salzwasser schon gar nicht.'}
+        {t:'Lassen Sie ihn erbrechen, am besten mit Salzwasser, damit das Gift wieder herauskommt, bevor es wirken kann.', fb:'Erbrechen auszulösen ist gefährlich und wird seit Langem nicht mehr empfohlen. Salzwasser schon gar nicht.'},
+        {t:'Rufen Sie 116 117 an und lassen Sie sich für morgen einen Termin geben.', fb:'Der Bereitschaftsdienst vergibt Termine. Bei Verdacht auf eine Vergiftung zählen Minuten — dafür gibt es den Giftnotruf.'}
       ], arzt:'Bei Verdacht auf eine Vergiftung immer Giftnotruf. Bei Bewusstlosigkeit, Krampfanfall oder Atemnot sofort 112.'});
   }},
   A.finishStep()]
@@ -271,14 +294,14 @@ A.room({
 A.room({
   id:'glas', no:10, lesson:10, name:'Störenfried im Glas', q:'Warum wirkt die Tablette nicht?',
   code:'GLAS',
-  tasks:[{id:'q1',max:2,k:'E',t:'Vermutung Milch'},{id:'q2',max:3,k:'E',t:'Kurven vergleichen'},
+  tasks:[{id:'q0',max:2,k:'UF',t:'Was im Glas ist'},{id:'q1',max:2,k:'E',t:'Vermutung Milch'},{id:'q2',max:3,k:'E',t:'Kurven vergleichen'},
          {id:'q3',max:2,k:'E',t:'Grapefruit erklären'},{id:'q4',max:2,k:'K',t:'Satz im Beipackzettel finden'},
-         {id:'q6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'q5',max:3,k:'K',t:'Azubi-Karte'}],
+         {id:'q6',max:1,k:'K',t:'Erklär es selbst (offen)'},{id:'q5',max:3,k:'K',t:'Azubi-Karte'}],
   steps:[
   { title:'Zwei Fälle', render(S, el){
     S.stage.innerHTML = P(`<div class="shelf"><div class="item"><div class="em">💧</div>Wasser</div>
       <div class="item"><div class="em">🥛</div>Milch oder Kakao</div><div class="item"><div class="em">🍊</div>Grapefruitsaft</div></div>
-      <p class="small muted">Dieselbe Tablette, drei Getränke.</p>`);
+      <p class="small muted">Zwei verschiedene Mittel, drei Getränke. Beide Male entscheidet das Glas mit.</p>`);
     el.innerHTML = `<div class="case"><div class="av">💬</div><div><b>Fall 1</b><br>
       Eine Jugendliche nimmt seit zwei Wochen ein Antibiotikum gegen Pickel, immer zum Frühstück mit Kakao. Es wird nicht besser.</div></div>
       <div class="case"><div class="av">💬</div><div><b>Fall 2</b><br>
@@ -289,6 +312,13 @@ A.room({
       {t:'Nein, dem Wirkstoff ist egal, womit er heruntergespült wird', fb:'Leider nicht. Auf der nächsten Seite siehst du den Unterschied in drei Kurven.'},
       {t:'Nur bei Alkohol, der verträgt sich mit vielen Mitteln nicht', fb:'Alkohol ist ein Fall, aber längst nicht der einzige. Auch harmlose Getränke mischen sich ein.'}
     ]});
+  }},
+  { title:'Was im Glas ist', lvl:1, render(S, el){
+    el.innerHTML = '';
+    S.stage.innerHTML = A.heroHTML(S.def);
+    A.ordne(S, el, {id:'q0', auftrag:'Ordne jedem Getränk zu, was es anrichtet.',
+      paare:[['Macht bestimmte Antibiotika unwirksam','Milch'], ['Bremst den Abbau in der Leber','Grapefruitsaft'], ['Das Übliche zum Einnehmen','Leitungswasser']], extra:['Kakao'],
+      fb:'Was im Glas ist, entscheidet mit.'});
   }},
   { title:'Drei Kurven', lvl:2, render(S, el){
     S.stage.innerHTML = P(`<h3>Wirkstoff im Blut, je nach Getränk</h3><svg class="curve" id="cvQ" style="height:250px"></svg>`);
@@ -352,7 +382,7 @@ A.room({
 A.room({
   id:'zahn', no:11, lesson:11, name:'Der Zahnarzt-Detektiv', q:'Warum spürt man beim Zahnarzt nichts?',
   code:'ZAHN',
-  tasks:[{id:'z1',max:3,k:'UF',t:'Einstichstelle finden'},{id:'z2',max:2,k:'UF',t:'Nerv als Kabel'},
+  tasks:[{id:'z0',max:2,k:'UF',t:'Vom Zahn zum Kopf'},{id:'z1',max:3,k:'UF',t:'Einstichstelle finden'},{id:'z2',max:2,k:'UF',t:'Nerv als Kabel'},
          {id:'z3',max:2,k:'E',t:'Betäubung bei Entzündung'},{id:'z4',max:3,k:'K',t:'Azubi-Karte dicke Backe'}],
   steps:[
   { title:'Der Fall', render(S, el){
@@ -380,6 +410,13 @@ A.room({
       {t:'Sie härtet den Zahn von innen, damit der Bohrer den Nerv nicht mehr erreicht', fb:'Mit dem Zahn selbst hat sie nichts zu tun. Sie wirkt am Nerv daneben.'},
       {t:'Sie betäubt das Zahnfleisch von außen, so wie eine Salbe auf der Haut', fb:'Eine Salbe gibt es auch, aber nur fürs Einstechen. Die Spritze wirkt tief am Nerv.'}
     ]});
+  }},
+  { title:'Vom Zahn zum Kopf', lvl:1, render(S, el){
+    el.innerHTML = '';
+    S.stage.innerHTML = A.heroHTML(S.def);
+    A.ordne(S, el, {id:'z0', auftrag:'Ordne zu.',
+      paare:[['Leitet den Schmerz zum Gehirn weiter','Nerv'], ['Schaltet diese Weiterleitung für Stunden aus','Betäubung'], ['Zeichen, das noch heute Nacht angesehen gehört','dicke Backe']], extra:['Karies'],
+      fb:'Das letzte davon ist der Grund für diesen Anruf.'});
   }},
   { title:'Wo wurde gespritzt?', lvl:2, render(S, el){
     S.stage.innerHTML = P(`<h3>Die taube Stelle ist markiert</h3>
@@ -440,7 +477,8 @@ A.room({
         {t:'Dass die Betäubung nachlässt, ist normal. Die dicke Backe ist das Thema: Ruf den zahnärztlichen Notdienst. Bei Atemnot sofort 112.', ok:true, fb:'Richtig. Die dicke Backe ist das eigentliche Thema, nicht die Betäubung.'},
         {t:'Nimm zwei Schmerztabletten aus eurer Hausapotheke und leg dich hin. Morgen früh rufst du dann in der Praxis an und lässt dir einen Termin geben.', fb:'Wieder eine Mengenempfehlung. Und eine wachsende Schwellung im Gesicht gehört heute angesehen, nicht morgen.'},
         {t:'Kühl die Backe mit einem feuchten Tuch und warte bis Montag ab, dann hat deine Praxis wieder normal geöffnet.', fb:'Bei einer wachsenden Schwellung im Gesicht ist Warten gefährlich. Es gibt einen Notdienst.'},
-        {t:'Das ist nach so einer Behandlung völlig normal und geht von selbst weg. Mach dir darüber heute Nacht keine Gedanken mehr.', fb:'Eine dicke Backe mit Schmerzen ist nicht einfach normal — das muss jemand ansehen.'}
+        {t:'Das ist nach so einer Behandlung völlig normal und geht von selbst weg. Mach dir darüber heute Nacht keine Gedanken mehr.', fb:'Eine dicke Backe mit Schmerzen ist nicht einfach normal — das muss jemand ansehen.'},
+        {t:'Ruf den Giftnotruf an, 0228 19240, der ist nachts immer besetzt.', fb:'Die Nummer stimmt, sie ist aber für Vergiftungen. Eine dicke Backe gehört zum zahnärztlichen Notdienst.'}
       ], arzt:'Zahnärztlicher Notdienst nachts über die Nummer der Zahnärztekammer oder 116 117. Bei Schluck- oder Atemnot sofort 112.'});
   }},
   A.finishStep()]
@@ -450,8 +488,8 @@ A.room({
 A.room({
   id:'keim', no:12, lesson:12, name:'Die Superkeim-Schale', q:'Warum hilft das Antibiotikum nicht mehr?',
   code:'KEIM',
-  tasks:[{id:'k1',max:2,k:'UF',t:'Bakterien oder Viren'},{id:'k2',max:3,k:'E',t:'Behandlung zu Ende geführt'},
-         {id:'k3',max:2,k:'UF',t:'Resistent wird wer?'},{id:'k5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'k4',max:3,k:'K',t:'Azubi-Karte ohne Rezept'}],
+  tasks:[{id:'k0',max:2,k:'UF',t:'Bakterien oder Viren'},{id:'k1',max:2,k:'UF',t:'Bakterien oder Viren'},{id:'k2',max:3,k:'E',t:'Behandlung zu Ende geführt'},
+         {id:'k3',max:2,k:'UF',t:'Resistent wird wer?'},{id:'k5',max:1,k:'K',t:'Erklär es selbst (offen)'},{id:'k4',max:3,k:'K',t:'Azubi-Karte ohne Rezept'}],
   setup(S){ S.dish = null; },
   steps:[
   { title:'Der Fall', render(S, el){
@@ -467,6 +505,13 @@ A.room({
       {t:'Pilze', fb:'Sehr selten und nicht bei einer normalen Erkältung.'},
       {t:'Kälte allein', fb:'Kälte allein macht nicht krank, auch wenn der Name das nahelegt.'}
     ]});
+  }},
+  { title:'Bakterien oder Viren', lvl:1, render(S, el){
+    el.innerHTML = '';
+    S.stage.innerHTML = A.heroHTML(S.def);
+    A.ordne(S, el, {id:'k0', auftrag:'Ordne zu.',
+      paare:[['Wirkt nur gegen Bakterien','Antibiotikum'], ['Verursachen eine normale Erkältung','Viren'], ['Bakterien, denen das Mittel nichts mehr anhaben kann','resistent']], extra:['Fieber'],
+      fb:'Gegen Viren hilft ein Antibiotikum nicht. Gar nicht.'});
   }},
   { title:'Die Petrischale', lvl:2, render(S, el){
     el.innerHTML = `<p>In der Schale sind 20 Bakterien. Ein paar davon sind von Natur aus widerstandsfähiger – das siehst du erst später.</p>

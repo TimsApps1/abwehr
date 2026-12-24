@@ -60,9 +60,65 @@ document.addEventListener('click', e => {
 
 /* Spitznamen: offensichtlich Unpassendes abfangen. Keine Liste fängt alles ab,
    deshalb kann die Lehrkraft jeden Eintrag im Klassenraum löschen. */
-const RUDE = ['hitler','nazi','penis','pimmel','sex','porno','ficke','fick','arsch','hure','nutte','wichs','kacke','schlampe','hoden','titten','adolf','hurensohn'];
-A.rude = (name) => { const n = String(name).toLowerCase().replace(/[^a-zäöüß0-9]/g,'');
-  return RUDE.some(w => n.includes(w)); };
+const RUDE = ['hitler','nazi','penis','pimmel','sex','porno','ficke','fick','arsch','hure','nutte',
+  'wichs','kacke','schlampe','hoden','titten','adolf','hurensohn','fotze','schwuchtel','schwul',
+  'spast','spasti','mongo','behindert','bitch','jude','juden','kanake','neger','missgeburt',
+  'opfer','hitla','vergas','ss','kkk','isis','corona','drogen','koks','heroin','crack','bong'];
+/* Ziffern, die wie Buchstaben aussehen, werden vorher zurueckgesetzt:
+   sonst kommen P3nis, H1tler und W1chser durch. */
+A.rude = (name) => {
+  const n = String(name).toLowerCase()
+    .replace(/[1!|]/g,'i').replace(/3/g,'e').replace(/0/g,'o').replace(/4/g,'a')
+    .replace(/5\$/g,'s').replace(/5/g,'s').replace(/\$/g,'s').replace(/7/g,'t').replace(/8/g,'b')
+    .replace(/[^a-zäöüß]/g,'');
+  return RUDE.some(w => n.includes(w));
+};
+
+
+/* ---------- Ton ----------
+   Kurze Toene, selbst erzeugt, keine Dateien. Abschaltbar; die Einstellung
+   liegt im Geraetespeicher. Auf iPads startet der Ton erst nach der ersten
+   Berührung, deshalb wird der Kontext erst dann angelegt. */
+A.ton = (() => {
+  let ctx = null;
+  const an = () => A.store.ton !== false;
+  const hol = () => {
+    if(ctx) return ctx;
+    const C = window.AudioContext || window.webkitAudioContext;
+    if(!C) return null;
+    try { ctx = new C(); } catch(e){ ctx = null; }
+    return ctx;
+  };
+  const piep = (f, dauer, art='sine', laut=0.06) => {
+    if(!an()) return;
+    const c = hol(); if(!c) return;
+    if(c.state === 'suspended') c.resume();
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = art; o.frequency.value = f;
+    g.gain.setValueAtTime(0, c.currentTime);
+    g.gain.linearRampToValueAtTime(laut, c.currentTime + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dauer);
+    o.connect(g); g.connect(c.destination);
+    o.start(); o.stop(c.currentTime + dauer + 0.02);
+  };
+  return {
+    gut(){ piep(660, .10); setTimeout(()=>piep(990, .16), 90); },
+    schlecht(){ piep(220, .16, 'triangle', .05); },
+    plus(){ piep(880, .07, 'square', .035); },
+    stern(){ [0,110,220].forEach((d,i)=>setTimeout(()=>piep(660+i*220, .18), d)); },
+    klingel(){ for(let i=0;i<6;i++) setTimeout(()=>piep(i%2?1180:980, .07, 'square', .05), i*85); },
+    aus(){ return !an(); },
+    schalte(v){ A.store.ton = v; A.save(); }
+  };
+})();
+
+/* Kurze Einblendung unten am Rand, ohne Dialog. */
+A.hinweis = (txt) => {
+  document.querySelectorAll('.toastx').forEach(e=>e.remove());
+  const d = document.createElement('div'); d.className='toastx'; d.textContent = txt;
+  document.body.appendChild(d); requestAnimationFrame(()=>d.classList.add('an'));
+  setTimeout(()=>{ d.classList.remove('an'); setTimeout(()=>d.remove(), 350); }, 2200);
+};
 
 /* ---------- Dialog ---------- */
 A.modal = (html, wide) => {
@@ -157,8 +213,19 @@ A.Session = class{
      bei Aufgaben, die sich beim Aufbau selbst bewerten, die volle Punktzahl
      unerreichbar. */
   score(id, pts){ const k=this.task(id); if(k<0) return; const v=A.clamp(pts,0,this.def.tasks[k].max);
-    if(this.res[id]===undefined || v>this.res[id]){ this.res[id]=v; this.onScore && this.onScore(id, this.res[id]); } }
-  hint(){ this.hints++; }
+    if(this.res[id]===undefined || v>this.res[id]){ this.res[id]=v; this.onScore && this.onScore(id, this.res[id]); }
+    this.sichern(); }
+  hint(){ this.hints++; this.sichern(); }
+  /* Zwischenstand sichern. Vorher ging alles verloren, sobald ein iPad die
+     Seite neu lud oder jemand den Tab wegwischte - mitten in der Stunde. */
+  sichern(){
+    if(this.fertig) return;
+    const r = A.store.rooms[this.def.id] = A.store.rooms[this.def.id] || {};
+    r.lauf = r.lauf || {};
+    r.lauf[this.part.no] = {res:{...this.res}, hints:this.hints, i:this.i, wann:Date.now()};
+    A.save();
+  }
+  weiterAb(d){ if(!d) return; this.res = {...d.res}; this.hints = d.hints||0; }
   points(){ return this.part.tasks.reduce((s,t)=>s+(this.res[t.id]||0),0); }
   max(){ return this.part.tasks.reduce((s,t)=>s+t.max,0); }
   stars(){ const p=this.points()/Math.max(1,this.max()); return p>=.85?3:p>=.55?2:p>0?1:0; }
@@ -177,11 +244,14 @@ A.choice = (S, el, {id, q, opts, col=true, shuffle=true, onDone, explain}) => {
       if(done) return; tries++;
       if(op.ok){ done=true; b.classList.add('right'); box.classList.add('done');
         const max = S.def.tasks.find(t=>t.id===id)?.max ?? 2;
-        id && S.score(id, tries===1?max:tries===2?Math.max(0,max-1):0);
+        /* Wer dranbleibt und es am Ende richtig hat, bekommt nicht null.
+           Vorher traf das vor allem die langsamen und die DaZ-Kinder. */
+        id && S.score(id, tries===1?max : tries===2?Math.max(1,max-1) : 1);
         const got = id ? (S.res[id]||0) : 0;
+        A.ton.gut();
         fbx.innerHTML = `<div class="fb ok">${got?`<span class="plus">+${got}</span>`:''}${op.fb||'Richtig.'}${explain?' '+explain:''}</div>`;
         onDone && onDone(tries);
-      } else { b.classList.add('wrong'); b.disabled=true; fbx.innerHTML = `<div class="fb no">${op.fb||'Noch nicht. Versuch es noch einmal.'}</div>`; }
+      } else { A.ton.schlecht(); b.classList.add('wrong'); b.disabled=true; fbx.innerHTML = `<div class="fb no">${op.fb||'Noch nicht. Versuch es noch einmal.'}</div>`; }
     };
     wrap.append(b);
   });
@@ -193,45 +263,98 @@ A.choice = (S, el, {id, q, opts, col=true, shuffle=true, onDone, explain}) => {
    Der Text bleibt nur auf diesem Geraet (A.store.rooms[raum].texte) und steht
    im Lehrerbereich unter "Texte". Er geht nie in den Ergebniscode und nie ins Netz. */
 A.offen = (S, el, {id, auftrag, hilfen, kriterien, muster, minLen=60}) => {
-  const max = S.def.tasks[S.task(id)]?.max ?? kriterien.length;
+  const max = S.def.tasks[S.task(id)]?.max ?? 1;
   const box = A.h(`<div class="task offen">
     <b>${auftrag}</b>
     ${hilfen && hilfen.length ? `<p class="speicher"><span>Wortspeicher</span>${hilfen.map(w=>`<i>${A.esc(w)}</i>`).join('')}</p>` : ''}
     <textarea class="otext" rows="5" placeholder="Schreib hier deine Antwort in ganzen Sätzen."></textarea>
     <p class="small muted olen"></p>
-    <button class="btn sm" type="button" disabled>Fertig – jetzt vergleichen</button>
+    <button class="btn sm ofertig" type="button" disabled>Fertig – jetzt vergleichen</button>
     <div class="ocheck"></div></div>`);
   el.append(box);
-  const ta = box.querySelector('.otext'), btn = box.querySelector('button'),
+  const ta = box.querySelector('.otext'), btn = box.querySelector('.ofertig'),
         len = box.querySelector('.olen'), chk = box.querySelector('.ocheck');
   const vor = A.store.rooms[S.def.id]?.texte?.[id];
   if(vor) ta.value = vor;
+  /* Eine Mindestlaenge allein laesst sich mit "asdfasdf" erfuellen. Darum zaehlt
+     auch, ob wirklich verschiedene Woerter dastehen. */
+  const woerter = t => [...new Set(t.toLowerCase().match(/[a-zäöüß]{3,}/g) || [])];
   const upd = () => {
-    const n = ta.value.trim().length;
-    btn.disabled = n < minLen;
-    len.textContent = n < minLen ? `Noch ${minLen - n} Zeichen, dann kannst du vergleichen.` : `${n} Zeichen geschrieben.`;
+    const t = ta.value.trim(), n = t.length, w = woerter(t).length;
+    btn.disabled = n < minLen || w < 12;
+    len.textContent = n < minLen ? `Noch ${minLen - n} Zeichen, dann kannst du vergleichen.`
+      : w < 12 ? `${n} Zeichen, aber erst ${w} verschiedene Wörter. Schreib in ganzen Sätzen.`
+      : `${n} Zeichen, ${w} verschiedene Wörter.`;
   };
   ta.oninput = upd; upd();
   btn.onclick = () => {
     const txt = ta.value.trim();
-    const st = A.store.rooms[S.def.id] ??= {}; (st.texte ??= {})[id] = txt; A.save();
+    const st = A.store.rooms[S.def.id] ??= {};
+    (st.texte ??= {})[id] = {t:txt, auftrag, wann:Date.now()}; A.save();
+    /* Der Punkt gibt es fuer das Schreiben und Vergleichen, nicht fuer die
+       eigenen Haken. Wie gut der Text ist, entscheidet die Lehrkraft im
+       Reiter "Texte" - die Selbsteinschaetzung bleibt Lernmittel, nicht Note. */
+    S.score(id, max);
     ta.readOnly = true; btn.remove();
     chk.innerHTML = `<div class="musterbox"><b>So könnte eine gute Antwort aussehen</b><p>${muster}</p></div>
       <p class="okrit"><b>Vergleiche ehrlich: Was steht auch in deinem Text?</b></p>
       <div class="krits">${kriterien.map((k,i)=>`<label class="krit"><input type="checkbox" data-i="${i}"><span>${k}</span></label>`).join('')}</div>
       <div class="fbx"></div>
-      <p class="small muted">Deine Lehrkraft kann deinen Text auf diesem iPad lesen. Hak also nur ab, was wirklich drinsteht.</p>`;
+      <p class="small muted">Für diese Aufgabe zählt, <b>dass</b> du geschrieben und ehrlich verglichen hast — den Punkt hast du schon. Wie gut dein Text ist, liest deine Lehrkraft selbst nach: Er steht auf diesem iPad unter Lehrkraft → Texte.</p>`;
     const fbx = chk.querySelector('.fbx');
     const zaehl = () => {
       const n = chk.querySelectorAll('input:checked').length;
-      const pts = Math.round(n / kriterien.length * max);
-      S.score(id, pts);
       fbx.innerHTML = `<div class="fb ${n===kriterien.length?'ok':n?'info':'no'}">
-        ${pts?`<span class="plus">+${pts}</span>`:''}Davon stehen <b>${n} von ${kriterien.length}</b> in deinem Text.
+        Davon stehen <b>${n} von ${kriterien.length}</b> in deinem Text.
         ${n===kriterien.length?'Vollständig. Genau so erklärt man das am Tresen.':n?'Ergänze in Gedanken, was noch fehlt.':'Lies die Musterantwort noch einmal in Ruhe.'}</div>`;
     };
     chk.querySelectorAll('input').forEach(i=>i.onchange=zaehl);
   };
+  return box;
+};
+
+
+/* ---------- Basis-Einstieg: Zuordnen mit Wortspeicher ----------
+   Ein Stern. Stark strukturiert, Wortspeicher sichtbar, kein freies Schreiben.
+   Steht am Anfang jeder Nacht und bereitet die Regelaufgabe vor. */
+A.ordne = (S, el, {id, auftrag, paare, extra = [], fb}) => {
+  const woerter = A.shuffle([...paare.map(p=>p[1]), ...extra]);
+  const box = A.h(`<div class="task ordne">
+    <div>${auftrag}</div>
+    <div class="speicher" role="group" aria-label="Wortspeicher">${woerter.map(w=>`<button class="wchip" type="button" data-w="${A.esc(w)}">${A.esc(w)}</button>`).join('')}</div>
+    <div class="zeilen">${paare.map((p,i)=>`<div class="zeile" data-i="${i}">
+      <span class="zl">${p[0]}</span><button class="zslot" type="button" data-i="${i}">hier ablegen</button></div>`).join('')}</div>
+    <div class="fbx"></div></div>`);
+  el.append(box);
+  let gewaehlt = null, fehler = 0;
+  const chips = [...box.querySelectorAll('.wchip')], slots = [...box.querySelectorAll('.zslot')];
+  const fbx = box.querySelector('.fbx');
+  chips.forEach(c => c.onclick = () => {
+    if(c.classList.contains('weg')) return;
+    chips.forEach(x=>x.classList.remove('an'));
+    c.classList.add('an'); gewaehlt = c;
+  });
+  const fertig = () => slots.every(s=>s.classList.contains('voll'));
+  slots.forEach(sl => sl.onclick = () => {
+    if(sl.classList.contains('voll')) return;
+    if(!gewaehlt){ A.hinweis('Tippe zuerst ein Wort oben an.'); return; }
+    const w = gewaehlt.dataset.w, i = +sl.dataset.i;
+    if(w === paare[i][1]){
+      sl.textContent = w; sl.classList.add('voll','ok');
+      gewaehlt.classList.add('weg'); gewaehlt.classList.remove('an'); gewaehlt = null;
+      A.ton.plus();
+      if(fertig()){
+        S.score(id, fehler===0 ? 2 : 1);
+        fbx.innerHTML = `<div class="fb ok">${fehler===0 ? 'Alles richtig zugeordnet.' : 'Jetzt stimmt alles.'} ${fb||''}</div>`;
+        A.ton.gut(); S.lockNext(false);
+      }
+    } else {
+      fehler++; A.ton.schlecht();
+      sl.classList.add('nope'); setTimeout(()=>sl.classList.remove('nope'), 500);
+      fbx.innerHTML = `<div class="fb no">Das passt hier nicht. Lies die Zeile noch einmal.</div>`;
+    }
+  });
+  S.lockNext(true, 'Ordne erst alle Wörter zu.');
   return box;
 };
 
@@ -291,17 +414,20 @@ A.signOf = r => A.SIGN[r.id] || ['\u2726', '#9fb4d8'];
 A.hub = () => {
   window.scrollTo(0,0);
   const st = A.store;
-  const got = A.rooms.filter(r=>st.rooms[r.id]?.stars>0).length;
-  const stars = A.rooms.reduce((n,r)=>n+(st.rooms[r.id]?.stars||0), 0);
-  const maxStars = A.rooms.length*3;
+  /* Gezaehlt werden nur die Naechte der Reihe, nicht Schicht und Minute. */
+  const naechte = A.rooms.filter(r=>typeof r.lesson==='number');
+  const got = naechte.filter(r=>st.rooms[r.id]?.stars>0).length;
+  const stars = naechte.reduce((n,r)=>n+(st.rooms[r.id]?.stars||0), 0);
+  const maxStars = naechte.length*3;
   A.app().innerHTML = `
   <header class="top"><span class="sign" aria-hidden="true">A</span><span class="title">Nachtdienst</span><span class="who">${A.esc(A.who())}</span>
+    <button class="btn ghost sm" id="bTon" title="Ton an oder aus">${A.store.ton===false?'🔇':'🔊'}</button>
     <button class="btn ghost sm" id="bPlatz">Name ändern</button></header>
   <section class="hero">
     <img class="heroimg" src="bilder/apotheke-nacht.jpg" alt="" loading="eager">
     <canvas class="heroc" aria-hidden="true"></canvas>
     <div class="hero-in">
-      <span class="badge">Wahlpflicht NW 9 · Medikamente und Gesundheit</span>
+      <span class="badge">Apotheke am Markt · Notdienst 20:00 – 8:00 Uhr</span>
       <h1>Nachtdienst<br>in der Apotheke</h1>
       <p class="lead">2 Uhr nachts, es klingelt am Notdienstfenster. Du bist Azubi. Finde heraus, was das Medikament im Körper macht — bevor du antwortest.</p>
       <div class="row hero-row"><button class="btn big gold" id="bStart">${got? 'Weiter im Dienst':'Dienst beginnen'}</button>
@@ -309,26 +435,34 @@ A.hub = () => {
     </div>
   </section>
   <div class="wrap">
-    <div class="card-id"><div class="pic">${st.platz? A.esc(st.platz):'?'}</div>
-      <div style="flex:1"><b>Azubi-Ausweis</b> · ${A.esc(A.who())} · ${got} von ${A.rooms.length} Stationen · ${stars} von ${maxStars} Sternen
-      <div class="stamps">${A.rooms.map(r=>`<span class="stamp ${st.rooms[r.id]?.stars?'got':''}" title="${A.esc(r.name)}">${r.no}</span>`).join('')}</div></div></div>
-    <div class="section-h"><h2>Die Stationen der Reihe</h2><span class="small" style="color:var(--dim)">Die Zahl ist die Stunde. Du kannst jede Station einzeln öffnen.</span></div>
+    <div class="card-id"><div class="pic">${st.platz? A.esc(st.platz) : (A.who()[0]||'?').toUpperCase()}</div>
+      <div style="flex:1"><b>Azubi-Ausweis</b> · ${A.esc(A.who())} · ${got} von ${naechte.length} Nächten · ${stars} von ${maxStars} Sternen
+      <div class="stamps">${A.rooms.map(r=>`<span class="stamp ${st.rooms[r.id]?.stars?'got':''}" title="${A.esc(r.name)}">${typeof r.lesson==='number'?r.lesson:'★'}</span>`).join('')}</div></div></div>
+    <div class="section-h"><h2>Das Nachtbuch</h2><span class="small" style="color:var(--dim)">Jede Nacht ein Fall. Die Zahl ist die Nummer der Nacht.</span></div>
     <div class="rooms">${A.rooms.map(r=>{ const op=A.openParts(r), s=st.rooms[r.id]?.stars||0;
       const two = r.parts.length>1, pstate = two ? (op===1?'nur Teil 1':op>=2?'beide Teile':'') : '';
       const sg = A.signOf(r);
       return `<button class="room ${op?'':'locked'} ${s?'done':''}" data-room="${r.id}" style="--acc:${sg[1]}">
         ${A.picOf(r)?`<img class="rpic" src="${A.picOf(r)}" alt="" loading="lazy"><span class="rveil"></span>`:'<span class="glow" aria-hidden="true"></span>'}
-        <span class="rhead"><span class="ico" aria-hidden="true">${sg[0]}</span><span class="no">Stunde ${r.lesson}${pstate?' · '+pstate:''}</span></span>
+        <span class="rhead"><span class="ico" aria-hidden="true">${sg[0]}</span><span class="no">${typeof r.lesson==='number'?'Nacht '+r.lesson:'Extra'}${pstate?' · '+pstate:''}</span></span>
         <span class="nm">${A.esc(r.name)}</span><span class="q">${A.esc(r.q)}</span>
         <span class="st"><span class="stars">${[1,2,3].map(i=>`<span class="${i<=s?'':'off'}">★</span>`).join('')}</span><span>${op?'öffnen':'Code nötig'}</span></span></button>`; }).join('')}</div>
-    <p style="margin-top:30px"><button class="btn ghost sm" id="bTeacher">Lehrkraft</button> <button class="btn ghost sm" id="bQuiz">Quiz-Show für den Beamer</button></p>
+    <p style="margin-top:30px"><button class="btn ghost sm" id="bTeacher" title="gedrückt halten">Lehrkraft</button> <button class="btn ghost sm" id="bQuiz">Quiz-Show für den Beamer</button></p>
     <p class="small" style="color:var(--dim)">Diese App fragt keinen echten Namen ab. Ohne Klassenraum bleibt alles auf diesem Gerät.</p>
   </div>`;
   A.heroCanvas(A.$('.heroc'));
   A.$('#bPlatz').onclick = () => A.askPlatz();
+  A.$('#bTon').onclick = e => { A.ton.schalte(A.store.ton === false); e.target.textContent = A.store.ton===false?'🔇':'🔊'; if(A.store.ton!==false) A.ton.gut(); };
   A.$('#bStart').onclick = () => { const n = A.rooms.find(r=>A.isOpen(r) && !(st.rooms[r.id]?.stars)) || A.rooms[0]; A.tryRoom(n); };
   A.$('#bSchicht').onclick = () => A.tryRoom(A.roomById('schicht'));
-  A.$('#bTeacher').onclick = () => A.go('lehrkraft');
+  /* Gedrückt halten statt antippen: ein Kind, das neugierig herumtippt,
+     landet nicht versehentlich bei allen Stationscodes im Klartext. */
+  (() => { const b = A.$('#bTeacher'); let t = null, lang = false;
+    const los = () => { lang = false; clearTimeout(t); t = setTimeout(()=>{ lang = true; A.ton.plus(); A.go('lehrkraft'); }, 1100); };
+    const stop = () => clearTimeout(t);
+    b.addEventListener('pointerdown', los); ['pointerup','pointerleave','pointercancel'].forEach(e=>b.addEventListener(e, stop));
+    b.onclick = ev => { ev.preventDefault(); if(!lang) A.hinweis('Zum Öffnen den Knopf gedrückt halten.'); };
+  })();
   A.$('#bQuiz').onclick = () => A.go('quiz');
   A.$$('[data-room]').forEach(b => b.onclick = () => A.tryRoom(A.roomById(b.dataset.room)));
   if(!st.nick && !st.askedPlatz){ st.askedPlatz=1; A.save(); A.askPlatz(); }
@@ -391,6 +525,7 @@ A.askPlatz = () => {
     <label for="nk">Dein Spitzname</label>
     <input type="text" id="nk" maxlength="16" autocomplete="off" autocorrect="off"
       placeholder="zum Beispiel Nachteule" value="${A.esc(A.store.nick||A.store.online?.name||'')}">
+    <button class="btn ghost sm" type="button" id="nkW" style="margin-top:8px">🎲 Würfel mir einen</button>
     <details class="tip" style="margin-top:12px"><summary>Ich habe auch eine Platznummer</summary>
       <p class="small">Nur falls deine Lehrkraft dir eine gegeben hat.</p>
       <input id="pz" type="number" inputmode="numeric" min="1" max="60" placeholder="zum Beispiel 7" value="${A.store.platz||''}">
@@ -398,6 +533,15 @@ A.askPlatz = () => {
     <div id="nkFb"></div>
     <div class="nav"><button class="btn ghost" data-close>Später</button><button class="btn gold" id="pzOk">Das bin ich</button></div>`);
   const fb = m.querySelector('#nkFb');
+  /* Wer nicht lange überlegen will, würfelt. Das ist schneller als ein
+     Provokationsversuch und nimmt der Sache die Bühne. */
+  const W1 = ['Müde','Wach','Leise','Schnelle','Kalte','Letzte','Erste','Halbe','Stille','Krumme','Späte','Wilde'];
+  const W2 = ['Nachteule','Schicht','Pipette','Theke','Tablette','Taschenlampe','Kanne','Flasche','Stunde','Schublade','Tür','Lampe'];
+  m.querySelector('#nkW').onclick = () => {
+    let n; do { n = W1[Math.floor(Math.random()*W1.length)] + W2[Math.floor(Math.random()*W2.length)]; }
+    while (n.length > 16 || A.nameFehler(n));
+    m.querySelector('#nk').value = n; fb.innerHTML = '';
+  };
   const ok = () => {
     const n = m.querySelector('#nk').value.replace(/\s+/g,' ').trim().slice(0,16);
     const f = A.nameFehler(n);
@@ -435,21 +579,36 @@ A.openRoom = (r, partNo) => {
     if(open<2 || !done1) partNo = 1; else return A.partMenu(r);
   }
   const part = A.partOf(r, Math.min(partNo||1, open||1));
+  const stand = A.store.rooms[r.id]?.lauf?.[part.no];
+  if(stand && stand.i > 0 && !A.weiter){
+    const wie = Object.values(stand.res||{}).reduce((n,v)=>n+v,0);
+    const m = A.modal(`<h2>Du warst schon einmal hier</h2>
+      <p>Zuletzt warst du bei <b>Schritt ${stand.i+1}</b> und hattest <b>${wie} ${wie===1?'Punkt':'Punkte'}</b>.</p>
+      <div class="nav"><button class="btn ghost" id="wNeu">Von vorn</button>
+        <button class="btn gold" id="wGo">Da weitermachen</button></div>`);
+    m.querySelector('#wGo').onclick = () => { m.remove(); A.weiter = stand; A.openRoom(r, part.no); A.weiter = null; };
+    m.querySelector('#wNeu').onclick = () => { m.remove();
+      if(A.store.rooms[r.id]?.lauf) { delete A.store.rooms[r.id].lauf[part.no]; A.save(); }
+      A.openRoom(r, part.no); };
+    return;
+  }
   const S = new A.Session(r, part); A.current = S; A._S = S;
+  if(A.weiter) S.weiterAb(A.weiter);
   A.app().innerHTML = `
   <header class="top"><button class="btn ghost sm" id="bBack" aria-label="Zur Apotheke">‹ Apotheke</button>
-    <span class="title">Stunde ${r.lesson} · ${A.esc(r.name)}${r.parts.length>1?' · '+A.esc(part.name.split(' · ')[0]):''}</span><span class="who">${A.esc(A.who())}</span></header>
+    <span class="title">${typeof r.lesson==="number"?"Nacht "+r.lesson:"Extra"} · ${A.esc(r.name)}${r.parts.length>1?' · '+A.esc(part.name.split(' · ')[0]):''}</span><span class="who">${A.esc(A.who())}</span></header>
   <main class="roomview ${r.wide?'wide':''}"><section class="stage" id="stage"></section><aside class="panel" id="panel"></aside></main>`;
   A.$('#bBack').onclick = () => A.go('start');
   S.stage = A.$('#stage'); S.panel = A.$('#panel');
   r.setup && r.setup(S);
-  A.step(S, 0);
+  A.step(S, A.weiter ? A.clamp(A.weiter.i, 0, S.steps.length-1) : 0);
 };
 
 /* ---------- Bilder: ein Motiv je Station ---------- */
 A.PIC = { band:'band', reise:'apotheke-nacht', formen:'formen', tee:'tee', menge:'menge',
   schloss:'schloss', wespe:'wespe', fingerhut:'fingerhut', glas:'glas', zahn:'zahn',
-  keim:'keim', zucker:'zucker', koffein:'koffein', fake:'fake', amt:'amt', haus:'haus' };
+  keim:'keim', zucker:'zucker', koffein:'koffein', fake:'fake', amt:'amt', haus:'haus',
+  schicht:'apotheke-nacht', minute:'apotheke-nacht' };
 A.picOf = r => A.PIC[r.id] ? 'bilder/' + A.PIC[r.id] + '.jpg' : '';
 A.heroHTML = (r, titel, knopf) => {
   const src = A.picOf(r); if(!src) return '';
@@ -457,15 +616,55 @@ A.heroHTML = (r, titel, knopf) => {
     <img src="${src}" alt="" loading="lazy">
     <span class="hcveil"></span>
     <div class="hcin">
-      <p class="hck">Stunde ${r.no} \u00b7 ${A.esc(r.name)}</p>
+      <p class="hck">${typeof r.lesson==="number"?"Nacht "+r.lesson:"Extra"} \u00b7 ${A.esc(r.name)}</p>
       <h2>${titel || A.esc(r.q)}</h2>
       ${knopf || ''}
     </div></div>`;
 };
 
+
+/* Jedes Fachwort aus dem Wortspeicher wird im Aufgabentext einmal anklickbar.
+   Vorher waren von 24 erklaerten Begriffen nur 8 von Hand verlinkt - der Rest
+   stand im Speicher und half niemandem. */
+A.wortspeicher = (wurzel) => {
+  if(!wurzel) return;
+  const begriffe = Object.keys(A.words).sort((a,b)=>b.length-a.length);
+  const schon = new Set();
+  const walker = document.createTreeWalker(wurzel, NodeFilter.SHOW_TEXT, {
+    acceptNode(n){
+      if(!n.nodeValue || n.nodeValue.trim().length < 3) return NodeFilter.FILTER_REJECT;
+      if(n.parentElement.closest('button, .word, .wchip, .zslot, input, textarea, .code, h1, h2, h3, svg')) return NodeFilter.FILTER_REJECT;
+      return NodeFilter.FILTER_ACCEPT;
+    }
+  });
+  const knoten = []; let k;
+  while((k = walker.nextNode())) knoten.push(k);
+  for(const n of knoten){
+    for(const w of begriffe){
+      if(schon.has(w)) continue;
+      /* Deutsche Endungen mitnehmen: Nieren, resistente, Dosen zaehlen auch. */
+      const re = new RegExp('(^|[^\\wäöüßÄÖÜ-])(' + w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&') + '(?:en|er|es|e|n|s)?)(?![\\wäöüßÄÖÜ-])');
+      const m = re.exec(n.nodeValue);
+      if(!m) continue;
+      const vor = n.nodeValue.slice(0, m.index + m[1].length);
+      const nach = n.nodeValue.slice(m.index + m[1].length + m[2].length);
+      const b = document.createElement('button');
+      b.className = 'word'; b.type = 'button'; b.dataset.word = w; b.textContent = m[2];
+      const eltern = n.parentNode;
+      const nachKnoten = document.createTextNode(nach);
+      n.nodeValue = vor;
+      eltern.insertBefore(nachKnoten, n.nextSibling);
+      eltern.insertBefore(b, nachKnoten);
+      schon.add(w);
+      break;
+    }
+  }
+};
+
 A.step = (S, i) => {
   const steps = S.steps;
   S.i = A.clamp(i, 0, steps.length-1);
+  S.sichern();
   const st = steps[S.i];
   S.panel.innerHTML = `<div class="shead"><div class="steps">${steps.map((s,k)=>`<i class="${k<S.i?'done':k===S.i?'now':''}"></i>`).join('')}</div>
       <span class="spts">Punkte <b>${S.points()}</b> <i>von ${S.max()}</i></span></div>
@@ -495,17 +694,119 @@ A.step = (S, i) => {
     void pz.parentNode.offsetWidth; pz.parentNode.classList.add('up'); };
   const rv = A.$('.roomview');
   st.render(S, body);
+  A.wortspeicher(S.panel.querySelector('.body'));
+  /* Auch die Lesetexte auf der Buehne, dort stehen die meisten Fachwoerter. */
+  S.stage.querySelectorAll('.panel p, .panel li, .case, .post p').forEach(e=>A.wortspeicher(e));
   rv && rv.classList.toggle('full', !!st.full || S.i===0 || !!S.stage.querySelector('.mg'));
   /* Jede Station beginnt mit ihrem Bild, nicht mit einer Textkarte. */
   if(S.i===0 && !S.stage.querySelector('.herocard')){
     const h = A.heroHTML(S.def);
     if(h) S.stage.insertAdjacentHTML('afterbegin', h);
   }
-  /* Kein leeres schwarzes Feld: wo ein Schritt die Bühne nicht füllt, steht das Bild der Station. */
-  if(!S.stage.firstElementChild && A.picOf(S.def))
-    S.stage.innerHTML = `<div class="stagepic"><img src="${A.picOf(S.def)}" alt="" loading="lazy"><span></span><b>${A.esc(st.title)}</b></div>`;
+  /* Hat der Schritt nichts auf die Bühne gestellt, fällt sie weg. Eine
+     Wiederholung des Stationsfotos ist kein Inhalt, sondern Tapete. */
+  rv && rv.classList.toggle('nostage', !S.stage.firstElementChild);
   if(window.innerWidth<=900 && S.i>0) S.panel.scrollIntoView({behavior:'smooth', block:'start'});
   else S.panel.scrollTop = 0;
+};
+
+
+/* ---------- Frau Haverkamp, die diensthabende Apothekerin ----------
+   Sie ist nicht im Haus, sie ruft an. Zwei bis drei Zeilen am Ende jedes Teils,
+   trocken und ohne Pädagogik. Ohne sie sitzt man 17 Nächte allein in dieser
+   Apotheke, und niemand sagt einem je etwas. */
+A.CHEFIN = {
+  band:    ['Ein Armband gegen Muskelkater. Das Nächste heilt dann Montagmorgen.',
+            'Wenn das funktioniert, trag ich ab morgen drei davon.'],
+  reise:   ['Zwei Uhr nachts und du erklärst einer Mutter die Leber. Das machen nicht viele.',
+            'Frau Bergmann hat vorhin angerufen. Das Kind schläft.'],
+  formen:  ['Saft, Zäpfchen, Brause. Bei uns liegt das in drei verschiedenen Schubladen und du weißt jetzt, warum.',
+            'Merk dir das. Diese Frage kommt in jeder zweiten Nacht.'],
+  tee:     ['Medikamente in die Teekanne. Ich habe das schon dreimal diese Woche gehört.',
+            'Wer das weiß, muss nachts nicht raten.'],
+  menge:   ['Doppelt hilft doppelt — der hartnäckigste Irrtum, den wir hier haben.',
+            'Zwischen zwei Gaben sechs Stunden. Das steht nicht da, weil jemand Langeweile hatte.'],
+  schloss: ['Schlüssel und Schloss. Alt, aber es trägt erstaunlich weit.',
+            'Und jetzt weißt du auch, warum der Magen mitleidet.'],
+  wespe:   ['Bei Atemnot wird nicht beraten. Da wird gewählt. 112.',
+            'Die Nacht war ernst. Du hast das richtig gemacht.'],
+  fingerhut:['Fingerhut im Garten. Steht bei mir auch, ich lass ihn stehen und die Enkel nicht hin.',
+            'Eindosieren nennt man das. Macht niemand selbst, nie.'],
+  glas:    ['Milch, Grapefruit, Kakao. Was im Glas ist, entscheidet mit.',
+            'Lies den Zettel. Da steht es wirklich drin.'],
+  zahn:    ['Dicke Backe nachts ist kein Fall fürs Abwarten.',
+            'Der zahnärztliche Notdienst ist nicht umsonst die ganze Nacht da.'],
+  keim:    ['Packung zu Ende nehmen. Dafür streite ich mich jede Woche mit jemandem.',
+            'Resistent werden die Bakterien. Nicht du. Das verwechseln sogar Erwachsene.'],
+  zucker:  ['Vier Sterne auf einer Internetseite sind kein Beweis. Nicht mal fünf.',
+            'Du hast heute gelernt, wie man einen Test auseinandernimmt. Das hält länger als diese Reihe.'],
+  koffein: ['Energydrink um sechs, wach um elf. Das ist keine Pechsträhne, das ist Rechnen.',
+            'Erst die Ursache, dann das Mittel. In dieser Reihenfolge.'],
+  fake:    ['Rezeptpflichtig ohne Rezept. Spätestens da ist der Laden keiner.',
+            'Was in so einem Paket steckt, weiß vorher niemand. Auch der Verkäufer nicht.'],
+  amt:     ['Nutzen gegen Risiko. Das ist die ganze Arbeit einer Zulassung, in vier Worten.',
+            'Die Regeln sind alt und teuer bezahlt. Nicht von uns.'],
+  haus:    ['Wofür, wie viel, wie lange. Fehlt eins davon, fliegt es raus.',
+            'Das war die letzte Nacht. Du hast den ganzen Dienst durch.']
+};
+A.CHEFIN_STERNE = {
+  3: ['Drei Sterne. Dafür, dass du seit halb zwölf wach bist, geht das in Ordnung.',
+      'Sauber. So einen Dienst hätte ich gern öfter.',
+      'Volle Punktzahl. Ich schreib das ins Nachtbuch.'],
+  2: ['Zwei Sterne. Solide Nacht.',
+      'Das meiste saß. Der Rest kommt noch.',
+      'Ordentlich. Beim nächsten Mal holst du den dritten.'],
+  1: ['Ein Stern. Die Nacht war zäh, aber du bist drangeblieben.',
+      'Hat gewackelt. Drangeblieben bist du trotzdem.',
+      'Nicht dein bester Dienst. Passiert.']
+};
+A.chefinHTML = (r, stars) => {
+  const a = A.CHEFIN[r.id], b = A.CHEFIN_STERNE[stars];
+  if(!a) return '';
+  const zeile1 = a[Math.floor(Math.random()*a.length)];
+  const zeile2 = b ? b[Math.floor(Math.random()*b.length)] : '';
+  return `<div class="chefin"><div class="chav">☎</div><div class="chin">
+    <b>Frau Haverkamp, diensthabende Apothekerin</b>
+    <p>${A.esc(zeile1)}${zeile2 ? ' ' + A.esc(zeile2) : ''}</p></div></div>`;
+};
+
+
+/* ---------- Dienstschluss: der Abschluss der ganzen Reihe ----------
+   17 Nächte sammeln und am Ende eine graue Box bekommen, trägt nicht.
+   Hier läuft die Stempelreihe durch und es gibt etwas zum Mitnehmen. */
+A.dienstschluss = () => {
+  window.scrollTo(0,0);
+  const st = A.store, inhaltlich = A.rooms.filter(r=>typeof r.lesson==='number');
+  const geschafft = inhaltlich.filter(r=>st.rooms[r.id]?.stars>0);
+  const sterne = inhaltlich.reduce((n,r)=>n+(st.rooms[r.id]?.stars||0),0);
+  const max = inhaltlich.length*3;
+  const datum = new Date().toLocaleDateString('de-DE',{day:'2-digit',month:'long',year:'numeric'});
+  A.app().innerHTML = `
+    <header class="top"><button class="btn ghost sm" id="dBack">‹ Apotheke</button>
+      <span class="title">Dienstschluss</span></header>
+    <div class="wrap narrow">
+      <div class="urkunde" id="urk">
+        <span class="ukglanz"></span>
+        <p class="uktop">Nachtdienst in der Apotheke</p>
+        <h1>Dienstzeugnis</h1>
+        <p class="uknick">${A.esc(A.who())}</p>
+        <p class="uktext">hat ${geschafft.length} von ${inhaltlich.length} Nächten im Dienst verbracht,
+          dabei <b>${sterne} von ${max} Sternen</b> gesammelt und weiß seitdem,
+          was ein Medikament im Körper tut, warum die Menge entscheidet und woran man erkennt,
+          ob etwas wirklich hilft.</p>
+        <div class="ukstempel">${inhaltlich.map(r=>`<span class="ukst ${st.rooms[r.id]?.stars?'got':''}">${r.lesson}</span>`).join('')}</div>
+        <p class="ukfuss">Frau Haverkamp, diensthabende Apothekerin · ${datum}</p>
+      </div>
+      <p class="small muted" style="margin-top:14px">Mach einen Bildschirmabzug davon, dann hast du es behalten.</p>
+      <div class="row" style="margin-top:10px">
+        <button class="btn gold" id="dLetzte">Noch eine Schicht</button>
+        <button class="btn ghost" id="dBack2">Zur Apotheke</button></div>
+    </div>`;
+  const lauf = A.$$('.ukst');
+  lauf.forEach((e,i)=> setTimeout(()=>{ e.classList.add('an'); if(e.classList.contains('got')) A.ton.plus(); }, 120 + i*110));
+  setTimeout(()=>A.ton.stern(), 120 + lauf.length*110 + 200);
+  A.$('#dBack').onclick = A.$('#dBack2').onclick = () => A.go('start');
+  A.$('#dLetzte').onclick = () => { const r = A.rooms.find(x=>x.id==='schicht'); if(r) A.openRoom(r, 1); };
 };
 
 /* Abschluss-Schritt mit Sternen und Ergebniscode */
@@ -522,7 +823,22 @@ A.finishStep = () => ({ title:'Fall abgeschlossen', render(S, el){
   store.t = Date.now();
   A.save();
   const tasks = S.def.tasks.map(t=>S.res[t.id]||0);
+  S.fertig = true;
+  if(A.store.rooms[S.def.id]?.lauf){ delete A.store.rooms[S.def.id].lauf[S.part.no]; A.save(); }
   const code = A.encode({room:S.def.no, platz:A.store.platz||0, day:A.dayNo(), hints:S.hints, tasks});
+  /* Durchklicken ist kein Abschluss. Vorher stand bei null Punkten "Geschafft"
+     und es gab trotzdem einen gueltigen Code. */
+  if(p === 0){
+    el.innerHTML = `<h2 style="margin-top:0">Noch nicht abgeschlossen</h2>
+      <p>Du hast noch keine einzige Aufgabe gelöst. Dafür gibt es keinen Ergebniscode.</p>
+      <p class="small muted">Geh zurück und probier die Aufgaben. Auch wenn du zweimal danebenliegst, bekommst du Punkte — und bei jeder Antwort steht, warum sie stimmt oder nicht.</p>
+      <div class="row"><button class="btn gold" id="bBackTasks">Zurück zur ersten Aufgabe</button>
+        <button class="btn ghost" id="bHub2">Zur Apotheke</button></div>`;
+    el.append(A.h(A.EMERG));
+    el.querySelector('#bBackTasks').onclick = () => A.step(S, 0);
+    el.querySelector('#bHub2').onclick = () => A.go('start');
+    return;
+  }
   el.innerHTML = `<p class="stars" style="font-size:44px">${[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">★</span>`).join('')}</p>
     <p>Du hast <b>${p} von ${m} Punkten</b>. ${stars===3?'Stark, das war Profi-Arbeit.':stars===2?'Gut gemacht. Mit der Profi-Aufgabe holst du den dritten Stern.':'Geschafft. Schau dir die Aufgaben noch einmal an, dann geht mehr.'}</p>
     <h3>Dein Ergebniscode</h3>
@@ -531,6 +847,13 @@ A.finishStep = () => ({ title:'Fall abgeschlossen', render(S, el){
     <div class="row" style="justify-content:center;margin-top:10px"><canvas id="qr" width="180" height="180" style="background:#fff;border-radius:12px"></canvas></div>
     <p class="small muted">Zeig deiner Lehrkraft den Spitznamen und den Code, oder schreib beides ab. ${A.store.nick?'':'<b>Achtung:</b> Du hast dir noch keinen Spitznamen gegeben.'}</p>
     <div class="row"><button class="btn" id="bAgain">Noch einmal versuchen</button><button class="btn ghost" id="bHub">Zur Apotheke</button></div>`;
+  if(stars) A.ton.stern();
+  const ch = A.chefinHTML(S.def, stars);
+  if(ch) el.insertAdjacentHTML('afterbegin', ch);
+  const nxt0 = S.def.parts.find(x=>x.no===S.part.no+1);
+  if(nxt0 && A.partOpen(S.def, nxt0.no))
+    el.querySelector('.row').insertAdjacentHTML('beforebegin',
+      `<p style="margin:14px 0 4px"><button class="btn big gold" id="bNextPart">Weiter mit ${A.esc(nxt0.name)}</button></p>`);
   /* Die Notrufnummern stehen am Ende JEDES Teils. Vorher hingen sie nur an der
      Azubi-Karte, und die liegt in fast jeder Station im noch gesperrten Teil 2.
      Wer nur Teil 1 spielt, hat sie dann nie gesehen - bei Stunde 9 betrifft das
@@ -539,14 +862,13 @@ A.finishStep = () => ({ title:'Fall abgeschlossen', render(S, el){
   A.afterFinish && A.afterFinish(S, el);        // der Klassenraum hängt sich hier ein
   const nxt = S.def.parts.find(x=>x.no===S.part.no+1);
   if(nxt){
-    el.append(A.h(A.partOpen(S.def, nxt.no)
-      ? `<p style="margin-top:14px"><button class="btn mint" id="bNextPart">Weiter mit ${A.esc(nxt.name)}</button></p>`
-      : `<p class="small muted" style="margin-top:14px">Es gibt noch einen zweiten Teil. Den gibt deine Lehrkraft frei, wenn es so weit ist.</p>`));
+    if(!A.partOpen(S.def, nxt.no))
+      el.append(A.h(`<p class="small muted" style="margin-top:14px">Es gibt noch einen zweiten Teil. Den gibt deine Lehrkraft frei, wenn es so weit ist.</p>`));
     const bn = el.querySelector('#bNextPart');
     bn && (bn.onclick = () => A.openRoom(S.def, nxt.no));
   }
   try{ A.QR.draw(el.querySelector('#qr'), code.replace(/-/g,'')); }catch(e){ el.querySelector('#qr').remove(); }
-  el.querySelector('#bAgain').onclick = () => A.openRoom(S.def);
+  el.querySelector('#bAgain').onclick = () => A.openRoom(S.def, S.part.no);
   el.querySelector('#bHub').onclick = () => A.go('start');
 }});
 
@@ -556,7 +878,7 @@ A.partMenu = (r) => {
   const open = A.openParts(r), st = A.store.rooms[r.id]?.parts || {};
   A.app().innerHTML = `
   <header class="top"><button class="btn ghost sm" id="pBack">‹ Apotheke</button>
-    <span class="title">Stunde ${r.lesson} · ${A.esc(r.name)}</span><span class="who">${A.esc(A.who())}</span></header>
+    <span class="title">${typeof r.lesson==="number"?"Nacht "+r.lesson:"Extra"} · ${A.esc(r.name)}</span><span class="who">${A.esc(A.who())}</span></header>
   <div class="wrap narrow">
     <p class="lead" style="margin-top:22px">${A.esc(r.q)}</p>
     <div class="twocards" style="grid-template-columns:1fr">

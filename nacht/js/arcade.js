@@ -32,6 +32,8 @@ A.Minute = {
     let end = performance.now() + 60000, tick = 0, done = false;
 
     A.app().innerHTML = `
+      <header class="top"><button class="btn ghost sm" id="mQuit">‹ Abbrechen</button>
+        <span class="title">Notdienst-Minute</span><span class="who">${A.esc(A.who())}</span></header>
       <div class="mplay">
         <div class="mtop"><div class="mtime"><i id="mBar"></i></div>
           <div class="row" style="justify-content:space-between;padding:6px 2px">
@@ -41,6 +43,9 @@ A.Minute = {
         <div id="mQ"></div>
       </div>`;
     const bar = A.$('#mBar'), sec = A.$('#mSec'), sc = A.$('#mScore'), st = A.$('#mStreak'), box = A.$('#mQ');
+    /* Vorher gab es 60 Sekunden lang keinen Ausgang - wer versehentlich
+       startete, musste die Minute absitzen. */
+    A.$('#mQuit').onclick = () => { done = true; A.go('start'); };
 
     const next = () => {
       if(done) return;

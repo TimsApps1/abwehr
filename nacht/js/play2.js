@@ -15,7 +15,7 @@
         <div class="mghead">
           <span class="mgname">${o.name}</span>
           <button class="mghelp" type="button" title="Spielregeln noch einmal zeigen">Regeln</button>
-          <span class="mgpts">Punkte <b class="mgp">0</b></span>
+          <span class="mgpts">Spielpunkte <b class="mgp">0</b></span>
         </div>
         <div class="mgbody"></div>
         <div class="mgpop" aria-live="polite"></div>
@@ -117,11 +117,12 @@
     const F = frame(host, o);
     let gefunden = 0, fehl = 0;
     const ziel = o.treffer.length;
+    const MAXFEHL = o.maxFehl || 8;
 
     function start() {
       F.body.innerHTML = `<p class="mgcount">Finde die <b>${ziel} Warnzeichen</b>. Tippe sie an.</p>
         <div class="mgspot">${o.html}</div>
-        <p class="mgfound"><b>0</b> von ${ziel} gefunden</p>`;
+        <p class="mgfound"><b>0</b> von ${ziel} gefunden · höchstens ${MAXFEHL} Fehlgriffe</p>`;
       const zaehler = F.body.querySelector('.mgfound b');
       o.treffer.forEach(t => {
         const el = F.body.querySelector(t.sel);
@@ -135,11 +136,16 @@
           if (gefunden === ziel) setTimeout(ende, 1200);
         };
       });
+      /* Fehlgriffe kosten jetzt etwas. Vorher kam man mit blindem Tippen durch,
+         ohne eine Zeile zu lesen - und das Lernziel war genau das Lesen. */
       F.body.querySelectorAll('.mgspot').forEach(z => {
         z.addEventListener('click', e => {
           if (e.target.closest('.spot')) return;
           fehl++;
-          F.pop('Da ist nichts. Schau genauer hin.', 0, false);
+          const rest = MAXFEHL - fehl;
+          if (rest <= 0) { F.pop('Zu viele Fehlgriffe. Schau dir die Seite in Ruhe an.', 0, false); return setTimeout(ende, 1600); }
+          F.pop(`Da ist nichts. Noch ${rest} Fehlgriff${rest===1?'':'e'} frei.`, 0, false);
+          zaehler.parentNode.dataset.fehl = fehl;
         });
       });
     }
@@ -147,8 +153,9 @@
     function ende() {
       F.popz.innerHTML = '';
       F.body.innerHTML = `<div class="mgend">
-        <p class="stars">${[1, 2, 3].map(n => `<span class="${n <= (fehl <= 1 ? 3 : fehl <= 4 ? 2 : 1) ? '' : 'off'}">★</span>`).join('')}</p>
-        <p>Alle ${ziel} gefunden · ${F.pts} Punkte${fehl ? ` · ${fehl} Fehlgriffe` : ' · kein Fehlgriff'}</p>
+        <p class="stars">${[1, 2, 3].map(n => `<span class="${n <= (gefunden<ziel ? 0 : fehl <= 1 ? 3 : fehl <= 4 ? 2 : 1) ? '' : 'off'}">★</span>`).join('')}</p>
+        <p>${gefunden} von ${ziel} gefunden · ${F.pts} Punkte${fehl ? ` · ${fehl} Fehlgriffe` : ' · kein Fehlgriff'}</p>
+        ${gefunden < ziel ? '<p class="small muted">Lies die Seite Zeile für Zeile. Jedes Warnzeichen steht im Text, nicht im Bild.</p>' : ''}
         <button class="btn sm ghost" type="button" id="mgAgain">Noch einmal</button></div>`;
       F.body.querySelector('#mgAgain').onclick = () => A.Spot(host, o);
       o.onDone && o.onDone({ gefunden, fehl, pts: F.pts });

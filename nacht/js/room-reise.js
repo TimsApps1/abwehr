@@ -120,7 +120,7 @@ A.room({
   code:'REISE',
   free:true,
   komp:'UF3',
-  tasks:[
+  tasks:[{id:'r0',max:2,k:'UF',t:'Stationen im Körper'},
     {id:'r1', max:2, k:'E', t:'Vermutung zum Weg'},
     {id:'r2', max:3, k:'UF', t:'Reihenfolge der Stationen'},
     {id:'r3', max:2, k:'UF', t:'Aufgabe der Leber'},
@@ -128,7 +128,10 @@ A.room({
     {id:'r5', max:2, k:'UF', t:'Weg der Reste'},
     {id:'r6', max:3, k:'K',  t:'Azubi-Karte: Der Saft war nicht kaputt'},
     {id:'r7', max:3, k:'E',  t:'Profi: Zäpfchen umgeht die Leber'},
-    {id:'r8', max:2, k:'E',  t:'Beobachtung: Spitze im Kopf treffen'}
+    {id:'r8', max:2, k:'E',  t:'Beobachtung: Spitze im Kopf treffen'},
+    /* Der Ritt selbst zahlte bisher nur ueber r8 ein, also 2 von 16 Punkten -
+       das laengste Stueck der Stunde war fast punktlos. */
+    {id:'r9', max:3, k:'E',  t:'Ritt: Aufnahmestellen im Darm treffen'}
   ],
   setup(S){
     S.plan = A.plan([{t0:0, form:'saft'}]);
@@ -163,9 +166,11 @@ A.room({
         if(S.res.r8 === undefined && res.nowHit !== null)
           S.score('r8', res.nowGood ? 2 : Math.abs(res.nowHit - res.peak) < 1.2 ? 1 : 0);
         const pct = Math.round(res.uptake / res.upMax * 100);
+        S.score('r9', pct>=70 ? 3 : pct>=40 ? 2 : pct>0 ? 1 : 0);
         out.innerHTML = `
           <div class="fb ok"><b>${res.pts} Punkte.</b> ${res.uptake} von ${res.upMax} Aufnahmestellen getroffen (${pct} %),
-          ${res.dose - res.lost} von ${res.dose} Teilchen kamen an der Leber vorbei, ${res.docked} sind angedockt.</div>
+          ${res.dose - res.lost} von ${res.dose} Teilchen kamen an der Leber vorbei, ${res.docked} sind angedockt.
+          <br><b>Dafür gibt es ${pct>=70?3:pct>=40?2:pct>0?1:0} von 3 Punkten für diese Stunde.</b>${pct<70?' Noch einmal fliegen zählt: Es gilt dein bester Versuch.':''}</div>
           <p>Drei Dinge hast du dabei gesehen:</p>
           <ul>
             <li><b>Der Magen nimmt nichts auf.</b> Du bist an der Wand abgeprallt.</li>
@@ -178,9 +183,10 @@ A.room({
       }}).then(r => { ride = r; });
     };
 
-    const szene = () => A.scene({
+    const szene = () => { const sc = A.scene({
       img: 'bilder/apotheke-nacht.jpg',
       alt: 'Apotheke bei Nacht',
+      klingel: true,
       onEnd(r){
         if(S.res.r1 === undefined && r.answers.r1 !== undefined) S.score('r1', r.answers.r1 ? 2 : 0);
         losRitt();
@@ -199,15 +205,25 @@ A.room({
           ]}, btn:'Weiter' },
         { line:'Finden wir es heraus.<br>Du bist jetzt der Wirkstoff.', big:true, btn:'Los!' }
       ]
-    });
+    }); S.cleanup.push(()=>sc.close()); return sc; };
 
     S.stage.querySelector('#rCall').onclick = szene;
+  }},
+  { title:'Stationen im Körper', lvl:1, render(S, el){
+    el.innerHTML = '';
+    S.stage.innerHTML = A.heroHTML(S.def);
+    A.ordne(S, el, {id:'r0', auftrag:'Ordne jeder Beschreibung das Organ zu.',
+      paare:[['Hier löst sich die Tablette auf','Magen'], ['Hier geht der Wirkstoff ins Blut über','Darm'], ['Hier wird er umgebaut und abgebaut','Leber'], ['Hier verlässt er den Körper','Niere']], extra:['Lunge'],
+      fb:'Diesen Weg fährst du gleich selbst ab.'});
   }},
 
   /* --- 4. Reihenfolge ordnen --- */
   { title:'Die Kette', lvl:2, render(S, el){
     el.innerHTML = `<p>Bring die Stationen in die richtige Reihenfolge. Tippe sie nacheinander an.</p>`;
-    const right = ['Mund','Magen','Darm','Leber','Blut','Wirkort im Kopf','Niere','Urin'];
+    /* Zwischen Darm und Leber liegt die Pfortader - auch sie fuehrt Blut.
+       Ohne sie entsteht die Vorstellung, der Wirkstoff komme ausserhalb des
+       Blutes vom Darm zur Leber. */
+    const right = ['Mund','Magen','Darm','Pfortader','Leber','großer Blutkreislauf','Wirkort im Kopf','Niere','Urin'];
     const pool = A.h(`<div class="opts" id="kPool"></div>`), line = A.h(`<div class="fb info" id="kLine">Noch leer.</div>`);
     el.append(line, pool);
     let got = [];
@@ -281,7 +297,7 @@ A.room({
         Danach fällt die Kurve, weil Leber und Nieren schneller aufräumen als Nachschub kommt.</div>
         <p class="small">Um 2 Uhr nachts, also vier Stunden nach dem Löffel, ist nur noch wenig übrig. Darum ist das Fieber zurück.</p>`;
       el.querySelector('#gBtn').disabled = true;
-      c.marks = [{t:4, label:'2 Uhr: der Anruf', color:'#1b2130'}]; c.draw();
+      c.marks = [{t:4, label:'2 Uhr: der Anruf', color:'#cfd9ee'}]; c.draw();
     };
   }},
 
@@ -305,12 +321,16 @@ A.room({
   { title:'Profi-Aufgabe', lvl:3, render(S, el){
     S.stage.innerHTML = `<div class="panel" style="background:var(--paper)"><h3 style="margin-bottom:2px">Saft und Zäpfchen im Vergleich</h3>
       <p class="small muted" style="margin-top:0">Gleich viel Wirkstoff, zwei Wege.</p><svg class="curve" id="cv2"></svg></div>`;
-    const c = new A.Curve(S.stage.querySelector('#cv2'), {tmax:8, look:'band'});
+    /* 'fill' statt 'band': der Leuchtsaum war breiter als der Abstand der
+       beiden Kurven, dadurch sah man den Unterschied nicht, den die Aufgabe erklaert. */
+    const c = new A.Curve(S.stage.querySelector('#cv2'), {tmax:8, look:'fill'});
     S.cleanup.push(()=>c.destroy());
     const saft = A.simDose({form:'saft'}), zae = A.simDose({form:'zaepf'});
     c.set([{fn:t=>saft(t).B, color:'#b81d22', w:4, label:'Saft'},
            {fn:t=>zae(t).B, color:'#2fbf83', w:4, dash:'7 5', label:'Zäpfchen'}]);
-    el.innerHTML = `<p>Beim Zäpfchen kommt ein Teil des Wirkstoffs ins Blut, <b>ohne vorher durch die Leber zu müssen</b>. Die Kurve des Zäpfchens liegt deshalb etwas höher.</p>`;
+    const sp = saft.peak().B, zp = zae.peak().B;
+    el.innerHTML = `<p>Beim Zäpfchen kommt ein Teil des Wirkstoffs ins Blut, <b>ohne vorher durch die Leber zu müssen</b>.
+      Die Spitze liegt deshalb rund <b>${Math.round((zp-sp)/sp*100)} Prozent höher</b> als beim Saft — und sie kommt etwas früher.</p>`;
     A.choice(S, el, {id:'r7', q:'<b>Warum kommt beim Saft weniger Wirkstoff im Blut an als beim Zäpfchen?</b>', opts:[
       {t:'Weil das Blut aus dem Darm erst durch die Leber muss, die schon abbaut', ok:true, fb:'Genau. Beim Zäpfchen geht ein Teil des Blutes an der Leber vorbei.'},
       {t:'Weil der Magensaft den Wirkstoff aus dem Saft zu einem guten Teil zerstört', fb:'Bei diesem Wirkstoff nicht. Der Unterschied entsteht erst in der Leber.'},

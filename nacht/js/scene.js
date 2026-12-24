@@ -10,6 +10,7 @@
            { line, btn, big:true }          ein Satz, dann weiter
      Jeder beat darf glow:{x,y} haben: eine pulsende Stelle im Bild. */
   A.scene = function (opts) {
+    const api = {};
     const el = document.createElement('div');
     el.className = 'scn';
     el.innerHTML =
@@ -21,17 +22,23 @@
     document.body.appendChild(el);
     const img = el.querySelector('img'), inn = el.querySelector('.scnin'),
       glow = el.querySelector('.scnglow');
+    if(opts.klingel) A.ton && A.ton.klingel();
     img.src = opts.img;
     img.alt = opts.alt || '';
 
     let i = 0;
     const res = { answers: {} };
 
+    let zu = false;
     function done() {
+      if (zu) return; zu = true;
       el.classList.add('out');
       setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
       opts.onEnd && opts.onEnd(res);
     }
+    /* Wer waehrend der Szene zurueckwischt, liess bisher eine tote Vollbild-
+       schicht ueber der Startseite stehen. Darum raeumt A.route sie jetzt ab. */
+    api.close = () => { if (zu) return; zu = true; if (el.parentNode) el.parentNode.removeChild(el); };
     /* "Vorspann überspringen" springt nur über die Erzählung, nicht über eine
        bewertete Frage. Vorher ging mit einem Tippen auch die Punktfrage verloren. */
     el.querySelector('.scnskip').onclick = () => {
@@ -79,11 +86,16 @@
           btn.onclick = () => {
             if (picked) return; picked = true;
             btn.classList.add(o.ok ? 'ok' : 'no');
-            wrap.querySelectorAll('button').forEach(x => { if (x !== btn) x.disabled = true; });
+            A.ton && (o.ok ? A.ton.gut() : A.ton.schlecht());
+            /* Vorher blieb bei einer falschen Antwort offen, welche richtig war. */
+            wrap.querySelectorAll('button').forEach((x, k) => {
+              x.disabled = true;
+              if (!o.ok && x.textContent === (b.ask.opts.find(y=>y.ok)||{}).t) x.classList.add('ok');
+            });
             res.answers[b.ask.id] = !!o.ok;
             const fb = document.createElement('div');
             fb.className = 'scnfb ' + (o.ok ? 'ok' : 'no');
-            fb.textContent = o.fb;
+            fb.textContent = o.ok ? o.fb : o.fb + ' Richtig wäre: ' + (b.ask.opts.find(y=>y.ok)||{}).t;
             inn.appendChild(fb);
             addBtn(b.btn || 'Weiter', next);
           };
@@ -107,6 +119,7 @@
     }
 
     next();
-    return { close: done };
+    api.done = done;
+    return api;
   };
 })();

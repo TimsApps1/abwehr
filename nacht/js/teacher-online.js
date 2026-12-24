@@ -123,28 +123,33 @@ function showQR(){
 
 /* ---------- Wer ist da ---------- */
 function vLive(body){
-  const pl = NET.rank((O.data||{}).players);
+  /* Nach Namen sortiert, nicht nach Punkten: diese Ansicht haengt am Beamer
+     und soll niemanden vor der Klasse auf den letzten Platz setzen. */
+  const pl = NET.rank((O.data||{}).players).slice()
+    .sort((a,b)=>String(a.name).localeCompare(String(b.name),'de'));
   const stations = A.rooms.length;
   const meta = (O.data||{}).meta || {};
   /* Teamziel: was die Klasse zusammen geschafft hat */
   const stTotal = pl.reduce((s,p)=>s+p.st,0);
-  const stZiel = Math.max(1, pl.length*3);
+  /* Fest an der Zahl der Stationen, nicht an der Zahl der Angemeldeten:
+     sonst sinkt das Ziel, wenn jemand nicht mitmacht. */
+  const stZiel = Math.max(3, (meta.ziel|0) || pl.length*3);
   const pct = Math.min(100, Math.round(stTotal/stZiel*100));
   body.innerHTML = `${pl.length ? `<div class="panel" style="margin-bottom:14px">
       <div class="row" style="justify-content:space-between"><h3 style="margin:0">Die Klasse zusammen</h3>
         <b style="font-size:22px">${stTotal} ★</b></div>
       <div class="bar" style="height:20px;margin-top:8px"><i style="width:${pct}%"></i></div>
-      <p class="small muted">Ziel für heute: ${stZiel} Sterne, also drei je angemeldetem Kind.
+      <p class="small muted">Ziel für heute: ${stZiel} Sterne.
       ${pct>=100?'<b>Geschafft.</b>':`Es fehlen noch ${stZiel-stTotal}.`}
       Diese Ansicht ist für den Beamer gedacht: Hier sieht jeder, dass es auf alle ankommt.</p>
     </div>` : ''}
   <div class="panel">
     <div class="row" style="justify-content:space-between"><h3 style="margin:0">${pl.length} angemeldet</h3>
       <span><button class="chip sm ${meta.lock?'on':''}" id="oLock">${meta.lock?'keine neuen Anmeldungen':'Anmeldung offen'}</button>
-      ${pl.length?`<button class="btn ghost sm" id="oClr">Rangliste leeren</button>`:''}</span></div>
+      ${pl.length?`<button class="btn ghost sm" id="oClr">Liste leeren</button>`:''}</span></div>
     ${pl.length ? `<div class="lst">
       ${pl.map((p,i)=>`<div class="row" style="justify-content:space-between;align-items:center">
-        <span><b style="width:1.8em;display:inline-block;color:var(--dim)">${i+1}.</b> <b>${esc(p.name)}</b></span>
+        <span><b>${esc(p.name)}</b></span>
         <span class="small">${p.st} ★ · ${p.a} von ${stations} Stationen · ${p.score} Punkte
           <button class="btn ghost sm" data-rm="${esc(p.id)}" aria-label="Eintrag löschen">×</button></span></div>`).join('')}
       </div>
