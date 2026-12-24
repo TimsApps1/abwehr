@@ -14,6 +14,7 @@
       <div class="mg">
         <div class="mghead">
           <span class="mgname">${o.name}</span>
+          <button class="mghelp" type="button" title="Spielregeln noch einmal zeigen">Regeln</button>
           <span class="mgpts">Punkte <b class="mgp">0</b></span>
         </div>
         <div class="mgbody"></div>
@@ -41,11 +42,27 @@
       setTimeout(() => b.remove(), 4200);
       if (plus) F.add(plus);
     };
+    /* Die Regeln lassen sich jederzeit wieder aufrufen. Vorher gab es sie
+       genau einmal pro Gerät - wer das iPad tauscht, stand ohne da. */
+    host.querySelector('.mghelp').onclick = () => {
+      const d = host.querySelector('.mgbrief');
+      if (!d.hidden) return;
+      F.el.classList.add('briefing'); d.hidden = false;
+      d.querySelector('button').textContent = 'Weiterspielen';
+      d.querySelector('button').onclick = () => {
+        d.hidden = true; F.el.classList.remove('briefing');
+      };
+    };
     F.brief = go => {
       const d = host.querySelector('.mgbrief');
       if (A.seen(o.key)) return go();
+      /* Solange erklärt wird, steht die Karte im Textfluss. Sonst wäre der Rahmen
+         nur so hoch wie der leere Spielbereich und der Knopf läge außerhalb. */
+      F.el.classList.add('briefing');
       d.hidden = false;
-      d.querySelector('button').onclick = () => { d.hidden = true; A.markSeen(o.key); go(); };
+      d.querySelector('button').onclick = () => {
+        d.hidden = true; F.el.classList.remove('briefing'); A.markSeen(o.key); go();
+      };
     };
     return F;
   }
@@ -73,7 +90,7 @@
           if (!ok) F.body.querySelector(`[data-b="${it.b}"]`).classList.add('ok');
           if (ok) richtig++;
           F.pop(it.why, ok ? 10 : 0, ok);
-          setTimeout(() => { i++; runde(); }, ok ? 1500 : 2600);
+          setTimeout(() => { i++; runde(); }, ok ? 1100 : 1800);
         };
       });
     }
@@ -140,68 +157,100 @@
     F.brief(start);
   };
 
-  /* ---------- Der schmale Grat: den engen Bereich treffen ---------- */
-  /* o: {key,name,briefT,brief,zone:[von,bis],runden,onDone}  Werte 0..100, ohne Einheit. */
+  /* ---------- Der schmale Grat: vorsichtig herantasten ---------- */
+  /* o: {key,name,briefT,brief,runden,breite,onDone}
+     Kein sichtbarer Zielbereich. Das Kind erfaehrt nur, wie das Herz antwortet,
+     und muss sich von unten herantasten. Wer zu hoch einsteigt, schadet. */
   A.Grat = function (host, o) {
     const F = frame(host, o);
-    const R = o.runden || 4;
-    let r = 0, treffer = 0, zone = null;
+    const R = o.runden || 3;        /* Zahl der Patienten */
+    const VERSUCHE = 5;
+    const PUNKTE = [20, 16, 12, 8, 5];
+    let r = 0, geschafft = 0, zone = null, v_nr = 0, hoechste = -1;
 
     function neueZone() {
-      const w = o.breite || 12;
-      const von = 26 + Math.random() * (62 - w);
+      const w = o.breite || 11;
+      const von = 24 + Math.random() * (64 - w);
       zone = [von, von + w];
     }
 
     function runde() {
       if (r >= R) return ende();
-      neueZone();
+      neueZone(); v_nr = 0; hoechste = -1;
       F.body.innerHTML = `
-        <p class="mgcount">Versuch ${r + 1} von ${R}</p>
+        <p class="mgcount">Patient ${r + 1} von ${R}</p>
         <div class="grat">
-          <div class="gheart"><span class="gh">🫀</span><span class="gbeat"></span></div>
-          <div class="gscale">
-            <span class="gzone" style="left:${zone[0]}%;width:${zone[1] - zone[0]}%"></span>
-            <span class="gmark"></span>
-          </div>
-          <input type="range" min="0" max="100" value="0" step="1" class="grange" aria-label="Menge einstellen">
-          <p class="gtext">Noch zu wenig. Der Herzschlag bleibt schwach.</p>
+          <div class="gheart"><span class="gh">\u{1FAC0}</span></div>
+          <p class="gtext">Das Herz schlägt schwach. Stell eine Menge ein und gib sie.</p>
+          <div class="gscale"><span class="gmark"></span></div>
+          <input type="range" min="0" max="100" value="0" step="1" class="grange" aria-label="Menge einstellen, von wenig bis viel">
+          <p class="glabels"><span>wenig</span><span>viel</span></p>
+          <ul class="glog"></ul>
           <button class="btn gold" type="button" id="gGo">Geben</button>
         </div>`;
       const rng = F.body.querySelector('.grange'), mark = F.body.querySelector('.gmark'),
-        txt = F.body.querySelector('.gtext'), herz = F.body.querySelector('.gheart');
-      const stand = () => {
-        const v = +rng.value;
-        mark.style.left = v + '%';
-        const inZ = v >= zone[0] && v <= zone[1];
-        const drueber = v > zone[1];
-        herz.dataset.s = inZ ? 'gut' : drueber ? 'zuviel' : 'wenig';
-        txt.textContent = inZ ? 'Der Herzschlag wird ruhig und kräftig. Genau hier wirkt es.'
-          : drueber ? 'Der Herzschlag stolpert. Das ist zu viel.'
-            : 'Noch zu wenig. Der Herzschlag bleibt schwach.';
-        txt.className = 'gtext ' + (inZ ? 'ok' : drueber ? 'no' : '');
-      };
+        txt = F.body.querySelector('.gtext'), herz = F.body.querySelector('.gheart'),
+        log = F.body.querySelector('.glog');
+      /* Der Regler verraet nichts. Er zeigt nur, wo er steht. */
+      const stand = () => { mark.style.left = rng.value + '%'; };
       rng.oninput = stand; stand();
+
       F.body.querySelector('#gGo').onclick = () => {
-        const v = +rng.value, inZ = v >= zone[0] && v <= zone[1];
-        rng.disabled = true;
-        if (inZ) { treffer++; F.pop('Getroffen. Der schmale Bereich zwischen zu wenig und zu viel.', 20, true); }
-        else if (v > zone[1]) F.pop('Zu viel. Beim Fingerhut liegt genau hier die Gefahr.', 0, false);
-        else F.pop('Zu wenig. Es passiert nichts.', 0, false);
-        r++;
-        setTimeout(runde, inZ ? 1600 : 2500);
+        const v = +rng.value;
+        if (v <= hoechste) {
+          txt.textContent = 'Weniger als beim letzten Mal bringt nichts. Geh höher.';
+          txt.className = 'gtext no'; return;
+        }
+        v_nr++;
+        const inZ = v >= zone[0] && v <= zone[1], drueber = v > zone[1];
+        hoechste = v;
+        mark.dataset.s = inZ ? 'gut' : drueber ? 'zuviel' : 'wenig';
+        herz.dataset.s = inZ ? 'gut' : drueber ? 'zuviel' : 'wenig';
+        /* Wer zu wenig gibt, erfaehrt ob er nah dran ist. So wird aus Raten
+           ein Herantasten - und die Runde ist ueberhaupt zu schaffen. */
+        const nah = !inZ && !drueber && (zone[0] - v) <= 14;
+        const li = document.createElement('li');
+        li.className = inZ ? 'ok' : drueber ? 'no' : '';
+        li.innerHTML = `<span>${v_nr}. Gabe: ${inZ ? 'das Herz wird ruhig und kräftig'
+          : drueber ? 'das Herz stolpert — zu viel'
+          : nah ? 'der Herzschlag wird etwas kräftiger' : 'keine Veränderung'}</span>`;
+        log.appendChild(li);
+
+        if (inZ) {
+          geschafft++;
+          txt.textContent = 'Getroffen. Genau hier wirkt es.'; txt.className = 'gtext ok';
+          rng.disabled = true;
+          F.pop(`Getroffen in Gabe ${v_nr}. Von unten herantasten ist der sichere Weg.`, PUNKTE[v_nr - 1], true);
+          r++; setTimeout(runde, 1500); return;
+        }
+        if (drueber) {
+          txt.textContent = 'Das Herz stolpert. Darüber darf man nicht gehen.'; txt.className = 'gtext no';
+          rng.disabled = true;
+          F.pop('Zu viel auf einmal. Der wirksame Bereich lag darunter — deshalb tastet man sich von unten heran.', 0, false);
+          r++; setTimeout(runde, 2200); return;
+        }
+        txt.textContent = nah
+          ? 'Der Herzschlag wird etwas kräftiger. Du bist nah dran — jetzt nur ein kleines Stück höher.'
+          : 'Keine Veränderung. Da fehlt noch einiges.';
+        txt.className = 'gtext';
+        if (v_nr >= VERSUCHE) {
+          rng.disabled = true;
+          F.pop('Die Schritte waren zu klein. Der wirksame Bereich lag noch darüber.', 0, false);
+          r++; setTimeout(runde, 2000);
+        }
       };
     }
 
     function ende() {
       F.popz.innerHTML = '';
+      const st = geschafft >= R ? 3 : geschafft >= 2 ? 2 : geschafft ? 1 : 0;
       F.body.innerHTML = `<div class="mgend">
-        <p class="stars">${[1, 2, 3].map(n => `<span class="${n <= (treffer >= R - 1 ? 3 : treffer >= R / 2 ? 2 : treffer ? 1 : 0) ? '' : 'off'}">★</span>`).join('')}</p>
-        <p><b>${treffer} von ${R}</b> getroffen · ${F.pts} Punkte</p>
-        <p class="small muted">Der grüne Bereich lag jedes Mal woanders und war immer schmal. Genau das meint „der schmale Grat“.</p>
+        <p class="stars">${[1, 2, 3].map(n => `<span class="${n <= st ? '' : 'off'}">\u2605</span>`).join('')}</p>
+        <p><b>${geschafft} von ${R}</b> Patienten richtig eingestellt \u00b7 ${F.pts} Punkte</p>
+        <p class="small muted">Der wirksame Bereich war nie zu sehen und lag jedes Mal woanders. Deshalb beginnt man niedrig und geht in kleinen Schritten höher \u2014 das nennt man <i>eindosieren</i>.</p>
         <button class="btn sm ghost" type="button" id="mgAgain">Noch einmal</button></div>`;
       F.body.querySelector('#mgAgain').onclick = () => A.Grat(host, o);
-      o.onDone && o.onDone({ treffer, von: R, pts: F.pts });
+      o.onDone && o.onDone({ treffer: geschafft, von: R, pts: F.pts });
     }
 
     F.brief(runde);

@@ -126,7 +126,7 @@ A.room({
     {id:'r3', max:2, k:'UF', t:'Aufgabe der Leber'},
     {id:'r4', max:2, k:'E',  t:'Wirkkurve lesen'},
     {id:'r5', max:2, k:'UF', t:'Weg der Reste'},
-    {id:'r6', max:3, k:'B',  t:'Azubi-Karte: Der Saft war nicht kaputt'},
+    {id:'r6', max:3, k:'K',  t:'Azubi-Karte: Der Saft war nicht kaputt'},
     {id:'r7', max:3, k:'E',  t:'Profi: Zäpfchen umgeht die Leber'},
     {id:'r8', max:2, k:'E',  t:'Beobachtung: Spitze im Kopf treffen'}
   ],
@@ -236,15 +236,15 @@ A.room({
     el.innerHTML = `<p>In der Reise wurden die gelben Punkte nach und nach grau. Grau heißt: wirkt nicht mehr.</p>`;
     A.choice(S, el, {id:'r3', q:'<b>Welches Organ macht den Wirkstoff unwirksam?</b>', opts:[
       {t:'Die Leber', ok:true, fb:'Richtig. Die Leber verändert den Wirkstoff, danach wirkt er nicht mehr.'},
-      {t:'Der Magen', fb:'Der Magen schiebt nur weiter.'},
-      {t:'Die Niere', fb:'Fast. Die Niere scheidet die Reste aus, unwirksam macht sie die Leber.'},
-      {t:'Das Herz', fb:'Das Herz pumpt nur.'}
+      {t:'Der Magen', fb:'Der Magen löst auf und schiebt weiter. Verändert wird dort nichts.'},
+      {t:'Die Nieren', fb:'Fast. Die Nieren scheiden die Reste aus, unwirksam macht sie die Leber.'},
+      {t:'Das Herz', fb:'Das Herz pumpt nur. Es baut nichts ab.'}
     ], explain:'Deshalb wirkt ein Medikament nur einige Stunden.'});
     A.choice(S, el, {id:'r5', q:'<b>Und wie kommen die Reste aus dem Körper?</b>', opts:[
-      {t:'Die Nieren filtern sie aus dem Blut, sie gehen mit dem Urin weg', ok:true, fb:'Genau. Darum ist der Urin nach einer Vitamintablette gelb.'},
-      {t:'Sie bleiben für immer im Körper', fb:'Nein, sonst würde jedes Medikament ewig wirken.'},
-      {t:'Sie werden ausgeatmet', fb:'Bei fast allen Medikamenten nicht.'},
-      {t:'Die Leber wirft sie direkt nach draußen', fb:'Die Leber baut ab, hinaus geht es über die Nieren.'}
+      {t:'Die Nieren filtern sie heraus, mit dem Urin gehen sie weg', ok:true, fb:'Genau. Darum ist der Urin nach einer Vitamintablette gelb.'},
+      {t:'Sie bleiben im Körper und lagern sich nach und nach im Fettgewebe ab', fb:'Dann würde jedes Medikament ewig weiterwirken. Genau das tut es nicht.'},
+      {t:'Sie werden über die Lunge ausgeatmet, so wie Kohlenstoffdioxid auch', fb:'Bei fast allen Medikamenten nicht. Alkohol ist einer der wenigen Sonderfälle.'},
+      {t:'Die Leber gibt sie über die Galle direkt nach draußen ab', fb:'Ein kleiner Teil geht tatsächlich diesen Weg. Der Hauptweg führt über die Nieren.'}
     ]});
   }},
 
@@ -292,10 +292,10 @@ A.room({
     A.azubi(S, el, {id:'r6',
       kunde:'Frau Bergmann wartet am Fenster: „War der Saft kaputt?“',
       opts:[
-        {t:'Der Saft war in Ordnung. Leber und Nieren haben den Wirkstoff in diesen Stunden weggeräumt, darum wirkt er nicht mehr. Wie lange Sie warten müssen, steht im Beipackzettel. Wenn Sie unsicher sind, rufen Sie den Bereitschaftsdienst unter 116 117 an.', ok:true, fb:'Das ist die Antwort. Sie erklärt den Grund und sagt, wo Hilfe zu holen ist.'},
-        {t:'Dann geben Sie einfach gleich noch einmal die doppelte Menge.', fb:'Niemals eine Menge empfehlen. Wie viel und wie oft, steht im Beipackzettel, und im Zweifel entscheidet der Arzt.'},
-        {t:'Der Saft war bestimmt kaputt, nehmen Sie eine neue Flasche.', fb:'Das stimmt fachlich nicht. Die Kurve zeigt: Der Wirkstoff war einfach aufgebraucht.'},
-        {t:'Fieber ist harmlos, da muss man gar nichts machen.', fb:'So einfach ist es nicht, und die Frage der Mutter bleibt unbeantwortet.'}
+        {t:'Der Saft war in Ordnung. Leber und Nieren haben den Wirkstoff weggeräumt, darum wirkt er nicht mehr. Wie lange Sie warten müssen, steht im Zettel.', ok:true, fb:'Das ist die Antwort: Sie erklärt den Grund und sagt, wo Hilfe zu holen ist.'},
+        {t:'Dann geben Sie ihr gleich noch einmal die doppelte Menge, damit es diesmal länger durchhält und Sie heute Nacht nicht noch einmal aufstehen müssen.', fb:'Nie eine Menge empfehlen. Wie viel und wie oft steht im Beipackzettel, im Zweifel entscheidet der Arzt.'},
+        {t:'Dann war der Saft wohl schon zu alt. Nehmen Sie eine neue Flasche mit, dann haben Sie diese Nacht wenigstens etwas, worauf Verlass ist.', fb:'Fachlich falsch. Die Kurve zeigt es: Der Wirkstoff war einfach aufgebraucht, nicht kaputt.'},
+        {t:'Fieber an sich ist ja harmlos, das ist nur die Abwehr bei der Arbeit. Da müssen Sie heute Nacht gar nichts weiter machen.', fb:'So einfach ist es nicht — und die Frage der Mutter bleibt dabei völlig unbeantwortet.'}
       ],
       arzt:'Wenn das Fieber mehrere Tage bleibt, sehr hoch ist, das Kind sehr schlapp wirkt oder bei Säuglingen: zum Arzt, nachts über 116 117. Bei Atemnot oder Krampfanfall sofort 112.'
     });
@@ -312,10 +312,10 @@ A.room({
            {fn:t=>zae(t).B, color:'#2fbf83', w:4, dash:'7 5', label:'Zäpfchen'}]);
     el.innerHTML = `<p>Beim Zäpfchen kommt ein Teil des Wirkstoffs ins Blut, <b>ohne vorher durch die Leber zu müssen</b>. Die Kurve des Zäpfchens liegt deshalb etwas höher.</p>`;
     A.choice(S, el, {id:'r7', q:'<b>Warum kommt beim Saft weniger Wirkstoff im Blut an als beim Zäpfchen?</b>', opts:[
-      {t:'Weil das Blut aus dem Darm zuerst durch die Leber fließt und die dort schon einen Teil abbaut', ok:true, fb:'Genau das ist der Grund. Beim Zäpfchen geht ein Teil des Blutes an der Leber vorbei.'},
-      {t:'Weil der Saft im Magen kaputtgeht', fb:'Bei diesem Saft nicht. Es liegt am Weg durch die Leber.'},
-      {t:'Weil im Saft weniger Wirkstoff ist', fb:'Nein, beide Male ist gleich viel drin. Es kommt nur unterschiedlich viel an.'},
-      {t:'Weil der Darm schlecht aufnimmt', fb:'Der Darm nimmt gut auf. Der Unterschied entsteht erst danach.'}
+      {t:'Weil das Blut aus dem Darm erst durch die Leber muss, die schon abbaut', ok:true, fb:'Genau. Beim Zäpfchen geht ein Teil des Blutes an der Leber vorbei.'},
+      {t:'Weil der Magensaft den Wirkstoff aus dem Saft zu einem guten Teil zerstört', fb:'Bei diesem Wirkstoff nicht. Der Unterschied entsteht erst in der Leber.'},
+      {t:'Weil in einem Löffel Saft von vornherein weniger Wirkstoff steckt', fb:'Nein, beide Male ist gleich viel drin. Nur ankommen tut unterschiedlich viel.'},
+      {t:'Weil der Darm Flüssigkeiten schlechter aufnimmt als der Enddarm', fb:'Der Darm nimmt sehr gut auf. Der Unterschied entsteht erst danach.'}
     ]});
     el.append(A.h(`<p class="small muted">Nebenbei erklärt das auch, warum eine Spritze in die Vene am schnellsten wirkt: Sie beginnt direkt im Blut.</p>`));
   }},

@@ -30,8 +30,8 @@
       tip: 'Hier wirst du aufgenommen — aber nur an den grün leuchtenden Stellen an der Wand. Flieg mitten hinein. Es gibt elf davon, jede gibt dir Punkte.', wall: 0xc06a4e, fog: 0x200a06, rib: 0xffc07a,
       lit: 0xffc2a0, say: ['Im Magen wird fast nichts aufgenommen. Hier im Darm schon.', 'Flieg in die leuchtenden Stellen an der Wand. Nur so kommst du ins Blut.'] },
     { id: 'leber', name: 'Leber', to: 280, t0: 22.9, tipT: 'Weich den Scheren aus',
-      tip: 'Alles Blut aus dem Darm läuft zuerst durch die Leber. Die roten Enzym-Scheren drehen sich quer durch den Gang. Jeder Treffer kostet dich eines deiner sechs Teilchen — und was hier verloren geht, kommt oben nie an.', wall: 0x7a1f2e, fog: 0x1a0308, rib: 0xff6b5a,
-      lit: 0xff9c86, say: ['Alles Blut aus dem Darm läuft zuerst durch die Leber.', 'Die Enzym-Scheren zerlegen, was sie erwischen. Weich ihnen aus.'] },
+      tip: 'Alles Blut aus dem Darm läuft zuerst durch die Leber. Die roten Enzym-Arme drehen sich durch den Gang. In der ruhigen Mitte und hinter dem Arm bist du sicher. Jeder Treffer kostet dich eines deiner sechs Teilchen — und was hier verloren geht, kommt oben nie an.', wall: 0x7a1f2e, fog: 0x1a0308, rib: 0xff6b5a,
+      lit: 0xff9c86, say: ['Alles Blut aus dem Darm läuft zuerst durch die Leber.', 'Die Enzym-Arme zerlegen, was sie erwischen. Bleib in der Mitte oder weich zur freien Seite aus.'] },
     { id: 'blut', name: 'Blutbahn', to: 400, t0: 23.4, tipT: 'Drück JETZT zur richtigen Zeit',
       tip: 'Jetzt geht es schnell. Schau unten auf den Balken „im Blut“. Drück auf JETZT, wenn du glaubst, dass gerade am meisten von dir im Blut ist. Du hast nur einen Versuch.', wall: 0x8f1b26, fog: 0x14030a, rib: 0xff9aa6,
       lit: 0xffb8bd, say: ['Jetzt bist du im großen Kreislauf. Jede Minute einmal durch den ganzen Körper.', 'Pass auf, wann am meisten von dir im Blut ist, und drück dann JETZT.'] },
@@ -293,11 +293,14 @@
     for (let i = 0; i < BL_N; i++) {
       const s = SEC[2].from + 14 + i * ((SEC[2].to - SEC[2].from - 24) / (BL_N - 1));
       const g = new THREE.Group();
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(RAD * 1.95, .34, .34), new THREE.MeshStandardMaterial({ color: 0x2a0c12, emissive: 0xff3a2a, emissiveIntensity: .9, roughness: .5 }));
-      g.add(bar);
+      /* Nur ein Arm, von der Mitte zur Wand. Die gegenueberliegende Haelfte
+         ist frei - so ist zu sehen, wohin man ausweichen muss. */
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(RAD * .98, .38, .38), new THREE.MeshStandardMaterial({ color: 0x2a0c12, emissive: 0xff3a2a, emissiveIntensity: 1, roughness: .5 }));
+      bar.position.x = RAD * .5; g.add(bar);
       const e1 = new THREE.Sprite(new THREE.SpriteMaterial({ map: dotTex, color: 0xff6b4a, transparent: true, opacity: .8, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
       e1.scale.set(2.2, 2.2, 1); e1.position.x = RAD * .95; g.add(e1);
-      const e2 = e1.clone(); e2.position.x = -RAD * .95; g.add(e2);
+      const kern = new THREE.Mesh(new THREE.CircleGeometry(1.25, 20), new THREE.MeshBasicMaterial({ color: 0x6effa6, transparent: true, opacity: .16, side: THREE.DoubleSide }));
+      g.add(kern);
       addItem({ type: 'blade', s: s, rot: Math.random() * 3.14, spd: (i % 2 ? 1 : -1) * (.5 + Math.random() * .5), obj: g, hit: false });
     }
 
@@ -401,7 +404,9 @@
       b.onclick = () => { hud.brief.classList.remove('on'); St.paused = false; go(); };
     }
 
-    /* JETZT-Knopf (Beobachtungsauftrag) */
+    /* JETZT-Knopf (Beobachtungsauftrag). Er erscheint erst, wenn die Blutbahn
+       beginnt und die Aufgabe erklaert ist - vorher weiss niemand, wofuer er ist. */
+    hud.now.hidden = true;
     hud.now.addEventListener('click', () => {
       if (St.nowHit !== null) return;
       St.nowHit = clockAt(St.s);
@@ -409,9 +414,11 @@
       St.nowBest = Math.abs(St.nowHit - peak);
       hud.now.classList.add('used');
       hud.now.textContent = hhmm(St.nowHit);
-      if (St.nowBest < .45) pop('Genau richtig! Jetzt ist am meisten im Blut.', 30, 'ok');
-      else if (St.nowBest < 1.2) pop('Fast. Knapp daneben.', 15, 'ok');
-      else pop('Notiert: ' + hhmm(St.nowHit), 0, 'bad');
+      /* Enger Rahmen. Vorher lag die halbe Blutbahn in der Toleranz,
+         und der Knopf gab auch dem Zufall volle Punkte. */
+      if (St.nowBest < .17) pop('Genau richtig. Hier ist am meisten im Blut.', 30, 'ok');
+      else if (St.nowBest < .5) pop('Dicht dran: ' + hhmm(St.nowHit) + ' statt ' + hhmm(peak) + '.', 15, 'ok');
+      else pop('Zu ' + (St.nowHit < peak ? 'früh' : 'spät') + ': ' + hhmm(St.nowHit) + '. Am meisten war es um ' + hhmm(peak) + '.', 0, 'bad');
     });
     // Spitze: am Übergang in den Kopf, also zwei Stunden nach der Gabe
     const PEAK_S = SEC[4].from;
@@ -628,7 +635,7 @@
             else { St.shake = .6; say('Am Pförtner vorbei. Du wirst trotzdem weitergeschoben.', 2600); }
           } else if (it.type === 'up') {
             const ix = Math.cos(it.a) * it.r, iy = Math.sin(it.a) * it.r;
-            if (Math.hypot(St.px - ix, St.py - iy) < 1.15) {
+            if (Math.hypot(St.px - ix, St.py - iy) < 2.0) {
               it.hit = true; St.uptake++; flash('rgba(110,255,166,.30)');
               pop('Aufgenommen! Durch die Darmwand ins Blut.', 10, 'ok');
               if (St.uptake === 1) say('Genau so. Aufgenommen wird im Darm, nicht im Magen.', 2600);
@@ -636,18 +643,22 @@
           } else if (it.type === 'blade') {
             const c = Math.cos(it.rot), s2 = Math.sin(it.rot);
             const along = St.px * c + St.py * s2, across = -St.px * s2 + St.py * c;
-            if (Math.abs(across) < .55 && Math.abs(along) < RAD && St.t - St.lastHit > 1.7) {
+            const lebend = orbs.filter(x => x.userData.alive && !x.userData.docked).length;
+            if (across > -.62 && across < .62 && along > 1.25 && along < RAD + .5 && St.t - St.lastHit > 1.7) {
               it.hit = true; St.lastHit = St.t;
-              const o2 = orbs.find(x => x.userData.alive && !x.userData.docked);
+              /* Die letzten zwei Teilchen bleiben. Sonst waere der Rest des Ritts
+                 sinnlos und kein Stern mehr erreichbar. */
+              const o2 = lebend > 2 ? orbs.find(x => x.userData.alive && !x.userData.docked) : null;
               if (o2) { o2.userData.alive = false; St.lost++; paintDots(); }
               St.shake = .55; flash('rgba(255,58,42,.35)');
-              pop('Erwischt — ein Teilchen zerlegt', 0, 'bad');
+              pop(o2 ? 'Erwischt \u2014 ein Teilchen zerlegt' : 'Erwischt \u2014 aber der Rest h\u00e4lt durch', 0, 'bad');
+              if (!o2) say('Mehr baut die Leber diesmal nicht ab. Bleib trotzdem in der ruhigen Mitte.', 2800);
               if (St.lost === 1) say('Das ist der First-Pass-Effekt: Die Leber baut ab, bevor du wirken kannst.', 3200);
               else if (St.lost === DOSE) say('Alles zerlegt. So kommt nichts am Wirkort an.', 3200);
             }
           } else if (it.type === 'rec') {
             const ix = Math.cos(it.a) * it.r, iy = Math.sin(it.a) * it.r;
-            if (Math.hypot(St.px - ix, St.py - iy) < 1.3) {
+            if (Math.hypot(St.px - ix, St.py - iy) < 2.1) {
               const o2 = orbs.find(x => x.userData.alive && !x.userData.docked);
               if (o2) {
                 it.hit = true; o2.userData.docked = true; St.docked++; paintDots();
@@ -681,7 +692,8 @@
       hud.bar.style.width = Math.round(St.blood * 100) + '%';
       hud.f.textContent = St.fever.toFixed(1).replace('.', ',');
       hud.th.style.height = Math.round(((St.fever - 36.5) / 3.2) * 100) + '%';
-      hud.now.style.display = (sec.id === 'blut' || sec.id === 'kopf' || sec.id === 'leber') ? 'block' : 'none';
+      hud.now.hidden = !(sec.id === 'blut' || sec.id === 'kopf');
+      hud.now.style.display = hud.now.hidden ? 'none' : 'block';
 
       /* Fieber steigt am Ende wieder */
       if (sec.id === 'niere') St.fever = Math.min(39.2, St.fever + dt * .11);

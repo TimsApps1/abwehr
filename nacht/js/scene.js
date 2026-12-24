@@ -17,7 +17,7 @@
       '<div class="scnveil"></div>' +
       '<div class="scnglow" hidden></div>' +
       '<div class="scnin"></div>' +
-      '<button class="scnskip" type="button">überspringen</button>';
+      '<button class="scnskip" type="button">Vorspann überspringen</button>';
     document.body.appendChild(el);
     const img = el.querySelector('img'), inn = el.querySelector('.scnin'),
       glow = el.querySelector('.scnglow');
@@ -32,7 +32,14 @@
       setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 320);
       opts.onEnd && opts.onEnd(res);
     }
-    el.querySelector('.scnskip').onclick = done;
+    /* "Vorspann überspringen" springt nur über die Erzählung, nicht über eine
+       bewertete Frage. Vorher ging mit einem Tippen auch die Punktfrage verloren. */
+    el.querySelector('.scnskip').onclick = () => {
+      while (i < opts.beats.length && !opts.beats[i].ask) i++;
+      if (i >= opts.beats.length) return done();
+      el.querySelector('.scnskip').hidden = true;
+      next();
+    };
 
     function setGlow(g) {
       if (!g) { glow.hidden = true; return; }

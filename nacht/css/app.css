@@ -447,6 +447,9 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .mgb.no{border-left-color:#e3262b}
 .mgb b{color:var(--gold)}
 .mgbrief{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:22px 24px;background:rgba(7,10,19,.95);backdrop-filter:blur(6px)}
+/* Während erklärt wird, bestimmt die Karte die Höhe des Rahmens. */
+.mg.briefing .mgbody,.mg.briefing .mgpop{display:none}
+.mg.briefing .mgbrief{position:relative;inset:auto;justify-content:flex-start;background:none;backdrop-filter:none}
 .mgbrief h3{margin:0;font-family:var(--disp);font-size:clamp(20px,3vw,27px);line-height:1.1}
 .mgbt{font-size:16px;line-height:1.45;max-width:620px}
 .mgbt ul{margin:8px 0 0;padding-left:20px}
@@ -471,9 +474,21 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .gheart[data-s="zuviel"] .gh{animation-duration:.3s;filter:drop-shadow(0 0 14px rgba(227,38,43,.8))}
 @keyframes gb{0%,100%{transform:scale(1)}18%{transform:scale(1.17)}36%{transform:scale(1)}}
 .gscale{position:relative;height:22px;border-radius:11px;background:linear-gradient(90deg,#1b2338,#2b3754);border:1px solid var(--line);overflow:hidden}
-.gzone{position:absolute;top:0;bottom:0;background:rgba(54,209,149,.42);border-left:2px solid #36d195;border-right:2px solid #36d195}
 .gmark{position:absolute;top:-3px;bottom:-3px;width:4px;margin-left:-2px;border-radius:3px;background:var(--gold);box-shadow:0 0 10px rgba(255,206,120,.9);transition:left .08s linear}
-.grange{width:100%;margin:0}
+.grange{width:100%;margin:0;display:block}
+/* Der Regler laeuft innen um einen halben Griff kuerzer als die Skala.
+   Dieselbe Einrueckung auf Skala und Beschriftung, sonst zeigt die Marke daneben. */
+.gscale,.glabels{margin:0 13px}
+.gmark[data-s="gut"]{background:#36d195;box-shadow:0 0 12px rgba(54,209,149,.95)}
+.gmark[data-s="zuviel"]{background:#ff5a60;box-shadow:0 0 12px rgba(227,38,43,.95)}
+.glabels{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--muted);margin-top:-2px}
+.glog{list-style:none;margin:4px 0 0;padding:0;display:flex;flex-direction:column;gap:5px}
+.glog li{position:relative;font-size:14px;color:var(--soft);padding-left:14px}
+.glog li::before{content:"\203A";position:absolute;left:0;color:var(--muted)}
+.glog li.ok{color:#5fe0ae}
+.glog li.no{color:#ff8d92}
+.glog li i{display:none}
 .gtext{margin:0;font-size:16px;line-height:1.35;min-height:44px;color:var(--soft)}
 .gtext.ok{color:#5fe0ae;font-weight:600}
 .gtext.no{color:#ff8d92;font-weight:600}
@@ -541,3 +556,71 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 /* Spitzname über dem Ergebniscode */
 .codenick{margin:0 0 6px;text-align:center;font-family:var(--disp);font-size:clamp(20px,4vw,30px);
   font-weight:700;letter-spacing:-.01em;color:var(--gold);text-shadow:0 2px 18px rgba(255,206,120,.25)}
+
+/* Bildkarte mitten in einer Station (Stunde 9) */
+.plantcard{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.plantcard img{display:block;width:100%;height:clamp(190px,34vh,330px);object-fit:cover}
+.pcin{position:absolute;left:0;right:0;bottom:0;padding:16px 18px;
+  background:linear-gradient(180deg,transparent,rgba(7,10,19,.94) 56%)}
+.pcin b{display:block;font-family:var(--disp);font-size:clamp(19px,2.8vw,24px);margin-bottom:4px}
+.pcin span{display:block;font-size:14px;line-height:1.45;color:#c9d5e8;max-width:56ch}
+/* Bild als ruhiger Hintergrund, wenn ein Schritt die Bühne nicht füllt */
+.stagepic{position:relative;border-radius:18px;overflow:hidden;border:1px solid var(--line);
+  min-height:clamp(200px,38vh,420px)}
+.stagepic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.74}
+.stagepic span{position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,10,19,.3),rgba(7,10,19,.9))}
+.stagepic b{position:absolute;left:20px;bottom:18px;right:20px;font-family:var(--disp);
+  font-size:clamp(19px,2.8vw,27px);color:#eaf2ff;text-shadow:0 2px 18px rgba(0,0,0,.9)}
+/* Die Bühne trägt die Seite: kein halbleerer Bildschirm mehr */
+.roomview{min-height:calc(100dvh - 62px);align-items:stretch}
+.roomview>.stage{display:flex;flex-direction:column;gap:12px;min-height:clamp(220px,40vh,460px)}
+.roomview.full>.stage{min-height:clamp(240px,46vh,520px)}
+@media(max-width:900px){.roomview>.stage{min-height:38vh}}
+/* Tippflächen: nichts unter 44 Pixel */
+.mgspot .spot{display:inline-block;padding:9px 8px;margin:1px 0;min-height:44px;line-height:26px}
+.word,.flag{display:inline-block;padding:9px 7px;min-height:44px;line-height:26px}
+input[type=range]{height:44px;touch-action:pan-y}
+.chip{min-height:48px}
+.rquit{min-width:48px;min-height:48px}
+.btn.sm{min-height:44px}
+.tip summary{min-height:44px;display:flex;align-items:center}
+
+/* Offene Aufgabe */
+.offen .otext{width:100%;box-sizing:border-box;margin-top:8px;padding:11px 13px;border-radius:12px;
+  border:1px solid var(--line);background:#0d1220;color:var(--ink);font:inherit;font-size:16px;line-height:1.5;resize:vertical}
+.offen .otext:focus{outline:2px solid var(--gold);outline-offset:1px}
+.offen .otext[readonly]{opacity:.8}
+.speicher{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0 0}
+.speicher span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.speicher i{font-style:normal;font-size:14px;padding:5px 10px;border-radius:999px;
+  background:rgba(255,206,120,.12);border:1px solid rgba(255,206,120,.3);color:#ffd79a}
+.musterbox{margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(47,191,131,.09);border:1px solid rgba(47,191,131,.3)}
+.musterbox b{display:block;font-size:13px;letter-spacing:.04em;color:#5fe0ae;margin-bottom:5px}
+.musterbox p{margin:0;font-size:15px;line-height:1.5}
+.okrit{margin:12px 0 6px;font-size:15px}
+.krits{display:flex;flex-direction:column;gap:6px}
+.krit{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:7px 10px;border-radius:10px;
+  background:#121a2b;border:1px solid var(--line);cursor:pointer;font-size:15px;line-height:1.4}
+.krit input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:#36d195}
+.krit:has(input:checked){border-color:rgba(54,209,149,.55);background:rgba(54,209,149,.10)}
+
+.lockhint{margin:0 0 6px;font-size:13px;color:var(--muted);line-height:1.4}
+
+.mghelp{margin-left:auto;margin-right:10px;min-height:34px;padding:5px 12px;border-radius:999px;
+  border:1px solid var(--line);background:#121a2b;color:var(--soft);font:inherit;font-size:13px;cursor:pointer}
+.mghelp:hover{border-color:var(--gold);color:var(--gold)}
+.mg.briefing .mghelp{display:none}
+
+/* Die Startseite zeigt die Apotheke bei Nacht, nicht nur einen Farbverlauf.
+   Der erste Eindruck entscheidet. */
+.heroimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.52;
+  filter:saturate(1.05) contrast(1.05)}
+.hero::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(175deg,rgba(7,10,19,.42) 0%,rgba(7,10,19,.72) 58%,var(--night) 100%)}
+.hero-in{position:relative}
+
+/* Die Bühne hat eine Mindesthöhe. Was darin steht, füllt sie auch aus,
+   sonst steht darunter ein totes schwarzes Feld. */
+.roomview>.stage>.herocard,.roomview>.stage>.stagepic{flex:1 1 auto}
+.roomview>.stage>.herocard img,.roomview>.stage>.stagepic img{height:100%}
+.roomview>.stage>.panel:only-child{flex:1 1 auto}

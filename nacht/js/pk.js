@@ -26,8 +26,11 @@ A.simDose = (opt={}) => {
   const f = A.FORMS[opt.form||'saft'];
   const d = Object.assign({}, A.DRUG, opt.drug||{});
   let ke = d.ke, E = d.E, kbind = 0;
-  if(opt.grape){ ke *= 0.45; E *= 0.35; }
-  if(opt.milk){ kbind = 1.3; }
+  /* Grapefruit bremst den Abbau so stark, dass die Kurve wirklich in den
+     roten Bereich steigt - sonst widerspricht die Grafik der Antwort. */
+  if(opt.grape){ ke *= 0.30; E *= 0.25; }
+  /* Milch bindet so viel, dass die Kurve den Wirkbereich nicht erreicht. */
+  if(opt.milk){ kbind = 3.0; }
   const amt = opt.amount ?? 1;
   let x = {T:(f.T0||0), S:(f.S0||0), G:0, Z:(f.Z0||0), L:0, B:(f.B0||0), R:0, U:0, F:0};
   const coated = !!f.coated; let Tg = 0; // Tablette mit Hülle im Darm, noch nicht gelöst

@@ -10,7 +10,7 @@ A.room({
   code:'SCHLOSS',
   tasks:[{id:'s1',max:2,k:'E',t:'Vermutung: Weiß die Tablette, wohin?'},{id:'s2',max:3,k:'UF',t:'Schlösser im Körper finden'},
          {id:'s3',max:2,k:'UF',t:'Nebenwirkung erklären'},{id:'s4',max:2,k:'E',t:'Grenzen des Modells'},
-         {id:'s5',max:3,k:'B',t:'Azubi-Karte Sport'}],
+         {id:'s6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'s5',max:3,k:'K',t:'Azubi-Karte Sport'}],
   steps:[
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = P(`<h3>Ein Schlüssel, drei Schlösser</h3>
@@ -38,9 +38,9 @@ A.room({
       <p>Ein Azubi sagt: <i>„Die Tablette weiß doch, dass sie zum Knie soll.“</i></p>
       <p class="small muted">Übrigens: Es ist derselbe Wirkstoff wie im Fiebersaft aus dem Januar.</p>`;
     A.choice(S, el, {id:'s1', q:'<b>Weiß der Wirkstoff, wo er hin soll?</b>', opts:[
-      {t:'Nein. Er fährt mit dem Blut überall hin und wirkt dort, wo sein Schloss sitzt.', ok:true, fb:'Genau. Aus Stunde 3 weißt du: Das Blut geht überallhin.'},
-      {t:'Ja, Wirkstoffe suchen sich die kranke Stelle', fb:'Das wäre praktisch, stimmt aber nicht.'},
-      {t:'Nur bei Salben', fb:'Bei Salben wirkt tatsächlich vor allem die Stelle, auf die man sie reibt. Bei Tabletten nicht.'}
+      {t:'Nein. Er fährt überallhin und wirkt dort, wo sein Schloss sitzt.', ok:true, fb:'Genau. Aus Stunde 3 weißt du: Das Blut kommt überall vorbei.'},
+      {t:'Ja, ein Wirkstoff sammelt sich dort, wo im Körper gerade etwas entzündet ist.', fb:'Das wäre praktisch. So gezielt sucht sich im Körper aber nichts seinen Weg.'},
+      {t:'Nur bei einer Salbe bleibt er an Ort und Stelle, bei einer Tablette nicht.', fb:'Bei Salben stimmt das halbwegs. Gefragt ist aber, ob er überhaupt den Weg kennt.'}
     ]});
   }},
   { title:'Wo passt der Schlüssel?', lvl:2, render(S, el){
@@ -64,24 +64,35 @@ A.room({
   { title:'Die Nebenwirkung', lvl:2, render(S, el){
     el.innerHTML = '';
     A.choice(S, el, {id:'s3', q:'<b>Warum bekommen manche Leute von Schmerztabletten Bauchweh, obwohl das Knie wehtut?</b>', opts:[
-      {t:'Weil der Wirkstoff mit dem Blut auch zum Magen kommt und dort dasselbe Schloss besetzt', ok:true, fb:'Das ist die Erklärung für fast jede Nebenwirkung: ein Schloss am falschen Ort.'},
-      {t:'Weil die Tablette im Magen kratzt', fb:'Das spielt kaum eine Rolle. Auch ein Zäpfchen mit demselben Wirkstoff kann auf den Magen gehen.'},
-      {t:'Weil man sie mit zu wenig Wasser nimmt', fb:'Mit Wasser nehmen ist gut, erklärt die Nebenwirkung aber nicht.'},
-      {t:'Weil der Körper sich an den Wirkstoff gewöhnt', fb:'Darum geht es hier nicht.'}
+      {t:'Weil er auch zum Magen kommt und dort dasselbe Schloss besetzt', ok:true, fb:'Das erklärt fast jede Nebenwirkung: dasselbe Schloss am falschen Ort.'},
+      {t:'Weil die harte Tablette auf dem Weg nach unten die Magenwand aufkratzt', fb:'Kaum. Auch ein Zäpfchen mit demselben Wirkstoff kann auf den Magen gehen — und das kommt nie am Magen vorbei.'},
+      {t:'Weil viele sie mit zu wenig Wasser schlucken und sie dann im Magen liegen bleibt', fb:'Mit reichlich Wasser nehmen ist richtig. Die Nebenwirkung erklärt es trotzdem nicht.'},
+      {t:'Weil sich der Magen mit der Zeit an den Wirkstoff gewöhnt und empfindlich wird', fb:'Gewöhnung gibt es bei manchen Mitteln. Hier geht es aber um etwas anderes.'}
     ], explain:'Eine ' + A.w('Nebenwirkung') + ' ist also keine Panne, sondern dieselbe Wirkung am falschen Ort.'});
     A.choice(S, el, {id:'s4', q:'<b>Was stimmt am Bild von Schlüssel und Schloss nicht ganz?</b>', opts:[
-      {t:'Im Körper passt ein Wirkstoff oft nur ungefähr, und er bleibt nicht stecken, sondern geht wieder ab', ok:true, fb:'Gut beobachtet. Ein Modell zeigt das Wichtige und lässt anderes weg.'},
-      {t:'Es stimmt vollständig', fb:'Kein Modell stimmt vollständig, sonst wäre es die Wirklichkeit.'},
-      {t:'Es gibt im Körper keine Schlösser', fb:'Es gibt passende Stellen, nur sehen sie nicht aus wie Türschlösser.'}
+      {t:'Er passt oft nur ungefähr und geht wieder ab, statt stecken zu bleiben', ok:true, fb:'Gut beobachtet. Ein Modell zeigt das Wichtige und lässt den Rest weg.'},
+      {t:'Es stimmt eigentlich vollständig, man muss es sich nur klein genug vorstellen', fb:'Kein Modell stimmt vollständig. Sonst wäre es nicht das Modell, sondern die Sache selbst.'},
+      {t:'Im Körper gibt es überhaupt keine Schlösser, das ist frei erfunden', fb:'Passende Stellen gibt es wirklich. Sie sehen nur nicht aus wie Türschlösser.'}
     ]});
+  }},
+  { title:'Erklär es selbst', lvl:3, render(S, el){
+    A.offen(S, el, {id:'s6',
+      auftrag:'Erklär einem Mitschüler, der die Stunde verpasst hat, wie eine Nebenwirkung entsteht. Nimm das Beispiel Schmerztablette und Bauchweh.',
+      hilfen:['Schloss', 'Blut', 'überall', 'falscher Ort'],
+      kriterien:[
+        'Der Wirkstoff fährt mit dem Blut durch den ganzen Körper, nicht nur zur kranken Stelle.',
+        'Dasselbe Schloss, in das er passt, sitzt auch an anderen Orten – zum Beispiel im Magen.',
+        'Eine Nebenwirkung ist deshalb dieselbe Wirkung am falschen Ort, keine Panne.'
+      ],
+      muster:'Eine Tablette weiß nicht, wo sie hinsoll. Der Wirkstoff fährt mit dem Blut überallhin und wirkt dort, wo sein Schloss sitzt. Das Schloss für ein Schmerzmittel gibt es aber nicht nur im Knie, sondern auch im Magen. Dort richtet dieselbe Wirkung Schaden an. Eine Nebenwirkung ist also kein Fehler des Medikaments, sondern dieselbe Wirkung am falschen Ort.'});
   }},
   { title:'Was sagen wir?', render(S, el){
     A.azubi(S, el, {id:'s5', kunde:'Luan wartet: „Jetzt sagt doch einfach ja.“',
       opts:[
-        {t:'Ein Schmerzmittel schaltet nur das Warnsignal ab, nicht die Verletzung. Wer damit spielt, merkt nicht, wenn es schlimmer wird. Dazu kommt: Beim Schwitzen belastet der Wirkstoff zusätzlich die Nieren. Lass das Knie lieber ärztlich ansehen.', ok:true, fb:'Genau der Kern: Schmerz ist ein Warnsignal, kein Störgeräusch.'},
-        {t:'Klar, zwei Stück gehen schon.', fb:'Nein. Eine Mengenempfehlung gibt es nicht, und der Rat wäre gefährlich.'},
-        {t:'Nimm lieber eine Salbe, dann spürst du auch nichts.', fb:'Eine Salbe betäubt nicht, und das Grundproblem bleibt.'},
-        {t:'Sport ist sowieso ungesund.', fb:'Das hilft niemandem weiter.'}
+        {t:'Das Mittel schaltet nur das Warnsignal ab, nicht die Verletzung. Wer damit spielt, merkt nicht, wenn es schlimmer wird.', ok:true, fb:'Genau der Kern: Schmerz ist ein Warnsignal, kein Störgeräusch.'},
+        {t:'Klar, nimm vorher zwei Stück, dann hältst du das Spiel locker durch. Danach kühlst du das Knie und am nächsten Tag ist es wieder gut.', fb:'Nein. Das ist eine Mengenempfehlung, und der Rat wäre obendrein gefährlich.'},
+        {t:'Nimm lieber eine Salbe statt Tabletten, die reibst du direkt aufs Knie. Dann spürst du beim Spielen auch nichts und dein Magen bleibt verschont.', fb:'Eine Salbe betäubt nicht wie eine Spritze, und das Grundproblem bleibt genau dasselbe.'},
+        {t:'Sport mit so einem Knie ist sowieso keine gute Idee. An deiner Stelle würde ich das Spiel einfach absagen und mich hinlegen.', fb:'Ohne Begründung hilft das niemandem weiter — und Luan macht es trotzdem.'}
       ], arzt:'Wenn das Knie geschwollen ist, nachgibt oder nach ein paar Tagen nicht besser wird: zum Arzt.'});
   }},
   A.finishStep()]
@@ -92,7 +103,7 @@ A.room({
   id:'wespe', no:8, lesson:8, name:'Notfall-Ampel', q:'Wespenstich: kühlen oder 112?',
   code:'AMPEL',
   tasks:[{id:'w1',max:3,k:'UF',t:'Anzeichen sortieren'},{id:'w2',max:2,k:'UF',t:'Histamin und Allergietablette'},
-         {id:'w3',max:2,k:'UF',t:'Adrenalin-Pen'},{id:'w4',max:3,k:'B',t:'Azubi-Karte Notfall'}],
+         {id:'w3',max:2,k:'UF',t:'Adrenalin-Pen'},{id:'w5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'w4',max:3,k:'B',t:'Azubi-Karte Notfall'}],
   steps:[
   { title:'Zwei Anrufe', render(S, el){
     S.stage.innerHTML = P(`<div class="case" style="background:#2fbf83;color:#06301f"><div class="av" style="background:#fff;color:#1b2130">🐝</div>
@@ -157,22 +168,33 @@ A.room({
     el.innerHTML='';
     A.choice(S, el, {id:'w2', q:'<b>Wie hilft eine Allergietablette?</b>', opts:[
       {t:'Sie besetzt das Schloss, in das sonst Histamin passt', ok:true, fb:'Richtig, dasselbe Modell wie bei der Schmerztablette.'},
-      {t:'Sie macht das Histamin kaputt', fb:'Nein, sie belegt nur den Platz.'},
-      {t:'Sie holt den Stachel heraus', fb:'Das macht sie nicht.'}
+      {t:'Sie zerlegt das Histamin im Blut, bis nichts mehr davon übrig ist', fb:'Nein, sie zerlegt nichts. Sie belegt nur den Platz, bevor Histamin ihn bekommt.'},
+      {t:'Sie löst den Stachel aus der Haut und stoppt so den Nachschub', fb:'Den Stachel entfernt man selbst. Die Tablette wirkt erst, wenn das Gift längst im Körper ist.'}
     ]});
     A.choice(S, el, {id:'w3', q:'<b>Warum ruft man nach dem Adrenalin-Pen trotzdem 112?</b>', opts:[
-      {t:'Weil seine Wirkung nach einiger Zeit nachlässt, die Reaktion aber zurückkommen kann', ok:true, fb:'Genau. Denk an die Wirkkurve aus Stunde 3: Jede Wirkung geht auch wieder weg.'},
-      {t:'Weil der Pen oft nicht funktioniert', fb:'Er funktioniert, nur nicht für immer.'},
-      {t:'Weil man den Pen bezahlen muss', fb:'Darum geht es nicht.'}
+      {t:'Weil seine Wirkung nachlässt, die Reaktion aber zurückkommen kann', ok:true, fb:'Genau. Denk an die Wirkkurve aus Stunde 3: Jede Wirkung geht auch wieder weg.'},
+      {t:'Weil so ein Pen nur bei etwa der Hälfte der Leute richtig anspringt', fb:'Er funktioniert zuverlässig — nur eben nicht für immer. Darum geht der Notruf trotzdem raus.'},
+      {t:'Weil ein benutzter Pen von der Krankenkasse nur mit Nachweis ersetzt wird', fb:'Darum geht es hier wirklich nicht. Gefragt ist der medizinische Grund.'}
     ]});
+  }},
+  { title:'Erklär es selbst', lvl:3, render(S, el){
+    A.offen(S, el, {id:'w5',
+      auftrag:'Schreib für den Aushang in der Apotheke auf: Woran erkennt man, dass ein Insektenstich ein Notfall ist, und was ist dann zu tun?',
+      hilfen:['Atemnot', 'ganzer Körper', '112', 'Adrenalin-Pen'],
+      kriterien:[
+        'Gefährlich wird es, wenn Beschwerden den ganzen Körper betreffen, nicht nur die Stichstelle.',
+        'Atemnot, Schwellung im Hals oder Kreislaufprobleme sind die Warnzeichen.',
+        'Dann sofort 112 rufen und einen vorhandenen Adrenalin-Pen benutzen.'
+      ],
+      muster:'Eine dicke, heiße Schwellung an der Stichstelle ist unangenehm, aber meist harmlos: kühlen und beobachten. Gefährlich wird es, wenn der ganze Körper mitmacht – Ausschlag überall, Schwellung im Gesicht oder Hals, Atemnot, Schwindel. Dann sofort 112 rufen. Wer einen eigenen Adrenalin-Pen hat, benutzt ihn jetzt, auch wenn der Notruf schon läuft.'});
   }},
   { title:'Was sagen wir?', render(S, el){
     A.azubi(S, el, {id:'w4', kunde:'Der Vater aus Anruf 2 ist noch dran: „Sie kriegt schlecht Luft. Was soll ich machen?“',
       opts:[
-        {t:'Rufen Sie sofort 112. Wenn Ihre Tochter einen eigenen Adrenalin-Pen hat, benutzen Sie ihn jetzt, auch wenn der Notruf schon läuft. Bleiben Sie bei ihr, lagern Sie die Beine hoch.', ok:true, fb:'Richtig, und in der richtigen Reihenfolge: Notruf, Pen, bei ihr bleiben.'},
-        {t:'Geben Sie ihr eine Allergietablette und warten Sie ab.', fb:'Bei Atemnot ist Warten gefährlich. Eine Tablette braucht viel zu lange.'},
-        {t:'Kühlen Sie den Stich und beobachten Sie es.', fb:'Das gilt für eine Schwellung am Arm, nicht bei Atemnot.'},
-        {t:'Fahren Sie in die Notaufnahme.', fb:'Selbst fahren kostet Zeit und ist riskant. 112 kommt zu Ihnen.'}
+        {t:'Rufen Sie sofort 112. Hat sie einen eigenen Adrenalin-Pen, benutzen Sie ihn jetzt. Bleiben Sie bei ihr.', ok:true, fb:'Richtig, und in dieser Reihenfolge: Notruf, Pen, bei ihr bleiben.'},
+        {t:'Geben Sie ihr eine Allergietablette aus Ihrer Hausapotheke und warten Sie ab, ob es in den nächsten Minuten besser wird.', fb:'Bei Atemnot ist Abwarten gefährlich. Eine Tablette muss erst durch Magen und Darm — viel zu lange.'},
+        {t:'Kühlen Sie die Einstichstelle mit einem feuchten Tuch und beobachten Sie genau, ob die Schwellung weiter zunimmt.', fb:'Das gilt für eine Schwellung am Arm. Bei Atemnot ist Beobachten die falsche Antwort.'},
+        {t:'Setzen Sie sich ins Auto und fahren Sie mit ihr in die nächste Notaufnahme, das geht schneller als auf jemanden zu warten.', fb:'Selbst fahren kostet Zeit und ist riskant. Unter 112 kommt die Hilfe zu Ihnen.'}
       ], arzt:'Wer eine bekannte Allergie hat, trägt den Pen immer bei sich, auch auf Klassenfahrt, und die Lehrkräfte wissen Bescheid.'});
   }},
   A.finishStep()]
@@ -195,9 +217,9 @@ A.room({
       „Mein Enkel war heute Nachmittag bei mir im Garten. Jetzt hat mir meine Tochter gesagt, er hat an den Blättern von der hohen rosa Blume geknabbert. Der ist drei.“</div></div>
       <p>Ein Azubi winkt ab: <i>„Ach, das ist doch eine Pflanze. Natürlich ist immer harmlos.“</i></p>`;
     A.choice(S, el, {id:'g1', q:'<b>Stimmt das?</b>', opts:[
-      {t:'Nein. Viele Pflanzen sind giftig, gerade weil sie sich so gegen Tiere wehren.', ok:true, fb:'Richtig. Natürlich und harmlos sind zwei verschiedene Dinge.'},
-      {t:'Ja, aus der Natur kann nichts schaden', fb:'Tollkirsche, Eibe, Fingerhut: alles natürlich, alles giftig.'},
-      {t:'Nur bei Pilzen stimmt das nicht', fb:'Auch bei vielen Blütenpflanzen nicht.'}
+      {t:'Nein, viele Pflanzen sind giftig: So wehren sie sich gegen Fraß.', ok:true, fb:'Richtig. „Natürlich“ und „harmlos“ sind zwei verschiedene Dinge.'},
+      {t:'Ja, was in der Natur wächst, hat der Körper seit jeher vertragen.', fb:'Tollkirsche, Eibe, Fingerhut: alles natürlich gewachsen und alles giftig.'},
+      {t:'Nur bei Pilzen stimmt das nicht, die sind ja auch keine Pflanzen.', fb:'Bei vielen Blütenpflanzen stimmt es genauso wenig. Pilze sind nicht die Ausnahme.'}
     ]});
   }},
   { title:'Medizin und Gift', lvl:2, render(S, el){
@@ -205,29 +227,29 @@ A.room({
     el.innerHTML = `<p>Dasselbe Mittel aus derselben Pflanze: zu wenig tut nichts, zu viel bringt das Herz durcheinander.
       Dazwischen liegt ein schmaler Bereich, in dem es hilft.</p>`;
     A.Grat(S.stage, {
-      key:'grat', name:'Der schmale Grat', runden:4, breite:11,
-      briefT:'Finde den Bereich, in dem es wirkt',
-      brief:`<p>Zieh den Regler und schau dabei auf das Herz. Der grüne Streifen ist der Bereich, in dem das Mittel hilft.</p>
+      key:'grat', name:'Der schmale Grat', runden:3, breite:11,
+      briefT:'Taste dich an die richtige Menge heran',
+      brief:`<p>Du stellst eine Menge ein und tippst auf <b>Geben</b>. Dann sagt dir das Herz, was passiert ist. <b>Wo der wirksame Bereich liegt, siehst du nicht.</b></p>
         <ul>
-          <li>Links davon passiert nichts.</li>
-          <li>Im Streifen wird der Herzschlag ruhig und kräftig.</li>
-          <li>Rechts davon stolpert er.</li>
+          <li>Zu wenig: nichts passiert. Du darfst höher gehen.</li>
+          <li>Getroffen: der Herzschlag wird ruhig und kräftig.</li>
+          <li>Zu viel: der Herzschlag stolpert. Dieser Patient ist verloren.</li>
         </ul>
-        <p>Dann auf <b>Geben</b> tippen. Vier Versuche, der Streifen liegt jedes Mal woanders. 20 Punkte pro Treffer.</p>`,
+        <p>Darum: <b>niedrig anfangen, in kleinen Schritten höher.</b> Wird der Herzschlag kräftiger, bist du nah dran. Fünf Gaben pro Patient, je früher du triffst, desto mehr Punkte.</p>`,
       onDone(r){ S.score('g2', r.treffer>=3 ? 3 : r.treffer>=2 ? 2 : r.treffer ? 1 : 0); S.lockNext(false); }
     });
     S.lockNext(true);
-    el.append(A.h(`<p class="small muted">Bei den meisten Medikamenten ist dieser Bereich breit. Beim Fingerhut ist er so schmal,
-      dass die Menge genau stimmen muss. Deshalb macht das niemand selbst.</p>`));
+    el.append(A.h(`<p class="small muted">Bei den meisten Medikamenten ist dieser Bereich breit, da fällt ein bisschen mehr oder weniger nicht auf.
+      Beim Fingerhut ist er so schmal, dass die Menge genau stimmen muss. Deshalb stellt ein Arzt sie langsam ein und niemand macht das selbst.</p>`));
   }},
 
   { title:'Warum kein Tee?', lvl:3, render(S, el){
     el.innerHTML = '';
     A.choice(S, el, {id:'g3', q:'<b>Warum kocht man aus Fingerhut keinen Tee, obwohl er ein Herzmittel liefert?</b>', opts:[
-      {t:'Weil in jedem Blatt unterschiedlich viel Wirkstoff steckt. Man wüsste nie, wie viel man bekommt – und bei diesem schmalen Wirkbereich ist das gefährlich.', ok:true, fb:'Das ist der Punkt. Im Medikament ist die Menge genau abgemessen, im Blatt nicht.'},
-      {t:'Weil Tee den Wirkstoff zerstört', fb:'Nicht zuverlässig, und darauf könnte man sich nie verlassen.'},
-      {t:'Weil Fingerhut selten ist', fb:'Er wächst im Sauerland in Massen.'},
-      {t:'Weil man dafür ein Rezept braucht', fb:'Das Rezept ist die Folge der Gefahr, nicht ihr Grund.'}
+      {t:'Weil in jedem Blatt anders viel steckt — bei diesem schmalen Bereich ist das gefährlich.', ok:true, fb:'Das ist der Punkt. Im Medikament ist die Menge genau abgemessen, im Blatt nicht.'},
+      {t:'Weil heißes Wasser den Wirkstoff zerstört und im Tee am Ende nichts Wirksames mehr übrig ist.', fb:'Nicht zuverlässig. Auf so etwas könnte man sich bei einem Herzmittel nie verlassen.'},
+      {t:'Weil Fingerhut bei uns selten geworden ist und man ihn nicht einfach pflücken darf.', fb:'Er wächst im Sauerland in Massen an jedem Wegrand. Daran liegt es nicht.'},
+      {t:'Weil man für den Wirkstoff ein Rezept braucht und sich sonst strafbar machen würde.', fb:'Das Rezept ist die Folge der Gefahr, nicht ihr Grund. Gefragt ist der Grund.'}
     ], explain:'Merke: Die Pflanze ist nie Medizin. Medizin wird daraus erst durch Reinigen und genaues Abmessen.'});
     el.append(A.h(`<details class="tip"><summary>Noch mehr Medizin aus Pflanzen</summary>
       <p><b>Weidenrinde</b> wurde schon in der Antike gegen Schmerzen gekaut. Daraus entstand später ein bekannter Schmerzmittel-Wirkstoff.
@@ -236,10 +258,10 @@ A.room({
   { title:'Was sagen wir?', render(S, el){
     A.azubi(S, el, {id:'g4', kunde:'Frau Brinkmann wartet: „Muss ich mir Sorgen machen?“',
       opts:[
-        {t:'Rufen Sie bitte sofort den Giftnotruf unter 0228 19240 an und lassen Sie Ihren Enkel ärztlich ansehen. Nehmen Sie ein Stück der Pflanze mit. Fingerhut ist in allen Teilen giftig, auch in kleinen Mengen bei einem kleinen Kind.', ok:true, fb:'Richtig: Giftnotruf, Arzt, Pflanzenteil mitnehmen. Genau so steht es in jeder Anleitung.'},
-        {t:'Warten Sie ab, ob ihm schlecht wird.', fb:'Bei einer bekannt giftigen Pflanze wartet man nicht ab.'},
-        {t:'Geben Sie ihm Milch zu trinken.', fb:'Ein alter Hausmittel-Irrtum. Milch kann die Aufnahme mancher Gifte sogar beschleunigen.'},
-        {t:'Lassen Sie ihn erbrechen.', fb:'Erbrechen auslösen ist gefährlich und wird heute nicht mehr empfohlen.'}
+        {t:'Rufen Sie sofort den Giftnotruf: 0228 19240. Nehmen Sie ein Stück der Pflanze mit zum Arzt. Fingerhut ist in allen Teilen giftig.', ok:true, fb:'Richtig: Giftnotruf, Arzt, Pflanzenteil mitnehmen. Genau so steht es in jeder Anleitung.'},
+        {t:'Warten Sie erst einmal ab, ob ihm überhaupt schlecht wird. Bei einem einzelnen Blatt passiert einem Dreijährigen meistens gar nichts.', fb:'Bei einer bekannt giftigen Pflanze wartet man nicht ab, schon gar nicht bei einem dreijährigen Kind.'},
+        {t:'Geben Sie ihm ein großes Glas Milch zu trinken, das bindet das Gift im Magen und verdünnt es gleichzeitig.', fb:'Ein alter Hausmittel-Irrtum. Milch kann die Aufnahme mancher Gifte sogar beschleunigen.'},
+        {t:'Lassen Sie ihn erbrechen, am besten mit Salzwasser, damit das Gift wieder herauskommt, bevor es wirken kann.', fb:'Erbrechen auszulösen ist gefährlich und wird seit Langem nicht mehr empfohlen. Salzwasser schon gar nicht.'}
       ], arzt:'Bei Verdacht auf eine Vergiftung immer Giftnotruf. Bei Bewusstlosigkeit, Krampfanfall oder Atemnot sofort 112.'});
   }},
   A.finishStep()]
@@ -251,7 +273,7 @@ A.room({
   code:'GLAS',
   tasks:[{id:'q1',max:2,k:'E',t:'Vermutung Milch'},{id:'q2',max:3,k:'E',t:'Kurven vergleichen'},
          {id:'q3',max:2,k:'E',t:'Grapefruit erklären'},{id:'q4',max:2,k:'K',t:'Satz im Beipackzettel finden'},
-         {id:'q5',max:3,k:'B',t:'Azubi-Karte'}],
+         {id:'q6',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'q5',max:3,k:'K',t:'Azubi-Karte'}],
   steps:[
   { title:'Zwei Fälle', render(S, el){
     S.stage.innerHTML = P(`<div class="shelf"><div class="item"><div class="em">💧</div>Wasser</div>
@@ -264,8 +286,8 @@ A.room({
       <p>Ein Azubi sagt: <i>„Saft ist gesund, der kann nicht schaden.“</i></p>`;
     A.choice(S, el, {id:'q1', q:'<b>Was glaubst du: Kann ein Getränk ein Medikament verändern?</b>', opts:[
       {t:'Ja, es kann die Aufnahme oder den Abbau stören', ok:true, fb:'Richtig, und zwar in beide Richtungen: zu wenig oder zu viel Wirkung.'},
-      {t:'Nein, Hauptsache es ist Flüssigkeit', fb:'Leider nicht. Gleich siehst du den Unterschied.'},
-      {t:'Nur bei Alkohol', fb:'Alkohol ist ein Fall, aber längst nicht der einzige.'}
+      {t:'Nein, dem Wirkstoff ist egal, womit er heruntergespült wird', fb:'Leider nicht. Auf der nächsten Seite siehst du den Unterschied in drei Kurven.'},
+      {t:'Nur bei Alkohol, der verträgt sich mit vielen Mitteln nicht', fb:'Alkohol ist ein Fall, aber längst nicht der einzige. Auch harmlose Getränke mischen sich ein.'}
     ]});
   }},
   { title:'Drei Kurven', lvl:2, render(S, el){
@@ -277,14 +299,14 @@ A.room({
            {fn:t=>g(t).B,color:'#b81d22',w:4,label:'mit Grapefruitsaft'}]);
     el.innerHTML = `<p>Vergleiche die drei Kurven mit dem grünen Streifen.</p>`;
     A.choice(S, el, {id:'q2', q:'<b>Was macht die Milch?</b>', opts:[
-      {t:'Sie hält einen Teil des Wirkstoffs im Darm fest, es kommt zu wenig ins Blut', ok:true, fb:'Genau. Das Kalzium in der Milch bindet manche Wirkstoffe. Die Kurve bleibt unter dem Wirkbereich.'},
-      {t:'Sie macht den Wirkstoff stärker', fb:'Schau auf die blaue Kurve: Sie liegt tiefer, nicht höher.'},
-      {t:'Sie beschleunigt die Aufnahme', fb:'Es geht nicht um schneller, sondern um weniger.'}
+      {t:'Sie hält einen Teil im Darm fest, es kommt zu wenig an', ok:true, fb:'Genau. Das Kalzium in der Milch bindet manche Wirkstoffe. Die blaue Kurve erreicht den grünen Streifen nie.'},
+      {t:'Sie macht den Wirkstoff stärker, weil Fett ihn besser durch die Darmwand bringt', fb:'Schau auf die blaue Kurve: Sie liegt tiefer als die grüne, nicht höher.'},
+      {t:'Sie beschleunigt die Aufnahme, deshalb ist die Wirkung schneller vorbei', fb:'Die blaue Kurve ist nicht früher oben, sondern flacher. Es geht um weniger, nicht um schneller.'}
     ]});
     A.choice(S, el, {id:'q3', q:'<b>Und der Grapefruitsaft?</b>', opts:[
-      {t:'Er bremst den Abbau in der Leber, dadurch steigt die Kurve in den roten Bereich', ok:true, fb:'Richtig. Der Wirkstoff kommt normal an, wird aber zu langsam abgebaut und sammelt sich.'},
-      {t:'Er sorgt für eine schnellere Aufnahme im Darm', fb:'Die Kurve steigt nicht früher, sondern höher.'},
-      {t:'Er wirkt wie eine zweite Tablette', fb:'Es wird kein Wirkstoff hinzugefügt. Der vorhandene bleibt nur länger da.'}
+      {t:'Er bremst den Abbau, dadurch steigt die Kurve in den roten Bereich', ok:true, fb:'Richtig. Der Wirkstoff kommt normal an, wird aber zu langsam abgebaut und sammelt sich an.'},
+      {t:'Er sorgt dafür, dass der Darm den Wirkstoff viel schneller aufnimmt als sonst', fb:'Dann müsste die rote Kurve früher steigen. Sie steigt aber nicht früher, sondern höher.'},
+      {t:'Er enthält selbst einen ähnlichen Stoff und wirkt deshalb wie eine zweite Tablette', fb:'Es kommt kein Wirkstoff dazu. Der vorhandene bleibt nur viel länger im Blut.'}
     ], explain:'Dieser Effekt hält bei Grapefruit noch einen Tag an. Es reicht also nicht, nur den Abstand zu vergrößern.'});
   }},
   { title:'Im Beipackzettel nachsehen', lvl:2, render(S, el){
@@ -303,13 +325,24 @@ A.room({
         el.insertAdjacentHTML('beforeend','<div class="fb ok">Genau dieser Satz. Kakao ist Milch, auch wenn das Wort nicht dasteht. Solche Sätze muss man übersetzen können.</div>');
       } else { S.badQ=1; f.classList.add('miss'); } }; });
   }},
+  { title:'Erklär es selbst', lvl:3, render(S, el){
+    A.offen(S, el, {id:'q6',
+      auftrag:'Im Beipackzettel steht, womit man eine Tablette einnehmen soll. Schreib auf, warum das dort steht, und nenn die beiden Richtungen, in die ein Getränk wirken kann.',
+      hilfen:['Aufnahme', 'Abbau', 'zu wenig', 'zu viel'],
+      kriterien:[
+        'Ein Getränk kann die Aufnahme im Darm stören, dann kommt zu wenig im Blut an.',
+        'Ein Getränk kann den Abbau in der Leber bremsen, dann sammelt sich zu viel an.',
+        'Beides ändert nichts an der Menge in der Tablette, nur daran, was davon wirkt.'
+      ],
+      muster:'Mit dem Getränk entscheidet sich, wie viel vom Wirkstoff überhaupt wirkt. Milch bindet manche Wirkstoffe im Darm, dann kommt zu wenig ins Blut und das Mittel hilft nicht. Grapefruitsaft bremst den Abbau in der Leber, dann bleibt der Wirkstoff zu lange da und sammelt sich an. In der Tablette steckt beide Male gleich viel. Deshalb steht im Zettel: mit einem Glas Wasser.'});
+  }},
   { title:'Was sagen wir?', render(S, el){
     A.azubi(S, el, {id:'q5', kunde:'Die Jugendliche aus Fall 1 fragt: „Hilft das Mittel bei mir einfach nicht?“',
       opts:[
-        {t:'Wahrscheinlich kommt zu wenig davon an, weil du es mit Kakao nimmst. Milchprodukte halten diesen Wirkstoff im Darm fest. Nimm die Tabletten mit Wasser und lass um die Einnahme herum ein paar Stunden Abstand zu Milch. Falls es dann immer noch nicht besser wird, sprich mit deiner Ärztin.', ok:true, fb:'Vollständig: Grund, Lösung und wann sie wieder zum Arzt soll.'},
-        {t:'Dann nimm einfach die doppelte Menge.', fb:'Nein. Die Menge ändert niemand eigenmächtig, und das Problem bliebe bestehen.'},
-        {t:'Das Mittel ist schlecht, verlang ein anderes.', fb:'Zu früh. Erst prüfen, ob es richtig eingenommen wird.'},
-        {t:'Trink statt Kakao Grapefruitsaft.', fb:'Das wäre vom Regen in die Traufe.'}
+        {t:'Vermutlich kommt zu wenig an: Milch hält diesen Wirkstoff im Darm fest. Nimm ihn mit Wasser. Hilft das nicht, geh zur Ärztin.', ok:true, fb:'Vollständig: Grund, Lösung und wann sie wieder zum Arzt soll.'},
+        {t:'Dann nimm von jetzt an einfach die doppelte Menge, bis es endlich wirkt. Mehr Wirkstoff gleicht aus, was im Darm hängen bleibt.', fb:'Nein. Die Menge ändert niemand eigenmächtig — und das eigentliche Problem bliebe dabei bestehen.'},
+        {t:'Dann taugt das Mittel nichts. Geh zurück in die Praxis und verlang ausdrücklich ein anderes, das bei dir auch wirklich wirkt.', fb:'Viel zu früh. Erst prüfen, ob es überhaupt richtig eingenommen wird.'},
+        {t:'Trink es statt mit Kakao mit Grapefruitsaft, der ist auch süß und hält den Wirkstoff nicht im Darm fest.', fb:'Vom Regen in die Traufe: Grapefruit bremst den Abbau und treibt die Kurve nach oben.'}
       ], arzt:'Wenn ein verordnetes Medikament nach der vereinbarten Zeit nicht wirkt, gehört das immer zurück zum Arzt.'});
   }},
   A.finishStep()]
@@ -320,7 +353,7 @@ A.room({
   id:'zahn', no:11, lesson:11, name:'Der Zahnarzt-Detektiv', q:'Warum spürt man beim Zahnarzt nichts?',
   code:'ZAHN',
   tasks:[{id:'z1',max:3,k:'UF',t:'Einstichstelle finden'},{id:'z2',max:2,k:'UF',t:'Nerv als Kabel'},
-         {id:'z3',max:2,k:'E',t:'Betäubung bei Entzündung'},{id:'z4',max:3,k:'B',t:'Azubi-Karte dicke Backe'}],
+         {id:'z3',max:2,k:'E',t:'Betäubung bei Entzündung'},{id:'z4',max:3,k:'K',t:'Azubi-Karte dicke Backe'}],
   steps:[
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = P(`<h3>Der Nerv ist eine Leitung</h3>
@@ -342,10 +375,10 @@ A.room({
     el.innerHTML = `<div class="case"><div class="av">🦷</div><div><b>Jonas, 23:40 Uhr, mit dicker Backe</b><br>
       „Ich war heute beim Zahnarzt. Die Spritze hat kaum gewirkt, es hat trotzdem wehgetan. Die Ärztin meinte, das liegt an der Entzündung. Warum?“</div></div>`;
     A.choice(S, el, {id:'z2', q:'<b>Was macht die Betäubung am Nerv?</b>', opts:[
-      {t:'Sie blockiert an einer Stelle die kleinen Tore, durch die das Signal weiterläuft', ok:true, fb:'Richtig. Wieder Schlüssel und Schloss, diesmal als Stöpsel in einem Tor.'},
-      {t:'Sie schaltet das Gehirn aus', fb:'Dann wäre man bewusstlos. Die Betäubung wirkt nur örtlich.'},
-      {t:'Sie macht den Zahn hart', fb:'Mit dem Zahn selbst hat sie nichts zu tun.'},
-      {t:'Sie betäubt das Zahnfleisch von außen', fb:'Sie wirkt am Nerv, nicht an der Oberfläche.'}
+      {t:'Sie verstopft die kleinen Tore, durch die das Signal weiterläuft', ok:true, fb:'Richtig. Wieder Schlüssel und Schloss, diesmal als Stöpsel in einem Tor.'},
+      {t:'Sie schaltet die Stelle im Gehirn aus, die den Schmerz aus dem Zahn empfängt', fb:'Dann wäre man bewusstlos oder überall taub. Die Betäubung wirkt nur an einer Stelle im Kiefer.'},
+      {t:'Sie härtet den Zahn von innen, damit der Bohrer den Nerv nicht mehr erreicht', fb:'Mit dem Zahn selbst hat sie nichts zu tun. Sie wirkt am Nerv daneben.'},
+      {t:'Sie betäubt das Zahnfleisch von außen, so wie eine Salbe auf der Haut', fb:'Eine Salbe gibt es auch, aber nur fürs Einstechen. Die Spritze wirkt tief am Nerv.'}
     ]});
   }},
   { title:'Wo wurde gespritzt?', lvl:2, render(S, el){
@@ -395,19 +428,19 @@ A.room({
   { title:'Warum wirkt sie schlechter?', lvl:3, render(S, el){
     el.innerHTML = `<p>In entzündetem Gewebe ist es <b>saurer</b> als sonst. Den pH-Wert kennst du aus der Haut-Reihe und aus der Klassenarbeit.</p>`;
     A.choice(S, el, {id:'z3', q:'<b>Warum wirkt die Betäubung bei einer Entzündung schlechter?</b>', opts:[
-      {t:'Im sauren Gewebe wird der Wirkstoff so verändert, dass er schlechter in den Nerv hineinkommt', ok:true, fb:'Genau. Er ist zwar da, kommt aber nicht an sein Ziel. Darum spritzt die Zahnärztin manchmal nach oder betäubt weiter weg.'},
-      {t:'Die Entzündung baut den Wirkstoff ab', fb:'Nicht sie, sondern die Leber baut ab, und das dauert länger.'},
-      {t:'Durch die Schwellung ist kein Platz mehr', fb:'Platz ist nicht das Problem.'},
-      {t:'Bakterien fressen den Wirkstoff', fb:'Das tun sie nicht.'}
+      {t:'Im Sauren wird er so verändert, dass er kaum in den Nerv hineinkommt', ok:true, fb:'Genau. Er ist da, kommt aber nicht ans Ziel. Darum spritzt die Zahnärztin nach oder betäubt weiter weg.'},
+      {t:'Die Entzündung baut den Wirkstoff ab, bevor er überhaupt am Nerv ankommt', fb:'Abgebaut wird in der Leber, und das dauert viel länger als diese paar Minuten.'},
+      {t:'Durch die Schwellung ist im Gewebe kein Platz mehr für die Flüssigkeit', fb:'Platz ist nicht das Problem. Spritzen lässt sich die Betäubung ja offensichtlich.'},
+      {t:'Die Bakterien in der Entzündung fressen den Wirkstoff einfach auf', fb:'Das tun sie nicht. Bakterien ernähren sich nicht von Betäubungsmitteln.'}
     ]});
   }},
   { title:'Was sagen wir?', render(S, el){
     A.azubi(S, el, {id:'z4', kunde:'Jonas fasst sich an die Backe: „Und was mach ich jetzt heute Nacht?“',
       opts:[
-        {t:'Die Betäubung lässt nach ein paar Stunden nach, das ist normal. Wichtiger ist die dicke Backe: Ruf heute Nacht den zahnärztlichen Notdienst an. Wenn die Schwellung schnell größer wird oder du schlechter schlucken oder atmen kannst, sofort 112.', ok:true, fb:'Richtig. Die dicke Backe ist das eigentliche Thema, nicht die Betäubung.'},
-        {t:'Nimm zwei Schmerztabletten und leg dich hin.', fb:'Wieder eine Mengenempfehlung. Und eine Schwellung im Gesicht gehört angesehen.'},
-        {t:'Kühl es und warte bis Montag.', fb:'Bei einer wachsenden Schwellung im Gesicht ist Warten gefährlich.'},
-        {t:'Das ist normal nach dem Zahnarzt, kein Problem.', fb:'Eine dicke Backe mit Schmerzen ist nicht einfach normal.'}
+        {t:'Dass die Betäubung nachlässt, ist normal. Die dicke Backe ist das Thema: Ruf den zahnärztlichen Notdienst. Bei Atemnot sofort 112.', ok:true, fb:'Richtig. Die dicke Backe ist das eigentliche Thema, nicht die Betäubung.'},
+        {t:'Nimm zwei Schmerztabletten aus eurer Hausapotheke und leg dich hin. Morgen früh rufst du dann in der Praxis an und lässt dir einen Termin geben.', fb:'Wieder eine Mengenempfehlung. Und eine wachsende Schwellung im Gesicht gehört heute angesehen, nicht morgen.'},
+        {t:'Kühl die Backe mit einem feuchten Tuch und warte bis Montag ab, dann hat deine Praxis wieder normal geöffnet.', fb:'Bei einer wachsenden Schwellung im Gesicht ist Warten gefährlich. Es gibt einen Notdienst.'},
+        {t:'Das ist nach so einer Behandlung völlig normal und geht von selbst weg. Mach dir darüber heute Nacht keine Gedanken mehr.', fb:'Eine dicke Backe mit Schmerzen ist nicht einfach normal — das muss jemand ansehen.'}
       ], arzt:'Zahnärztlicher Notdienst nachts über die Nummer der Zahnärztekammer oder 116 117. Bei Schluck- oder Atemnot sofort 112.'});
   }},
   A.finishStep()]
@@ -417,8 +450,8 @@ A.room({
 A.room({
   id:'keim', no:12, lesson:12, name:'Die Superkeim-Schale', q:'Warum hilft das Antibiotikum nicht mehr?',
   code:'KEIM',
-  tasks:[{id:'k1',max:2,k:'UF',t:'Bakterien oder Viren'},{id:'k2',max:3,k:'E',t:'Zu früh abgesetzt'},
-         {id:'k3',max:2,k:'UF',t:'Resistent wird wer?'},{id:'k4',max:3,k:'B',t:'Azubi-Karte ohne Rezept'}],
+  tasks:[{id:'k1',max:2,k:'UF',t:'Bakterien oder Viren'},{id:'k2',max:3,k:'E',t:'Behandlung zu Ende geführt'},
+         {id:'k3',max:2,k:'UF',t:'Resistent wird wer?'},{id:'k5',max:3,k:'K',t:'Erklär es selbst (offen)'},{id:'k4',max:3,k:'K',t:'Azubi-Karte ohne Rezept'}],
   setup(S){ S.dish = null; },
   steps:[
   { title:'Der Fall', render(S, el){
@@ -437,7 +470,7 @@ A.room({
   }},
   { title:'Die Petrischale', lvl:2, render(S, el){
     el.innerHTML = `<p>In der Schale sind 20 Bakterien. Ein paar davon sind von Natur aus widerstandsfähiger – das siehst du erst später.</p>
-      <p><b>Gib das Antibiotikum und spiel die Tage durch.</b> Du entscheidest, wann du aufhörst.</p>
+      <p><b>Verordnet sind 7 Tage.</b> Spiel die Tage durch. Nach drei Tagen fühlt man sich meistens wieder gut – du entscheidest, ob du dann aufhörst.</p>
       <div class="row"><button class="btn" id="kDay">Tag weiter</button><button class="btn ghost" id="kStop">Behandlung beenden</button>
       <button class="btn ghost sm" id="kNew">Neue Schale</button></div>
       <div id="kOut" class="fb info" style="margin-top:10px"></div>
@@ -463,7 +496,15 @@ A.room({
     const live=()=>bac.filter(b=>!b.dead);
     const step=()=>{
       day++;
-      if(!stopped){ live().forEach(b=>{ if(!b.res && Math.random()<0.72) b.dead=true; else if(b.res && Math.random()<0.06) b.dead=true; }); }
+      if(!stopped){
+        /* Das Antibiotikum wirkt nur auf die normalen Bakterien. Die
+           widerstandsfaehigen stehen es durch - genau das heisst resistent.
+           Sind die normalen weg, raeumt ab Tag 5 die koerpereigene Abwehr
+           die letzten auf, weil es nur noch wenige sind. Vorher starben die
+           resistenten am Mittel selbst, und das machte die Stunde kaputt. */
+        live().forEach(b=>{ if(!b.res && Math.random()<0.78) b.dead=true; });
+        if(day>=5) live().forEach(b=>{ if(b.res && Math.random()<0.6) b.dead=true; });
+      }
       else { // nach dem Absetzen vermehren sich die Überlebenden
         const l=live(); l.forEach(b=>{ if(Math.random()<0.55 && bac.length<40) bac.push({id:bac.length, res:b.res, dead:false}); });
       }
@@ -472,17 +513,16 @@ A.room({
       tab.insertAdjacentHTML('beforeend', `<tr><td>${day}</td><td>${n}</td><td>${r}</td></tr>`);
       paint();
       if(stopped && r>=6){ out.className='fb no';
-        out.innerHTML = `<b>Tag ${day}:</b> Jetzt sind fast nur noch widerstandsfähige Bakterien da, und sie vermehren sich. Beim nächsten Mal hilft dieses Antibiotikum nicht mehr.`;
-        S.score('k2', S.earlyStop?3:2); }
+        out.innerHTML = `<b>Tag ${day}:</b> Jetzt sind fast nur noch widerstandsfähige Bakterien da, und sie vermehren sich. Beim nächsten Mal hilft dieses Antibiotikum nicht mehr. <b>Nimm eine neue Schale und halte die 7 Tage durch.</b>`; }
       else if(stopped){ out.className='fb no'; out.innerHTML = `<b>Tag ${day}:</b> Du hast abgesetzt. Die Überlebenden vermehren sich wieder – und das sind genau die widerstandsfähigen.`; }
-      else if(n===0 && r>0){ out.className='fb info'; out.innerHTML = `<b>Tag ${day}:</b> Die normalen Bakterien sind weg, die ${r} widerstandsfähigen leben noch. <b>Jetzt entscheidet sich alles:</b> weitermachen oder aufhören?`; }
-      else if(n===0 && r===0){ out.className='fb ok'; out.innerHTML = `<b>Tag ${day}:</b> Alle Bakterien sind weg, auch die widerstandsfähigen. So soll es sein: so lange einnehmen, wie verordnet.`;
-        S.score('k2', 3); }
+      else if(n===0 && r>0 && day<5){ out.className='fb info'; out.innerHTML = `<b>Tag ${day}:</b> Die normalen Bakterien sind weg – deshalb fühlt man sich jetzt gesund. Die ${r} widerstandsfähigen leben aber noch. <b>Jetzt entscheidet sich alles:</b> weitermachen oder aufhören?`; }
+      else if(n===0 && r>0){ out.className='fb info'; out.innerHTML = `<b>Tag ${day}:</b> Noch ${r} widerstandsfähige übrig. Sie sind inzwischen so wenige, dass die körpereigene Abwehr mit ihnen fertig wird. Weiter so.`; }
+      else if(n===0 && r===0){ out.className='fb ok'; out.innerHTML = `<b>Tag ${day}:</b> Alle Bakterien sind weg, auch die widerstandsfähigen. Weil du durchgehalten hast, hatte die Abwehr am Ende leichtes Spiel. <b>Genau dafür gilt die Packung bis zum letzten Tag.</b>`;
+        S.score('k2', day<=8 ? 3 : 2); }
       else out.innerHTML = `<b>Tag ${day}:</b> ${n} normale, ${r} widerstandsfähige Bakterien.`;
     };
     el.querySelector('#kDay').onclick=step;
     el.querySelector('#kStop').onclick=()=>{ if(stopped) return; stopped=true;
-      if(live().filter(b=>b.res).length>0) S.earlyStop=1;
       out.className='fb no'; out.innerHTML='Behandlung beendet. Spiel die nächsten Tage durch und sieh zu, was passiert.'; };
     el.querySelector('#kNew').onclick=init;
     init();
@@ -498,13 +538,24 @@ A.room({
     el.append(A.h(`<details class="tip"><summary>Profi: Warum gehen uns Antibiotika im Tierstall etwas an?</summary>
       <p>Auch im Stall überleben die widerstandsfähigen Bakterien. Über Fleisch, Gülle und Böden können sie zu uns gelangen. Resistenzen bleiben nicht dort, wo sie entstehen.</p></details>`));
   }},
+  { title:'Erklär es selbst', lvl:3, render(S, el){
+    A.offen(S, el, {id:'k5',
+      auftrag:'Erklär in eigenen Worten, wie es dazu kommt, dass ein Antibiotikum beim nächsten Mal nicht mehr hilft. Beschreib dabei, was du in der Petrischale gesehen hast.',
+      hilfen:['widerstandsfähig', 'resistent', 'vermehren', 'so lange wie verordnet'],
+      kriterien:[
+        'Einige Bakterien sind von Natur aus widerstandsfähig und überleben das Mittel.',
+        'Setzt man zu früh ab, vermehren sich genau diese Überlebenden weiter.',
+        'Resistent werden die Bakterien, nicht der Mensch.'
+      ],
+      muster:'In jeder Gruppe von Bakterien sind ein paar von Natur aus widerstandsfähiger. Das Antibiotikum räumt zuerst die normalen weg – deshalb fühlt man sich nach drei Tagen wieder gut. Hört man jetzt auf, bleiben nur die Widerstandsfähigen übrig und vermehren sich. Beim nächsten Mal hilft dieses Mittel dann nicht mehr. Wichtig: Resistent werden die Bakterien, nicht der Mensch.'});
+  }},
   { title:'Was sagen wir?', render(S, el){
     A.azubi(S, el, {id:'k4', kunde:'Herr Wenzel wird lauter: „Jetzt stellen Sie sich nicht so an!“',
       opts:[
-        {t:'Ich verstehe Ihren Ärger. Bei einer Erkältung sind fast immer Viren im Spiel, dagegen hilft ein Antibiotikum nicht – es würde nur widerstandsfähige Bakterien begünstigen. Gegen Husten und Schnupfen kann ich Ihnen etwas empfehlen. Wenn es nach ein paar Tagen schlimmer wird oder Fieber dazukommt, gehen Sie zum Arzt.', ok:true, fb:'So geht es: ernst nehmen, sachlich begründen, eine Alternative anbieten.'},
-        {t:'Ohne Rezept gibt es das nicht, da kann ich nichts machen.', fb:'Stimmt, erklärt aber nichts. Der Kunde geht wütend und uninformiert.'},
-        {t:'Na gut, ausnahmsweise.', fb:'Geht nicht. Antibiotika sind verschreibungspflichtig, und zwar aus genau diesem Grund.'},
-        {t:'Nehmen Sie doch den Rest aus Ihrer letzten Packung.', fb:'Antibiotika-Reste sind ein eigenes Problem, kein Ausweg.'}
+        {t:'Ich verstehe den Ärger. Bei einer Erkältung sind fast immer Viren im Spiel, dagegen hilft ein Antibiotikum nicht. Gegen Husten gebe ich etwas.', ok:true, fb:'So geht es: ernst nehmen, sachlich begründen, eine Alternative anbieten.'},
+        {t:'Ohne Rezept gibt es das bei uns nicht, da kann ich leider überhaupt nichts machen. Das ist nun einmal so vorgeschrieben, und daran halten wir uns.', fb:'Stimmt sachlich, erklärt aber nichts. Der Kunde geht wütend und so uninformiert wie vorher wieder raus.'},
+        {t:'Na gut, ausnahmsweise mache ich das heute für Sie, aber sagen Sie es bitte niemandem weiter und kommen Sie nicht noch einmal damit.', fb:'Geht nicht. Antibiotika sind verschreibungspflichtig, und zwar aus genau dem Grund, den Sie gerade erklären könnten.'},
+        {t:'Schauen Sie doch zu Hause einmal nach, ob von Ihrer letzten Packung noch etwas übrig ist, und nehmen Sie den Rest davon einfach auf.', fb:'Antibiotika-Reste sind ein eigenes Problem — angefangene Packungen sind nie eine volle Behandlung.'}
       ], arzt:'Zum Arzt bei hohem Fieber, Atemnot, starken Hals- oder Ohrenschmerzen oder wenn es nach etwa einer Woche schlechter statt besser wird.'});
   }},
   A.finishStep()]

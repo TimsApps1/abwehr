@@ -153,7 +153,11 @@ A.Session = class{
   constructor(def, part){ this.def=def; this.part = part || def.parts[0]; this.steps = this.part.steps;
     this.i=0; this.res={}; this.hints=0; this.cleanup=[]; }
   task(id){ return this.def.tasks.findIndex(t=>t.id===id); }
-  score(id, pts){ const k=this.task(id); if(k<0) return; if(this.res[id]===undefined){ this.res[id]=A.clamp(pts,0,this.def.tasks[k].max); this.onScore && this.onScore(id, this.res[id]); } }
+  /* Der beste Versuch zaehlt. Vorher gewann der erste Aufruf, dadurch wurde
+     bei Aufgaben, die sich beim Aufbau selbst bewerten, die volle Punktzahl
+     unerreichbar. */
+  score(id, pts){ const k=this.task(id); if(k<0) return; const v=A.clamp(pts,0,this.def.tasks[k].max);
+    if(this.res[id]===undefined || v>this.res[id]){ this.res[id]=v; this.onScore && this.onScore(id, this.res[id]); } }
   hint(){ this.hints++; }
   points(){ return this.part.tasks.reduce((s,t)=>s+(this.res[t.id]||0),0); }
   max(){ return this.part.tasks.reduce((s,t)=>s+t.max,0); }
@@ -185,6 +189,52 @@ A.choice = (S, el, {id, q, opts, col=true, shuffle=true, onDone, explain}) => {
 };
 
 /* Tipp-Knopf, zählt Hilfen */
+/* Offene Aufgabe: selbst schreiben, dann mit festen Kriterien selbst pruefen.
+   Der Text bleibt nur auf diesem Geraet (A.store.rooms[raum].texte) und steht
+   im Lehrerbereich unter "Texte". Er geht nie in den Ergebniscode und nie ins Netz. */
+A.offen = (S, el, {id, auftrag, hilfen, kriterien, muster, minLen=60}) => {
+  const max = S.def.tasks[S.task(id)]?.max ?? kriterien.length;
+  const box = A.h(`<div class="task offen">
+    <b>${auftrag}</b>
+    ${hilfen && hilfen.length ? `<p class="speicher"><span>Wortspeicher</span>${hilfen.map(w=>`<i>${A.esc(w)}</i>`).join('')}</p>` : ''}
+    <textarea class="otext" rows="5" placeholder="Schreib hier deine Antwort in ganzen Sätzen."></textarea>
+    <p class="small muted olen"></p>
+    <button class="btn sm" type="button" disabled>Fertig – jetzt vergleichen</button>
+    <div class="ocheck"></div></div>`);
+  el.append(box);
+  const ta = box.querySelector('.otext'), btn = box.querySelector('button'),
+        len = box.querySelector('.olen'), chk = box.querySelector('.ocheck');
+  const vor = A.store.rooms[S.def.id]?.texte?.[id];
+  if(vor) ta.value = vor;
+  const upd = () => {
+    const n = ta.value.trim().length;
+    btn.disabled = n < minLen;
+    len.textContent = n < minLen ? `Noch ${minLen - n} Zeichen, dann kannst du vergleichen.` : `${n} Zeichen geschrieben.`;
+  };
+  ta.oninput = upd; upd();
+  btn.onclick = () => {
+    const txt = ta.value.trim();
+    const st = A.store.rooms[S.def.id] ??= {}; (st.texte ??= {})[id] = txt; A.save();
+    ta.readOnly = true; btn.remove();
+    chk.innerHTML = `<div class="musterbox"><b>So könnte eine gute Antwort aussehen</b><p>${muster}</p></div>
+      <p class="okrit"><b>Vergleiche ehrlich: Was steht auch in deinem Text?</b></p>
+      <div class="krits">${kriterien.map((k,i)=>`<label class="krit"><input type="checkbox" data-i="${i}"><span>${k}</span></label>`).join('')}</div>
+      <div class="fbx"></div>
+      <p class="small muted">Deine Lehrkraft kann deinen Text auf diesem iPad lesen. Hak also nur ab, was wirklich drinsteht.</p>`;
+    const fbx = chk.querySelector('.fbx');
+    const zaehl = () => {
+      const n = chk.querySelectorAll('input:checked').length;
+      const pts = Math.round(n / kriterien.length * max);
+      S.score(id, pts);
+      fbx.innerHTML = `<div class="fb ${n===kriterien.length?'ok':n?'info':'no'}">
+        ${pts?`<span class="plus">+${pts}</span>`:''}Davon stehen <b>${n} von ${kriterien.length}</b> in deinem Text.
+        ${n===kriterien.length?'Vollständig. Genau so erklärt man das am Tresen.':n?'Ergänze in Gedanken, was noch fehlt.':'Lies die Musterantwort noch einmal in Ruhe.'}</div>`;
+    };
+    chk.querySelectorAll('input').forEach(i=>i.onchange=zaehl);
+  };
+  return box;
+};
+
 A.tip = (S, el, html) => { const d=A.h(`<details class="tip"><summary>Tipp anzeigen</summary><div>${html}</div></details>`); d.addEventListener('toggle',()=>{ if(d.open && !d.dataset.c){ d.dataset.c=1; S.hint(); } }); el.append(d); return d; };
 
 /* Azubi-Karte am Ende jedes Falls */
@@ -204,6 +254,7 @@ A.who = () => A.store.nick ? A.store.nick + (A.store.platz ? ` · Platz ${A.stor
 
 A.go = (hash) => { if(location.hash!=='#'+hash) location.hash = hash; else A.route(); };
 A.route = () => {
+  A.$$('.modal').forEach(m=>m.remove());
   A.current?.cleanup.forEach(f=>{ try{f()}catch(e){} });
   A.current = null;
   const h = location.hash.slice(1);
@@ -247,6 +298,7 @@ A.hub = () => {
   <header class="top"><span class="sign" aria-hidden="true">A</span><span class="title">Nachtdienst</span><span class="who">${A.esc(A.who())}</span>
     <button class="btn ghost sm" id="bPlatz">Name ändern</button></header>
   <section class="hero">
+    <img class="heroimg" src="bilder/apotheke-nacht.jpg" alt="" loading="eager">
     <canvas class="heroc" aria-hidden="true"></canvas>
     <div class="hero-in">
       <span class="badge">Wahlpflicht NW 9 · Medikamente und Gesundheit</span>
@@ -279,7 +331,7 @@ A.hub = () => {
   A.$('#bTeacher').onclick = () => A.go('lehrkraft');
   A.$('#bQuiz').onclick = () => A.go('quiz');
   A.$$('[data-room]').forEach(b => b.onclick = () => A.tryRoom(A.roomById(b.dataset.room)));
-  if(!st.platz && !st.askedPlatz){ st.askedPlatz=1; A.save(); A.askPlatz(); }
+  if(!st.nick && !st.askedPlatz){ st.askedPlatz=1; A.save(); A.askPlatz(); }
 };
 
 /* Der Kopf der Startseite: treibende Wirkstoff-Teilchen. Kostet fast nichts. */
@@ -375,6 +427,7 @@ A.tryRoom = r => {
 /* ---------- Raum öffnen ---------- */
 A.openRoom = (r, partNo) => {
   window.scrollTo(0,0);
+  A.$$('.modal').forEach(m=>m.remove());
   const open = A.openParts(r);
   if(r.parts.length>1 && !partNo){
     const done1 = A.store.rooms[r.id]?.parts?.[1];
@@ -421,9 +474,22 @@ A.step = (S, i) => {
   const body = S.panel.querySelector('.body');
   const next = S.panel.querySelector('#sNext');
   S.next = () => A.step(S, S.i+1);
-  S.lockNext = (on=true) => { if(next) next.disabled = on; };
+  /* Ein gesperrtes "Weiter" ohne Grund sieht aus wie ein Fehler.
+     Deshalb steht daneben, was noch fehlt. */
+  S.lockNext = (on=true, grund) => {
+    if(!next) return;
+    next.disabled = on;
+    let hin = S.panel.querySelector('.lockhint');
+    if(on){
+      if(!hin){ hin = A.h('<p class="lockhint"></p>'); next.parentNode.insertBefore(hin, next); }
+      hin.textContent = grund || 'Spiel die Aufgabe oben zu Ende, dann geht es weiter.';
+    } else if(hin) hin.remove();
+  };
   S.panel.querySelector('#sPrev').onclick = () => A.step(S, S.i-1);
   next && (next.onclick = S.next);
+  /* Die Bühne gehört dem aktuellen Schritt. Ohne das bleiben Knöpfe des
+     vorigen Schrittes stehen und lassen sich mitten in einer Aufgabe drücken. */
+  if(!st.keepStage) S.stage.innerHTML = '';
   const pz = S.panel.querySelector('.spts b');
   S.onScore = () => { if(!pz) return; pz.textContent = S.points(); pz.parentNode.classList.remove('up');
     void pz.parentNode.offsetWidth; pz.parentNode.classList.add('up'); };
@@ -465,6 +531,11 @@ A.finishStep = () => ({ title:'Fall abgeschlossen', render(S, el){
     <div class="row" style="justify-content:center;margin-top:10px"><canvas id="qr" width="180" height="180" style="background:#fff;border-radius:12px"></canvas></div>
     <p class="small muted">Zeig deiner Lehrkraft den Spitznamen und den Code, oder schreib beides ab. ${A.store.nick?'':'<b>Achtung:</b> Du hast dir noch keinen Spitznamen gegeben.'}</p>
     <div class="row"><button class="btn" id="bAgain">Noch einmal versuchen</button><button class="btn ghost" id="bHub">Zur Apotheke</button></div>`;
+  /* Die Notrufnummern stehen am Ende JEDES Teils. Vorher hingen sie nur an der
+     Azubi-Karte, und die liegt in fast jeder Station im noch gesperrten Teil 2.
+     Wer nur Teil 1 spielt, hat sie dann nie gesehen - bei Stunde 9 betrifft das
+     den Giftnotruf. */
+  el.append(A.h(A.EMERG));
   A.afterFinish && A.afterFinish(S, el);        // der Klassenraum hängt sich hier ein
   const nxt = S.def.parts.find(x=>x.no===S.part.no+1);
   if(nxt){
