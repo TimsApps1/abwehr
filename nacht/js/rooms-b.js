@@ -45,7 +45,7 @@ A.room({
   }},
   { title:'Die Wörter dazu', lvl:1, render(S, el){
     el.innerHTML = '';
-    S.stage.innerHTML = A.heroHTML(S.def);
+
     A.luecke(S, el, {id:'s0', auftrag:'Setz die Wörter in den Text ein.',
       satz:'Ein Wirkstoff wirkt wie ein ___ . Er passt in eine bestimmte Stelle am Rand einer Zelle, den ___ . Dieselbe Stelle gibt es aber nicht nur dort, wo wir die Wirkung haben wollen. Deshalb entsteht an anderen Organen eine ___ .',
       loesungen:['Schlüssel','Rezeptor','Nebenwirkung'], extra:['Beipackzettel','Wirkbereich'],
@@ -138,7 +138,7 @@ A.room({
   }},
   { title:'Die Begriffe zum Stich', lvl:1, render(S, el){
     el.innerHTML = '';
-    S.stage.innerHTML = A.heroHTML(S.def);
+
     A.ordne(S, el, {id:'w0', auftrag:'Ordne zu.',
       paare:[['Der Stoff, der Schwellung und Juckreiz macht','Histamin'], ['Das Mittel, das ihn an der Zelle blockiert','Allergietablette'], ['Die Spritze bei einer schweren Reaktion','Adrenalin-Pen']], extra:['Antibiotikum'],
       fb:'Welches davon wann dran ist, entscheidest du gleich selbst.'});
@@ -249,7 +249,7 @@ A.room({
   }},
   { title:'Pflanze, Wirkung, Nummer', lvl:1, render(S, el){
     el.innerHTML = '';
-    S.stage.innerHTML = A.heroHTML(S.def);
+
     A.ordne(S, el, {id:'g0', auftrag:'Ordne zu.',
       paare:[['Gartenpflanze mit einem herzwirksamen Stoff','Fingerhut'], ['Der schmale Bereich, in dem ein Stoff hilft','Wirkbereich'], ['Nummer bei Verdacht auf eine Vergiftung','0228 19240']], extra:['Heilpflanze'],
       fb:'Natürlich heißt nicht harmlos.'});
@@ -324,7 +324,7 @@ A.room({
   }},
   { title:'Was im Glas ist', lvl:1, render(S, el){
     el.innerHTML = '';
-    S.stage.innerHTML = A.heroHTML(S.def);
+
     A.luecke(S, el, {id:'q0', auftrag:'Setz die Getränke in den Text ein.',
       satz:'Was im Glas ist, entscheidet mit. ___ bindet bestimmte Antibiotika schon im Darm, sodass sie gar nicht erst ins Blut kommen. ___ bremst den Abbau in der Leber, dadurch bleibt zu viel Wirkstoff zu lange da. Zum Einnehmen passt fast immer ___ .',
       loesungen:['Milch','Grapefruitsaft','Leitungswasser'], extra:['Sprudelwasser','Kamillentee'],
@@ -364,7 +364,7 @@ A.room({
       if(f.dataset.ok){ done=true; f.classList.add('hit'); S.score('q4', !S.badQ?2 : S.badQ===1?1 : 0);
         el.insertAdjacentHTML('beforeend','<div class="fb ok">Genau dieser Satz. Kakao ist Milch, auch wenn das Wort nicht dasteht. Solche Sätze muss man übersetzen können.</div>');
       } else { S.badQ=(S.badQ||0)+1; f.classList.add('miss');
-        if(S.badQ>=2) el.insertAdjacentHTML('beforeend','<div class="fb no">Lies die Sätze, statt sie der Reihe nach anzutippen. Für Punkte zählt dieser Schritt jetzt nicht mehr.</div>');
+        if(S.badQ>=2) el.insertAdjacentHTML('beforeend','<div class="fb no">Hier hilft nur Lesen. Nimm dir den Satz vor, der zur Frage passt — für Punkte zählt dieser Schritt zwar nicht mehr, die Antwort willst du trotzdem haben.</div>');
       } }; });
   }},
   { title:'Sicherheitshalber nur Wasser?', lvl:2, render(S, el){
@@ -434,7 +434,7 @@ A.room({
   }},
   { title:'Vom Zahn zum Kopf', lvl:1, render(S, el){
     el.innerHTML = '';
-    S.stage.innerHTML = A.heroHTML(S.def);
+
     A.kette(S, el, {id:'z0', auftrag:'Tippe die Schritte in der richtigen Reihenfolge an: Wie kommt der Zahnschmerz ins Gehirn – und wie hört er wieder auf?',
       schritte:['Am Zahn entsteht ein Schmerzsignal.',
                 'Das Signal läuft über den <b>Nerv</b> Richtung Gehirn.',
@@ -542,7 +542,7 @@ A.room({
   }},
   { title:'Bakterien oder Viren', lvl:1, render(S, el){
     el.innerHTML = '';
-    S.stage.innerHTML = A.heroHTML(S.def);
+
     A.ordne(S, el, {id:'k0', auftrag:'Ordne zu.',
       paare:[['Wirkt nur gegen Bakterien','Antibiotikum'], ['Verursachen eine normale Erkältung','Viren'], ['Bakterien, denen das Mittel nichts mehr anhaben kann','resistent']], extra:['Fieber'],
       fb:'Gegen Viren hilft ein Antibiotikum nicht. Gar nicht.'});
@@ -636,7 +636,7 @@ A.room({
       opts:[
         {t:'Ich verstehe den Ärger. Bei einer Erkältung sind fast immer Viren im Spiel, dagegen hilft ein Antibiotikum nicht. Gegen Husten gebe ich etwas.', ok:true, fb:'So geht es: ernst nehmen, sachlich begründen, eine Alternative anbieten.'},
         {t:'Ohne Rezept gibt es das bei uns nicht, da kann ich leider überhaupt nichts machen. Das ist nun einmal so vorgeschrieben, und daran halten wir uns.', fb:'Stimmt sachlich, erklärt aber nichts. Der Kunde geht wütend und so uninformiert wie vorher wieder raus.'},
-        {t:'Na gut, ausnahmsweise mache ich das heute für Sie, aber sagen Sie es bitte niemandem weiter und kommen Sie nicht noch einmal damit.', fb:'Geht nicht. Antibiotika sind verschreibungspflichtig, und zwar aus genau dem Grund, den Sie gerade erklären könnten.'},
+        {t:'Na gut, ausnahmsweise mache ich das heute für Sie, aber sagen Sie es bitte niemandem weiter und kommen Sie nicht noch einmal damit.', fb:'Geht nicht. Antibiotika sind verschreibungspflichtig — und zwar aus genau dem Grund, den du ihm gerade erklären könntest.'},
         {t:'Schauen Sie doch zu Hause einmal nach, ob von Ihrer letzten Packung noch etwas übrig ist, und nehmen Sie den Rest davon einfach auf.', fb:'Antibiotika-Reste sind ein eigenes Problem — angefangene Packungen sind nie eine volle Behandlung.'}
       ], arzt:'Zum Arzt bei hohem Fieber, Atemnot, starken Hals- oder Ohrenschmerzen oder wenn es nach etwa einer Woche schlechter statt besser wird.'});
   }},

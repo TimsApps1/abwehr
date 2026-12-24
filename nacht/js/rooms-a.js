@@ -41,7 +41,7 @@ A.room({
   }},
   { title:'Begriffe zum Test', lvl:1, render(S, el){
     el.innerHTML = '';
-    S.stage.innerHTML = A.heroHTML(S.def);
+
     A.luecke(S, el, {id:'b0', auftrag:'Setz die Wörter in den Text ein.',
       satz:'Wer wissen will, ob das Band wirkt, braucht zwei Gruppen. Die ___ trägt das echte Band. Die ___ trägt ein gleich aussehendes Band ohne Wirkung. Dass man vom Üben allein schon schneller wird, ist ein ___ — er würde das Ergebnis erklären, ohne dass das Band irgendetwas getan hätte.',
       loesungen:['Testgruppe','Vergleichsgruppe','Störfaktor'], extra:['Nebenwirkung','Wirkbereich'],
@@ -49,20 +49,19 @@ A.room({
   }},
   { title:'Der Test', render(S, el){
     S.stage.innerHTML = '<div class="panel" id="rtHost"></div>';
-    const rt = new A.React(S.stage.querySelector('#rtHost'), { need:5, res:S.mess,
+    /* Zehn Messungen waren zu viel: Nach der vierten tippt man nur noch ab.
+       Drei und drei reichen fuer den Mittelwert, um den es hier geht. */
+    const rt = new A.React(S.stage.querySelector('#rtHost'), { need:3, res:S.mess,
       onDone(){ S.lockNext(false); } });
     S.cleanup.push(()=>rt.destroy());
-    el.innerHTML = `<p>Fünfmal ohne Band, danach fünfmal mit. Tippe, sobald das Feld grün wird.</p>
-      <p class="small muted">Erst wenn alle zehn Messungen da sind, geht es weiter.</p>
-      <details class="tip" style="margin-top:12px"><summary>Das Feld reagiert nicht</summary>
-        <p class="small">Tippe mitten ins Feld, sobald es grün wird. Wenn das iPad gar nicht mitmacht,
-          kannst du mit den Messwerten einer anderen Gruppe weiterrechnen.</p>
-        <p><button class="btn ghost sm" id="tgSkip">Mit Beispielwerten rechnen</button></p></details>`;
-    S.lockNext(S.mess.mit.length < 5);
+    el.innerHTML = `<p>Dreimal ohne Band, danach dreimal mit. Tippe, sobald das Feld grün wird.</p>
+      <p class="small muted">Nach sechs Messungen geht es weiter.</p>
+      <p style="margin-top:12px"><button class="btn ghost sm" id="tgSkip">Das Feld reagiert nicht — mit Beispielwerten rechnen</button></p>`;
+    S.lockNext(S.mess.mit.length < 3);
     el.querySelector('#tgSkip').onclick = () => {
       S.mess.ohne.length = 0; S.mess.mit.length = 0;
-      [312, 289, 341, 276, 298].forEach(v=>S.mess.ohne.push(v));
-      [281, 304, 265, 272, 259].forEach(v=>S.mess.mit.push(v));
+      [312, 289, 341].forEach(v=>S.mess.ohne.push(v));
+      [281, 304, 265].forEach(v=>S.mess.mit.push(v));
       S.beispiel = true;
       rt.redraw(); S.lockNext(false);
       el.querySelector('#tgSkip').outerHTML = '<p class="fb info small">Du rechnest jetzt mit Beispielwerten einer anderen Gruppe. Das Ergebnis der Auswertung bleibt dasselbe.</p>';
@@ -76,18 +75,18 @@ A.room({
         <b class="bigres-n">${diff>0?'−':'+'}${Math.abs(diff)} ms</b>
         <span class="bigres-s">${diff>0?'schneller':'langsamer'} mit Band</span></div>
       <canvas class="rt2cv" id="bRes" style="height:170px"></canvas>
-      <p class="small muted">Links die fünf Versuche ohne Band, rechts die fünf mit Band. Die gestrichelte Linie ist der Mittelwert.</p>`);
+      <p class="small muted">Links die drei Versuche ohne Band, rechts die drei mit Band. Die gestrichelte Linie ist der Mittelwert.</p>`);
     (function(){
       const cv = S.stage.querySelector('#bRes');
-      const paint = () => A.reactBars(cv, S.mess, 5);
+      const paint = () => A.reactBars(cv, S.mess, 3);
       paint();
       const ro = new ResizeObserver(paint); ro.observe(cv);
       S.cleanup.push(()=>ro.disconnect());
     })();
     el.innerHTML = `<p>Viele messen mit Band bessere Werte. Trotzdem beweist das nichts.</p>`;
     A.choice(S, el, {id:'b2', q:'<b>Warum kann unser Test nicht zeigen, ob das Band wirkt?</b>', opts:[
-      {t:'Weil erst ohne und dann mit Band gemessen wurde — der Unterschied kann vom Üben kommen.', ok:true, fb:'Genau. Wer zehnmal tippt, wird allein durch Übung besser. Band und Übung sind hier nicht zu trennen.'},
-      {t:'Weil wir nur fünf Versuche gemacht haben und einzelne Ausrutscher das Ergebnis stark verziehen.', fb:'Mehr Versuche wären besser. Das größere Problem ist aber die Reihenfolge: erst ohne, dann mit.'},
+      {t:'Weil erst ohne und dann mit Band gemessen wurde — der Unterschied kann vom Üben kommen.', ok:true, fb:'Genau. Wer sechsmal tippt, wird allein durch Übung besser. Band und Übung sind hier nicht zu trennen.'},
+      {t:'Weil wir nur drei Versuche gemacht haben und einzelne Ausrutscher das Ergebnis stark verziehen.', fb:'Mehr Versuche wären besser. Das größere Problem ist aber die Reihenfolge: erst ohne, dann mit.'},
       {t:'Weil ein Haargummi etwas anderes ist als ein gekauftes Band mit Magneten darin.', fb:'Mag sein. Nur erklärt das nicht, warum die Werte im zweiten Durchgang besser wurden.'},
       {t:'Weil die Reaktion beim Tippen etwas anderes ist als die Reaktion beim Sport.', fb:'Darüber kann man streiten. Es erklärt aber nicht, woher der Unterschied kommt.'}
     ]});
@@ -112,7 +111,7 @@ A.room({
         {t:'Die Stimmen beweisen nichts — niemand weiß, was ohne Band passiert wäre. Beweisen würde das nur ein Test, bei dem das Los entscheidet, wer welches Band trägt.', ok:true, fb:'So argumentiert man sauber: nicht „Blödsinn“, sondern der fehlende Vergleich.'},
         {t:'Das ist glatter Betrug. Wer so etwas verkauft, nutzt gezielt aus, dass niemand nachrechnet. So etwas würde ich anzeigen, statt es überhaupt erst ins Regal zu stellen.', fb:'Zu weit. Vielleicht fühlen sich die Leute wirklich besser — bewiesen ist damit trotzdem nichts.'},
         {t:'Probieren Sie es ruhig aus. Schaden kann es nicht, und wenn Sie sich damit besser fühlen, haben Sie doch genau das erreicht, was Sie wollten.', fb:'Als Apotheke empfiehlt man nichts, wofür kein Beleg vorliegt. Sonst ist jedes Versprechen gleich viel wert.'},
-        {t:'Das kann ich Ihnen nicht sagen. Fragen Sie besser jemanden, der sich mit Sportartikeln auskennt — wir verkaufen hier ja Medikamente.', fb:'Du weißt mehr als das. Du kannst genau erklären, warum der Beweis fehlt.'}
+        {t:'Das kann ich Ihnen nicht sagen. Fragen Sie besser jemanden, der sich mit Sportartikeln auskennt — wir verkaufen hier ja Medikamente.', fb:'Das kannst du besser: Du hast gerade selbst gemessen, warum der Beweis fehlt. Sag ihr das.'}
       ], arzt:'Wer wegen Schmerzen oder Verletzungen zu solchen Mitteln greifen will, gehört zum Arzt.'});
   }},
   { title:'Bau einen fairen Test', lvl:3, render(S, el){
@@ -419,7 +418,7 @@ A.room({
   }},
   { title:'Worum es bei der Menge geht', lvl:1, render(S, el){
     el.innerHTML = '';
-    S.stage.innerHTML = A.heroHTML(S.def);
+
     A.ordne(S, el, {id:'m0', auftrag:'Ordne zu.',
       paare:[['Der Bereich, in dem das Mittel hilft','Wirkbereich'], ['Die Zeit, die zwischen zwei Gaben liegen muss','Abstand'], ['Danach richtet sich die Menge bei Kindern','Gewicht']], extra:['Geschmack'],
       fb:'Alle drei stehen im Beipackzettel.'});

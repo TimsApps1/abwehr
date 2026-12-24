@@ -24,7 +24,7 @@ A.room({
   }},
   { title:'Begriffe aus der Studie', lvl:1, render(S, el){
     el.innerHTML = '';
-    S.stage.innerHTML = A.heroHTML(S.def);
+
     A.kette(S, el, {id:'p0', auftrag:'So läuft ein fairer Test ab. Tippe die Schritte in der richtigen Reihenfolge an.',
       schritte:['Genug Freiwillige melden sich – mehrere hundert.',
                 'Das <b>Los</b> entscheidet, wer in welche Gruppe kommt.',
@@ -114,7 +114,7 @@ A.room({
       {t:'Zwanzig sind zu wenig, und ohne Vergleichsgruppe fehlt der Maßstab.', ok:true, fb:'Zwei Einwände, beide tragen: zu klein und ohne Vergleich.'},
       {t:'Zwanzig reichen, wenn es bei allen zwanzig geholfen hat.', fb:'Auch dann nicht. Ohne Vergleichsgruppe fehlt der Maßstab.'},
       {t:'Das kann man so nicht sagen, dafür müsste man die Firma kennen.', fb:'Die Firma ist nicht der Punkt. Der Aufbau der Studie ist es.'},
-      {t:'Überzeugend ist es schon, man sollte es nur nicht weitersagen.', fb:'Wenn es nicht überzeugt, überzeugt es auch im Stillen nicht.'}
+      {t:'Überzeugend ist es schon, man sollte es nur nicht weitersagen.', fb:'Im Stillen hat man dasselbe Problem: Man weiß nicht, was ohne das Mittel passiert wäre.'}
     ]});
   }},
   { title:'Was sagen wir?', render(S, el){
@@ -189,7 +189,7 @@ A.room({
   }},
   { title:'Wach bleiben', lvl:1, render(S, el){
     el.innerHTML = '';
-    S.stage.innerHTML = A.heroHTML(S.def);
+
     A.luecke(S, el, {id:'n0', auftrag:'Setz die Wörter in den Text ein.',
       satz:'In Kaffee, Cola und Energydrinks steckt ___ . Wie lange es wach hält, nennt man seine ___ — und die ist länger, als die meisten denken. Wer abends nicht einschlafen kann, sucht deshalb besser zuerst nach der ___ , statt gleich nach einem Mittel.',
       loesungen:['Koffein','Wirkdauer','Ursache'], extra:['Nebenwirkung','Dosis'],
@@ -287,7 +287,7 @@ A.room({
   }},
   { title:'Echter Shop oder nicht', lvl:1, render(S, el){
     el.innerHTML = '';
-    S.stage.innerHTML = A.heroHTML(S.def);
+
     A.ordne(S, el, {id:'x0', auftrag:'Ordne zu.',
       paare:[['Gibt es nur mit Rezept vom Arzt','rezeptpflichtig'], ['Fehlt bei unseriösen Seiten fast immer','Impressum'], ['Ein Versprechen wie „wirkt sofort bei allem“','Warnzeichen']], extra:['Packungsbeilage'],
       fb:'Gleich suchst du diese Zeichen selbst.'});
@@ -354,7 +354,7 @@ A.room({
   }},
   { title:'Die Waage der Zulassung', lvl:1, render(S, el){
     el.innerHTML = '';
-    S.stage.innerHTML = A.heroHTML(S.def);
+
     A.kette(S, el, {id:'a0', auftrag:'Vom Einfall bis in die Apotheke: Tippe die Stationen in der richtigen Reihenfolge an.',
       schritte:['Im Labor wird ein Stoff gefunden, der etwas bewirken könnte.',
                 'Erste Versuche zeigen, ob er überhaupt ungefährlich ist – mit wenigen gesunden Freiwilligen.',
@@ -426,7 +426,7 @@ A.room({
       opts:[
         {t:'Ich verstehe den Ärger. Bei diesem Mittel muss jemand Ihre Vorgeschichte kennen. Heute Nacht gebe ich Ihnen etwas anderes, morgen das Rezept.', ok:true, fb:'Vorbildlich: Ärger anerkennen, den Grund erklären, einen Weg anbieten.'},
         {t:'Das sind nun einmal die Vorschriften, daran kann ich hier gar nichts ändern. Beschweren müssten Sie sich schon beim Gesetzgeber und nicht bei mir.', fb:'Sachlich richtig, erklärt aber nichts. Der Kunde bleibt genauso wütend, wie er gekommen ist.'},
-        {t:'Dann bestellen Sie es doch einfach im Internet, da bekommen Sie fast alles auch ohne Rezept geliefert. Ich habe es Ihnen nicht gesagt.', fb:'Nach der letzten Station wissen Sie genau, warum das ein gefährlicher Rat ist.'},
+        {t:'Dann bestellen Sie es doch einfach im Internet, da bekommen Sie fast alles auch ohne Rezept geliefert. Ich habe es Ihnen nicht gesagt.', fb:'Nach der letzten Nacht weißt du genau, warum das ein gefährlicher Rat ist.'},
         {t:'Sie wissen eben nicht, was gut für Sie ist, dafür haben wir ja die Ärzte. Vertrauen Sie einfach darauf, dass das seine Richtigkeit hat.', fb:'So redet niemand mit einem Kunden. Und erklärt ist damit immer noch nichts.'}
       ], arzt:'Für ein Rezept zum Arzt, nachts über 116 117, wenn es nicht bis zum Morgen warten kann.'});
   }},
@@ -461,7 +461,7 @@ A.room({
   }},
   { title:'Drei Fragen an jede Packung', lvl:1, render(S, el){
     el.innerHTML = '';
-    S.stage.innerHTML = A.heroHTML(S.def);
+
     A.luecke(S, el, {id:'h0', auftrag:'Setz die Wörter in den Text ein.',
       satz:'An jede Packung im Schrank stellst du drei Fragen. Erstens den ___ : Wofür ist das Mittel überhaupt? Zweitens die ___ : Wie viel und wie oft? Und drittens das ___ : Bis wann wirkt es sicher so, wie es soll?',
       loesungen:['Zweck','Menge','Verfalldatum'], extra:['Preis','Risiko'],
@@ -524,7 +524,7 @@ A.room({
         {t:'An drei Dingen: Ich weiß, wofür es ist, wie viel man nimmt und wie lange. Fehlt eines davon, gehört es nicht hinein.', ok:true, fb:'Das ist die Reihenfrage, auf einen Schrank angewendet: Hilft das — und kann das schaden?'},
         {t:'Alles, was noch nicht abgelaufen ist, kann ruhig drin bleiben. Was man einmal gekauft hat, wirft man ja nicht grundlos weg.', fb:'Zu wenig. Ein haltbares Antibiotikum von letztem Winter gehört trotzdem nicht in den Schrank.'},
         {t:'Je mehr drin ist, desto besser ist man vorbereitet. Im Notfall ärgert man sich sonst, dass gerade das Passende fehlt.', fb:'Umgekehrt: Ein voller Schrank, in dem niemand den Überblick hat, ist gefährlich.'},
-        {t:'Das kann nur der Apotheker entscheiden, dafür hat er schließlich studiert. Bringen Sie den Schrank einfach einmal mit.', fb:'Beratung hilft. Diese drei Fragen können Sie aber selbst beantworten — genau das war diese Reihe.'}
+        {t:'Das kann nur der Apotheker entscheiden, dafür hat er schließlich studiert. Bringen Sie den Schrank einfach einmal mit.', fb:'Beratung hilft. Die drei Fragen kann sie aber selbst beantworten — genau darum ging es in diesen sechzehn Nächten.'}
       ], arzt:'Im Zweifel fragt man in der Apotheke, die sortiert auch mit aus.'});
     const schluss = A.h(`<div class="azubi" style="margin-top:16px;text-align:center">
       <h3>🏅 Der Dienst ist zu Ende</h3>

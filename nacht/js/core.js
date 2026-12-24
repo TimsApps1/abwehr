@@ -165,8 +165,15 @@ A.rooms = [];
    Gelesen wird der Quelltext der Schritte; deshalb wird die App nicht minimiert. */
 const tasksIn = (def, from, to) => {
   let src = '';
-  for(let i=from;i<to;i++){ const st=def.steps[i]; if(st && st.render) src += String(st.render) + '\n'; }
-  return def.tasks.filter(t => new RegExp("['\"]" + t.id + "['\"]").test(src));
+  const ids = new Set();
+  for(let i=from;i<to;i++){ const st=def.steps[i]; if(!st) continue;
+    if(st.render) src += String(st.render) + '\n';
+    /* Ein Schritt darf seine Aufgaben auch ausdruecklich nennen. Noetig, sobald
+       die Kennung im Quelltext als Variable steht - dann findet die Suche im
+       Quelltext sie nicht, und die Aufgabe fiele aus dem Teil heraus. */
+    (st.tasks || []).forEach(id => ids.add(id));
+  }
+  return def.tasks.filter(t => ids.has(t.id) || new RegExp("['\"]" + t.id + "['\"]").test(src));
 };
 
 /* Ein Raum wird in Teile zerlegt: Teil 1 ist der Pflichtteil bis zur Azubi-Karte,
@@ -199,13 +206,110 @@ const profiEinhaengen = def => {
   if(k < 2) return;                       // keine Profi-Aufgabe, kein Teil 2
   if(def.tasks.length >= A.TASKFELDER) return;
   def.tasks = def.tasks.concat([{id:pid, max:3, k:'E', t:'Profi-Runde'}]);
-  def.steps.splice(k, 0, { title:'Profi-Runde', lvl:3, render(S, el){
+  def.steps.splice(k + 1, 0, { title:'Profi-Runde', lvl:3, tasks:[pid], render(S, el){
     el.innerHTML = `<p>Fünf Fragen aus dieser Nacht, eine nach der anderen. Schnell antworten bringt mehr,
       drei richtige hintereinander geben einen Bonus. Es zählt dein bester Versuch.</p>`;
     A.profi(S, el, {id:pid, lesson:def.lesson});
   }});
 };
-A.room = def => { profiEinhaengen(def); def.parts = makeParts(def); A.rooms.push(def); A.rooms.sort((a,b)=>a.no-b.no); };
+/* ---------- Eine echte Entscheidung je Nacht ----------
+   Es gab Naechte, in denen man nur Antworten ankreuzt und nichts davon etwas
+   aendert. Hier entscheidet das Kind, was es dem Kunden raet - und sieht am
+   Ende derselben Nacht, was daraus geworden ist. Keine Punkte: Es geht um die
+   Folge, nicht um eine weitere bewertete Aufgabe. */
+A.ENTSCHEID = {
+  band: { frage:'Frau Kessler hält dir das Armband hin: „Soll ich es weitertragen oder nicht?"',
+    opt:[
+      {t:'„Tragen Sie es ruhig weiter, schaden tut es nicht — aber zur Sicherheit gehen Sie morgen zum Arzt."',
+       art:'gut', folge:'Sie geht. Am Morgen ruft sie an: Sie war beim Arzt, der Muskel war überlastet. Das Armband trägt sie jetzt, weil es ihr gefällt. Nicht gegen Schmerzen.'},
+      {t:'„Werfen Sie das weg, das ist Betrug."',
+       art:'hart', folge:'Sie steckt es ein und sagt nichts mehr. Später hörst du, dass sie in der anderen Apotheke gefragt hat. Recht hattest du trotzdem.'},
+      {t:'„Das hilft bestimmt, viele schwören darauf."',
+       art:'schlecht', folge:'Zwei Wochen später kommt sie wieder. Der Schmerz ist schlimmer, beim Arzt war sie nicht. „Sie haben doch gesagt, das hilft."'}
+    ]},
+  formen: { frage:'Der Vater fragt: „Mein Sohn ist vier und spuckt alles aus. Was nehme ich?"',
+    opt:[
+      {t:'„Nehmen Sie das Zäpfchen. Es muss nicht geschluckt werden."',
+       art:'gut', folge:'Er kommt am nächsten Abend vorbei. Es hat geklappt, das Fieber ist runter. „Das mit dem Schlucken hätte heute nichts gegeben."'},
+      {t:'„Nehmen Sie den Saft, der schmeckt süß."',
+       art:'mittel', folge:'Der Saft kommt wieder hoch. Er ruft nachts noch einmal an, und ihr fangt von vorne an.'},
+      {t:'„Eine halbe Tablette geht auch, einfach zerdrücken."',
+       art:'schlecht', folge:'Am nächsten Tag steht er wieder da. Die halbe Tablette war nicht teilbar, und wie viel der Junge bekommen hat, weiß niemand.'}
+    ]},
+  tee: { frage:'Frau Dorn kippt zwei Beutel extra in die Kanne: „Mehr hilft doch mehr?"',
+    opt:[
+      {t:'„Halten Sie sich an die Packung. Ich rechne Ihnen vor, warum."',
+       art:'gut', folge:'Sie lässt sich die Zahlen zeigen und nimmt die Packungsmenge. Am nächsten Tag: „Der Husten ist besser. Und ich habe noch Tee übrig."'},
+      {t:'„Zwei Beutel mehr machen bei Tee nichts aus."',
+       art:'schlecht', folge:'Sie trinkt die Kanne leer und wird nachts übel. Gefährlich war es nicht, nötig auch nicht.'},
+      {t:'„Lassen Sie den Tee weg, nehmen Sie lieber eine Tablette."',
+       art:'hart', folge:'Sie nimmt die Tablette, obwohl der Tee gereicht hätte. Gefragt hatte sie etwas anderes.'}
+    ]},
+  schloss: { frage:'Herr Vossen nimmt die Schmerztablette seit zwei Wochen täglich. „Noch eine Packung bitte."',
+    opt:[
+      {t:'„Zwei Wochen täglich ist zu lang. Gehen Sie damit zum Arzt."',
+       art:'gut', folge:'Er brummt, geht aber hin. Der Arzt findet die Ursache im Rücken. „Gut, dass Sie nicht einfach verkauft haben."'},
+      {t:'„Bitte sehr. Sie wissen ja, wie es geht."',
+       art:'schlecht', folge:'Drei Wochen später kommt er mit Magenschmerzen. Dieselbe Stelle, die im Knie hilft, schützt im Magen die Wand.'},
+      {t:'„Ohne Rezept bekommen Sie hier gar nichts mehr."',
+       art:'hart', folge:'Er kauft es am nächsten Tag woanders, ohne dass jemand nachfragt. Erklärt hat ihm niemand etwas.'}
+    ]},
+  glas: { frage:'Frau Lindow spült ihre Tabletten jeden Morgen mit Grapefruitsaft herunter. Sie will wissen, ob das schlimm ist.',
+    opt:[
+      {t:'„Nehmen Sie Wasser. Ich zeige Ihnen die Stelle im Beipackzettel."',
+       art:'gut', folge:'Sie liest selbst nach und stellt um. Beim nächsten Besuch bringt sie den Zettel mit, angestrichen.'},
+      {t:'„Saft ist Saft, das macht keinen Unterschied."',
+       art:'schlecht', folge:'Sie trinkt ihn weiter. Beim Arzt fällt auf, dass das Mittel stärker wirkt als es soll — und niemand weiß zuerst, woran es liegt.'},
+      {t:'„Trinken Sie am besten überhaupt nichts mehr dazu."',
+       art:'hart', folge:'Sie nimmt die Tablette trocken und sie bleibt ihr im Hals stecken. Wasser wäre richtig gewesen.'}
+    ]},
+  zahn: { frage:'Es ist halb eins. Die Backe ist dick, die Tablette wirkt kaum. Was sagst du?',
+    opt:[
+      {t:'„Rufen Sie den zahnärztlichen Notdienst an. Die Nummer schreibe ich Ihnen auf."',
+       art:'gut', folge:'Er ruft an und bekommt noch in der Nacht einen Termin. Am Morgen: „Der Zahn war entzündet. Ohne den Anruf hätte ich bis Montag gewartet."'},
+      {t:'„Nehmen Sie noch eine Tablette und warten Sie bis Montag."',
+       art:'schlecht', folge:'Montag ist die Backe dicker. Die Tablette hat den Schmerz genommen, die Entzündung nicht.'},
+      {t:'„Da kann ich nichts machen, ich bin nur in der Apotheke."',
+       art:'hart', folge:'Er geht wieder. Die Nummer des Notdienstes hättest du da gehabt.'}
+    ]}
+};
+A.folge = (S, el, { id, frage, opt }) => {
+  const box = A.h(`<div class="task folge"><p class="fofrage">${frage}</p>
+    <div class="foopts"></div><div class="fofolge"></div></div>`);
+  const wrap = box.querySelector('.foopts'), aus = box.querySelector('.fofolge');
+  let fertig = false;
+  S.lockNext(true, 'Entscheide dich, dann geht es weiter.');
+  A.shuffle(opt.slice()).forEach(o => {
+    const b = A.h(`<button class="btn ghost fochoice" type="button">${A.esc(o.t)}</button>`);
+    b.onclick = () => {
+      if(fertig) return;
+      fertig = true;
+      box.classList.add('done');
+      [...wrap.children].forEach(x => { x.disabled = true; if(x !== b) x.classList.add('weg'); });
+      b.classList.add('gewaehlt');
+      aus.innerHTML = `<p class="fokopf">Was daraus wurde</p><p>${A.esc(o.folge)}</p>`;
+      /* Die Wahl steht am Ende der Nacht noch einmal im Zeugnis. */
+      S.wahl = { t:o.t, art:o.art, folge:o.folge };
+      const r = A.store.rooms[S.def.id] ??= {}; r.wahl = o.art; A.save();
+      A.ton[o.art === 'schlecht' ? 'schlecht' : 'plus']();
+      S.lockNext(false);
+    };
+    wrap.append(b);
+  });
+  el.append(box);
+};
+const entscheidungEinhaengen = def => {
+  const d = A.ENTSCHEID[def.id];
+  if(!d) return;
+  let k = def.steps.findIndex(st => st.lvl === 3);
+  if(k < 1) k = Math.max(1, def.steps.length - 1);
+  def.steps.splice(k, 0, { title:'Und jetzt entscheide', lvl:2, render(S, el){
+    el.innerHTML = '<p class="small muted">Was fachlich stimmt, hast du gerade gesagt. Jetzt steht die Person vor dir und wartet. Punkte gibt es hier keine — es zählt, was daraus wird.</p>';
+    A.folge(S, el, { id:def.id, frage:d.frage, opt:d.opt });
+  }});
+};
+
+A.room = def => { entscheidungEinhaengen(def); profiEinhaengen(def); def.parts = makeParts(def); A.rooms.push(def); A.rooms.sort((a,b)=>a.no-b.no); };
 A.roomById = id => A.rooms.find(r=>r.id===id);
 A.partOf = (r, no) => r.parts.find(p=>p.no===no) || r.parts[0];
 
@@ -314,7 +418,8 @@ A.choice = (S, el, {id, q, opts, col=true, shuffle=true, onDone, explain, starth
     if(A.TESTLAUF) b.dataset.ok = op.ok ? '1' : '';
     b.onclick = () => {
       if(done) return; tries++;
-      if(op.ok){ done=true; b.classList.add('right'); box.classList.add('done');
+      const hilfeWeg = () => { const z = box.querySelector('.shz'); if(z && !hilfe) z.innerHTML = ''; };
+      if(op.ok){ done=true; hilfeWeg(); b.classList.add('right'); box.classList.add('done');
         const max = S.def.tasks.find(t=>t.id===id)?.max ?? 2;
         /* Wer dranbleibt, bekommt noch etwas - wer aber einfach alles der Reihe
            nach antippt, bekommt nichts. Vorher war stumpfes Durchtippen bei drei
@@ -331,7 +436,7 @@ A.choice = (S, el, {id, q, opts, col=true, shuffle=true, onDone, explain, starth
            und begruendet. Vorher konnte man sich mit Durchtippen zur Loesung
            vorarbeiten und bekam dafuer immer noch einen Punkt. */
         if(tries >= 2){
-          done = true; box.classList.add('done');
+          done = true; hilfeWeg(); box.classList.add('done');
           const rb = [...wrap.children].find((x,i)=>o[i].ok);
           const ro = o.find(x=>x.ok);
           if(rb){ rb.classList.add('right'); }
@@ -453,7 +558,7 @@ A.offen = (S, el, {id, auftrag, hilfen, kriterien, muster, minLen=60}) => {
       const n = chk.querySelectorAll('input:checked').length;
       fbx.innerHTML = `<div class="fb ${n===kriterien.length?'ok':n?'info':'no'}">
         Davon stehen <b>${n} von ${kriterien.length}</b> in deinem Text.
-        ${n===kriterien.length?'Vollständig. Genau so erklärt man das am Tresen.':n?'Ergänze in Gedanken, was noch fehlt.':'Lies die Musterantwort noch einmal in Ruhe.'}</div>`;
+        ${n===kriterien.length?'Vollständig. Genau so erklärt man das am Tresen.':n?'Ergänze in Gedanken, was noch fehlt.':'Nimm dir die Musterantwort vor und vergleiche Satz für Satz. Daran siehst du am besten, was noch fehlt.'}</div>`;
     };
     chk.querySelectorAll('input').forEach(i=>i.onchange=zaehl);
   };
@@ -496,7 +601,7 @@ A.ordne = (S, el, {id, auftrag, paare, extra = [], fb}) => {
            Durchprobieren ein sicherer Punkt. */
         const pkt = fehler===0 ? 2 : fehler<=paare.length ? 1 : 0;
         S.score(id, pkt);
-        fbx.innerHTML = `<div class="fb ok">${fehler===0 ? 'Alles richtig zugeordnet.' : fehler<=paare.length ? 'Jetzt stimmt alles.' : 'Jetzt stimmt alles — aber das war Probieren, nicht Zuordnen. Dafür gibt es keinen Punkt.'} ${fb||''}</div>`
+        fbx.innerHTML = `<div class="fb ok">${fehler===0 ? 'Alles richtig zugeordnet.' : fehler<=paare.length ? 'Jetzt stimmt alles.' : 'Jetzt stimmt alles. Dahin gekommen bist du übers Probieren, darum zählt es nicht für die Punkte — die Zuordnung selbst kannst du jetzt trotzdem.'} ${fb||''}</div>`
           + A.wortZeile(paare.map(p=>p[1]));
         A.ton.gut(); S.pflicht && S.pflicht(false);
       }
@@ -555,7 +660,7 @@ A.luecke = (S, el, {id, auftrag, satz, loesungen, extra = [], fb}) => {
       if(fertig()){
         const pkt = fehler===0 ? 2 : fehler<=loesungen.length ? 1 : 0;
         S.score(id, pkt);
-        fbx.innerHTML = `<div class="fb ok">${fehler===0 ? 'Jedes Wort sitzt.' : fehler<=loesungen.length ? 'Jetzt stimmt der Text.' : 'Jetzt stimmt der Text — aber das war Probieren. Dafür gibt es keinen Punkt.'} ${fb||''}</div>`
+        fbx.innerHTML = `<div class="fb ok">${fehler===0 ? 'Jedes Wort sitzt.' : fehler<=loesungen.length ? 'Jetzt stimmt der Text.' : 'Jetzt stimmt der Text. Gefunden hast du ihn übers Probieren, darum zählt er nicht für die Punkte. Lies ihn einmal ganz, dann sitzt er.'} ${fb||''}</div>`
           + A.wortZeile(loesungen);
         A.ton.gut(); S.pflicht && S.pflicht(false);
       }
@@ -592,7 +697,7 @@ A.kette = (S, el, {id, auftrag, schritte, woerter = [], fb}) => {
       if(naechste === schritte.length){
         const pkt = fehler===0 ? 2 : fehler<=2 ? 1 : 0;
         S.score(id, pkt);
-        fbx.innerHTML = `<div class="fb ok">${fehler===0 ? 'Die Reihenfolge stimmt von Anfang bis Ende.' : fehler<=2 ? 'Jetzt stimmt die Reihenfolge.' : 'Jetzt stimmt sie — aber das war Probieren. Dafür gibt es keinen Punkt.'} ${fb||''}</div>`
+        fbx.innerHTML = `<div class="fb ok">${fehler===0 ? 'Die Reihenfolge stimmt von Anfang bis Ende.' : fehler<=2 ? 'Jetzt stimmt die Reihenfolge.' : 'Jetzt stimmt die Reihenfolge. Übers Probieren gefunden zählt nicht für die Punkte — lies sie einmal von oben nach unten, dann hast du sie.'} ${fb||''}</div>`
           + A.wortZeile(woerter);
         A.ton.gut(); S.pflicht && S.pflicht(false);
       } else {
@@ -1099,6 +1204,12 @@ A.step = (S, i) => {
     void pz.parentNode.offsetWidth; pz.parentNode.classList.add('up'); };
   const rv = A.$('.roomview');
   st.render(S, body);
+  /* Einmal je Teil meldet sich die Chefin mitten in der Nacht, nicht erst
+     am Ende. Zweiter Schritt, damit der Einstieg nicht zugestellt wird. */
+  if(S.i === 1 && typeof S.def.lesson === 'number' && !S.rufGezeigt){
+    const ruf = A.chefinRuf(S);
+    if(ruf){ S.rufGezeigt = true; S.panel.querySelector('.body').insertAdjacentHTML('afterbegin', ruf); }
+  }
   A.wortspeicher(S.panel.querySelector('.body'));
   /* Auch die Lesetexte auf der Buehne, dort stehen die meisten Fachwoerter. */
   S.stage.querySelectorAll('.panel p, .panel li, .case, .post p').forEach(e=>A.wortspeicher(e));
@@ -1169,22 +1280,103 @@ A.CHEFIN_STERNE = {
       'Ordentlich. Beim nächsten Mal holst du den dritten.'],
   1: ['Ein Stern. Die Nacht war zäh, aber du bist drangeblieben.',
       'Hat gewackelt. Drangeblieben bist du trotzdem.',
-      'Nicht dein bester Dienst. Passiert.']
+      'Das war eine zähe Nacht. Die gibt es im Notdienst auch.']
+};
+/* Mitten in der Nacht ruft sie einmal an. Vorher kam sie erst nach dem
+   Abschluss vor und hat nie auf etwas reagiert, was man gerade tut. */
+A.CHEFIN_MITTE = {
+  band:    ['Wenn jemand mit so einem Armband kommt: erst fragen, woher er das hat. Meistens kommt dann schon die Antwort von selbst.',
+            'Pass auf, dass sie nicht das Gefühl bekommt, du hältst sie für dumm. Sie hat es geschenkt bekommen.'],
+  reise:   ['Frau Bergmann ruft gleich noch einmal an. Sie will wissen, wann es wirkt, nicht wie.',
+            'Wenn du den Weg erklärst, fang beim Magen an. Nicht bei der Leber.'],
+  formen:  ['Der Saft steht in der unteren Schublade. Frag dich kurz, warum er für kleine Kinder da ist.',
+            'Zäpfchen klingt albern, bis das Kind alles wieder ausspuckt.'],
+  tee:     ['Wenn sie dir sagt, sie macht das schon immer so: widersprich ihr nicht sofort. Rechne es ihr vor.',
+            'Zwei Beutel mehr sind nicht zwei Beutel mehr Wirkung. Das ist der ganze Punkt.'],
+  menge:   ['Die Abstände stehen auf der Packung. Wer sie kürzt, merkt es erst, wenn es zu spät ist.',
+            'Sie wird fragen, ob sie nicht einfach zwei nehmen kann. Du weißt, was du antwortest.'],
+  schloss: ['Schlüssel und Schloss trägt weit, aber nicht unendlich. Sag dazu, dass das Bild nur ein Bild ist.',
+            'Wenn jemand von Nebenwirkungen anfängt: es ist dasselbe Schloss an der falschen Stelle.'],
+  wespe:   ['Behalt die Atmung im Blick. Alles andere kommt danach.',
+            'Falls du unsicher bist: lieber einmal zu früh die 112 als einmal zu spät.'],
+  fingerhut:['Schöne Pflanze. In der Apotheke ist sie trotzdem nichts, was jemand selbst abmisst.',
+            'Der Abstand zwischen hilft und schadet ist hier winzig. Das ist der ganze Fall.'],
+  glas:    ['Frag immer, womit das Medikament heruntergespült wurde. Die Antwort überrascht öfter, als man denkt.',
+            'Grapefruitsaft klingt gesund. Für manche Tabletten ist er das Gegenteil.'],
+  zahn:    ['Die Tablette nimmt den Schmerz. Das Loch im Zahn nimmt sie nicht mit.',
+            'Wenn die Backe dick wird, ist das kein Fall fürs Abwarten bis Montag.'],
+  keim:    ['Er wird dich fragen, ob er aufhören kann, wenn es ihm besser geht. Überleg dir deine Antwort jetzt.',
+            'Schau auf die Schale, bevor du etwas sagst. Da steht die Antwort.'],
+  zucker:  ['Vier Sterne und zweihundert Bewertungen. Frag dich, wer die geschrieben hat.',
+            'Such nach der Vergleichsgruppe. Fehlt sie, kannst du den Rest überspringen.'],
+  koffein: ['Erst fragen, warum sie nicht schlafen kann. Dann über Koffein reden.',
+            'Rechne ihr vor, wann die Hälfte noch drin ist. Das wirkt besser als jede Warnung.'],
+  fake:    ['So ein Laden sieht nie aus wie eine Falle. Darum ist er einer.',
+            'Rezeptpflichtig ohne Rezept. Mehr brauchst du eigentlich nicht zu prüfen.'],
+  amt:     ['Nutzen und Risiko stehen nie gleich gut da. Deshalb muss jemand entscheiden.',
+            'Du darfst auch ablehnen. Begründen musst du es.'],
+  haus:    ['Geh die Kiste durch, als wäre es deine eigene. Irgendetwas ist immer abgelaufen.',
+            'Letzte Nacht. Danach kannst du eine Hausapotheke sortieren, und das bleibt.']
+};
+/* Wofuer sie sich an eine frueher gespielte Nacht erinnert. */
+A.CHEFIN_RUECK = {
+  band:'das Armband auseinandergenommen', reise:'einer Mutter nachts den Weg durch den Körper erklärt',
+  formen:'Saft, Zäpfchen und Brause auseinandergehalten', tee:'jemandem die Teekanne ausgeredet',
+  menge:'die Abstände zwischen zwei Gaben verteidigt', schloss:'Schlüssel und Schloss erklärt',
+  wespe:'bei Atemnot die 112 gewählt', fingerhut:'den Fingerhut im Garten stehen lassen',
+  glas:'gefragt, was im Glas war', zahn:'die dicke Backe nicht bis Montag verschoben',
+  keim:'den Hemmhof auf der Petrischale verfolgt', zucker:'einen Test auseinandergenommen',
+  koffein:'vorgerechnet, wann die Hälfte noch drin ist', fake:'den falschen Laden erkannt',
+  amt:'Nutzen gegen Risiko abgewogen', haus:'eine Hausapotheke sortiert'
+};
+A.chefinRuf = (S) => {
+  const a = A.CHEFIN_MITTE[S.def.id]; if(!a) return '';
+  const z = a[Math.floor(Math.random()*a.length)];
+  return `<div class="chefruf"><span>☎</span><p><b>Frau Haverkamp:</b> ${A.esc(z)}</p></div>`;
 };
 A.chefinHTML = (r, stars, voll) => {
   const a = A.CHEFIN[r.id], b = A.CHEFIN_STERNE[voll ? 4 : stars];
   if(!a) return '';
   const zeile1 = a[Math.floor(Math.random()*a.length)];
   const zeile2 = b ? b[Math.floor(Math.random()*b.length)] : '';
+  /* Sie erinnert sich an eine Nacht, die wirklich gespielt wurde. */
+  let rueck = '';
+  const frueher = A.rooms.filter(x => typeof x.lesson === 'number' && x.id !== r.id
+    && (A.store.rooms[x.id]?.stars||0) > 0 && A.CHEFIN_RUECK[x.id]);
+  if(frueher.length && Math.random() < 0.7){
+    const f = frueher[Math.floor(Math.random()*frueher.length)];
+    rueck = 'In Nacht ' + f.lesson + ' hast du ' + A.CHEFIN_RUECK[f.id] + '. Das baut aufeinander auf.';
+  }
   return `<div class="chefin"><div class="chav">☎</div><div class="chin">
     <b>Frau Haverkamp, diensthabende Apothekerin</b>
-    <p>${A.esc(zeile1)}${zeile2 ? ' ' + A.esc(zeile2) : ''}</p></div></div>`;
+    <p>${A.esc(zeile1)}${zeile2 ? ' ' + A.esc(zeile2) : ''}</p>
+    ${rueck ? '<p class="chrueck">' + A.esc(rueck) + '</p>' : ''}</div></div>`;
 };
 
 
 /* ---------- Dienstschluss: der Abschluss der ganzen Reihe ----------
    17 Nächte sammeln und am Ende eine graue Box bekommen, trägt nicht.
    Hier läuft die Stempelreihe durch und es gibt etwas zum Mitnehmen. */
+/* Der Titel wird verdient, nicht vergeben. Vorher endete die ganze Reihe
+   in einer grauen Box mit "Mach einen Bildschirmabzug davon". */
+A.TITEL = [
+  {ab:0.00, t:'Aushilfe im Nachtdienst', warum:'Du hast angefangen. Das ist mehr als die meisten um halb zwölf.'},
+  {ab:0.35, t:'Zweite Kraft', warum:'Du kommst allein durch eine Nacht, bei Zweifeln fragst du nach.'},
+  {ab:0.60, t:'Erste Kraft im Nachtdienst', warum:'Du berätst sicher und erklärst, warum du etwas rätst.'},
+  {ab:0.80, t:'Vertretung der Chefin', warum:'Frau Haverkamp lässt dich eine Nacht allein. Das macht sie nicht mit jedem.'},
+  {ab:0.93, t:'Apotheke vom Dienst', warum:'Sechzehn Nächte fast ohne Fehler. Das steht so im Nachtbuch.'}
+];
+A.ORDEN = [
+  {id:'wespe', ab:3, t:'Notfall sicher', warum:'Bei Atemnot hast du gewählt statt beraten.'},
+  {id:'keim',  ab:3, t:'Antibiotikum zu Ende', warum:'Du hast die Petrischale bis zum Ende verfolgt.'},
+  {id:'zucker',ab:3, t:'Testleser', warum:'Du hast einen Test auseinandergenommen und die Lücke gefunden.'},
+  {id:'fake',  ab:3, t:'Scharfes Auge', warum:'Du hast den falschen Laden erkannt, bevor etwas bestellt war.'},
+  {id:'amt',   ab:3, t:'Nutzen gegen Risiko', warum:'Du hast eine Zulassung entschieden und begründet.'},
+  {id:'reise', ab:3, t:'Weg durch den Körper', warum:'Du erklärst nachts, was wo ankommt.'}
+];
+A.titelFuer = anteil => A.TITEL.filter(x=>anteil>=x.ab).pop() || A.TITEL[0];
+A.ordenFuer = () => A.ORDEN.filter(o => (A.store.rooms[o.id]?.stars||0) >= o.ab);
+
 A.dienstschluss = () => {
   window.scrollTo(0,0);
   const st = A.store, inhaltlich = A.rooms.filter(r=>typeof r.lesson==='number');
@@ -1192,6 +1384,9 @@ A.dienstschluss = () => {
   const sterne = inhaltlich.reduce((n,r)=>n+(st.rooms[r.id]?.stars||0),0);
   const max = inhaltlich.length*3;
   const datum = new Date().toLocaleDateString('de-DE',{day:'2-digit',month:'long',year:'numeric'});
+  const titel = A.titelFuer(max ? sterne/max : 0);
+  const orden = A.ordenFuer();
+  const naechster = A.TITEL.find(x => x.ab > (max ? sterne/max : 0));
   A.app().innerHTML = `
     <header class="top"><button class="btn ghost sm" id="dBack">‹ Apotheke</button>
       <span class="title">Dienstschluss</span></header>
@@ -1201,14 +1396,17 @@ A.dienstschluss = () => {
         <p class="uktop">Nachtdienst in der Apotheke</p>
         <h1>Dienstzeugnis</h1>
         <p class="uknick">${A.esc(A.who())}</p>
+        <p class="uktitel">${A.esc(titel.t)}</p>
+        <p class="uktwarum">${A.esc(titel.warum)}</p>
         <p class="uktext">hat ${geschafft.length} von ${inhaltlich.length} Nächten im Dienst verbracht,
           dabei <b>${sterne} von ${max} Sternen</b> gesammelt und weiß seitdem,
           was ein Medikament im Körper tut, warum die Menge entscheidet und woran man erkennt,
           ob etwas wirklich hilft.</p>
         <div class="ukstempel">${inhaltlich.map(r=>`<span class="ukst ${st.rooms[r.id]?.stars?'got':''}">${r.lesson}</span>`).join('')}</div>
+        ${orden.length ? '<div class="ukorden">' + orden.map(o=>`<span class="ukorden-i"><b>${A.esc(o.t)}</b><i>${A.esc(o.warum)}</i></span>`).join('') + '</div>' : ''}
         <p class="ukfuss">Frau Haverkamp, diensthabende Apothekerin · ${datum}</p>
       </div>
-      <p class="small muted" style="margin-top:14px">Mach einen Bildschirmabzug davon, dann hast du es behalten.</p>
+      ${naechster ? `<p class="uknext">Nächster Titel: <b>${A.esc(naechster.t)}</b> ab ${Math.ceil(naechster.ab*max)} Sternen. ${(() => { const f = Math.max(1, Math.ceil(naechster.ab*max) - sterne); return f === 1 ? 'Dir fehlt noch einer.' : 'Dir fehlen noch ' + f + '.'; })()}</p>` : '<p class="uknext">Mehr geht nicht. Das ist der letzte Titel.</p>'}
       <div class="row" style="margin-top:10px">
         <button class="btn gold" id="dLetzte">Noch eine Schicht</button>
         <button class="btn ghost" id="dBack2">Zur Apotheke</button></div>
@@ -1221,7 +1419,7 @@ A.dienstschluss = () => {
 };
 
 /* Abschluss-Schritt mit Sternen und Ergebniscode */
-A.finishStep = () => ({ title:'Fall abgeschlossen', render(S, el){
+A.finishStep = () => ({ title:'Schichtende', render(S, el){
   const p=S.points(), m=S.max(), stars=S.stars();
   const store = A.store.rooms[S.def.id] ??= {};
   store.parts ??= {};
@@ -1241,8 +1439,10 @@ A.finishStep = () => ({ title:'Fall abgeschlossen', render(S, el){
      und es gab trotzdem einen gueltigen Code. */
   if(p === 0){
     el.innerHTML = `<h2 style="margin-top:0">Noch nicht abgeschlossen</h2>
-      <p>Du hast noch keine einzige Aufgabe gelöst. Dafür gibt es keinen Ergebniscode.</p>
-      <p class="small muted">Geh zurück und probier die Aufgaben. Auch wenn du zweimal danebenliegst, bekommst du Punkte — und bei jeder Antwort steht, warum sie stimmt oder nicht.</p>
+      <p>In dieser Nacht steht noch kein einziger Punkt. Einen Ergebniscode gibt es erst, wenn etwas drinsteht.</p>
+      <p class="small muted">Geh zurück und sieh dir die Aufgaben an. Beim ersten Versuch gibt es die volle Punktzahl,
+        beim zweiten einen weniger — und bei jeder Antwort steht, warum sie stimmt oder nicht.
+        Wenn du nicht weiterweißt, nimm die <b>Starthilfe</b>: Sie nimmt dir zwei Möglichkeiten weg und kostet nur einen Punkt.</p>
       <div class="row"><button class="btn gold" id="bBackTasks">Zurück zur ersten Aufgabe</button>
         <button class="btn ghost" id="bHub2">Zur Apotheke</button></div>`;
     el.append(A.h(A.EMERG));
@@ -1264,6 +1464,11 @@ A.finishStep = () => ({ title:'Fall abgeschlossen', render(S, el){
   if(stars) setTimeout(()=>A.ton.stern(), 180 + stars*260 + 150);
   const ch = A.chefinHTML(S.def, stars, p >= m);
   if(ch) el.insertAdjacentHTML('afterbegin', ch);
+  /* Die Entscheidung aus dieser Nacht steht im Nachtbuch, mit ihrer Folge. */
+  if(S.wahl) el.insertAdjacentHTML('afterbegin', `<div class="nachtbuch">
+    <p class="nbkopf">Eintrag ins Nachtbuch</p>
+    <p class="nbwahl">${A.esc(S.wahl.t)}</p>
+    <p class="nbfolge">${A.esc(S.wahl.folge)}</p></div>`);
   const nxt0 = S.def.parts.find(x=>x.no===S.part.no+1);
   if(nxt0 && A.partOpen(S.def, nxt0.no))
     el.querySelector('.row').insertAdjacentHTML('beforebegin',

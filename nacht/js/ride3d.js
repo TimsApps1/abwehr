@@ -396,6 +396,13 @@
     /* Erklärung vor dem Abschnitt. Beim zweiten Mal ist sie aus. */
     function brief(sec, go) {
       if (!explain || !sec.tip) { go(); return; }
+      /* Sechs Vollbildkarten auf eine Minute Flug haben den Ritt in Stücke
+         geschnitten. Angehalten wird nur noch beim ersten Abschnitt und vor
+         dem Beobachtungsauftrag. Der Rest läuft als Hinweis im Bild mit. */
+      if (!(sec.id === 'magen' || sec.id === 'blut')) {
+        sayNow([sec.tipT + ': ' + sec.tip]);
+        go(); return;
+      }
       St.paused = true;
       el.querySelector('.rbk').textContent = sec.name;
       el.querySelector('.rbt').textContent = sec.tipT;

@@ -808,3 +808,39 @@ input[type=range]{height:44px;touch-action:pan-y}
 .pfbar i{display:block;height:100%;width:100%;background:var(--mint);transition:width .1s linear}
 .pfbar i.knapp{background:var(--gold)}
 .profi .pffrage{font-size:18px;margin-bottom:10px}
+
+/* Anruf der Chefin mitten in der Nacht */
+.chefruf{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:10px 12px;
+  border-left:3px solid var(--gold);background:rgba(203,164,92,.09);border-radius:0 8px 8px 0}
+.chefruf span{font-size:17px;line-height:1.2;color:var(--gold)}
+.chefruf p{margin:0;font-size:14.5px;line-height:1.5}
+.chrueck{margin-top:6px !important;color:var(--muted);font-size:13.5px}
+
+/* Verdienter Titel auf dem Dienstzeugnis */
+.uktitel{margin:2px 0 0;text-align:center;font-family:var(--serif,Georgia,serif);
+  font-size:21px;letter-spacing:.02em;color:var(--gold)}
+.uktwarum{margin:4px 0 10px;text-align:center;font-size:14px;color:#cdd6ea}
+.ukorden{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0 2px}
+.ukorden-i{display:flex;flex-direction:column;gap:2px;max-width:230px;padding:7px 10px;
+  border:1px solid rgba(203,164,92,.45);border-radius:9px;background:rgba(203,164,92,.08)}
+.ukorden-i b{font-size:13.5px;color:var(--gold)}
+.ukorden-i i{font-style:normal;font-size:12.5px;color:#c2cbdf;line-height:1.4}
+.uknext{margin:14px 0 0;text-align:center;font-size:14px;color:var(--muted)}
+.uknext b{color:#e7edf8}
+
+/* Entscheidung mit Folge */
+.folge .fofrage{margin:0 0 10px;font-size:16px;line-height:1.5}
+.foopts{display:flex;flex-direction:column;gap:8px}
+.fochoice{text-align:left;white-space:normal;line-height:1.45;padding:11px 13px}
+.fochoice.weg{opacity:.32}
+.fochoice.gewaehlt{border-color:var(--gold);background:rgba(203,164,92,.12)}
+.fofolge:empty{display:none}
+.fofolge{margin-top:12px;padding:11px 13px;border-left:3px solid var(--gold);
+  background:rgba(203,164,92,.08);border-radius:0 8px 8px 0}
+.fokopf{margin:0 0 4px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.fofolge p{margin:0;line-height:1.55}
+.nachtbuch{margin:0 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+  background:rgba(255,255,255,.03)}
+.nbkopf{margin:0 0 6px;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold)}
+.nbwahl{margin:0 0 6px;font-style:italic;color:#e7edf8;line-height:1.5}
+.nbfolge{margin:0;color:var(--muted);font-size:14px;line-height:1.55}

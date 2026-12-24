@@ -212,7 +212,7 @@ A.room({
   }},
   { title:'Stationen im Körper', lvl:1, render(S, el){
     el.innerHTML = '';
-    S.stage.innerHTML = A.heroHTML(S.def);
+
     A.ordne(S, el, {id:'r0', auftrag:'Ordne jeder Beschreibung das Organ zu.',
       paare:[['Hier löst sich die Tablette auf','Magen'], ['Hier geht der Wirkstoff ins Blut über','Darm'], ['Hier wird er umgebaut und abgebaut','Leber'], ['Hier verlässt er den Körper','Niere']], extra:['Lunge'],
       fb:'Diesen Weg fährst du gleich selbst ab.'});
