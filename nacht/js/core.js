@@ -199,7 +199,8 @@ A.azubi = (S, el, {id, kunde, opts, arzt}) => {
 
 /* ---------- App-Rahmen ---------- */
 A.app = () => A.$('#app');
-A.who = () => A.store.platz ? `Platz ${A.store.platz}` : 'ohne Platznummer';
+A.who = () => A.store.nick ? A.store.nick + (A.store.platz ? ` · Platz ${A.store.platz}` : '')
+  : (A.store.platz ? `Platz ${A.store.platz}` : 'ohne Spitznamen');
 
 A.go = (hash) => { if(location.hash!=='#'+hash) location.hash = hash; else A.route(); };
 A.route = () => {
@@ -244,7 +245,7 @@ A.hub = () => {
   const maxStars = A.rooms.length*3;
   A.app().innerHTML = `
   <header class="top"><span class="sign" aria-hidden="true">A</span><span class="title">Nachtdienst</span><span class="who">${A.esc(A.who())}</span>
-    <button class="btn ghost sm" id="bPlatz">Platz ändern</button></header>
+    <button class="btn ghost sm" id="bPlatz">Name ändern</button></header>
   <section class="hero">
     <canvas class="heroc" aria-hidden="true"></canvas>
     <div class="hero-in">
@@ -321,12 +322,44 @@ A.heroCanvas = cv => {
 };
 
 
-A.askPlatz = () => {
-  const m = A.modal(`<h2>Deine Platznummer</h2><p>Gib die Nummer ein, die deine Lehrkraft dir gegeben hat. <b>Bitte keinen Namen.</b> Die Nummer steht später in deinem Ergebniscode.</p>
-    <input id="pz" type="number" inputmode="numeric" min="1" max="60" placeholder="zum Beispiel 7" value="${A.store.platz||''}">
-    <div class="nav"><button class="btn ghost" data-close>Später</button><button class="btn" id="pzOk">Speichern</button></div>`);
-  m.querySelector('#pzOk').onclick = () => { const v=parseInt(m.querySelector('#pz').value,10); if(v>=1&&v<=60){ A.store.platz=v; A.save(); m.remove(); A.route(); } else m.querySelector('#pz').focus(); };
+/* Prüft einen Spitznamen. Gibt eine Fehlermeldung zurück oder null. */
+A.nameFehler = n => {
+  if(!n) return 'Gib dir zuerst einen Spitznamen.';
+  if(!/^[A-Za-zÄÖÜäöüß0-9 .\-]{2,16}$/.test(n))
+    return 'Zwei bis sechzehn Zeichen, nur Buchstaben, Zahlen, Punkt und Strich.';
+  if(A.rude && A.rude(n)) return 'Such dir einen anderen Namen.';
+  if(/^(.)\1+$/.test(n.replace(/\s/g,''))) return 'Das ist kein Name. Denk dir einen aus.';
+  return null;
 };
+
+A.askPlatz = () => {
+  const m = A.modal(`<h2>Wie heißt du im Nachtdienst?</h2>
+    <p>Denk dir einen <b>Spitznamen</b> aus. Der steht später über deinem Ergebniscode,
+      damit deine Lehrkraft weiß, von wem er ist. <b>Bitte keinen echten Namen.</b></p>
+    <label for="nk">Dein Spitzname</label>
+    <input type="text" id="nk" maxlength="16" autocomplete="off" autocorrect="off"
+      placeholder="zum Beispiel Nachteule" value="${A.esc(A.store.nick||A.store.online?.name||'')}">
+    <details class="tip" style="margin-top:12px"><summary>Ich habe auch eine Platznummer</summary>
+      <p class="small">Nur falls deine Lehrkraft dir eine gegeben hat.</p>
+      <input id="pz" type="number" inputmode="numeric" min="1" max="60" placeholder="zum Beispiel 7" value="${A.store.platz||''}">
+    </details>
+    <div id="nkFb"></div>
+    <div class="nav"><button class="btn ghost" data-close>Später</button><button class="btn gold" id="pzOk">Das bin ich</button></div>`);
+  const fb = m.querySelector('#nkFb');
+  const ok = () => {
+    const n = m.querySelector('#nk').value.replace(/\s+/g,' ').trim().slice(0,16);
+    const f = A.nameFehler(n);
+    if(f){ fb.innerHTML = `<div class="fb no">${f}</div>`; m.querySelector('#nk').focus(); return; }
+    const v = parseInt(m.querySelector('#pz').value,10);
+    A.store.nick = n;
+    if(v>=1 && v<=60) A.store.platz = v;
+    A.save(); m.remove(); A.route();
+  };
+  m.querySelector('#pzOk').onclick = ok;
+  m.querySelector('#nk').onkeydown = e => e.key==='Enter' && ok();
+  setTimeout(()=>m.querySelector('#nk').focus(), 60);
+};
+
 
 A.tryRoom = r => {
   if(!r) return;
@@ -427,9 +460,10 @@ A.finishStep = () => ({ title:'Fall abgeschlossen', render(S, el){
   el.innerHTML = `<p class="stars" style="font-size:44px">${[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">★</span>`).join('')}</p>
     <p>Du hast <b>${p} von ${m} Punkten</b>. ${stars===3?'Stark, das war Profi-Arbeit.':stars===2?'Gut gemacht. Mit der Profi-Aufgabe holst du den dritten Stern.':'Geschafft. Schau dir die Aufgaben noch einmal an, dann geht mehr.'}</p>
     <h3>Dein Ergebniscode</h3>
+    ${A.store.nick ? `<p class="codenick">${A.esc(A.store.nick)}</p>` : ''}
     <div class="code" id="code">${code}</div>
     <div class="row" style="justify-content:center;margin-top:10px"><canvas id="qr" width="180" height="180" style="background:#fff;border-radius:12px"></canvas></div>
-    <p class="small muted">Zeig den Code deiner Lehrkraft oder schreib ihn ab. ${A.store.platz?'':'<b>Achtung:</b> Du hast noch keine Platznummer eingetragen.'}</p>
+    <p class="small muted">Zeig deiner Lehrkraft den Spitznamen und den Code, oder schreib beides ab. ${A.store.nick?'':'<b>Achtung:</b> Du hast dir noch keinen Spitznamen gegeben.'}</p>
     <div class="row"><button class="btn" id="bAgain">Noch einmal versuchen</button><button class="btn ghost" id="bHub">Zur Apotheke</button></div>`;
   A.afterFinish && A.afterFinish(S, el);        // der Klassenraum hängt sich hier ein
   const nxt = S.def.parts.find(x=>x.no===S.part.no+1);

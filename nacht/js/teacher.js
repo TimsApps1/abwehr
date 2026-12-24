@@ -34,10 +34,10 @@ T.vErfassen = (el) => {
   const start = t.results.length ? '' : `<div class="panel" style="margin-bottom:14px">
     <h2>So fängst du an</h2>
     <ol style="margin:10px 0 0 1.2em;line-height:1.9">
-      <li>Die Kinder öffnen die Seite und tippen ihre <b>Platznummer</b> ein. Keinen Namen.</li>
+      <li>Die Kinder öffnen die Seite und geben sich einen <b>Spitznamen</b>. Keinen echten Namen. Eine Platznummer brauchen sie nicht.</li>
       <li>Sie spielen die Station der heutigen Stunde. Die Zahl auf der Kachel ist die Stunde der Reihe.</li>
       <li>Am Ende zeigt jedes Kind seinen <b>Ergebniscode</b>. Du tippst ihn hier ein oder scannst den QR-Code mit der Kamera.</li>
-      <li>Unter <b>Kürzel</b> ordnest du den Platznummern einmalig deine Kürzel zu. Danach stehen überall die Kürzel statt der Nummern.</li>
+      <li>Beim Erfassen tippst du den Spitznamen daneben, den das Kind dir zeigt. <b>Schreib dir auf, wer welcher Spitzname ist</b> — die App weiß das nicht und soll es auch nicht wissen.</li>
     </ol>
     <p class="small muted" style="margin-top:12px">Alles Weitere ist freiwillig: Der <b>Klassenraum online</b> spart das Abtippen, die <b>Quiz-Show</b> braucht nur den Beamer.
     Sobald der erste Code erfasst ist, verschwindet dieser Kasten.</p>
@@ -46,22 +46,26 @@ T.vErfassen = (el) => {
     <h2>Ergebniscodes erfassen</h2>
     <p>Tippe den Code ein, den das Kind dir zeigt, oder scanne den QR-Code mit der Kamera-App und füge ihn hier ein. Mehrere Codes gehen auch untereinander.</p>
     <textarea id="eIn" placeholder="LMQ4-HD7K-2XT&#10;R8PX-2NQV-K44"></textarea>
-    <div class="nav"><span class="small muted">Platznummer und Punkte stecken im Code.</span><button class="btn" id="eGo">Einlesen</button></div>
-    <div id="eOut"></div>
+    <label for="eNick" class="small" style="display:block;margin-top:10px">Spitzname des Kindes <span class="muted">(steht über seinem Code)</span></label>
+    <input type="text" id="eNick" maxlength="16" autocomplete="off" placeholder="zum Beispiel Nachteule" list="eNickL">
+    <datalist id="eNickL">${[...new Set(t.results.map(r=>r.nick).filter(Boolean))].map(n=>`<option value="${A.esc(n)}">`).join('')}</datalist>
+    <div class="nav"><span class="small muted">Punkte stecken im Code, der Spitzname nicht.</span><button class="btn" id="eGo">Einlesen</button></div>
+    <div id="eOut">${T.msg||''}</div>
   </div>
   <div class="panel" style="margin-top:14px">
     <h3>Zuletzt erfasst <span class="small muted">(${t.results.length} insgesamt)</span></h3>
-    <div class="scroll"><table class="stack"><tr><th>Platz</th><th>Kürzel</th><th>Station</th><th>Punkte</th><th>Note</th><th>Hilfen</th><th></th></tr>
+    <div class="scroll"><table class="stack"><tr><th>Wer</th><th>Station</th><th>Punkte</th><th>Note</th><th>Hilfen</th><th></th></tr>
       ${t.results.slice(-14).reverse().map((r,k)=>{ const room=A.rooms.find(x=>x.no===r.room);
         const max = room ? T.maxOf(room) : 0;
         const pct = max ? Math.round(r.p/max*100) : 0;
-        return `<tr><td>${r.platz||'–'}</td><td>${A.esc(T.kuerzel(r.platz))}</td><td>${room?A.esc(room.name):'Station '+r.room}</td>
+        return `<tr><td><b>${A.esc(T.wer(r))}</b></td><td>${room?A.esc(room.name):'Station '+r.room}</td>
           <td>${r.p} von ${max}</td><td><b>${max?A.grade(pct):'–'}</b></td><td>${r.hints}</td>
           <td><button class="btn ghost sm" data-del="${t.results.length-1-k}">✕</button></td></tr>`; }).join('')}
     </table></div></div>`;
   const out = el.querySelector('#eOut');
   el.querySelector('#eGo').onclick = () => {
     const lines = el.querySelector('#eIn').value.split(/[\s,;]+/).filter(Boolean);
+    const nick = el.querySelector('#eNick').value.replace(/\s+/g,' ').trim().slice(0,16) || '';
     let ok=0, bad=[], dup=0;
     lines.forEach(line => {
       const d = A.decode(line);
@@ -70,28 +74,35 @@ T.vErfassen = (el) => {
       if(!room){ bad.push(line); return; }
       const p = d.tasks.slice(0, room.tasks.length).reduce((s,v,i)=>s+Math.min(v, room.tasks[i].max), 0);
       if(t.results.some(r=>r.code===d.code)){ dup++; return; }
-      t.results.push({code:d.code, room:d.room, platz:d.platz, day:d.day, hints:d.hints, tasks:d.tasks, p, t:Date.now()});
+      t.results.push({code:d.code, room:d.room, platz:d.platz, nick, day:d.day, hints:d.hints, tasks:d.tasks, p, t:Date.now()});
       ok++;
     });
     A.save();
-    out.innerHTML = `<div class="fb ${bad.length?'no':'ok'}" style="margin-top:10px">
-      ${ok} Code${ok===1?'':'s'} übernommen.${dup?` ${dup} war${dup===1?'':'en'} schon erfasst.`:''}
+    out.innerHTML = T.msg = `<div class="fb ${bad.length?'no':'ok'}" style="margin-top:10px">
+      ${ok} Code${ok===1?'':'s'} übernommen${nick?` für <b>${A.esc(nick)}</b>`:''}.${dup?` ${dup} war${dup===1?'':'en'} schon erfasst.`:''}
+      ${ok && !nick ? '<br>Ohne Spitzname wird nach Platznummer sortiert. Du kannst den Namen später in der Liste nachtragen.' : ''}
       ${bad.length?`<br><b>Nicht lesbar:</b> ${bad.map(b=>A.esc(b)).join(', ')}. Bitte Schreibweise prüfen, Ziffer 0 und Buchstabe O werden automatisch gleich behandelt.`:''}</div>`;
-    if(ok) T.open('erfassen');
+    if(ok){ T.open('erfassen'); setTimeout(()=>{ T.msg=''; }, 100); }
   };
   el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => {
     t.results.splice(+b.dataset.del,1); A.save(); T.open('erfassen'); });
 };
 
 T.kuerzel = (platz) => { const t=db(); const e=t.klasse.find(k=>k.platz===platz); return e?e.kuerzel:(platz?'Platz '+platz:'–'); };
+/* Wer steckt hinter einem Ergebnis: der Spitzname, sonst das Kürzel, sonst die Platznummer. */
+T.wer = (r) => r && r.nick ? r.nick : T.kuerzel(r && r.platz);
+/* Schlüssel, unter dem Ergebnisse zusammengefasst werden. */
+T.key = (r) => r && r.nick ? 'n:'+r.nick : 'p:'+(r && r.platz || 0);
+T.keyName = (k) => k.startsWith('n:') ? k.slice(2) : T.kuerzel(+k.slice(2));
 
 /* ---------- 2. Noten ---------- */
 T.vNoten = (el) => {
   const t = db();
-  const plaetze = [...new Set(t.results.map(r=>r.platz).filter(Boolean))].sort((a,b)=>a-b);
-  if(!plaetze.length) return el.innerHTML = `<div class="panel"><h2>Noten</h2><p>Noch keine Codes erfasst.</p></div>`;
-  const rows = plaetze.map(pz => {
-    const rs = t.results.filter(r=>r.platz===pz);
+  const keys = [...new Set(t.results.map(T.key))];
+  if(!keys.length) return el.innerHTML = `<div class="panel"><h2>Noten</h2><p>Noch keine Codes erfasst.</p></div>`;
+  const rows = keys.map(key => {
+    const rs = t.results.filter(r=>T.key(r)===key);
+    const pz = rs[0].platz || '';
     let p=0, m=0, hints=0;
     /* Pro Aufgabe zählt der beste Versuch. So addieren sich Teil 1 und Teil 2,
        und mehrere Anläufe an derselben Station schaden nicht. */
@@ -103,7 +114,7 @@ T.vNoten = (el) => {
       room.tasks.forEach((tk,i)=>{ p += Math.min(best[no][i]||0, tk.max); });
       m += T.maxOf(room); });
     const pct = m?Math.round(p/m*100):0;
-    return {pz, k:T.kuerzel(pz), n:Object.keys(best).length, p, m, pct, grade:m?A.grade(pct):'–', hints};
+    return {pz, k:T.keyName(key), n:Object.keys(best).length, p, m, pct, grade:m?A.grade(pct):'–', hints};
   }).sort((a,b)=>b.pct-a.pct);
   const avg = Math.round(rows.reduce((s,r)=>s+r.pct,0)/rows.length);
   el.innerHTML = `<div class="panel">
@@ -114,8 +125,8 @@ T.vNoten = (el) => {
       <div><b>${avg} %</b><span class="small">Schnitt der Klasse</span></div>
       <div><b>${A.grade(avg)}</b><span class="small">entspricht Note</span></div></div>
     <div class="scroll"><table class="stack">
-      <tr><th>Kürzel</th><th>Platz</th><th>Stationen</th><th>Punkte</th><th>Prozent</th><th>Note</th><th>Hilfen</th></tr>
-      ${rows.map(r=>`<tr><td><b>${A.esc(r.k)}</b></td><td>${r.pz}</td><td>${r.n}</td><td>${r.p} von ${r.m}</td>
+      <tr><th>Spitzname</th><th>Platz</th><th>Stationen</th><th>Punkte</th><th>Prozent</th><th>Note</th><th>Hilfen</th></tr>
+      ${rows.map(r=>`<tr><td><b>${A.esc(r.k)}</b></td><td>${r.pz||'–'}</td><td>${r.n}</td><td>${r.p} von ${r.m}</td>
         <td><div class="bar"><i style="width:${r.pct}%"></i></div><span class="small">${r.pct} %</span></td>
         <td style="font-size:20px"><b>${r.grade}</b></td><td>${r.hints}</td></tr>`).join('')}
     </table></div>
@@ -123,7 +134,7 @@ T.vNoten = (el) => {
       <button class="btn ghost sm" id="nCsv">Als Tabelle kopieren</button></div>
     <div id="nOut"></div></div>`;
   el.querySelector('#nCsv').onclick = () => {
-    const csv = 'Kuerzel;Platz;Stationen;Punkte;Maximum;Prozent;Notenvorschlag;Hilfen\n' +
+    const csv = 'Spitzname;Platz;Stationen;Punkte;Maximum;Prozent;Notenvorschlag;Hilfen\n' +
       rows.map(r=>[r.k,r.pz,r.n,r.p,r.m,r.pct,r.grade,r.hints].join(';')).join('\n');
     navigator.clipboard?.writeText(csv).then(
       ()=>el.querySelector('#nOut').innerHTML='<div class="fb ok">In die Zwischenablage kopiert. Du kannst es direkt in eine Tabelle einfügen.</div>',
@@ -158,8 +169,8 @@ T.vFortschritt = (el) => {
     const rs = t.results.filter(r=>r.room===room.no);
     if(!rs.length) return null;
     const max = T.maxOf(room);
-    const best = {}; rs.forEach(r=>{ best[r.platz] ??= {p:0, tasks:[]};
-      (r.tasks||[]).forEach((v,i)=>{ best[r.platz].tasks[i] = Math.max(best[r.platz].tasks[i]||0, v||0); }); });
+    const best = {}; rs.forEach(r=>{ const k=T.key(r); best[k] ??= {p:0, tasks:[]};
+      (r.tasks||[]).forEach((v,i)=>{ best[k].tasks[i] = Math.max(best[k].tasks[i]||0, v||0); }); });
     Object.values(best).forEach(o => { o.p = room.tasks.reduce((x,tk,i)=>x+Math.min(o.tasks[i]||0, tk.max), 0); });
     const vals = Object.values(best);
     return {name:room.name, lesson:room.lesson, kinder:vals.length,
@@ -191,15 +202,15 @@ T.vFortschritt = (el) => {
       <p class="small muted">Viele Versuche bei niedrigem Schnitt heißt: Die Station ist zu schwer. Viele Tipps heißt: Der Einstieg trägt noch nicht.</p>
     </div>
     <div class="panel" style="margin-top:14px"><h2>Einzelne Kinder</h2>
-      <p class="small muted">Wähle ein Kürzel, um zu sehen, welche Aufgaben dort schwerfielen.</p>
+      <p class="small muted">Wähle ein Kind, um zu sehen, welche Aufgaben dort schwerfielen.</p>
       <select id="fSel"><option value="">– wählen –</option>
-        ${[...new Set(t.results.map(r=>r.platz).filter(Boolean))].sort((a,b)=>a-b).map(p=>`<option value="${p}">${A.esc(T.kuerzel(p))}</option>`).join('')}
+        ${[...new Set(t.results.map(T.key))].map(k=>`<option value="${A.esc(k)}">${A.esc(T.keyName(k))}</option>`).join('')}
       </select><div id="fDet"></div></div>`;
 
   el.querySelector('#fSel').onchange = e => {
-    const pz = +e.target.value, det = el.querySelector('#fDet');
-    if(!pz) return det.innerHTML = '';
-    const rs = t.results.filter(r=>r.platz===pz);
+    const key = e.target.value, det = el.querySelector('#fDet');
+    if(!key) return det.innerHTML = '';
+    const rs = t.results.filter(r=>T.key(r)===key);
     const best = {}; rs.forEach(r=>{ if(!best[r.room]||r.p>best[r.room].p) best[r.room]=r; });
     det.innerHTML = Object.values(best).map(r => { const room=A.rooms.find(x=>x.no===r.room); if(!room) return '';
       return `<h3 style="margin-top:14px">Stunde ${room.lesson} · ${A.esc(room.name)}</h3>
@@ -214,15 +225,15 @@ T.vFortschritt = (el) => {
 /* ---------- 4. Saison ---------- */
 T.vSaison = (el) => {
   const t = db();
-  const plaetze = [...new Set(t.results.map(r=>r.platz).filter(Boolean))];
+  const keys = [...new Set(t.results.map(T.key))];
   const total = A.rooms.filter(r=>typeof r.lesson==='number').length;
-  const tab = plaetze.map(pz => {
-    const best = {}; t.results.filter(r=>r.platz===pz).forEach(r=>{ if(!best[r.room]||r.p>best[r.room].p) best[r.room]=r; });
+  const tab = keys.map(key => {
+    const best = {}; t.results.filter(r=>T.key(r)===key).forEach(r=>{ if(!best[r.room]||r.p>best[r.room].p) best[r.room]=r; });
     let stars = 0, p = 0;
     Object.values(best).forEach(r => { const room=A.rooms.find(x=>x.no===r.room); if(!room) return;
       const m = room.tasks.reduce((s,x)=>s+x.max,0); const q = r.p/m;
       stars += q>=.85?3:q>=.55?2:q>0?1:0; p += r.p; });
-    return {pz, k:T.kuerzel(pz), stations:Object.keys(best).length, stars, p};
+    return {k:T.keyName(key), stations:Object.keys(best).length, stars, p};
   }).sort((a,b)=>b.stars-a.stars || b.p-a.p);
   el.innerHTML = `<div class="panel">
     <h2>Saison über die ganze Reihe</h2>
@@ -250,7 +261,7 @@ T.vKlasse = (el) => {
   const t = db();
   el.innerHTML = `<div class="panel">
     <h2>Klassenraum</h2>
-    <p>Hier legst du die Kürzel an. Die Kinder tippen auf ihrem iPad nur ihre <b>Platznummer</b> ein, nie einen Namen. Welche Nummer zu welchem Kürzel gehört, weißt nur du, und zwar nur auf diesem Gerät.</p>
+    <p>Diese Liste brauchst du nur, wenn du mit <b>Platznummern</b> statt mit Spitznamen arbeitest. Normalerweise geben sich die Kinder selbst einen Spitznamen, und der steht dann überall. Welcher Spitzname zu wem gehört, weißt nur du.</p>
     <label for="kName">Name des Kurses</label>
     <input type="text" id="kName" value="${A.esc(t.name)}" maxlength="40">
     <h3 style="margin-top:18px">Kürzel</h3>

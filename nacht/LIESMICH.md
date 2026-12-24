@@ -304,3 +304,21 @@ allen Fällen aus demselben Fächermodell in `js/pk.js`, nur das Ablesen ändert
 
 Gestrichelte Serien (`dash`) bekommen nie Balken oder Messpunkte, damit die
 Vergleichslinie als Vergleichslinie erkennbar bleibt.
+
+## Spitznamen statt Platznummern
+
+Beim ersten Start gibt sich jedes Kind einen **Spitznamen**. Der steht in der Kopfzeile,
+auf dem Azubi-Ausweis und groß über dem Ergebniscode. Echte Namen prüft die App ab und
+lehnt Schimpfwörter ab (`A.nameFehler`).
+
+Der Spitzname steckt **nicht** im Ergebniscode — dafür ist der Code zu kurz. Beim
+Erfassen tippst du ihn deshalb einmal neben den Code; danach steht er bei den Noten,
+in der Saison und in der Einzelansicht. Wer hinter welchem Spitznamen steckt, schreibst
+du dir selbst auf. Die App weiß es nicht und soll es nicht wissen.
+
+Platznummern gibt es weiterhin, aber nur noch als Zusatz hinter „Ich habe auch eine
+Platznummer". Alte Ergebnisse ohne Spitznamen werden weiter nach Platznummer gruppiert
+(`T.key`), die Ansichten mischen beides problemlos.
+
+Im Online-Klassenraum ist der Spitzname derselbe: Die Anmeldung übernimmt ihn, und wer
+sich dort anmeldet, hat ihn danach auch lokal.

@@ -537,3 +537,7 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .rt2pad > *{position:relative;z-index:1}
 .rt2pad:not([data-s]) > *{text-shadow:0 2px 16px rgba(0,0,0,.9)}
 @media (prefers-reduced-motion:reduce){.rt2pad:not([data-s])::after{animation:none}}
+
+/* Spitzname über dem Ergebniscode */
+.codenick{margin:0 0 6px;text-align:center;font-family:var(--disp);font-size:clamp(20px,4vw,30px);
+  font-weight:700;letter-spacing:-.01em;color:var(--gold);text-shadow:0 2px 18px rgba(255,206,120,.25)}

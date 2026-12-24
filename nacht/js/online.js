@@ -15,7 +15,7 @@ A.joinDialog = () => {
     <p>Deine Lehrkraft nennt dir einen <b>Raumcode</b> mit ${NET.codeLen} Ziffern. Dein Spitzname darf frei erfunden sein.
     <b>Bitte keinen echten Namen.</b> Welcher Spitzname zu wem gehört, weiß nur deine Lehrkraft.</p>
     <label for="jN">Dein Spitzname</label>
-    <input type="text" id="jN" maxlength="16" autocomplete="off" placeholder="zum Beispiel Nachteule" value="${A.esc(o.name||'')}">
+    <input type="text" id="jN" maxlength="16" autocomplete="off" placeholder="zum Beispiel Nachteule" value="${A.esc(o.name||A.store.nick||'')}">
     <label for="jC">Raumcode</label>
     <input type="text" id="jC" inputmode="numeric" maxlength="${NET.codeLen}" autocomplete="off" placeholder="${'0'.repeat(NET.codeLen)}" value="${A.esc(o.room||'')}">
     <div class="nav"><button class="btn ghost" data-close>Ohne Klassenraum spielen</button><button class="btn" id="jGo">Anmelden</button></div>
@@ -39,7 +39,7 @@ A.joinDialog = () => {
       if(!ok){ fb.innerHTML = '<div class="fb no">Diesen Raumcode gibt es nicht. Frag deine Lehrkraft nach dem Code von heute.</div>'; return; }
       if(ok.lock && !(o.room===code && o.name===name)){
         fb.innerHTML = '<div class="fb no">Deine Lehrkraft hat den Raum für neue Anmeldungen geschlossen. Spiel ohne Klassenraum weiter und zeig ihr am Ende den Code.</div>'; return; }
-      o.room = code; o.name = name; A.save();
+      o.room = code; o.name = name; A.store.nick = name; A.save();
       S.room = code; S.name = name;
       fb.innerHTML = '<div class="fb ok">Angemeldet. Viel Erfolg im Nachtdienst.</div>';
       A.push().catch(()=>{});
