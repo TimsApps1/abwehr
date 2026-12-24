@@ -514,3 +514,26 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .parrow{display:flex;flex-direction:column;align-items:center;color:var(--gold);font-size:30px;line-height:1}
 .parrow span{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-top:3px}
 @media(max-width:560px){.parrow{transform:rotate(-90deg)}}
+
+/* Beipackzettel: echtes Papier mit Falz, nicht nur ein graues Textfeld */
+.bpz{position:relative;padding:3px;filter:drop-shadow(0 14px 32px rgba(0,0,0,.6))}
+.bpzin{position:relative;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;line-height:1.75;
+  background:linear-gradient(104deg,#f9f6ee 0%,#f2eee3 46%,#fbf8f1 48%,#efebdf 100%);color:#1b2130;
+  padding:20px 22px;border-radius:3px;
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.06), inset 0 40px 60px -56px rgba(0,0,0,.4)}
+.bpzin::before{content:"";position:absolute;left:47%;top:0;bottom:0;width:1px;
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.14),transparent)}
+.bpzin::after{content:"";position:absolute;left:0;right:0;top:34%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,0,0,.1),transparent)}
+.bpzin u{text-decoration-color:#b81d22;text-underline-offset:3px}
+.bpzs{color:#5a6275;font-size:13px}
+/* Reaktionsfeld vor dem Start: Laufbahn statt leerem Rechteck */
+.rt2pad:not([data-s]){background:#121b2e url("../bilder/band.jpg") center 40%/cover;position:relative;overflow:hidden;border-color:var(--gold)}
+.rt2pad:not([data-s])::before{content:"";position:absolute;inset:0;background:
+  linear-gradient(180deg,rgba(7,10,19,.45),rgba(7,10,19,.82))}
+.rt2pad:not([data-s])::after{content:"";position:absolute;left:50%;top:50%;width:260px;height:260px;margin:-130px 0 0 -130px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,206,120,.3),transparent 66%);animation:padpulse 2s ease-in-out infinite}
+@keyframes padpulse{0%,100%{transform:scale(.8);opacity:.5}50%{transform:scale(1.12);opacity:1}}
+.rt2pad > *{position:relative;z-index:1}
+.rt2pad:not([data-s]) > *{text-shadow:0 2px 16px rgba(0,0,0,.9)}
+@media (prefers-reduced-motion:reduce){.rt2pad:not([data-s])::after{animation:none}}

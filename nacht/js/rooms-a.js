@@ -175,7 +175,7 @@ A.room({
     S.stage.innerHTML = P(`<h3>Eine Kollegin zerkaut ihre Tabletten</h3>
       <svg class="curve" id="cvH" style="height:220px"></svg>
       <p class="small muted">Dieselbe Tablette, einmal ganz geschluckt, einmal zerkaut.</p>`);
-    const c=new A.Curve(S.stage.querySelector('#cvH'),{tmax:8}); S.cleanup.push(()=>c.destroy());
+    const c=new A.Curve(S.stage.querySelector('#cvH'),{tmax:8, look:'bars'}); S.cleanup.push(()=>c.destroy());
     const g=A.simDose({form:'huelle'}), z=A.simDose({form:'zerkaut'});
     c.set([{fn:t=>g(t).B,color:'#2fbf83',w:4,label:'ganz geschluckt'},{fn:t=>z(t).B,color:'#b81d22',w:4,dash:'7 5',label:'zerkaut'}]);
     el.innerHTML = `<p>Im Magen ist es stark sauer, der pH-Wert liegt bei etwa 1 bis 2. Das kennst du aus der Haut-Reihe.</p>
@@ -287,7 +287,7 @@ A.room({
   }},
   { title:'Die halbe Tasse', lvl:2, render(S, el){
     S.stage.innerHTML = P(`<h3>Wirkstoff im Blut</h3><svg class="curve" id="cvT" style="height:220px"></svg>`);
-    const c=new A.Curve(S.stage.querySelector('#cvT'),{tmax:8}); S.cleanup.push(()=>c.destroy());
+    const c=new A.Curve(S.stage.querySelector('#cvT'),{tmax:8, look:'fill'}); S.cleanup.push(()=>c.destroy());
     const ganz=A.simDose({form:'saft'}), halb=A.simDose({form:'saft',amount:0.5});
     c.set([{fn:t=>ganz(t).B,color:'#2fbf83',w:4,label:'ganze Menge'},{fn:t=>halb(t).B,color:'#b81d22',w:4,dash:'7 5',label:'halbe Menge'}]);
     el.innerHTML = `<p>Frau Okonkwos Tochter hat nur die Hälfte getrunken.</p>`;
@@ -321,7 +321,7 @@ A.room({
   { title:'Der Fall', render(S, el){
     S.stage.innerHTML = P(`<h3>Wirkkurve: richtige und doppelte Menge</h3><svg class="curve" id="cvM" style="height:240px"></svg>
       <p class="small muted">Beide Male dieselbe Uhrzeit, nur die Menge ist verschieden.</p>`);
-    const c=new A.Curve(S.stage.querySelector('#cvM'),{tmax:8}); S.cleanup.push(()=>c.destroy());
+    const c=new A.Curve(S.stage.querySelector('#cvM'),{tmax:8, look:'dots'}); S.cleanup.push(()=>c.destroy());
     const e=A.simDose({form:'saft'}), d=A.simDose({form:'saft',amount:2});
     c.set([{fn:t=>e(t).B,color:'#2fbf83',w:4,label:'richtige Menge'},{fn:t=>d(t).B,color:'#b81d22',w:4,label:'doppelte Menge'}]);
     el.innerHTML = `<div class="case"><div class="av">📞</div><div><b>Herr Said, 3:05 Uhr</b><br>
@@ -337,7 +337,7 @@ A.room({
   { title:'Acht Stunden im Griff', lvl:2, render(S, el){
     S.stage.innerHTML = P(`<h3>Deine Planung</h3><svg class="curve" id="cvP" style="height:260px"></svg>
       <div class="row" style="margin-top:8px"><span class="small muted">Ziel: möglichst lange im grünen Streifen, nie im roten.</span></div>`);
-    const c=new A.Curve(S.stage.querySelector('#cvP'),{tmax:12, start:20}); S.cleanup.push(()=>c.destroy());
+    const c=new A.Curve(S.stage.querySelector('#cvP'),{tmax:12, start:20, look:'band'}); S.cleanup.push(()=>c.destroy());
     let doses=[{t0:0, amount:1}];
     const redraw=()=>{
       const pl=A.plan(doses.map(d=>({...d, form:'saft'})));
@@ -369,15 +369,14 @@ A.room({
     redraw();
   }},
   { title:'Der Beipackzettel', lvl:2, render(S, el){
-    S.stage.innerHTML = P(`<div style="font-family:ui-monospace,monospace;font-size:14px;line-height:1.7;background:#f7f4ec;color:#1b2130;padding:16px;border-radius:10px;box-shadow:0 8px 26px rgba(0,0,0,.45)">
-      <b>FIEBERSAFT FÜR KINDER</b><br>Wirkstoff: 20 mg pro ml<br><br>
+    S.stage.innerHTML = P(`<div class="bpz"><div class="bpzin">
+      <b>FIEBERSAFT FÜR KINDER</b><br><span class="bpzs">Wirkstoff: 20 mg pro ml</span><br><br>
       <b>4. Wie ist der Saft einzunehmen?</b><br>
-      Die Menge richtet sich nach dem <u>Körpergewicht</u>: 10 mg Wirkstoff je Kilogramm.<br>
+      Die Menge richtet sich nach dem <u>Körpergewicht</u>: 10 mg je Kilogramm.<br>
       Zwischen zwei Gaben müssen <u>mindestens 6 Stunden</u> liegen.<br>
-      Höchstens <u>4 Gaben</u> innerhalb von 24 Stunden.<br><br>
-      <b>6. Nebenwirkungen</b><br>Gelegentlich: Bauchschmerzen, Übelkeit.<br>
-      Selten: Hautausschlag.<br><br>
-      <b>Wenden Sie sich an Ihren Arzt</b>, wenn das Fieber länger als 3 Tage anhält.</div>`);
+      Höchstens <u>4 Gaben</u> in 24 Stunden.
+      </div></div>
+      <p class="small muted">Gekürzt auf den Abschnitt, auf den es ankommt.</p>`);
     el.innerHTML = `<p>Lies im Beipackzettel nach.</p>`;
     A.choice(S, el, {id:'m4', q:'<b>Wovon hängt die Menge ab?</b>', opts:[
       {t:'Vom Körpergewicht', ok:true, fb:'Richtig. Ein schweres Kind braucht mehr als ein leichtes, damit es im Wirkbereich landet.'},

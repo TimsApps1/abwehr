@@ -132,9 +132,12 @@ A.Curve = class{
       g+=lab((yh+yl)/2+4,'#36d195','WIRKT');
       g+=lab((yl+yb)/2+4,'#8d9ab8','ZU WENIG');
     }
+    const look = o.look || 'fill';
     const step = o.tmax<=8?1:o.tmax<=16?2:4;
     for(let t=0;t<=o.tmax+1e-9;t+=step){ const X=this.x(t);
-      g+=`<line x1="${X}" x2="${X}" y1="${this.pt}" y2="${yb0}" stroke="#fff" stroke-opacity=".07"/>`;
+      if(look==='dots'){ for(let yy=this.pt+8; yy<yb0; yy+=14)
+          g+=`<circle cx="${X}" cy="${yy}" r="1.1" fill="#fff" fill-opacity=".13"/>`; }
+      else g+=`<line x1="${X}" x2="${X}" y1="${this.pt}" y2="${yb0}" stroke="#fff" stroke-opacity=".07"/>`;
       const lab = o.start!=null ? A.clockStr(o.start+t) : `${t} h`;
       g+=`<text x="${X}" y="${H-9}" text-anchor="middle" font-size="12" fill="#8d9ab8">${lab}</text>`; }
     g+=`<line x1="${xl}" x2="${xr}" y1="${yb0}" y2="${yb0}" stroke="#2c3952" stroke-width="2"/>`;
@@ -145,9 +148,27 @@ A.Curve = class{
       const tEnd = Math.min(o.tmax, s2.until ?? o.tmax);
       let d=''; const n=180;
       for(let k=0;k<=n;k++){ const t=tEnd*k/n; const v=Math.min(o.ymax*1.02, s2.fn(t)); d+=(k?'L':'M')+this.x(t).toFixed(1)+','+this.y(v).toFixed(1); }
-      if(!s2.dash && this.series.length<=2)
+      const farbe = s2.color||'#ffcf3f';
+      if(look==='bars' && !s2.dash){
+        /* Stundenbalken unter der Kurve: dieselben Werte, nur anders abgelesen */
+        const bs = o.tmax/12, bw = Math.max(5, (this.x(bs)-this.x(0))*.72);
+        for(let t=bs/2; t<=tEnd; t+=bs){
+          const v=Math.min(o.ymax, s2.fn(t)), Y=this.y(v);
+          g+=`<rect x="${(this.x(t)-bw/2).toFixed(1)}" y="${Y.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(0,yb0-Y).toFixed(1)}" rx="${Math.min(2.5,bw/2).toFixed(1)}" fill="${farbe}" fill-opacity="${i?.2:.3}"/>`;
+        }
+      } else if(!s2.dash && this.series.length<=2 && look!=='band' && look!=='dots'){
         g+=`<path d="${d}L${this.x(tEnd).toFixed(1)},${yb0}L${xl},${yb0}Z" fill="url(#cfill${i})" stroke="none"/>`;
-      g+=`<path d="${d}" fill="none" stroke="${s2.color||'#ffcf3f'}" stroke-width="${s2.w||3.5}" ${s2.dash?`stroke-dasharray="${s2.dash}"`:''} stroke-linejoin="round" stroke-linecap="round" filter="url(#cglow)"/>`;
+      }
+      if(look==='band' && !s2.dash)
+        g+=`<path d="${d}" fill="none" stroke="${farbe}" stroke-opacity=".22" stroke-width="${(s2.w||3.5)+11}" stroke-linejoin="round" stroke-linecap="round"/>`;
+      g+=`<path d="${d}" fill="none" stroke="${farbe}" stroke-width="${s2.w||3.5}" ${s2.dash?`stroke-dasharray="${s2.dash}"`:''} stroke-linejoin="round" stroke-linecap="round" filter="url(#cglow)"/>`;
+      if(look==='dots' && !s2.dash){
+        /* Messpunkte: so, wie man es im Labor wirklich bekommt */
+        for(let t=0; t<=tEnd+1e-9; t+=step){
+          const v=Math.min(o.ymax, s2.fn(t));
+          g+=`<circle cx="${this.x(t).toFixed(1)}" cy="${this.y(v).toFixed(1)}" r="4.6" fill="#141c2e" stroke="${farbe}" stroke-width="2.6"/>`;
+        }
+      }
     });
     for(const s2 of this.series){ if(!s2.label) continue; let m=0,tm=0; const tEnd=Math.min(o.tmax, s2.until??o.tmax);
       for(let k=0;k<=90;k++){const t=tEnd*k/90,v=s2.fn(t); if(v>m){m=v;tm=t;}}

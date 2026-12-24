@@ -270,7 +270,7 @@ A.room({
   }},
   { title:'Drei Kurven', lvl:2, render(S, el){
     S.stage.innerHTML = P(`<h3>Wirkstoff im Blut, je nach Getränk</h3><svg class="curve" id="cvQ" style="height:250px"></svg>`);
-    const c=new A.Curve(S.stage.querySelector('#cvQ'),{tmax:10, ymax:1.8*A.REF}); S.cleanup.push(()=>c.destroy());
+    const c=new A.Curve(S.stage.querySelector('#cvQ'),{tmax:10, ymax:1.8*A.REF, look:'dots'}); S.cleanup.push(()=>c.destroy());
     const w=A.simDose({form:'tablette'}), m=A.simDose({form:'tablette',milk:true}), g=A.simDose({form:'tablette',grape:true});
     c.set([{fn:t=>w(t).B,color:'#2fbf83',w:4,label:'mit Wasser'},
            {fn:t=>m(t).B,color:'#64b8ff',w:4,dash:'7 5',label:'mit Milch'},
@@ -288,13 +288,13 @@ A.room({
     ], explain:'Dieser Effekt hält bei Grapefruit noch einen Tag an. Es reicht also nicht, nur den Abstand zu vergrößern.'});
   }},
   { title:'Im Beipackzettel nachsehen', lvl:2, render(S, el){
-    S.stage.innerHTML = P(`<div style="font-family:ui-monospace,monospace;font-size:14px;line-height:1.75;background:#f7f4ec;color:#1b2130;padding:16px;border-radius:10px;box-shadow:0 8px 26px rgba(0,0,0,.45)" id="bpz">
+    S.stage.innerHTML = P(`<div class="bpz"><div class="bpzin" id="bpz">
       <b>Abschnitt 2: Was müssen Sie vor der Einnahme beachten?</b><br>
       <span class="flag">Informieren Sie Ihren Arzt, wenn Sie weitere Arzneimittel einnehmen.</span><br>
       <span class="flag">Nehmen Sie die Tabletten unzerkaut mit einem Glas Wasser ein.</span><br>
       <span class="flag" data-ok="1">Nehmen Sie die Tabletten nicht zusammen mit Milch, Joghurt oder Käse ein.</span><br>
       <span class="flag">Die Wirkung kann bei gleichzeitiger Sonnenbestrahlung Hautreaktionen verstärken.</span><br>
-      <span class="flag">Bei Kindern unter acht Jahren nicht anwenden.</span></div>
+      <span class="flag">Bei Kindern unter acht Jahren nicht anwenden.</span></div></div>
       <p class="small muted">Tippe den Satz an, der zu Fall 1 passt.</p>`);
     el.innerHTML = `<p>Der Kakao von Fall 1 steht nicht wörtlich im Zettel. Finde trotzdem den passenden Satz.</p>`;
     let done=false;

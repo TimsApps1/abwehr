@@ -107,7 +107,7 @@ A.room({
       <p class="small muted">Erfundene Person, 50 kg. Zieh den Regler durch die Nacht.</p>`);
     const k=A.simDose({form:'saft', drug:{ke:0.14, kl:7, E:0.1}});
     const peakN = k.peak().B;
-    const c=new A.Curve(S.stage.querySelector('#cvN'),{tmax:12, start:18, ymax:peakN*1.18, yLabel:'Koffein im Blut', zones:false});
+    const c=new A.Curve(S.stage.querySelector('#cvN'),{tmax:12, start:18, ymax:peakN*1.18, yLabel:'Koffein im Blut', zones:false, look:'bars'});
     S.cleanup.push(()=>c.destroy());
     c.set([{fn:t=>k(t).B, color:'#ff5a46', w:4}]);
     const sl=S.stage.querySelector('#nT'), uhr=S.stage.querySelector('#nUhr'),

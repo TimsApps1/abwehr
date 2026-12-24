@@ -253,7 +253,7 @@ A.room({
     S.stage.innerHTML = `<div class="panel" style="background:var(--paper)"><h3 style="margin-bottom:2px">Wirkstoff im Blut, ab 22:00 Uhr</h3>
       <p class="small muted" style="margin-top:0">Setze erst deinen Finger dorthin, wo du die Spitze vermutest.</p>
       <svg class="curve" id="cv"></svg></div>`;
-    const c = new A.Curve(S.stage.querySelector('#cv'), {tmax:8, start:22});
+    const c = new A.Curve(S.stage.querySelector('#cv'), {tmax:8, start:22, look:'band'});
     S.cleanup.push(()=>c.destroy());
     c.set([{fn:t=>S.plan(t).B, color:'#b81d22', w:4}]);
     let guessed = false;
@@ -305,7 +305,7 @@ A.room({
   { title:'Profi-Aufgabe', lvl:3, render(S, el){
     S.stage.innerHTML = `<div class="panel" style="background:var(--paper)"><h3 style="margin-bottom:2px">Saft und Zäpfchen im Vergleich</h3>
       <p class="small muted" style="margin-top:0">Gleich viel Wirkstoff, zwei Wege.</p><svg class="curve" id="cv2"></svg></div>`;
-    const c = new A.Curve(S.stage.querySelector('#cv2'), {tmax:8});
+    const c = new A.Curve(S.stage.querySelector('#cv2'), {tmax:8, look:'band'});
     S.cleanup.push(()=>c.destroy());
     const saft = A.simDose({form:'saft'}), zae = A.simDose({form:'zaepf'});
     c.set([{fn:t=>saft(t).B, color:'#b81d22', w:4, label:'Saft'},
