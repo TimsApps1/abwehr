@@ -62,14 +62,18 @@ A.push = () => {
   const rooms = A.store.rooms || {};
   let stars = 0, score = 0, n = 0;
   const res = {};
+  const vs = {};
   A.rooms.forEach(r => { const e = rooms[r.id]; if(!e) return;
     stars += e.stars||0; score += e.p||0; n++;
-    if(e.tasks) res[r.no] = e.tasks; });
+    if(e.tasks) res[r.no] = e.tasks;
+    const mehr = Math.max(0, ...Object.values(e.versuche || {}));
+    if(mehr > 1) vs[r.no] = mehr; });
   return NET.putPlayer(S.room, {
     name: S.name.slice(0,16),
     score: Math.min(score, 100000),
     a: n, st: stars, lv: 0, t: Date.now(),
     res: res,
+    vs: vs,
     r: S.roundAnswer || null
   });
 };
@@ -82,6 +86,7 @@ A.startPoll = () => {
     if(!m) return;
     const before = JSON.stringify(S.open);
     S.open = m.open || {};
+    A.releaseSpiegel();
     if(JSON.stringify(S.open) !== before && location.hash.slice(1)==='start') A.hub();
     const r = m.r || null;
     const changed = JSON.stringify(r) !== JSON.stringify(S.round);
@@ -186,6 +191,18 @@ A.openParts = r => {
   return openParts(r);
 };
 A.isOpen = r => A.openParts(r) > 0;
+
+/* Der Notenmassstab liest A.store.release. Vorher wirkte die Freigabe aus dem
+   Klassenraum nur im Spiel, und auf dem Lehrergeraet blieb als Maximum Teil 1
+   stehen - genau das, was die Anleitung anders versprochen hat. */
+A.releaseSpiegel = () => {
+  if(!(S.room && S.open && Object.keys(S.open).length)) return;
+  const rel = A.store.release ??= {};
+  let aenderung = false;
+  A.rooms.forEach(r => { const v = A.openParts(r);
+    if(rel[r.id] !== v){ rel[r.id] = v; aenderung = true; } });
+  if(aenderung) A.save();
+};
 
 /* ---------- Nach jeder Station senden ---------- */
 A.afterFinish = (Se, el) => {

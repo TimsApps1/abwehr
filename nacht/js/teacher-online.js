@@ -142,9 +142,9 @@ function vLive(body){
       <p class="small muted">Ziel für heute: ${stZiel} Sterne.
       ${pct>=100?'<b>Geschafft.</b>':`Es fehlen noch ${stZiel-stTotal}.`}
       Hier sieht jeder, dass es auf alle ankommt.</p>
-      <p><button class="chip sm ${A.store.beamer?'on':''}" id="oBeam">${A.store.beamer?'Beamer-Ansicht an — Namen sind ausgeblendet':'Für den Beamer: Namen ausblenden'}</button></p>
+      <p><button class="chip sm ${A.beamerAn()?'on':''}" id="oBeam">${A.beamerAn()?'Namen sind ausgeblendet — für mich anzeigen':'Für den Beamer: Namen ausblenden'}</button></p>
     </div>` : ''}
-  ${A.store.beamer ? `<div class="panel"><h3 style="margin-top:0">${pl.length} angemeldet</h3>
+  ${A.beamerAn() ? `<div class="panel"><h3 style="margin-top:0">${pl.length} angemeldet</h3>
     <p class="small muted">Wer wie weit ist, steht nur im Lehrerbereich. Am Beamer sieht die Klasse nur das gemeinsame Ziel.</p></div>` : `
   <div class="panel">
     <div class="row" style="justify-content:space-between"><h3 style="margin:0">${pl.length} angemeldet</h3>
@@ -163,7 +163,7 @@ function vLive(body){
     <p class="small">Die Online-Ergebnisse zählen nicht automatisch für die Noten. Hol sie hier einmal herüber, dann stehen sie wie abgetippte Codes unter <b>Noten</b> und <b>Lernfortschritt</b>.</p>
     <div class="nav"><span></span><button class="btn mint" id="oTake">Ergebnisse übernehmen</button></div><div id="oTfb"></div></div>` : ''}`;
   const beam = body.querySelector('#oBeam');
-  if(beam) beam.onclick = () => { A.store.beamer = !A.store.beamer; A.save(); T.open('online'); };
+  if(beam) beam.onclick = () => { A.store.beamer = A.beamerAn() ? 0 : 1; A.save(); T.open('online'); };
   const lock = body.querySelector('#oLock');
   if(lock) lock.onclick = () => NET.setLock(O.code, !meta.lock).then(()=>T.open('online'), ()=>T.open('online'));
   body.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => NET.removePlayer(O.code, b.dataset.rm).then(()=>T.open('online')));
@@ -198,7 +198,8 @@ function importResults(fb, pl){
       if(t.results.some(x => x.code === code)){ dop++; return; }
       if(!pz){ pz = platzOf(name); kinder++; }
       const pts = tasks.slice(0, room.tasks.length).reduce((s,v,i)=>s+Math.min(+v||0, room.tasks[i].max), 0);
-      t.results.push({code, room:+no, platz:pz, day:A.dayNo(), hints:0, tasks, p:pts, t:Date.now(), src:'online'});
+      const v = (p.vs||{})[no];
+      t.results.push({code, room:+no, platz:pz, day:A.dayNo(), hints:0, tasks, p:pts, t:Date.now(), src:'online', v: v>1 ? v : undefined});
       neu++;
     });
   });

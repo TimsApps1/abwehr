@@ -205,8 +205,8 @@ const profiEinhaengen = def => {
   let k = def.steps.findIndex(st => st.lvl === 3);
   if(k < 2) return;                       // keine Profi-Aufgabe, kein Teil 2
   if(def.tasks.length >= A.TASKFELDER) return;
-  def.tasks = def.tasks.concat([{id:pid, max:3, k:'E', t:'Profi-Runde'}]);
-  def.steps.splice(k + 1, 0, { title:'Profi-Runde', lvl:3, tasks:[pid], render(S, el){
+  def.tasks = def.tasks.concat([{id:pid, max:3, k:'UF', t:'Profi-Runde (Wissen aus allen Nächten)'}]);
+  def.steps.splice(k, 0, { title:'Profi-Runde', lvl:3, tasks:[pid], render(S, el){
     el.innerHTML = `<p>Fünf Fragen aus dieser Nacht, eine nach der anderen. Schnell antworten bringt mehr,
       drei richtige hintereinander geben einen Bonus. Es zählt dein bester Versuch.</p>`;
     A.profi(S, el, {id:pid, lesson:def.lesson});
@@ -262,6 +262,96 @@ A.ENTSCHEID = {
        art:'schlecht', folge:'Sie trinkt ihn weiter. Beim Arzt fällt auf, dass das Mittel stärker wirkt als es soll — und niemand weiß zuerst, woran es liegt.'},
       {t:'„Trinken Sie am besten überhaupt nichts mehr dazu."',
        art:'hart', folge:'Sie nimmt die Tablette trocken und sie bleibt ihr im Hals stecken. Wasser wäre richtig gewesen.'}
+    ]},
+  reise: { frage:'Frau Bergmann ruft zurück: „Es ist eine halbe Stunde her und das Fieber ist noch da. Soll ich noch einen Löffel geben?"',
+    opt:[
+      {t:'„Nein. Der Wirkstoff ist noch auf dem Weg — er braucht ein bis zwei Stunden. Warten Sie ab und messen Sie noch einmal."',
+       art:'gut', folge:'Sie wartet. Um halb vier ruft sie an: Das Fieber ist gefallen, das Kind schläft. „Gut, dass Sie mich gebremst haben."'},
+      {t:'„Geben Sie ruhig noch einen halben Löffel, das schadet nicht."',
+       art:'schlecht', folge:'Sie gibt nach. Zwei Stunden später wirken beide Gaben zusammen, und sie weiß nicht mehr, wie viel das Kind bekommen hat. Am Morgen muss sie deswegen beim Arzt anrufen.'},
+      {t:'„Fahren Sie sofort in die Notaufnahme."',
+       art:'hart', folge:'Sie fährt los, nachts, mit einem fiebernden Kind. In der Notaufnahme sagt man ihr, sie hätte zu Hause abwarten können.'}
+    ]},
+  menge: { frage:'Herr Tamm hat vor zwei Stunden eine Tablette genommen und nichts gemerkt. „Dann nehme ich jetzt zwei."',
+    opt:[
+      {t:'„Halten Sie den Abstand ein. Auf der Packung steht, wie viele Stunden dazwischenliegen müssen — bis dahin ist noch Wirkstoff im Blut."',
+       art:'gut', folge:'Er wartet und nimmt die nächste Gabe zur richtigen Zeit. Am nächsten Tag: „Gewirkt hat es dann doch. Ich war wohl nur zu ungeduldig."'},
+      {t:'„Nehmen Sie zwei, dann wirkt es doppelt."',
+       art:'schlecht', folge:'Er nimmt zwei. Der Schmerz geht nicht schneller weg, dafür wird ihm übel. Die Kurve wäre im roten Bereich gelandet — genau da, wo du heute Nacht die Nebenwirkungen gesehen hast.'},
+      {t:'„Dann wirkt das Mittel bei Ihnen nicht. Nehmen Sie etwas anderes."',
+       art:'hart', folge:'Er kauft ein zweites Mittel dazu. Jetzt hat er zwei Wirkstoffe im Körper, und keiner weiß, wie sie zusammenwirken.'}
+    ]},
+  wespe: { frage:'Der Vater ruft aus dem Garten: „Ihr geht es jetzt besser. Muss ich trotzdem noch irgendwas machen?"',
+    opt:[
+      {t:'„Bleiben Sie bei ihr und lassen Sie den Rettungsdienst trotzdem kommen. Eine zweite Welle kann Stunden später einsetzen."',
+       art:'gut', folge:'Der Rettungswagen kommt. Tatsächlich wird ihr nach einer Stunde noch einmal schlecht — im Krankenwagen, mit jemandem daneben, der etwas tun kann.'},
+      {t:'„Dann ist es überstanden. Legen Sie sie hin und beobachten Sie."',
+       art:'schlecht', folge:'Eine Stunde später schwillt es erneut. Diesmal dauert es, bis Hilfe da ist. Am nächsten Tag steht der Vater in der Apotheke und ist still.'},
+      {t:'„Geben Sie ihr sicherheitshalber gleich noch einen zweiten Pen."',
+       art:'hart', folge:'Ein zweiter Pen ist kein Ersatz für den Rettungsdienst. Das entscheidet niemand am Telefon — dafür ist der Notarzt da.'}
+    ]},
+  fingerhut: { frage:'Frau Rust hat Fingerhut im Garten und einen Enkel im Krabbelalter. „Soll ich ihn rausreißen?"',
+    opt:[
+      {t:'„Lassen Sie ihn stehen, aber zeigen Sie dem Kind, dass man davon nichts in den Mund nimmt — und notieren Sie den Giftnotruf: 0228 19240."',
+       art:'gut', folge:'Sie schreibt die Nummer an den Kühlschrank. Zwei Wochen später ruft sie an: Der Enkel hatte eine Blüte in der Hand, nicht im Mund. Gebraucht hat sie die Nummer nicht — gehabt hat sie sie.'},
+      {t:'„So gefährlich ist der nicht, da muss man schon sehr viel essen."',
+       art:'schlecht', folge:'Sie macht sich keine Gedanken mehr. Beim nächsten Besuch sitzt der Enkel vor dem Beet, und sie ruft panisch an — ohne Nummer, ohne Plan.'},
+      {t:'„Reißen Sie alles raus, auch die Nachbarpflanzen."',
+       art:'hart', folge:'Sie räumt das halbe Beet leer. Gelernt hat der Enkel dabei nichts, und im nächsten Garten steht derselbe Fingerhut.'}
+    ]},
+  keim: { frage:'Herr Önal geht es nach drei Tagen deutlich besser. „Den Rest hebe ich fürs nächste Mal auf, oder?"',
+    opt:[
+      {t:'„Nehmen Sie die Packung zu Ende, so lange wie verordnet. Und heben Sie nichts auf — beim nächsten Mal ist es vielleicht ein ganz anderer Erreger."',
+       art:'gut', folge:'Er nimmt sie zu Ende. Beim nächsten Infekt hat er nichts mehr im Schrank und geht zum Arzt — und hört, dass es diesmal ein Virus war, gegen den das Mittel ohnehin nichts getan hätte.'},
+      {t:'„Klar, heben Sie den Rest auf. Dann sparen Sie sich beim nächsten Mal den Arztbesuch."',
+       art:'schlecht', folge:'Ein halbes Jahr später nimmt er die halbe Packung bei einer Erkältung. Sie hilft nicht — und beim nächsten echten Infekt wirkt das Mittel schlechter als vorher. Die Petrischale hat dir gezeigt, warum.'},
+      {t:'„Wenn Sie das aufheben, machen Sie sich mitschuldig an Resistenzen."',
+       art:'hart', folge:'Er fühlt sich beschuldigt und sagt nichts mehr. Die halbe Packung liegt trotzdem in seinem Schrank — er hat dir nur nicht widersprochen.'}
+    ]},
+  zucker: { frage:'Jonas will die Kapseln aus der Anzeige bestellen. „Vier Sterne, zweihundert Bewertungen. Das reicht doch."',
+    opt:[
+      {t:'„Such nach der Vergleichsgruppe. Steht nichts davon da, weißt du nicht, was ohne die Kapseln passiert wäre."',
+       art:'gut', folge:'Er sucht — und findet nichts. Eine Woche später schickt er dir den Link zu einer echten Studie: „Die haben zwei Gruppen gehabt. Bei denen hat es nichts gebracht."'},
+      {t:'„Bei so vielen Bewertungen wird schon etwas dran sein."',
+       art:'schlecht', folge:'Er bestellt. Nach drei Wochen ist das Geld weg und nichts passiert — und er glaubt jetzt, Studien seien „auch nur Meinungen".'},
+      {t:'„Bewertungen im Internet sind immer gekauft."',
+       art:'hart', folge:'Das stimmt so pauschal nicht, und er merkt das. Die eine Frage, die wirklich trägt — wo ist die Vergleichsgruppe? — hat er damit nicht gelernt.'}
+    ]},
+  koffein: { frage:'Merve schläft seit Wochen schlecht und fragt nach Melatonin-Gummis. Auf dem Weg hierher hat sie eine Dose Energydrink getrunken.',
+    opt:[
+      {t:'„Lass uns erst rechnen, wann dein Koffein weg ist. Wenn du danach noch nicht schläfst, geh zur Ärztin — Gummis lösen die Ursache nicht."',
+       art:'gut', folge:'Sie rechnet mit. Nach zwei Wochen ohne Energydrink am Nachmittag schläft sie wieder — ohne irgendetwas gekauft zu haben.'},
+      {t:'„Nimm die Gummis, die sind pflanzlich und harmlos."',
+       art:'schlecht', folge:'Sie nimmt sie abends, trinkt nachmittags weiter. Geändert hat sich nichts, nur dass sie jetzt glaubt, ihr sei nicht zu helfen.'},
+      {t:'„Trink einfach keine Energydrinks mehr, dann erledigt sich das."',
+       art:'hart', folge:'Sie nickt und geht. Warum der Rat stimmt, hat sie nicht erfahren — und am Freitag steht wieder eine Dose vor ihr.'}
+    ]},
+  fake: { frage:'Luca hat die Seite schon im Warenkorb: „Hier gibt es die Tabletten ohne Rezept und viel billiger. Soll ich?"',
+    opt:[
+      {t:'„Nicht bestellen. Ein Laden, der Rezeptpflichtiges ohne Rezept verkauft, hält sich an keine Regel — auch nicht an die, was wirklich in der Packung ist."',
+       art:'gut', folge:'Er bricht ab. Drei Wochen später ist die Seite verschwunden. Zwei aus seiner Klasse hatten bestellt und warten bis heute.'},
+      {t:'„Schau einfach, ob andere gute Erfahrungen gemacht haben."',
+       art:'schlecht', folge:'Er bestellt. Was ankommt, ist eine Blisterpackung ohne Beipackzettel und mit einem Aufdruck, den es so nicht gibt. Was drin ist, weiß niemand.'},
+      {t:'„Finger weg vom Internet, kauf alles in der Apotheke."',
+       art:'hart', folge:'Es gibt seriöse Versandapotheken, und das weiß er. Woran man die falschen erkennt, hat er von dir nicht erfahren.'}
+    ]},
+  amt: { frage:'Der Hersteller drängt: „Das Mittel hilft. Warum nicht sofort zulassen und die lange Prüfung sparen?"',
+    opt:[
+      {t:'„Weil erst die große Studie zeigt, was selten passiert. Nutzen und Risiko stehen fest, wenn beides gemessen ist — nicht vorher."',
+       art:'gut', folge:'Die Prüfung läuft weiter. In der dritten Phase fällt eine seltene Nebenwirkung auf, die in den kleinen Gruppen niemand gesehen hätte. Das Mittel kommt — mit einer Warnung im Beipackzettel.'},
+      {t:'„Gut, bei so guten Zahlen lassen wir es früher zu."',
+       art:'schlecht', folge:'Es kommt früh auf den Markt. Zwei Jahre später muss es zurückgerufen werden. Die Zeitungen schreiben über Contergan, und niemand glaubt mehr an die Zulassung.'},
+      {t:'„Abgelehnt. Hersteller sagen sowieso immer dasselbe."',
+       art:'hart', folge:'Die Ablehnung ohne Begründung hält vor Gericht nicht. Nebenbei fehlt den Kranken ein Mittel, das vielleicht geholfen hätte.'}
+    ]},
+  haus: { frage:'Zum Schluss ruft deine Nachbarin an: „Meine Hausapotheke ist voll mit angebrochenen Packungen. Was mache ich damit?"',
+    opt:[
+      {t:'„Gehen Sie jede Packung mit drei Fragen durch: wofür, wie viel, wie lange. Fehlt eine Antwort oder ist das Datum abgelaufen, kommt sie in den Restmüll — nicht ins Klo."',
+       art:'gut', folge:'Sie macht es am Wochenende und ruft an: Von achtzehn Packungen sind sieben geblieben. „Jetzt finde ich nachts auch etwas, ohne das Licht zu suchen."'},
+      {t:'„Werfen Sie einfach alles weg und kaufen Sie neu."',
+       art:'hart', folge:'Sie wirft auch das weg, was noch gut war, und kauft doppelt. Sortieren hätte gereicht.'},
+      {t:'„Abgelaufen heißt nicht gleich schlecht, das können Sie ruhig aufbrauchen."',
+       art:'schlecht', folge:'Sie nimmt im Winter einen abgelaufenen Hustensaft. Gewirkt hat er nicht, und zum Arzt ist sie deswegen erst eine Woche später.'}
     ]},
   zahn: { frage:'Es ist halb eins. Die Backe ist dick, die Tablette wirkt kaum. Was sagst du?',
     opt:[
@@ -357,6 +447,13 @@ A.decode = (code) => {
 
 /* ---------- Notenschlüssel der Fachschaft ---------- */
 A.grade = pct => pct>=90?'1':pct>=75?'2':pct>=60?'3':pct>=45?'4':pct>=18?'5':'6';
+/* Eine Stelle fuer die Sternschwellen. Vorher rechnete der Lehrerbereich mit
+   85 und 55 Prozent, das Spiel mit 75 und 50 - Kind und Lehrkraft sahen
+   verschiedene Sterne fuer dasselbe Ergebnis. */
+/* Die Namensliste des Klassenraums ist voreingestellt ausgeblendet: Wer den
+   Raum schnell an den Beamer wirft, zeigt sonst, wer hinten liegt. */
+A.beamerAn = () => A.store.beamer === undefined ? true : !!A.store.beamer;
+A.sterne = (p, m) => { if(!m) return 0; const q = p/m; return q>=.75?3:q>=.50?2:p>0?1:0; };
 A.gradeWord = g => ({'1':'sehr gut','2':'gut','3':'befriedigend','4':'ausreichend','5':'mangelhaft','6':'ungenügend'}[g]);
 
 /* ---------- Raum-Sitzung: Schritte und Aufgaben ----------
@@ -387,7 +484,7 @@ A.Session = class{
   /* Drei Sterne ab 75 statt 85 Prozent: Bei 85 brauchte es faktisch
      Fehlerfreiheit im ersten Versuch, und der dritte Stern war fuer die
      Haelfte des Kurses unerreichbar. */
-  stars(){ const p=this.points()/Math.max(1,this.max()); return p>=.75?3:p>=.50?2:p>0?1:0; }
+  stars(){ return A.sterne(this.points(), this.max()); }
 };
 
 /* Auswahlaufgabe. opts: [{t:'Text', ok:true, fb:'Rückmeldung'}] */
@@ -547,6 +644,13 @@ A.offen = (S, el, {id, auftrag, hilfen, kriterien, muster, minLen=60}) => {
        Vorher wurde nach Wortstaemmen gezaehlt: Ein Text, der das Gegenteil
        behauptete, bekam die volle Punktzahl und dazu ein Lob. */
     const ausgefuehrt = txt.length >= 160 && woerter(txt).length >= 20;
+    /* Wie viele Kriterien im Text ueberhaupt vorkommen koennten: gezaehlt wird,
+       ob ein laengeres Wort des Kriteriums im Text steht. Das bewertet den
+       Inhalt nicht, es deckelt nur die Selbsteinschaetzung. */
+    const klein0 = txt.toLowerCase();
+    const belegt = (kriterien || []).filter(k =>
+      (String(k).toLowerCase().match(/[a-zäöüß-]{6,}/g) || []).some(w => klein0.includes(w.slice(0, 6)))
+    ).length;
     const grund = ausgefuehrt ? 1 : (txt.length >= minLen ? 1 : 0);
     const pkt = grund;
     S.score(id, pkt);
@@ -560,17 +664,19 @@ A.offen = (S, el, {id, auftrag, hilfen, kriterien, muster, minLen=60}) => {
       <p class="okrit"><b>Vergleiche ehrlich: Was steht auch in deinem Text?</b></p>
       <div class="krits">${kriterien.map((k,i)=>`<label class="krit"><input type="checkbox" data-i="${i}"><span>${k}</span></label>`).join('')}</div>
       <div class="fbx"></div>
-      <p class="small muted">Setz nur Haken, die wirklich in deinem Text stehen. Jeder ehrliche Haken bringt einen Punkt. Deine Lehrkraft liest den Text nach — er steht auf diesem iPad unter Lehrkraft → Texte — und kann die Punkte ändern.</p>`);
+      <p class="small muted">Setz nur Haken, die wirklich in deinem Text stehen. Jeder ehrliche Haken bringt einen Punkt. Deine Lehrkraft liest den Text nach: Er steht auf diesem iPad unter Lehrkraft → Texte.</p>`);
     const fbx = chk.querySelector('.fbx');
     const zaehl = () => {
       const n = chk.querySelectorAll('input:checked').length;
-      /* Selbsteingeschaetzte Punkte, auf max-1 gedeckelt: Der erste Punkt
-         bleibt der fuer die eigene Antwort. */
-      const dazu = Math.min(Math.max(0, max - grund), n);
+      /* Selbsteingeschaetzte Punkte, auf max-1 gedeckelt und zusaetzlich auf
+         die Zahl der Kriterien, deren Fachwoerter ueberhaupt im Text stehen.
+         Vorher reichten zwoelf beliebige Woerter und drei Haken fuer die volle
+         Punktzahl - die offenste Tuer der App. */
+      const dazu = Math.min(Math.max(0, max - grund), n, belegt);
       S.score(id, Math.min(max, pkt + dazu));
       fbx.innerHTML = `<div class="fb ${n===kriterien.length?'ok':n?'info':'no'}">
         Davon stehen <b>${n} von ${kriterien.length}</b> in deinem Text${dazu?`, das sind <b>+${dazu}</b>`:''}.
-        ${n===kriterien.length?'Vollständig. Genau so erklärt man das am Tresen.':n?'Ergänze in Gedanken, was noch fehlt.':'Nimm dir die Musterantwort vor und vergleiche Satz für Satz. Daran siehst du am besten, was noch fehlt.'}</div>`;
+        ${belegt < n ? 'Mehr Haken als Inhalt: Die übrigen findest du so in deinem Text nicht wieder. ' : ''}${n?'Das hast du selbst eingeschätzt — deine Lehrkraft liest den Text nach.':'Nimm dir die Musterantwort vor und vergleiche Satz für Satz. Daran siehst du am besten, was noch fehlt.'}</div>`;
     };
     chk.querySelectorAll('input').forEach(i=>i.onchange=zaehl);
   };
@@ -581,6 +687,18 @@ A.offen = (S, el, {id, auftrag, hilfen, kriterien, muster, minLen=60}) => {
 /* ---------- Basis-Einstieg: Zuordnen mit Wortspeicher ----------
    Ein Stern. Stark strukturiert, Wortspeicher sichtbar, kein freies Schreiben.
    Steht am Anfang jeder Nacht und bereitet die Regelaufgabe vor. */
+/* Starthilfe fuer Zuordnung, Lueckentext und Reihenfolge: ein Feld wird
+   kostenlos vorgemacht. Bis Runde 6 gab es sie nur bei den Auswahlfragen -
+   genau die Kinder, die den Wortspeicher nicht lesen koennen, standen bei den
+   Grundformen ohne Ausweg da. */
+A.startHilfe = (box, tun) => {
+  const z = A.h(`<p class="hilfez"><button class="btn ghost sm" type="button">Starthilfe: ein Feld vormachen</button>
+    <span class="small muted">kostet dich keinen Punkt</span></p>`);
+  box.querySelector('.fbx').before(z);
+  z.querySelector('button').onclick = () => { z.remove(); tun(); };
+  return () => z.remove();
+};
+
 A.ordne = (S, el, {id, auftrag, paare, extra = [], fb}) => {
   if(A.schonBeantwortet(S, el, id)) return;
   const woerter = A.shuffle([...paare.map(p=>p[1]), ...extra]);
@@ -625,6 +743,18 @@ A.ordne = (S, el, {id, auftrag, paare, extra = [], fb}) => {
       fbx.innerHTML = `<div class="fb no">Das passt hier nicht. Lies die Zeile noch einmal.</div>`;
     }
   });
+  const hilfeWeg = A.startHilfe(box, () => {
+    const sl = slots.find(x => !x.classList.contains('voll'));
+    if(!sl) return;
+    const i = +sl.dataset.i, w = paare[i][1];
+    const chip = chips.find(c => c.dataset.w === w && !c.classList.contains('weg'));
+    sl.textContent = w; sl.classList.add('voll','ok');
+    if(chip){ chip.classList.add('weg'); chip.classList.remove('an'); }
+    if(gewaehlt === chip) gewaehlt = null;
+    fbx.innerHTML = '<div class="fb info">Eins ist vorgemacht. Die übrigen findest du jetzt selbst.</div>';
+    if(fertig()){ S.score(id, 1); A.ton.gut(); S.pflicht && S.pflicht(false); }
+  });
+  slots.forEach(sl => sl.addEventListener('click', () => { if(fertig()) hilfeWeg(); }));
   S.pflicht && S.pflicht(true);
   return box;
 };
@@ -685,6 +815,18 @@ A.luecke = (S, el, {id, auftrag, satz, loesungen, extra = [], fb}) => {
       fbx.innerHTML = `<div class="fb no">Das Wort passt hier nicht. Lies den Satz noch einmal ganz.</div>`;
     }
   });
+  const hilfeWeg2 = A.startHilfe(box, () => {
+    const sl = slots.find(x => !x.classList.contains('voll'));
+    if(!sl) return;
+    const i = +sl.dataset.i, w = loesungen[i];
+    const chip = chips.find(c => c.dataset.w === w && !c.classList.contains('weg'));
+    sl.textContent = w; sl.classList.add('voll','ok');
+    if(chip){ chip.classList.add('weg'); chip.classList.remove('an'); }
+    if(gewaehlt === chip) gewaehlt = null;
+    fbx.innerHTML = '<div class="fb info">Ein Wort ist vorgemacht. Lies den Satz damit noch einmal.</div>';
+    if(fertig()){ S.score(id, 1); A.ton.gut(); S.pflicht && S.pflicht(false); }
+  });
+  slots.forEach(sl => sl.addEventListener('click', () => { if(fertig()) hilfeWeg2(); }));
   S.pflicht && S.pflicht(true);
   return box;
 };
@@ -711,9 +853,9 @@ A.kette = (S, el, {id, auftrag, schritte, woerter = [], fb}) => {
       folge.insertAdjacentHTML('beforeend', `<li>${k.innerHTML}</li>`);
       naechste++; A.ton.plus();
       if(naechste === schritte.length){
-        const pkt = fehler===0 ? 2 : fehler<=2 ? 1 : 0;
+        const pkt = fehler===0 ? 2 : fehler<=schritte.length ? 1 : 0;
         S.score(id, pkt);
-        fbx.innerHTML = `<div class="fb ok">${fehler===0 ? 'Die Reihenfolge stimmt von Anfang bis Ende.' : fehler<=2 ? 'Jetzt stimmt die Reihenfolge.' : 'Jetzt stimmt die Reihenfolge. Übers Probieren gefunden zählt nicht für die Punkte — lies sie einmal von oben nach unten, dann hast du sie.'} ${fb||''}</div>`
+        fbx.innerHTML = `<div class="fb ok">${fehler===0 ? 'Die Reihenfolge stimmt von Anfang bis Ende.' : fehler<=schritte.length ? 'Jetzt stimmt die Reihenfolge.' : 'Jetzt stimmt die Reihenfolge. Übers Probieren gefunden zählt nicht für die Punkte — lies sie einmal von oben nach unten, dann hast du sie.'} ${fb||''}</div>`
           + A.wortZeile(woerter);
         A.ton.gut(); S.pflicht && S.pflicht(false);
       } else {
@@ -725,6 +867,12 @@ A.kette = (S, el, {id, auftrag, schritte, woerter = [], fb}) => {
       fbx.innerHTML = `<div class="fb no">Noch nicht dran. Überleg, was davor passieren muss.</div>`;
     }
   });
+  const hilfeWeg3 = A.startHilfe(box, () => {
+    const k = karten.find(x => +x.dataset.i === naechste && !x.disabled);
+    if(k){ fbx.innerHTML = '<div class="fb info">Diese Karte kommt als nächste. Ab hier machst du weiter.</div>';
+      k.classList.add('tipp'); k.scrollIntoView({block:'nearest'}); }
+  });
+  karten.forEach(k => k.addEventListener('click', () => { if(naechste === schritte.length) hilfeWeg3(); }));
   S.pflicht && S.pflicht(true);
   return box;
 };
@@ -733,7 +881,13 @@ A.kette = (S, el, {id, auftrag, schritte, woerter = [], fb}) => {
    Fuenf kurze Fragen aus genau dieser Nacht, eine nach der anderen, mit
    Serienzaehler und Zeitbalken. Vorher bestand Teil 2 in zehn von sechzehn
    Naechten nur aus einem Schreibfeld - zwei Tipps, und der Teil war durch. */
-A.profi = (S, el, {id, lesson, anzahl = 5, versuch = 1}) => {
+A.profi = (S, el, {id, lesson, anzahl = 5, versuch = null}) => {
+  /* Die Zahl der Versuche steht im Speicher, nicht in der Sitzung. Sonst
+     reichte es, die Nacht neu zu oeffnen, um den Abzug loszuwerden - der
+     ehrliche Weg ueber "Noch einmal" war der teurere. */
+  const vKey = (A.store.profiVersuche ??= {});
+  if(versuch === null) versuch = (vKey[S.def.id] || 0) + 1;
+  vKey[S.def.id] = versuch; A.save();
   const n = lesson ?? S.def.lesson;
   /* Aus dieser Nacht und aus allen fruehreren. Vorher kamen die fuenf Fragen
      aus einem Vorrat von sechs bis acht - nach einem Durchgang kannte man
@@ -815,7 +969,12 @@ A.profi = (S, el, {id, lesson, anzahl = 5, versuch = 1}) => {
              die volle Punktzahl. Am Ende der Runde steht alles zusammen. */
           serie = 0; b.classList.add('wrong'); A.ton.schlecht();
           falsch.push(f);
-          fbEl.innerHTML = `<div class="fb no">Das war es nicht. Welche Antwort stimmt, siehst du am Ende der Runde.</div>`;
+          const rb = [...oEl.children].find((x, k2) => opts[k2].ok);
+          rb && rb.classList.add('right');
+          /* Die Begruendung kommt sofort - hier liest ein Kind sie am ehesten.
+             Gegen das Abschreiben im zweiten Durchgang hilft nicht das
+             Verschweigen, sondern der Abzug, der geraeteweit gezaehlt wird. */
+          fbEl.innerHTML = `<div class="fb no">Richtig ist: <b>${A.esc(f.o[0])}</b>${f.w ? '<br>' + A.esc(f.w) : ''}</div>`;
         }
         const w = A.h('<button class="btn sm" type="button" style="margin-top:10px">' + (i + 1 < fragen.length ? 'Nächste Frage' : 'Runde beenden') + '</button>');
         w.onclick = () => { i++; zeige(); };
@@ -1079,8 +1238,23 @@ A.askPlatz = () => {
       <p class="small">Nur falls deine Lehrkraft dir eine gegeben hat.</p>
       <input id="pz" type="number" inputmode="numeric" min="1" max="60" placeholder="zum Beispiel 7" value="${A.store.platz||''}">
     </details>
+    ${A.store.nick ? `<details class="tip" style="margin-top:12px"><summary>Ich bin neu an diesem iPad</summary>
+      <p class="small">Hier hat <b>${A.esc(A.store.nick)}</b> gespielt. Wenn du jemand anderes bist, kannst du den Stand löschen:
+        Sterne, Punkte und geschriebene Texte sind dann weg. Ergebniscodes, die deine Lehrkraft schon hat, bleiben gültig.</p>
+      <button class="btn ghost sm" type="button" id="nkNeu">Stand löschen und neu anfangen</button>
+    </details>` : ''}
     <div id="nkFb"></div>
     <div class="nav"><button class="btn ghost" data-close>Später</button><button class="btn gold" id="pzOk">Das bin ich</button></div>`);
+  m.querySelector('#nkNeu')?.addEventListener('click', () => {
+    const w = m.querySelector('#nkNeu');
+    if(w.dataset.sicher !== '1'){ w.dataset.sicher = '1'; w.textContent = 'Wirklich löschen? Noch einmal tippen.'; w.classList.add('warn'); return; }
+    ['rooms','nick','platz','unlocked','seen','profiVersuche','release','online'].forEach(k => delete A.store[k]);
+    A.store.rooms = {}; A.store.unlocked = {}; A.store.seen = {};
+    A.save();
+    m.querySelector('#nk').value = '';
+    m.querySelector('#nkFb').innerHTML = '<div class="fb ok">Gelöscht. Gib dir jetzt deinen eigenen Spitznamen.</div>';
+    w.closest('details').remove();
+  });
   const fb = m.querySelector('#nkFb');
   /* Wer nicht lange überlegen will, würfelt. Das ist schneller als ein
      Provokationsversuch und nimmt der Sache die Bühne. */
@@ -1205,6 +1379,10 @@ A.wortspeicher = (wurzel) => {
       eltern.insertBefore(nachKnoten, n.nextSibling);
       eltern.insertBefore(b, nachKnoten);
       schon.add(w);
+      /* Der Rest des Satzes wird weiter durchsucht. Vorher brach die Schleife
+         nach dem ersten Fachwort ab - in dichten Saetzen blieb alles danach
+         unerklaert, also genau dort, wofuer die Funktion gebaut ist. */
+      knoten.push(nachKnoten);
       break;
     }
   }
@@ -1249,15 +1427,21 @@ A.step = (S, i) => {
      ohne diesen Ausgang saesse ein Kind, das sie nicht loest, fuer immer fest.
      Nach einer Minute geht es weiter - dann eben mit null Punkten. */
   let frei = !!A.TESTFREI;   /* nur fuer automatische Durchlaeufe, nie im Spiel gesetzt */
+  let freiBald = false;
+  /* Der Ausgang wird angekuendigt. Eine verdeckte Notloesung hilft niemandem:
+     Wer feststeckt, soll wissen, dass es gleich weitergeht - und zu welchem
+     Preis. Dann ist es eine Entscheidung und kein Zufallsfund. */
+  const freiHinweis = setTimeout(() => { freiBald = true; frischLock(); }, 20000);
   const freiTimer = setTimeout(() => { frei = true; frischLock(); }, 60000);
-  S.cleanup.push(() => clearTimeout(freiTimer));
+  S.cleanup.push(() => { clearTimeout(freiTimer); clearTimeout(freiHinweis); });
   const frischLock = () => {
     const eigen = frei ? 0 : offeneEigene();
     const n = (frei ? 0 : S.pflichtOffen) + eigen;
     setzeLock(S.spielLock || n > 0,
-      S.spielLock ? (S.lockGrund || 'Spiel die Aufgabe oben zu Ende, dann geht es weiter.')
-                  : (n > 1 ? 'Beantworte erst die ' + n + ' Aufgaben auf dieser Seite.'
-                           : 'Beantworte erst die Aufgabe, dann geht es weiter.'));
+      (S.spielLock ? (S.lockGrund || 'Spiel die Aufgabe oben zu Ende, dann geht es weiter.')
+                   : (n > 1 ? 'Beantworte erst die ' + n + ' Aufgaben auf dieser Seite.'
+                            : 'Beantworte erst die Aufgabe, dann geht es weiter.'))
+      + (freiBald ? ' Wenn du gar nicht weiterkommst, wird „Weiter" gleich frei — dann zählt diese Aufgabe mit null Punkten.' : ''));
   };
   S.lockNext = (on=true, grund) => { S.spielLock = !!on; S.lockGrund = grund || ''; frischLock(); };
   S.pflicht = an => { S.pflichtOffen = Math.max(0, S.pflichtOffen + (an ? 1 : -1)); frischLock(); };
@@ -1508,10 +1692,15 @@ A.finishStep = () => ({ title:'Schichtende', render(S, el){
   store.parts ??= {};
   const prev = store.parts[S.part.no];
   if(!prev || p>=prev.p) store.parts[S.part.no] = {stars, p, m, t:Date.now()};
+  /* Wie oft dieser Teil schon abgeschlossen wurde. Gewertet wird weiter der
+     beste Versuch - aber eine Wiederholung bleibt nicht unsichtbar, weder dem
+     Kind noch der Lehrkraft im Klassenraum. */
+  store.versuche ??= {};
+  const durchgang = store.versuche[S.part.no] = (store.versuche[S.part.no] || 0) + 1;
   /* Gesamtstand des Raums: alle gespielten Teile zusammen */
   const all = Object.values(store.parts);
   store.p = all.reduce((x,o)=>x+o.p,0); store.m = all.reduce((x,o)=>x+o.m,0);
-  store.stars = store.m ? (store.p/store.m>=.75?3:store.p/store.m>=.50?2:store.p>0?1:0) : 0;
+  store.stars = A.sterne(store.p, store.m);
   store.t = Date.now();
   A.save();
   const tasks = S.def.tasks.map(t=>S.res[t.id]||0);
@@ -1521,20 +1710,33 @@ A.finishStep = () => ({ title:'Schichtende', render(S, el){
   /* Durchklicken ist kein Abschluss. Vorher stand bei null Punkten "Geschafft"
      und es gab trotzdem einen gueltigen Code. */
   if(p === 0){
-    el.innerHTML = `<h2 style="margin-top:0">Noch nicht abgeschlossen</h2>
-      <p>In dieser Nacht steht noch kein einziger Punkt. Einen Ergebniscode gibt es erst, wenn etwas drinsteht.</p>
-      <p class="small muted">Geh zurück und sieh dir die Aufgaben an. Beim ersten Versuch gibt es die volle Punktzahl,
-        beim zweiten einen weniger — und bei jeder Antwort steht, warum sie stimmt oder nicht.
-        Wenn du nicht weiterweißt, nimm die <b>Starthilfe</b>: Sie nimmt dir zwei Möglichkeiten weg und kostet nur einen Punkt.</p>
-      <div class="row"><button class="btn gold" id="bBackTasks">Zurück zur ersten Aufgabe</button>
+    /* Vorher stand hier "Geh zurueck und sieh dir die Aufgaben an" - beim
+       Zurueckblaettern meldete dann jede Aufgabe "schon beantwortet, 0 von 3".
+       Das Kind wurde zu etwas aufgefordert, das die App ihm verbietet. Jetzt
+       gibt es den Weg, der wirklich hilft: die Nacht noch einmal von vorn. */
+    el.innerHTML = `<h2 style="margin-top:0">Zähe Nacht</h2>
+      <p>In dieser Nacht steht noch kein einziger Punkt. Einen Ergebniscode gibt es erst, wenn etwas drinsteht — aber du kannst sie noch einmal spielen, und die Lösungen hast du jetzt gesehen.</p>
+      <p class="small muted">Beim ersten Versuch gibt es die volle Punktzahl, beim zweiten einen weniger.
+        Wenn du nicht weiterweißt, nimm die <b>Starthilfe</b>: Sie nimmt dir Möglichkeiten weg und kostet dich keinen Punkt.
+        Deine Lehrkraft sieht nur, dass du sie genommen hast.</p>
+      <div class="chefin"><div class="chav">☎</div><div class="chin">
+        <b>Frau Haverkamp, diensthabende Apothekerin</b>
+        <p>Zähe Nacht. Die gibt es im Notdienst auch. Fang noch einmal an, du weißt jetzt, worauf es hinausläuft.</p></div></div>
+      <div class="row"><button class="btn gold" id="bNeu">Diese Nacht noch einmal von vorn</button>
         <button class="btn ghost" id="bHub2">Zur Apotheke</button></div>`;
     el.append(A.h(A.EMERG));
-    el.querySelector('#bBackTasks').onclick = () => A.step(S, 0);
+    el.querySelector('#bNeu').onclick = () => {
+      const st0 = A.store.rooms[S.def.id];
+      if(st0 && st0.lauf) delete st0.lauf[S.part.no];
+      A.save();
+      A.openRoom(S.def, S.part.no);
+    };
     el.querySelector('#bHub2').onclick = () => A.go('start');
     return;
   }
   el.innerHTML = `<p class="stars gross">${[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">★</span>`).join('')}</p>
-    <p>Du hast <b>${p} von ${m} Punkten</b>. ${stars===3?'Stark, das war Profi-Arbeit.':stars===2?'Gut gemacht. Mit der Profi-Aufgabe holst du den dritten Stern.':'Geschafft. Schau dir die Aufgaben noch einmal an, dann geht mehr.'}</p>
+    ${durchgang > 1 ? `<p class="small muted">Das war dein ${durchgang}. Durchgang durch diesen Teil. Gewertet wird dein bester — deine Lehrkraft sieht im Klassenraum, dass du wiederholt hast.</p>` : ''}
+    <p>Du hast <b>${p} von ${m} Punkten</b>. ${stars===3?'Stark, das war Profi-Arbeit.':stars===2?('Gut gemacht.' + (S.def.parts.find(x=>x.no===S.part.no+1) && A.partOpen(S.def, S.part.no+1) ? ' Mit der Profi-Aufgabe holst du den dritten Stern.' : '')):'Geschafft. Schau dir die Aufgaben noch einmal an, dann geht mehr.'}</p>
     <h3>Dein Ergebniscode</h3>
     ${A.store.nick ? `<p class="codenick">${A.esc(A.store.nick)}</p>` : ''}
     <div class="code" id="code">${code}</div>

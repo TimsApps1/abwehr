@@ -355,6 +355,33 @@ sich dort anmeldet, hat ihn danach auch lokal.
 
 ---
 
+## Was sich zuletzt geändert hat (Prüfrunde 6)
+
+Noch einmal drei unabhängige Prüfungen, diesmal mit frischen Prüfern. Das wurde daraufhin geändert:
+
+**Punkte und Ehrlichkeit**
+- **Schreibaufgabe:** Die Haken, mit denen sich ein Kind selbst einschätzt, zählen nur noch, soweit die dazugehörigen Fachwörter wirklich im Text stehen. Ein Text aus zwölf beliebigen Wörtern bekommt jetzt einen Punkt, nicht drei. Das Lob „Vollständig" ist weg: Die App beurteilt den Inhalt nicht, sie sammelt ihn für dich. Die Texte stehen weiterhin unter **Lehrkraft → Texte**.
+- **Wiederholungen:** Wer eine Nacht noch einmal spielt, sieht das am Schichtende („Das war dein 2. Durchgang"). Kommen die Ergebnisse über den Klassenraum, steht im Notenvorschlag hinter der Note ein **2×**. Gewertet wird weiter der beste Versuch; ein abgeschriebener Ergebniscode verrät die Wiederholung nicht.
+- **Profi-Runde:** Sie zählt jetzt zum Kompetenzbereich *Umgang mit Fachwissen*, nicht mehr zur Erkenntnisgewinnung — sie fragt Gewusstes aus allen bisherigen Nächten ab. Vorher verzerrte sie die Auswertung.
+- **Nachtdienst-Schicht:** Die Wiederholungsrunde zählt in der Kompetenzauswertung gar nicht mehr mit. Welche Frage gezogen wurde, steht nicht im Ergebniscode — also wird es auch nicht behauptet.
+- **Fairer Test (Nacht 1):** Zwei Punkte gibt es nur noch ohne Fehlversuch.
+
+**Bedienung**
+- **Starthilfe überall:** Auch bei Zuordnung, Lückentext und Reihenfolge gibt es jetzt den Knopf „Starthilfe: ein Feld vormachen". Er kostet keinen Punkt, die Aufgabe bringt danach höchstens einen.
+- **Notausgang wird angekündigt:** Hängt ein Kind 20 Sekunden fest, steht im gesperrten Weiter-Knopf, dass er gleich frei wird — und dass die Aufgabe dann mit null Punkten zählt.
+- **Geteilte iPads:** Unter „Name ändern" steht jetzt „Ich bin neu an diesem iPad". Damit löscht ein Kind den Stand des Vorgängers (Sterne, Punkte, Texte). Zweimal tippen, damit es nicht versehentlich passiert.
+
+**Lehrerbereich**
+- **„Wo es klemmt"** rechnet jetzt wie der Notenvorschlag mit dem besten Versuch je Kind. Vorher zog ein schwacher erster Durchlauf den Wert dauerhaft herunter.
+- **Freigabe aus dem Klassenraum** wirkt jetzt auch auf den Notenmaßstab. Vorher zählte dort weiter nur Teil 1, egal was du online freigegeben hattest.
+- **Prozentwerte** können 100 nicht mehr übersteigen.
+
+**Fachlich**
+- Die Schutzhülle schützt zweierlei: den Wirkstoff vor dem Magensaft und bei manchen Mitteln den Magen vor dem Wirkstoff.
+- Das Probierlabor behauptet bei der Spritze keine Überdosis mehr und erwähnt Getränke nur noch dort, wo etwas geschluckt wird.
+
+---
+
 ## Was sich zuletzt geändert hat (Prüfrunde 5)
 
 Drei unabhängige Prüfungen (Fachdidaktik, Spieldesign, Lernpsychologie) haben die App auseinandergenommen. Das wurde daraufhin geändert:

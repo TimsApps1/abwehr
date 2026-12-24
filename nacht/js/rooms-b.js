@@ -345,7 +345,7 @@ A.room({
       {t:'Sie beschleunigt die Aufnahme, deshalb ist die Wirkung schneller vorbei', fb:'Die blaue Kurve ist nicht früher oben, sondern flacher. Es geht um weniger, nicht um schneller.'}
     ]});
     A.choice(S, el, {id:'q3', q:'<b>Und der Grapefruitsaft?</b>', opts:[
-      {t:'Er schaltet den Abbau in Darmwand und Leber aus, deshalb kommt viel mehr im Blut an als vorgesehen', ok:true, fb:'Richtig. Normalerweise baut ein Enzym schon beim ersten Durchgang einen Teil ab. Grapefruit hemmt dieses Enzym — die rote Kurve liegt höher und bleibt länger oben. Wer täglich nimmt, kommt so über den grünen Streifen hinaus.'},
+      {t:'Er schaltet den Abbau in Darmwand und Leber aus, deshalb kommt viel mehr im Blut an als vorgesehen', ok:true, fb:'Richtig. Normalerweise baut ein Enzym schon beim ersten Durchgang einen Teil ab. Grapefruit hemmt dieses Enzym — die rote Kurve liegt höher und bleibt länger oben. Sie bleibt zwar noch im grünen Streifen — wer aber jeden Morgen so nachlegt, sammelt von Tag zu Tag mehr an.'},
       {t:'Er sorgt dafür, dass der Darm den Wirkstoff viel schneller aufnimmt als sonst', fb:'Dann müsste die rote Kurve früher steigen. Sie steigt aber nicht früher, sondern höher.'},
       {t:'Er enthält selbst einen ähnlichen Stoff und wirkt deshalb wie eine zweite Tablette', fb:'Es kommt kein Wirkstoff dazu. Vom eigenen Wirkstoff geht nur weniger verloren.'}
     ], explain:'Dieser Effekt hält bei Grapefruit noch einen Tag an. Es reicht also nicht, nur den Abstand zu vergrößern.'});
@@ -374,7 +374,7 @@ A.room({
       {t:'Als Faustregel ist das gut, als Auskunft zu wenig: Manche Mittel haben eigene Regeln, und die stehen im Beipackzettel.', ok:true, fb:'Richtig abgewogen: einfache Regel, aber kein Ersatz fürs Nachlesen.'},
       {t:'Ja, sag einfach immer Wasser: Das ist die sicherste Auskunft, sie stimmt in den allermeisten Fällen, und wir sparen uns das lange Blättern im Beipackzettel.', fb:'Sicher ist sie. Nur beantwortet sie die Frage nicht, die der Kunde wirklich gestellt hat — und die stand im Zettel.'},
       {t:'Nein, so eine Pauschalregel ist falsch und verunsichert die Leute nur.', fb:'Zu streng. Wasser ist wirklich fast immer richtig.'},
-      {t:'Das ist egal, weil die Wirkung durch Getränke höchstens um ein paar Prozent schwankt.', fb:'Nicht egal. Bei Grapefruit ging die Kurve in den roten Bereich.'}
+      {t:'Das ist egal, weil die Wirkung durch Getränke höchstens um ein paar Prozent schwankt.', fb:'Nicht egal. Schau auf die Kurven: Mit Milch wird der grüne Streifen nie erreicht, mit Grapefruitsaft liegt der Spiegel am oberen Rand und bleibt dort.'}
     ]});
   }},
   { title:'Was sagen wir?', render(S, el){

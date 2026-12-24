@@ -134,13 +134,14 @@ T.vNoten = (el) => {
       room.tasks.forEach((tk,i)=>{ p += Math.min(best[no][i]||0, tk.max); });
       m += T.maxOf(room, best[no]); });
     const pct = m?Math.round(p/m*100):0;
-    return {pz, k:T.keyName(key), n:Object.keys(best).length, p, m, pct, grade:m?A.grade(pct):'–', hints};
+    const wdh = Math.max(0, ...rs.map(r=>+r.v||0));
+    return {pz, k:T.keyName(key), n:Object.keys(best).length, p, m, pct, grade:m?A.grade(pct):'–', hints, wdh};
   }).sort((a,b)=>b.pct-a.pct);
   const avg = Math.round(rows.reduce((s,r)=>s+r.pct,0)/rows.length);
   el.innerHTML = `<div class="panel">
     <h2>Notenvorschlag</h2>
     <p class="small muted">Gezählt wird pro Aufgabe der beste Versuch, so addieren sich Teil 1 und Teil 2.
-    Als Maximum zählt nur, was du freigegeben hast. Der Schlüssel ist der eurer Fachschaft: ab 90 % eine 1, ab 75 % eine 2, ab 60 % eine 3, ab 45 % eine 4, ab 18 % eine 5.</p>
+    Als Maximum zählt nur, was du freigegeben hast. Der Schlüssel ist der eurer Fachschaft: ab 90 % eine 1, ab 75 % eine 2, ab 60 % eine 3, ab 45 % eine 4, ab 18 % eine 5. Ein <b>2×</b> hinter der Note heißt: Diese Station wurde wiederholt. Das steht nur für Ergebnisse aus dem Klassenraum, ein Ergebniscode verrät es nicht.</p>
     <div class="kpi"><div><b>${rows.length}</b><span class="small">Kinder mit Ergebnissen</span></div>
       <div><b>${avg} %</b><span class="small">Schnitt der Klasse</span></div>
       <div><b>${A.grade(avg)}</b><span class="small">entspricht Note</span></div></div>
@@ -148,14 +149,14 @@ T.vNoten = (el) => {
       <tr><th>Spitzname</th><th>Platz</th><th>Stationen</th><th>Punkte</th><th>Prozent</th><th>Note</th></tr>
       ${rows.map(r=>`<tr><td><b>${A.esc(r.k)}</b></td><td>${r.pz||'–'}</td><td>${r.n}</td><td>${r.p} von ${r.m}</td>
         <td><div class="bar"><i style="width:${r.pct}%"></i></div><span class="small">${r.pct} %</span></td>
-        <td style="font-size:20px"><b>${r.grade}</b></td></tr>`).join('')}
+        <td style="font-size:20px"><b>${r.grade}</b>${r.wdh>1?`<br><span class="small muted">${r.wdh}×</span>`:''}</td></tr>`).join('')}
     </table></div>
     <div class="nav"><span class="small muted">Das ist ein Vorschlag, keine Note. Die Entscheidung bleibt bei dir.</span>
       <button class="btn ghost sm" id="nCsv">Als Tabelle kopieren</button></div>
     <div id="nOut"></div></div>`;
   el.querySelector('#nCsv').onclick = () => {
-    const csv = 'Spitzname;Platz;Stationen;Punkte;Maximum;Prozent;Notenvorschlag;Hilfen\n' +
-      rows.map(r=>[r.k,r.pz,r.n,r.p,r.m,r.pct,r.grade,r.hints].join(';')).join('\n');
+    const csv = 'Spitzname;Platz;Stationen;Punkte;Maximum;Prozent;Notenvorschlag;Hilfen;Durchgänge\n' +
+      rows.map(r=>[r.k,r.pz,r.n,r.p,r.m,r.pct,r.grade,r.hints,r.wdh||1].join(';')).join('\n');
     navigator.clipboard?.writeText(csv).then(
       ()=>el.querySelector('#nOut').innerHTML='<div class="fb ok">In die Zwischenablage kopiert. Du kannst es direkt in eine Tabelle einfügen.</div>',
       ()=>el.querySelector('#nOut').innerHTML=`<div class="fb info"><textarea style="min-height:160px">${A.esc(csv)}</textarea></div>`);
@@ -173,16 +174,23 @@ T.vFortschritt = (el) => {
     room.tasks.forEach((task, i) => {
       const rs = t.results.filter(r=>r.room===room.no);
       if(!rs.length) return;
-      const got = rs.reduce((s,r)=>s+Math.min(r.tasks[i]||0, task.max), 0);
-      const max = rs.length*task.max;
-      auf.push({room:room.name, lesson:room.lesson, t:task.t, k:task.k, pct:Math.round(got/max*100), n:rs.length});
+      /* Je Kind der beste Versuch, genau wie in der Note nebenan. Vorher zog
+         ein schwacher erster Durchlauf den Wert dauerhaft herunter, und die
+         Foerderdiagnose war systematisch zu pessimistisch. */
+      const best = {};
+      rs.forEach(r => { const k = T.key(r); const v = Math.min(r.tasks[i]||0, task.max);
+        if(best[k] === undefined || v > best[k]) best[k] = v; });
+      const werte = Object.values(best);
+      const got = werte.reduce((s,v)=>s+v, 0);
+      const max = werte.length*task.max;
+      auf.push({room:room.name, lesson:room.lesson, t:task.t, k:task.k, pct:Math.round(got/max*100), n:werte.length});
     });
   });
   const schwer = auf.filter(a=>a.pct<70).sort((a,b)=>a.pct-b.pct).slice(0,6);
 
   /* pro Kompetenzbereich */
   const komp = {};
-  auf.forEach(a => { komp[a.k] ??= {g:0,m:0}; komp[a.k].g += a.pct*a.n; komp[a.k].m += 100*a.n; });
+  auf.forEach(a => { if(!a.k) return; komp[a.k] ??= {g:0,m:0}; komp[a.k].g += a.pct*a.n; komp[a.k].m += 100*a.n; });
 
   /* pro Station */
   const stat = A.rooms.map(room => {
@@ -253,7 +261,7 @@ T.vSaison = (el) => {
     let stars = 0, p = 0;
     Object.values(best).forEach(r => { const room=A.rooms.find(x=>x.no===r.room); if(!room) return;
       const m = room.tasks.reduce((s,x)=>s+x.max,0); const q = r.p/m;
-      stars += q>=.85?3:q>=.55?2:q>0?1:0; p += r.p; });
+      stars += A.sterne(r.p, m); p += r.p; });
     return {k:T.keyName(key), stations:Object.keys(best).length, stars, p};
   }).sort((a,b)=>String(a.k).localeCompare(String(b.k),'de'));
   /* Nach Namen sortiert, ohne Platzziffern und ohne Medaillen. Vorher baute

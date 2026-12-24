@@ -150,7 +150,7 @@ A.room({
   code:'5603', free:true,
   /* Der Kompetenzbereich kommt aus der gezogenen Frage, nicht pauschal.
        Vorher waren alle zwanzig Punkte als Fachwissen verbucht. */
-  tasks:Array.from({length:10},(_,i)=>({id:'q'+i, max:2, k:'UF', t:'Frage '+(i+1)})),
+  tasks:Array.from({length:10},(_,i)=>({id:'q'+i, max:2, k:'', t:'Wiederholung, Frage '+(i+1)})),
   setup(S){
     const open = A.rooms.filter(r=>A.store.rooms[r.id]?.stars>0 && typeof r.lesson==='number').map(r=>r.lesson);
     const pool = open.length>=2 ? A.POOL.filter(q=>open.includes(q.l)) : A.POOL;
@@ -158,8 +158,16 @@ A.room({
     /* Eine eigene Aufgabenliste je Sitzung. Vorher wurde S.def.tasks selbst
        ueberschrieben, dadurch standen im Lernfortschritt die Bezeichnungen
        der zuletzt gezogenen Fragen - auch bei alten Ergebnissen. */
-    S.def.tasks = S.def.tasks.map(t => ({...t}));
-    S.fragen.forEach((f,i)=>{ const t=S.def.tasks[i]; if(t && f.k){ t.k=f.k; t.t='Nacht '+f.l+': '+f.q.slice(0,42); } });
+    /* Das Raumobjekt wird nicht angefasst. Vorher bekam es die Bezeichnungen
+       der zuletzt gezogenen Fragen - auf dem Lehrergeraet, das die Schicht nie
+       gespielt hat, blieben dagegen 'Frage 1..10' und pauschal k:'UF' stehen. */
+    const eigene = S.def.tasks.map(t => ({...t}));
+    S.fragen.forEach((f,i)=>{ const t=eigene[i]; if(t && f.k){ t.k=f.k; t.t='Nacht '+f.l+': '+f.q.slice(0,42); } });
+    S.def = Object.create(S.def);
+    S.def.tasks = eigene;
+    S.def.parts = S.def.parts.map(p => Object.assign(Object.create(p), {tasks: p.tasks.map(pt => eigene.find(e=>e.id===pt.id) || pt)}));
+    S.part = S.def.parts.find(p => p.no === S.part.no) || S.def.parts[0];
+    S.steps = S.part.steps;
     S.nr = 0; S.right = 0;
   },
   steps:[

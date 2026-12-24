@@ -217,7 +217,7 @@ A.room({
     el.innerHTML = `<p>Stell die drei Prüffragen aus der letzten Station an diese Werbung.</p>`;
     A.choice(S, el, {id:'n3', q:'<b>Was fällt dir auf?</b>', opts:[
       {t:'Unten steht „Nahrungsergänzungsmittel“ — also gerade kein geprüftes Medikament, auch wenn die Seite danach aussieht.', ok:true, fb:'Genau. Ein Nahrungsergänzungsmittel muss keine Wirkung nachweisen. Und der Hersteller verdient daran.'},
-      {t:'Über 40.000 zufriedene Kunden und lauter gute Bewertungen — bei so vielen Leuten kann es ja wohl kaum an der Einbildung liegen, dass es hilft', fb:'Doch, genau das kann es. Viele Käufer sind kein Beleg für Wirkung — genauso wenig wie beim Wunder-Band in Nacht 7.'},
+      {t:'Über 40.000 zufriedene Kunden und lauter gute Bewertungen — bei so vielen Leuten kann es ja wohl kaum an der Einbildung liegen, dass es hilft', fb:'Doch, genau das kann es. Viele Käufer sind kein Beleg für Wirkung — genauso wenig wie beim Wunder-Band in Nacht 2.'},
       {t:'Bei „ganz natürlich“ kann man sicher sein, dass es jedenfalls harmlos ist', fb:'Diesen Irrtum hast du beim Fingerhut schon selbst widerlegt.'}
     ]});
   }},
@@ -239,7 +239,7 @@ A.room({
         'Deshalb ist auch Stunden später noch ein guter Teil davon im Blut.',
         'Wer spät einschlafen will, muss das Koffein also früh am Tag weglassen.'
       ],
-      muster:'Koffein verschwindet nicht, sobald die Dose leer ist. Der Körper baut es nur langsam ab. Wer um 18 Uhr trinkt, hat um 23 Uhr noch rund drei Viertel davon im Körper – und genau das hält wach. Deshalb hilft nicht ein Mittel zum Einschlafen, sondern kein Koffein mehr nach dem Nachmittag.'});
+      muster:'Koffein verschwindet nicht, sobald die Dose leer ist. Der Körper baut es nur langsam ab. Wer um 18 Uhr trinkt, hat um 23 Uhr noch gut die Hälfte davon im Körper – und genau das hält wach. Deshalb hilft nicht ein Mittel zum Einschlafen, sondern kein Koffein mehr nach dem Nachmittag.'});
   }},
   A.finishStep()]
 });

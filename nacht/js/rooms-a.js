@@ -125,17 +125,19 @@ A.room({
     const qs=[
       {q:'Wer bekommt das Band?', opts:[{t:'Das Los entscheidet, wer in welche Gruppe kommt', ok:true},{t:'Wer sich dafür meldet'},{t:'Die Sportlichsten zuerst'}]},
       {q:'Was bekommt die andere Gruppe?', opts:[{t:'Ein gleiches Band ohne Wirkung', ok:true},{t:'Gar nichts, die warten nur ab'},{t:'Ein Pflaster um das Handgelenk herum'}]},
-      {q:'Wie oft wird gemessen?', opts:[{t:'Erst alle gleich lange üben lassen, dann erst messen', ok:true},{t:'Einmal sofort, ganz zu Beginn'},{t:'Nur bei den Besten messen'}]}
+      {q:'Wann wird gemessen?', opts:[{t:'Erst alle gleich lange üben lassen, dann erst messen', ok:true},{t:'Einmal sofort, ganz zu Beginn'},{t:'Nur bei den Besten messen'}]}
     ];
-    let ok=0;
+    let ok=0, fehlklicks=0;
     qs.forEach((it,i)=>{
       const box=A.h(`<div class="task"><b>${it.q}</b><div class="opts col"></div><div class="fbx"></div></div>`);
       el.append(box); const w=box.querySelector('.opts');
       A.shuffle(it.opts).forEach(o=>{ const b=A.h(`<button class="chip">${o.t}</button>`);
         b.onclick=()=>{ if(box.dataset.d) return;
           if(o.ok){ box.dataset.d=1; b.classList.add('right'); ok++; box.querySelector('.fbx').innerHTML='<div class="fb ok">Fair.</div>';
-            if(ok===qs.length) S.score('b3', 2);
-          } else { b.classList.add('wrong'); b.disabled=true; box.querySelector('.fbx').innerHTML='<div class="fb no">Damit wäre der Test unfair.</div>'; } };
+            /* Zwei Punkte nur ohne Fehlversuch, sonst einer. Vorher gab es die volle
+               Punktzahl auch nach sechs falschen Klicks. */
+            if(ok===qs.length) S.score('b3', fehlklicks ? 1 : 2);
+          } else { fehlklicks++; b.classList.add('wrong'); b.disabled=true; box.querySelector('.fbx').innerHTML='<div class="fb no">Damit wäre der Test unfair.</div>'; } };
         w.append(b); });
     });
     el.append(A.h(`<p class="small muted">Diese drei Regeln brauchst du später bei der Zuckerpille wieder.</p>`));
@@ -223,7 +225,7 @@ A.room({
     const g=A.simDose({form:'huelle'}), z=A.simDose({form:'zerkaut'});
     c.set([{fn:t=>g(t).B,color:'#2fbf83',w:4,label:'ganz geschluckt'},{fn:t=>z(t).B,color:'#b81d22',w:4,dash:'7 5',label:'zerkaut'}]);
     el.innerHTML = `<p>Im Magen ist es stark sauer, der pH-Wert liegt bei etwa 1 bis 2. Das kennst du aus der Haut-Reihe.</p>
-      <p>Die ${A.w('Schutzhülle')} löst sich erst im Darm auf.</p>`;
+      <p>Die ${A.w('Schutzhülle')} löst sich erst im Darm auf. Sie schützt zweierlei: den Wirkstoff vor dem Magensaft — und bei manchen Mitteln den Magen vor dem Wirkstoff, der die Magenwand reizen würde.</p>`;
     A.choice(S, el, {id:'f4', q:'<b>Warum darf man solche Tabletten nicht zerkauen?</b>', opts:[
       {t:'Weil der Magensaft dann einen Teil zerstört und zu wenig ankommt', ok:true, fb:'Richtig. Darum steht auf der Packung: unzerkaut schlucken.'},
       {t:'Weil der Wirkstoff ohne Hülle sehr bitter schmeckt und man ihn nicht runterbekommt', fb:'Bitter ist er. Der Grund für die Hülle ist aber der Magensaft, nicht der Geschmack.'},

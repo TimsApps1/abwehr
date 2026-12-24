@@ -74,7 +74,9 @@ A.Minute = {
           A.ton.schlecht();
         }
         st.textContent = streak>=2 ? streak + ' in Folge' : '';
-        setTimeout(next, ok ? 750 : 1600);
+        /* Bei zehn bis vierzehn Fragen gingen vorher 10 bis 20 Sekunden der
+           Minute fuer feste Pausen drauf. */
+        setTimeout(next, ok ? 450 : 900);
       });
     };
 
@@ -214,14 +216,25 @@ A.Labor = {
 
     const say = A.$('#lSay');
     let txt, cls;
-    if(zu){ cls='no'; txt = `<b>Über dem Wirkbereich.</b> Mehr Wirkstoff heißt ab hier nicht mehr Wirkung, sondern mehr Nebenwirkung.
+    /* Eine einzelne, korrekte Gabe in die Vene liegt rechnerisch ueber dem
+       Wirkbereich, weil der ganze Stoff auf einen Schlag im Blut ist. Das ist
+       keine Ueberdosis, und so darf es auch nicht dastehen. */
+    if(st.form === 'spritze' && st.doses <= 1){ cls='info'; txt = `<b>Alles auf einmal im Blut.</b> Bei einer Spritze in die Vene gibt es keinen Anstieg — die Spitze steht sofort da und ist höher als bei jeder geschluckten Form. Dieselbe Menge, nur anders verteilt. Deshalb legt bei Spritzen immer jemand mit Ausbildung die Menge fest.`; }
+    else if(zu){ cls='no'; txt = `<b>Über dem Wirkbereich.</b> Mehr Wirkstoff heißt ab hier nicht mehr Wirkung, sondern mehr Nebenwirkung.
       Die Leber kommt mit dem Abbau nicht hinterher, und das Zeug bleibt länger im Körper. Genau deshalb steht im Beipackzettel ein Abstand zwischen zwei Gaben.`; }
     else if(zuwenig){ cls='info'; txt = `<b>Unter dem Wirkbereich.</b> Da kommt zu wenig oben an. Das Fieber würde kaum sinken.`; }
     else { cls='ok'; txt = `<b>Im grünen Bereich.</b> Genug, damit es wirkt, und wenig genug, dass der Körper gut damit fertig wird.`; }
 
-    const extra = {
+    /* Ein Getraenk wirkt nur, wo der Wirkstoff auch durch Darm und Leber geht.
+       Vorher stand der Milch-Satz auch beim Zaepfchen und bei der Spritze, wo
+       sich an der Kurve gar nichts aendert - Text gegen Bild, ausgerechnet im
+       Teil zum freien Ausprobieren. */
+    const oral = !(st.form === 'zaepf' || st.form === 'spritze');
+    const extra = !oral && st.drink !== 'wasser'
+      ? 'Hier macht das Getränk nichts — der Wirkstoff kommt gar nicht erst durch Darm und Leber. Überleg, warum.'
+      : {
       milch:'Die Milch hält einen Teil des Wirkstoffs im Darm fest, es kommt weniger an.',
-      grape:'Der Grapefruitsaft bremst den Abbau in der Leber. Dieselbe Gabe steigt dadurch höher.',
+      grape:'Der Grapefruitsaft hemmt das Enzym, das beim ersten Durchgang abbaut. Dieselbe Gabe steigt dadurch höher.',
       wasser:''
     }[st.drink];
     const formTxt = {

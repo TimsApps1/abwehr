@@ -36,7 +36,7 @@ p{margin:.3em 0 .7em}
 .btn.light{background:var(--paper);color:var(--ink);box-shadow:0 3px 0 var(--line)}
 .btn.mint{background:var(--mint);box-shadow:0 3px 0 #1f8a5d}
 .btn.sm{min-height:40px;padding:6px 14px;font-size:15px}
-.chip{display:inline-flex;align-items:center;gap:.3em;min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid #48587d;background:var(--paper2);color:var(--ink);font-size:16px;font-weight:500}
+.chip{display:inline-flex;align-items:center;gap:.3em;min-height:40px;padding:6px 14px;border-radius:999px;border:2px solid #6b7da6;background:var(--paper2);color:var(--ink);font-size:16px;font-weight:500}
 .chip.on{border-color:var(--gold);background:var(--gold);color:#10131d}
 .chip.right{border-color:var(--mint);background:var(--ok)}
 .chip.wrong{border-color:var(--red);background:var(--warn)}
@@ -365,6 +365,9 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;bac
 .scnopt.ok{border-color:#36d195;background:rgba(18,80,55,.8)}
 .scnopt.no{border-color:#e3262b;background:rgba(92,22,25,.8)}
 .scnopt[disabled]{opacity:.4}
+/* Die als richtig markierte Antwort wurde mit ausgegraut - die Loesung war
+   damit das am schlechtesten lesbare Element der Szene. */
+.scnopt.ok[disabled],.scnopt.right[disabled]{opacity:1}
 .scnfb{font-size:17px;line-height:1.35;padding:11px 16px;border-radius:12px;max-width:640px;background:rgba(8,12,20,.66);border-left:4px solid var(--gold)}
 .scnfb.ok{border-left-color:#36d195}
 .scnfb.no{border-left-color:#e3262b}
@@ -858,3 +861,8 @@ input[type=range]{height:44px;touch-action:pan-y}
 .pfloes b{display:block;margin-bottom:6px;color:var(--gold);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
 .pfloes p{margin:0 0 8px;font-size:14px;line-height:1.5}
 .pfloes i{color:#cdd6ea}
+
+/* Starthilfe bei Zuordnung, Lückentext und Reihenfolge */
+.hilfez{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0 0}
+.kkarte.tipp{outline:2px solid var(--gold);outline-offset:2px}
+.btn.warn{border-color:var(--blood);color:#ffd9d9}
