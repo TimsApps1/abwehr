@@ -69,7 +69,7 @@
     function steckbrief(k) {
       var b = B[k], kann = o.pflanz && (o.stufe === undefined || b.ab <= o.stufe), tz = 'Rund ' + rund(b.t) + ' Arten von Insekten und Milben leben von ihr. Sie sind Futter für viele Vögel.';
       seite.appendChild(h('div.bsteck' + (alles ? '' : '.kurz'),
-        h('div.blinks', h('div.bfoto', WW.hatFoto(k) ? h('img', { src: WW.bild(k), alt: '', draggable: 'false' }) : WW.sy(k)), h('div.bwurz', { html: wurzelbild(k) })),
+        h('div.blinks', h('div.bfoto', WW.hatFoto(k) ? h('img', { src: WW.bild(k === 'buche' ? 'buchebaum' : k), alt: '', draggable: 'false' }) : WW.sy(k)), h('div.bwurz', { html: wurzelbild(k) })),
         h('div.brechts', h('div.bname', h('h2', b.n), h('span.leise', b.art), h('span.marke.gelb', o.pflanz && !kann ? 'ab ' + (b.ab === 1 ? '★★' : '★★★') : b.tl + ' Taler')),
           zeile(WW.motiv('bodenwasser'), 'Wurzeln', b.wz), zeile(WW.motiv(b.g[0]), 'Gefahr: ' + b.g[1].charAt(0).toUpperCase() + b.g[1].slice(1), b.g[2]),
           alles ? [zeile(WW.motiv('holz'), 'Holz', b.hz), zeile(WW.motiv('raupe'), 'Tiere', tz, h('span.bbalken', h('i', { stil: 'width:' + Math.round(b.t / 7) + '%' }))), h('p.bwuss', h('b', 'Wusstest du? '), b.wu)]
