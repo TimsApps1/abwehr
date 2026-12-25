@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Säurerest</title>
+<meta name="claude:search" content="Säurerest ist ein Lernspiel für Chemie zum Thema Säuren und Laugen, erzählt als Kriminalfall. Man untersucht mit einer Taschenlampe einen dunklen Tatort, liest einen Ermittlungs-Chat und löst in neun Kapiteln Laborspiele zu Indikatoren, pH-Wert, Ionen, Neutralisation, Salzen und Titration. Dunkle Krimi-Optik mit Fotos, Indikatorfarben und einer Beweiswand. Ähnlich wie ein Detektiv-Chatspiel oder Escape Game.">
+<meta name="description" content="Lernspiel für Chemie: Säuren und Laugen als Kriminalfall in neun Kapiteln.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#140a1a">
+<link rel="icon" type="image/png" href="img/symbol.png">
+<link rel="apple-touch-icon" href="img/symbol.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="hinter" aria-hidden="true"><div></div><div></div></div>
+
+<section class="schirm rollt" id="start">
+  <div class="st-kopf">
+    <h1 style="position:absolute;clip-path:inset(50%)">Säurerest</h1>
+    <canvas id="titelbild" aria-hidden="true"></canvas>
+    <p class="st-satz">Ein Schatzjäger ist verschwunden. In einer alten Halle steht ein Fass mit Säure. Die Polizei sagt Mord. Was sagt die Chemie?</p>
+  </div>
+  <div class="st-form">
+    <div class="felder">
+      <div class="feld"><label for="st-name">Dein Deckname</label><div class="mitw"><input type="text" id="st-name" maxlength="16" placeholder="kein echter Name" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" id="st-idee" aria-label="Decknamen vorschlagen"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="5" fill="none" stroke="currentColor" stroke-width="2.6"/><g fill="currentColor"><circle cx="11" cy="11" r="2.4"/><circle cx="21" cy="11" r="2.4"/><circle cx="16" cy="16" r="2.4"/><circle cx="11" cy="21" r="2.4"/><circle cx="21" cy="21" r="2.4"/></g></svg></button></div></div>
+      <div class="feld" id="st-coderow" hidden><label for="st-code">Aktenzeichen der Klasse</label><input type="text" id="st-code" maxlength="4" inputmode="numeric" placeholder="4 Ziffern" autocomplete="off"></div>
+      <div class="feld" id="st-kursrow"><span class="lb">Dein Kurs</span><div class="wahlreihe" id="st-kurs"><button type="button" data-v="G"><b>G-Kurs</b></button><button type="button" data-v="E"><b>E-Kurs</b></button></div></div>
+    </div>
+    <p class="klein leise" id="st-sieht" hidden>Deine Lehrkraft sieht deine Antworten, deine Sätze, wie sicher du dich fühlst, Punkte und Tipps, wann du spielst und wo du gerade bist. So kann sie dir helfen.</p>
+    <div class="feld"><span class="lb">Wie viel Hilfe möchtest du?</span><div class="wahlreihe" id="st-stufe"></div></div>
+    <p class="fehler" id="st-fehler" role="alert"></p>
+    <div class="st-fuss"><button type="button" class="chip" id="st-vor"></button><button type="button" class="chip" id="st-ton"></button><button type="button" class="knopf rot" id="st-los">Fall öffnen</button></div>
+    <p class="klein leise">Alle Personen und Firmen sind erfunden. Die Bilder hat eine KI erzeugt. Die Chemie ist echt. <a id="st-lehrer" href="lehrer.html" hidden>Ansicht für die Lehrkraft</a></p>
+  </div>
+</section>
+
+<section class="schirm" id="akte">
+  <header class="leiste"><h1 class="sch" id="akte-name">Fallakte</h1><span class="luft"></span><span class="chip" id="akte-raum" hidden></span><button type="button" class="chip" id="akte-ton"></button><button type="button" class="chip" id="akte-mehr" aria-label="Einstellungen"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="7" r="2.8" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="8" cy="17" r="2.8" fill="none" stroke="currentColor" stroke-width="2.4"/></svg></button></header>
+  <div class="rollt" style="flex:1;min-height:0"><div class="innen" id="akte-innen"></div></div>
+</section>
+
+<section class="schirm" id="kapitel">
+  <header class="ch-kopf"><button type="button" class="zur" id="ch-zurueck"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Akte</button><b id="ch-titel"></b><button type="button" class="chip sternk" id="ch-sterne" aria-label="Deine Sterne in diesem Kapitel"><span id="ch-stern"></span><span class="nurbreit" id="ch-punkte">0</span></button><button type="button" class="chip handk" id="ch-hand" aria-label="Hilfe"></button><button type="button" class="chip" id="ch-ton" aria-label="Ton an oder aus"></button><i class="fort" id="ch-fort"></i></header>
+  <div class="ch-raum"><div class="ch-strom rollt" id="strom"></div><button type="button" class="ch-weiter" id="ch-weiter" hidden>Weiter</button><div class="ch-antwort" id="antwort" hidden></div></div>
+  <aside class="ch-wand" id="ch-wand" aria-label="Beweiswand"></aside>
+</section>
+
+<section class="schirm" id="extra">
+  <header class="ch-kopf"><button type="button" class="zur" id="ex-zurueck"><svg viewBox="0 0 24 24" width="26" height="26"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Akte</button><b id="ex-titel"></b><button type="button" class="chip" id="ex-ton" aria-label="Ton an oder aus"></button></header>
+  <div class="rollt" id="ex-innen" style="flex:1;min-height:0;padding:14px 16px 40px;max-width:900px;width:100%;margin:0 auto;position:relative"></div>
+</section>
+
+<section class="schirm" id="labor"></section>
+<section class="schirm" id="anruf" role="dialog" aria-label="Anruf"></section>
+<div id="fenster" role="dialog" aria-modal="true"></div>
+<div id="hinweis" role="status"></div>
+<div id="dreh" role="status"><svg viewBox="0 0 96 96" width="96" height="96" aria-hidden="true"><rect x="31" y="14" width="34" height="62" rx="7" fill="none" stroke="currentColor" stroke-width="5"/><path d="M44 67h8" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M14 52a36 36 0 0 0 14 28M28 80l-12-2M28 80l-1-12" fill="none" stroke="#ffd21f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg><p>Dreh dein Handy hochkant. Dann passt alles auf den Bildschirm.</p></div>
+
+<script src="lib/three.min.js" defer></script>
+<script src="config.js"></script>
+<script src="net.js"></script>
+<script src="tasks.js"></script>
+<script src="js/farbe.js"></script>
+<script src="js/glas.js"></script>
+<script src="js/kern.js"></script>
+<script src="js/ionen.js"></script>
+<script src="js/geschichte.js"></script>
+<script src="js/labor.js"></script>
+<script src="js/stoffe.js"></script>
+<script src="js/tatort.js"></script>
+<script src="js/labore1.js"></script>
+<script src="js/labore2.js"></script>
+<script src="js/labore3.js"></script>
+<script src="js/labore4.js"></script>
+<script src="js/labore5.js"></script>
+<script src="js/gitter.js"></script>
+<script src="js/flasche.js"></script>
+<script src="js/zeitung.js"></script>
+<script src="js/gleichung.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/faelle.js"></script>
+<script src="js/raum.js"></script>
+<script src="js/titel.js"></script>
+<script src="js/app.js"></script>
+<script>SR.los();</script>
+</body>
+</html>
