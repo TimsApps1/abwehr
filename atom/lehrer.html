@@ -6,8 +6,8 @@
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0e1219">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="lib/symbol-192.png">
+<link rel="stylesheet" href="lib/schrift.css">
 <style>
 :root{
   /* Layout: eine Spalte mit Kästen. Oben, wie die Klasse ins Spiel kommt (Adresse, Spielcode, QR-Code), darunter die Rangliste, ganz unten die Verwaltung */
@@ -69,35 +69,60 @@ code{background:rgba(243,239,230,.1);border-radius:6px;padding:2px 6px;font-size
 .exrow button{height:48px;border-radius:14px;border:2px solid var(--rand);background:var(--fach);color:inherit;font-size:28px;font-weight:700}
 .exopt{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:0}
 .exopt small{display:block;margin-top:6px;font-size:.82em;color:var(--asche)}.ropts li.no{border-color:#ff6b6b}
-body.explain #round,body.explain #admin{display:none}
+body.explain #round,body.explain #admin,body.explain #hilfe,body.explain #kinder{display:none}
 body.explain #explain .rtext{font-size:clamp(20px,2.3vw,30px)}
 body.explain #explain{gap:10px;padding:14px 20px}
 body.explain main{padding-top:10px;gap:10px}body.explain header h1{font-size:22px}
 @media (max-width:720px){.exgrid{grid-template-columns:1fr}}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.rgrid h3{font-family:var(--f-display);font-size:20px;margin:0}.rgrid ol{margin:8px 0 0;padding-left:22px;display:grid;gap:6px}.rgrid li span{color:var(--asche)}
-.locks{display:grid;gap:8px}.lock{display:grid;grid-template-columns:auto 1fr auto auto;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;border:2px solid var(--rand);background:var(--fach);min-height:56px;cursor:pointer}
-.lock input{width:26px;height:26px;accent-color:var(--gut)}.lock span{color:var(--asche)}.lock i{font-style:normal;font-weight:700;color:var(--asche);min-width:76px;text-align:right}.lock.on{border-color:var(--gut)}.lock.on i{color:var(--gut)}
-body.inround #unlock{display:none}
+.locks{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:8px}
+.lkap{border:1px solid var(--rand);border-radius:16px;padding:4px 14px 12px;margin-top:8px}.lkap:not([open]){padding-bottom:4px}.lkap>summary{justify-content:flex-start;font-family:var(--f-display);font-size:20px;color:var(--stahl)}.lkap>summary span{margin-left:auto;font-family:var(--f-body);font-size:16px;font-weight:400;color:var(--asche)}
+.lockz{border-radius:14px;border:2px solid var(--rand);background:var(--fach);padding:10px 14px 2px}.lockz.on{border-color:var(--gut)}
+.lock{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;min-height:46px;cursor:pointer}.lock input{width:28px;height:28px;accent-color:var(--gut);margin:0}.lt b{display:block;font-size:18px}.lt small{color:var(--asche);font-size:15.5px;font-weight:400}.lock i{font-style:normal;font-weight:700;color:var(--asche);text-align:right}.lock em{display:block;font-style:normal;font-weight:400;font-size:15px;color:var(--papier)}.lockz.on .lock i{color:var(--gut)}
+.linfo summary{min-height:36px;font-size:15px;font-weight:400;color:var(--asche)}p>b.wg{display:inline!important;font:700 1em var(--f-body)!important;color:var(--papier)!important}.linfo p{font-size:16px;color:var(--asche);margin:0 0 10px!important;padding-left:24px}
+.stl{display:grid;gap:8px}.stl details{background:var(--fach);border-radius:12px;padding:4px 14px 8px}.stl summary{align-items:flex-start;padding:8px 0;line-height:1.35}.stl summary span{display:block;font-weight:400;color:var(--asche);font-size:16px;margin-top:3px}.stl p,.fzz p{font-size:16px;color:var(--asche);margin:0 0 6px!important}.fzz p b{color:var(--papier)}
+.chip[aria-pressed="true"]{border-color:var(--stahl);color:var(--stahl)}.vorsch{color:var(--stahl);display:inline-block;padding:8px 0;font-weight:700}
+#kinder-n{font-weight:400;margin-left:auto;font-size:16px}.board li .who{white-space:normal}.board li .who small{display:block;margin:2px 0 0;line-height:1.35}
+.fzz summary{min-height:0;padding:2px 0}.fzz summary .fz{flex:1}.fz{display:grid;grid-template-columns:minmax(150px,1fr) 2fr;gap:12px;align-items:center;margin:7px 0}.fbar{display:flex;height:30px;border-radius:8px;overflow:hidden;background:var(--fach)}.fbar i{display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:700;color:#0e1219}.ga{background:var(--gut)}.gb{background:var(--funke)}.gc{background:#ff8f6b}.flg{margin-right:14px}.flg i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.gstat{margin:-2px 0 4px;padding:0 14px}
+body.inround #plan,body.inround #unlock,body.inround #reward,body.inround #stolper,body.inround #fitbox,body.inround #kinder,body.inround #hilfe,body.inround #admin{display:none}
+body:not(.beam) #rang-t,body.inround #rang-t,body.beam.ohnerang #live .rl,body.beam.ohnerang #podium,body.beam.ohnerang #next,body.beam.ohnerang .rl0,body.wenige #podium,body.wenige #next,body.wenige .rl,body:not(.wenige) .rl0,body.beam .rl0{display:none}
+#klasse{display:grid;gap:10px}.kl-p{font-size:20px}.kl-p b{font-family:var(--f-display);font-size:34px;color:var(--funke)}.kl-b{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;font-size:18px;align-items:baseline}.kl-b u{grid-column:1/3;display:block;height:14px;border-radius:8px;background:var(--fach);overflow:hidden;text-decoration:none}.kl-b u i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--glut),var(--funke));transition:width .6s}.kl-b span{color:var(--asche)}body.beam .kl-b{font-size:clamp(20px,2.6vh,28px)}body.beam .kl-b u{height:20px}body.beam .kl-p{font-size:clamp(22px,3vh,32px)}body.beam .kl-p b{font-size:clamp(38px,6vh,64px)}
+#stopp[aria-pressed="true"]{background:var(--funke);color:#2a1a05;font-weight:700}
+.klemmt{margin:0}.klemmt dt{font-weight:700;margin-top:12px}.klemmt dd{margin:2px 0 0;color:var(--asche)}
+#druck{display:none}
+@media print{body{background:#fff;color:#000}main{display:none!important}#druck{display:block;text-align:center;font-size:17pt;line-height:1.35}#druck h1{font-size:34pt;margin:0 0 10pt}#druck .d1{margin:12pt 0 4pt}#druck .d2{font-weight:700;font-size:18pt;word-break:break-all}#druck .d3{font-family:var(--f-display);font-weight:700;font-size:64pt;letter-spacing:.1em;line-height:1.1}#druck .d4{text-align:left;margin:16pt 0 0}#druck .d4 u{display:inline-block;width:62%;border-bottom:1.5pt solid #000;text-decoration:none}#druck .d5{font-size:13pt;margin-top:14pt}#d-qr{display:grid;place-items:center;margin:8pt 0}#d-qr img,#d-qr canvas{width:100mm!important;height:100mm!important}@page{size:A4;margin:16mm}}
 .rkurs{font-family:var(--f-display);font-size:20px;color:var(--funke)}
 .rtext{font-family:var(--f-display);font-size:clamp(26px,3.6vw,46px);line-height:1.2}
 .ropts{list-style:none;display:grid;gap:10px;padding:0}.ropts li{border:2px solid var(--rand);border-radius:14px;padding:12px 16px;font-size:clamp(19px,2.2vw,28px);background:var(--fach)}
 .ropts li.ok{border-color:var(--gut);color:var(--gut)}
 .rsol{border-left:4px solid var(--funke);background:var(--fach);border-radius:0 14px 14px 0;padding:14px 16px;font-size:clamp(19px,2.4vw,34px);line-height:1.45}
 .ropts .cnt{float:right;font-family:var(--f-display);color:var(--funke)}
-body.beam .nobeam{display:none}
+body.beam .nobeam,body.beam:not(.inround) #round,body:not(.beam) #gbeam,body.inround #gbeam{display:none}
+.gz{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:center;font-size:clamp(15px,1.7vw,22px);color:var(--asche)}.gz b{display:block;font-family:var(--f-display);font-size:clamp(36px,6vw,84px);line-height:1.05;color:var(--papier);font-variant-numeric:tabular-nums}.gz .zd b{color:var(--stahl)}.gz .za b{color:var(--funke)}.gz .zz b{color:var(--glut)}
+#gzk{grid-column:1/-1;margin-top:10px;border-top:1px solid var(--rand);padding-top:10px;display:grid;gap:4px}#gzk .gz{gap:6px;font-size:14px;display:grid;grid-template-columns:repeat(4,1fr);background:none;border:0;padding:0}#gzk .gz div{display:block}#gzk .gz b{font-size:25px}#gzk .gz .zd b{color:var(--stahl)}#gzk .gz .za b{color:var(--funke)}#gzk .gz .zz b{color:var(--glut)}
+body.beam:has(#stopp[aria-pressed="true"]):has(#gbeam:not([hidden])) #join,body.beam:has(#stopp[aria-pressed="true"]):has(#gbeam:not([hidden])) #live{display:none}
+body.beam:has(#stopp[aria-pressed="true"]) .gz{font-size:clamp(20px,2.8vw,38px);padding:9vh 0}body.beam:has(#stopp[aria-pressed="true"]) .gz b{font-size:clamp(54px,10.5vw,160px)}
+#r-idle,#r-run{display:flex;flex-direction:column;gap:14px}
+@media screen and (min-width:900px){body:not(.beam) header{position:sticky;top:0;z-index:20;margin:-24px -20px 0;padding:12px 20px;background:rgba(14,18,25,.95)}body:not(.beam) header h1{font-size:28px}}
+@media (max-width:599px){#qr{justify-self:center}.podium .nm{white-space:normal!important;overflow-wrap:anywhere;font-size:17px}.podium .pt{white-space:normal;font-size:14px}}
+#open-w{display:grid;gap:12px;padding:16px 18px;border:2px solid var(--stahl);border-radius:16px;background:var(--fach)}#closed:has(#open-w:not([hidden]))>.tools .btn{background:transparent;border:2px solid var(--rand);color:var(--papier)}
 .rstat{font-family:var(--f-display);font-size:clamp(20px,2.4vw,30px);color:var(--funke)}
+.naechst{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.naechst>div{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;align-content:start;background:var(--fach);border:1.5px solid var(--rand);border-radius:14px;padding:10px 14px}.naechst small,.naechst span{grid-column:1;color:var(--asche);font-size:15px}.naechst .fe{color:var(--papier);margin-top:4px}.naechst b{grid-column:1;font-family:var(--f-display);font-size:19px}.naechst p{grid-column:1/-1;font-size:16px;color:var(--asche);margin-top:6px}.naechst .kn2{grid-column:1/-1;display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;margin-top:10px}.naechst .kn2 .btn{min-height:48px;padding:8px 18px;font-size:18px}.naechst .schild,.linfo .schild{color:var(--funke)}.naechst .btn.alt{grid-column:2;grid-row:1/4;min-height:48px;padding:8px 18px;font-size:18px}
+.vor{margin-top:14px;border:1.5px dashed var(--rand);border-radius:14px;padding:10px 14px}.vor summary{cursor:pointer;font-weight:700;color:var(--stahl)}.ein{display:inline-flex;align-items:center;gap:10px;min-height:44px}.ein input{width:24px;height:24px;accent-color:var(--gut)}
 .sel{display:flex;align-items:center;gap:8px;font-weight:700}.sel select{font:inherit;min-height:52px;padding:8px 12px;border-radius:14px;background:var(--fach);color:inherit;border:2px solid var(--rand)}
 .podium{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end;min-height:150px}
-.podium div{border-radius:16px 16px 0 0;background:var(--fach);border:1px solid var(--rand);border-bottom:0;padding:14px 10px;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;overflow:hidden}
-.podium .p1{order:2;min-height:150px;background:rgba(255,214,107,.14);border-color:var(--funke)}
-.podium .p2{order:1;min-height:115px}
-.podium .p3{order:3;min-height:90px}
+.podium div{border-radius:16px;background:var(--fach);border:1px solid var(--rand);padding:14px 10px;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;overflow:hidden}
+.podium .p1{order:2;min-height:188px;background:rgba(255,214,107,.14);border-color:var(--funke)}
+.podium .p2{order:1;min-height:162px}
+.podium .p3{order:3;min-height:138px}
+#r-pod .nm{white-space:normal;overflow:visible;overflow-wrap:anywhere;line-height:1.15}
 .rk{font-family:var(--f-display);font-weight:700;font-size:24px;color:var(--asche)}
 .podium .p1 .rk{color:var(--funke)}
 .nm{font-family:var(--f-display);font-weight:600;font-size:clamp(19px,2.8vw,30px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pt{font-variant-numeric:tabular-nums;color:var(--asche);white-space:nowrap}
 .next{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.next div{display:flex;align-items:baseline;gap:12px;border-radius:0 0 16px 16px;background:var(--fach);border:1px solid var(--rand);padding:12px 16px;overflow:hidden}
+.next div{display:flex;align-items:baseline;gap:12px;border-radius:16px;background:var(--fach);border:1px solid var(--rand);padding:12px 16px;overflow:hidden}
 .next .nm{flex:1;font-size:clamp(18px,2.4vw,26px)}
 details{border:0}
 summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;align-items:center}
@@ -108,11 +133,12 @@ details>*:not(summary){margin-top:10px}
 .board{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
 .board li{display:grid;grid-template-columns:2.2em 1fr auto auto auto;gap:10px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--fach);font-size:18px}
 .board li .pos{font-family:var(--f-display);font-weight:700;color:var(--asche);font-variant-numeric:tabular-nums}
-.board li .who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
-.board li .who small{font-weight:400;color:var(--asche);font-size:15px;margin-left:8px}
+.board li .who{overflow-wrap:anywhere;min-width:0;font-weight:700}
+.board li .who small{font-weight:400;color:var(--asche);font-size:15px}
 .board li .st{color:var(--funke);letter-spacing:2px;min-width:3.4em;text-align:right}
 .board li .sc{font-family:var(--f-display);font-weight:700;font-variant-numeric:tabular-nums}
 .board li button{border:1px solid var(--rand);border-radius:10px;padding:8px 14px;font-size:16px;min-height:46px}
+.board li .kn{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.board li .cz{grid-column:1/-1;color:var(--asche);font-size:16px;line-height:1.5}.board li .cz b{display:block;font-family:var(--f-display);font-size:26px;letter-spacing:.06em;color:var(--funke)}.board li .cz b.nm{display:inline;font-size:inherit;letter-spacing:0}.board li .ls{grid-column:1/-1;border-top:1px solid var(--rand);padding:10px 0 4px;font-size:16px;line-height:1.45;color:var(--asche)}.ls p{margin:0 0 8px}.ls b{color:var(--papier)}.ls .lf{border-left:3px solid var(--rand);padding-left:12px;color:var(--papier)}.ls .lf span{display:block;color:var(--asche)}
 .board li.gap{display:block;background:none;color:var(--asche);font-size:16px}
 body.inround #join,body.inround #live{display:none}
 body.beam #switch,body.beam #admin,body.beam #live-msg,body.beam header a,body.beam #logout{display:none}
@@ -123,17 +149,23 @@ body.beam .code{font-size:clamp(56px,10vh,120px)}
 body.beam #qr{padding:8px}
 body.beam #qr img,body.beam #qr canvas{width:clamp(130px,20vh,210px)!important;height:clamp(130px,20vh,210px)!important}
 body.beam .podium,body.beam .podium .p1{min-height:clamp(110px,17vh,220px)}
+body.beam.inround #r-run{gap:10px}body.beam.inround .rtext{font-size:clamp(24px,3vw,46px)}body.beam.inround .ropts{gap:8px;margin:0}body.beam.inround .ropts li{padding:8px 16px}body.beam.inround .rsol{padding:10px 16px;font-size:clamp(19px,2.2vw,34px);line-height:1.4}
+#spr{display:none;flex-basis:100%;gap:8px;overflow-x:auto}body:not(.beam):not(.inround):not(.explain):has(#unlock:not([hidden])) #spr{display:flex}#spr a{flex:none;display:inline-flex;align-items:center;min-height:42px;padding:4px 13px;border-radius:10px;border:1px solid var(--rand);background:var(--fach);color:var(--papier);font-size:15.5px;text-decoration:none}#spr a:active{border-color:var(--stahl)}
+body:has(#plan[hidden]) #spr [href="#plan"],body:has(#stolper[hidden]) #spr [href="#stolper"],body:has(#fitbox[hidden]) #spr [href="#fitbox"]{display:none}main>section{scroll-margin-top:140px}
+.naechst .fe b{font:700 1em var(--f-body)}.naechst p:not(.fe){order:2}.naechst .kn2{order:1;margin:8px 0 4px}
+@media (max-width:899px){body:not(.beam) #stopp:not([hidden]){position:fixed;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;min-height:52px;border:2px solid var(--stahl);font-weight:700;box-shadow:0 0 0 14px rgba(14,18,25,.92)}main{padding-bottom:110px}main>section{scroll-margin-top:12px}}@media (max-width:599px){body:not(.beam) #beam{display:none}}
 body.beam .podium .p2{min-height:clamp(88px,13vh,170px)}
 body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
 @media (max-width:640px){.join{grid-template-columns:1fr}.next{grid-template-columns:1fr}
-  .board li{grid-template-columns:2.2em 1fr auto;row-gap:6px}.board li .st{display:none}.board li button{grid-column:1/-1}}
+  .board li{grid-template-columns:2.2em 1fr auto;row-gap:6px}.board li .st{display:none}.board li .kn{grid-column:1/-1;justify-content:flex-start}}
 </style>
 </head>
 <body>
 <main>
   <header>
-    <h1>Atom<i>schmiede</i> · Lehrkraft</h1>
-    <span class="tools"><button class="chip" id="switch" type="button" hidden>Raum wechseln</button><button class="chip" id="beam" type="button" hidden aria-pressed="false">Beameransicht</button><button class="chip" id="logout" type="button" hidden>Abmelden</button><a href="./">Zum Spiel</a></span>
+    <h1>Atom<i>schmiede</i> · <span id="h-kurs">Lehrkraft</span></h1>
+    <span class="tools"><button class="chip" id="switch" type="button" hidden>Raum wechseln</button><button class="chip" id="stopp" type="button" hidden aria-pressed="false">Alle nach vorn</button><button class="chip" id="beam" type="button" hidden aria-pressed="false">Beameransicht</button><button class="chip" id="rang-t" type="button">Rangliste ausblenden</button><button class="chip" id="logout" type="button" hidden>Abmelden</button><a href="./">Zum Spiel</a></span>
+    <nav id="spr" aria-label="Springe zu"><a href="#plan">Stunde</a><a href="#join">Spielcode</a><a href="#unlock">Freischalten</a><a href="#round">Klassenrunde</a><a href="#stolper">Stolperstellen</a><a href="#fitbox">Meisterprüfung</a><a href="#live">Rangliste</a><a href="#kinder">Alle Kinder</a></nav>
   </header>
 
   <section class="box" id="setup" hidden>
@@ -163,7 +195,14 @@ body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
     <p>Jeder Kurs bekommt einen eigenen Raum mit eigenem Spielcode. Der Raum bleibt offen, bis du ihn schließt. In der Klassenrunde bekommt jeder Kurs eigene Aufgaben.</p>
     <div class="rooms" id="rooms"></div>
     <div class="tools"><button class="btn" id="open" type="button" data-k="G">Raum für den G-Kurs öffnen</button><button class="btn" id="open-e" type="button" data-k="E">Raum für den E-Kurs öffnen</button></div>
+    <div id="open-w" hidden><p><b id="open-t"></b> Was sollen die Kinder zuerst sehen? Alles andere bleibt zu, bis du es öffnest.</p><div class="tools"><button class="btn" type="button" data-start="wasser">Das Rätsel im Wasser</button><button class="btn ghost" type="button" data-start="gold">Goldfolien-Versuch, Teil 1</button></div><p class="dim">In der Reihe kommt zuerst das Rätsel im Wasser. Öffne die Goldfolie erst in der Stunde, in der ihr sie braucht. Sonst ist die Überraschung weg.</p></div>
     <p class="msg err" id="closed-msg" role="alert"></p>
+  </section>
+
+  <section class="box nobeam" id="plan" hidden>
+    <div class="eyebrow" id="plan-head">Deine Stunde</div>
+    <div class="naechst" id="nxt"></div>
+    <p class="msg" id="plan-msg" role="status"></p>
   </section>
 
   <section class="box" id="join" hidden>
@@ -177,24 +216,20 @@ body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
       </div>
       <div id="qr" role="img" aria-label="QR-Code zum Spiel. Der Spielcode ist darin schon eingetragen."></div>
     </div>
-  </section>
-
-  <section class="box nobeam" id="reward" hidden>
-    <div class="eyebrow">Belohnungen</div>
-    <p>Rechnet das Spiel selbst aus. Nur hier bei dir, nicht in der Beameransicht. Wen du belohnst, entscheidest du.</p>
-    <div class="rgrid">
-      <div><h3>Größte Steigerung</h3><p class="dim">Letzte Klassenrunde gegen die Runden davor</p><ol id="rw-up"></ol></div>
-      <div><h3>Dranbleiben</h3><p class="dim">Spieltage in den letzten 14 Tagen, nur Tage mit gelöster Aufgabe</p><ol id="rw-days"></ol></div>
-      <div><h3>Neu geschafft</h3><p class="dim">Bausteine, in den letzten 7 Tagen abgeschlossen</p><ol id="rw-new"></ol></div>
-    </div>
-    <div class="tools"><button class="btn ghost" id="rw-csv" type="button">Als Tabelle herunterladen</button></div>
+    <div class="tools nobeam"><button class="btn ghost" id="druck-b" type="button">Aushang drucken</button></div>
   </section>
 
   <section class="box nobeam" id="unlock" hidden>
     <div class="eyebrow">Freischalten</div>
-    <p>Die Kinder sehen alle Bausteine in ihrer Übersicht. Öffnen können sie nur, was hier eingeschaltet ist. Eine Änderung kommt nach etwa zwei Sekunden auf den iPads an.</p>
-    <div class="locks" id="locks"></div>
+    <p>Die Kinder können nur öffnen, was hier eingeschaltet ist. Eine Änderung kommt nach etwa zwei Sekunden auf den iPads an.</p>
+    <p class="dim">Faustregel: In Kapitel 2 und bei den Ionen können die Kinder das Neue im Spiel herausfinden. In Kapitel 1 und 3 zeigt das Spiel Versuchsergebnisse. Dort kommt zuerst der echte Versuch.</p>
+    <div id="locks"></div>
     <p class="msg" id="unlock-msg" role="status"></p>
+  </section>
+
+  <section class="box" id="gbeam" hidden>
+    <div class="eyebrow">Goldfolien-Versuch, Teil 1 · Alle zusammen</div>
+    <div class="gz" id="gbeam-z"></div>
   </section>
 
   <section class="box" id="round" hidden>
@@ -202,11 +237,20 @@ body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
       <div class="eyebrow">Klassenrunde</div>
       <p class="rkurs" id="r-kurs"></p>
       <p>Alle Kinder bekommen gleichzeitig dieselbe Aufgabe und geben einmal ab. Du löst vorn auf und schaltest weiter. Es zählt nur, ob die Lösung stimmt. Gleiche Punktzahl heißt gleicher Platz. Das Einzelspiel wird dafür unterbrochen, der Spielstand bleibt. Kinder auf dem Startbild müssen erst „Schmiede öffnen“ tippen.</p>
+      <p class="dim">Rechne mit zwei Minuten je Aufgabe. Am einfachsten geht es mit zwei Geräten: Der Rechner am Beamer steht in der Beameransicht, du steuerst auf dem iPad.</p>
       <div class="tools">
-        <label class="sel">Stoff bis <select id="r-ds"><option value="2">DS 2: Kern und Hülle</option><option value="3">DS 3: Isotope</option><option value="4" selected>DS 4: Schalenmodell</option><option value="5">DS 5: Periodensystem</option></select></label>
+        <label class="sel" id="r-dsl">Stoff bis <select id="r-ds"><option value="2">DS 2: Kern und Hülle</option><option value="3" selected>DS 3: Schalenmodell</option><option value="4">DS 4: Isotope</option><option value="5">DS 5: Periodensystem</option></select></label>
         <label class="sel">Aufgaben <select id="r-n"><option>4</option><option selected>6</option><option>8</option></select></label>
         <button class="btn" id="r-start" type="button">Klassenrunde starten</button>
       </div>
+      <details class="nobeam vor" id="r-vor"><summary>Vorschlag: Aufgaben nach Themen auswählen</summary>
+        <p>Statt der Nummer einer Doppelstunde wählst du das Thema. So passt die Auswahl auch in den nächsten Jahren, und die Kapitel 3 und 4 sind dabei.</p>
+        <label class="ein"><input type="checkbox" id="r-tan"> Ausprobieren</label>
+        <div class="tools" id="r-thb" hidden>
+          <label class="sel">Thema <select id="r-th"></select></label>
+          <label class="ein"><input type="checkbox" id="r-alt" checked> ein Drittel aus früheren Themen, die schon frei sind</label>
+        </div>
+      </details>
     </div>
     <div id="r-run" hidden>
       <div class="eyebrow" id="r-head"></div>
@@ -214,7 +258,7 @@ body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
       <ul class="ropts" id="r-opts"></ul>
       <div class="rsol" id="r-sol" hidden></div>
       <div class="podium" id="r-pod" hidden></div>
-      <ol class="board nobeam" id="r-list" hidden></ol>
+      <details class="nobeam" id="r-alle" hidden><summary>Alle Ergebnisse (nur für dich)</summary><ol class="board" id="r-list"></ol></details>
       <p class="rstat" id="r-stat"></p>
       <p class="dim nobeam" id="r-miss"></p>
       <div class="tools"><button class="btn" id="r-next" type="button">Auflösen</button><button class="btn ghost" id="r-explain" type="button" hidden>Am Modell erklären</button><button class="btn ghost" id="r-stop" type="button">Runde abbrechen</button></div>
@@ -238,17 +282,70 @@ body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
     </div>
   </section>
 
-  <section class="box" id="live" hidden>
-    <div class="board-head"><b>Rangliste: die besten 5</b><span class="dim" id="count"></span></div>
-    <div class="podium" id="podium"></div>
-    <div class="next" id="next"></div>
-    <p class="dim small" id="live-msg">Gespeichert werden Spielername, Punkte, die Zahl der geschafften Aufträge, die Hilfe-Stufe und die Schmiede-Wertung. Die Rangliste sieht nur dieses Konto. Beim Schließen wird alles gelöscht.</p>
+  <section class="box nobeam" id="stolper" hidden>
+    <div class="board-head"><b>Stolperstellen</b><span class="tools"><button class="chip" type="button" data-st="0" aria-pressed="true">diese Stunde</button><button class="chip" type="button" data-st="1" aria-pressed="false">letzte 7 Tage</button></span></div>
+    <p>Diese Fragen haben die meisten Kinder zuerst falsch beantwortet. Tippe auf eine Frage, dann siehst du die Namen.</p>
+    <div class="stl" id="st-l"></div>
+    <p class="dim small">So nutzt du sie: Lies eine Frage zu Beginn der nächsten Stunde vor. Jedes Kind schreibt seine Antwort auf. Dann klärt ihr, was an der häufigen falschen Antwort nicht stimmt.</p>
   </section>
 
-  <section class="box" id="admin" hidden>
-    <details id="admin-box">
-      <summary>Alle Kinder sehen, Einträge entfernen, Spielraum schließen</summary>
+  <section class="box nobeam" id="fitbox" hidden>
+    <div class="board-head"><b>Meisterprüfung</b><span class="dim" id="fit-n"></span></div>
+    <div id="fit-t"></div>
+    <p class="dim small"><span class="flg"><i class="ga"></i>beide Fragen richtig</span> <span class="flg"><i class="gb"></i>eine von zwei, das klappt auch mit Raten</span> <span class="flg"><i class="gc"></i>keine</span></p>
+    <p class="dim small">Behandle Gelb wie Rot, bis das Kind es dir erklären kann. Tippe auf ein Thema, dann siehst du die Namen. Für die Übungsstunde kannst du danach Gruppen bilden.</p>
+  </section>
+
+  <section class="box" id="live" hidden>
+    <div class="board-head"><b>Unsere Klasse</b><span class="dim" id="count"></span></div>
+    <div id="klasse"></div>
+    <div class="board-head rl"><b id="rl-t">Rangliste: ganz vorn</b><span class="tools" id="rl-um" hidden><button class="chip" type="button" data-rl="0" aria-pressed="true">diese Woche</button><button class="chip" type="button" data-rl="1" aria-pressed="false">gesamt</button></span></div>
+    <p class="dim small rl0">Die Rangliste erscheint, sobald sechs Kinder Punkte haben. So steht niemand als Schlusslicht da.</p>
+    <div class="podium" id="podium"></div>
+    <div class="next" id="next"></div>
+    <p class="dim small" id="live-msg">Punkte und Ränge messen vor allem Spielzeit. Nimm sie für ein Lob. Für die Note zählt, was du im Unterricht siehst: Protokoll, Auswertungsbogen, Heft, Gespräch und Test.</p>
+  </section>
+
+  <section class="box nobeam" id="kinder" hidden>
+    <details id="kinder-box">
+      <summary>Alle Kinder<span class="dim" id="kinder-n"></span></summary>
       <ol class="board" id="board"></ol>
+      <div class="tools"><button class="btn ghost" id="rw-csv" type="button">Als Tabelle herunterladen</button></div>
+    </details>
+  </section>
+
+  <section class="box nobeam" id="reward" hidden>
+    <details id="reward-box">
+      <summary>Belohnungen: Wer hat sich gesteigert, wer bleibt dran?</summary>
+      <p>Rechnet das Spiel selbst aus. Nur hier bei dir, nicht in der Beameransicht. Wen du belohnst, entscheidest du.</p>
+      <div class="rgrid">
+        <div><h3>Größte Steigerung</h3><p class="dim">Letzte Klassenrunde gegen die Runden davor</p><ol id="rw-up"></ol></div>
+        <div><h3>Dranbleiben</h3><p class="dim">Spieltage in den letzten 14 Tagen, nur Tage mit gelöster Aufgabe</p><ol id="rw-days"></ol></div>
+        <div><h3>Neu geschafft</h3><p class="dim">Bausteine, in den letzten 7 Tagen abgeschlossen</p><ol id="rw-new"></ol></div>
+      </div>
+    </details>
+  </section>
+
+  <section class="box nobeam" id="hilfe" hidden>
+    <details id="hilfe-box">
+      <summary>Wenn etwas klemmt</summary>
+      <dl class="klemmt">
+        <dt>Ein Kind hat gefehlt</dt><dd>Erst das Heft des Nachbarn, dann der Baustein zur Stunde. Muss es ein Protokoll noch schreiben, spielt es danach.</dd>
+        <dt>Ein Kind ist früher fertig</dt><dd>Wörterbuch, „Zu zweit üben“. Oder fehlende Glanzkarten holen. Das Spiel schlägt beides in der Übersicht vor.</dd>
+        <dt>Ein Kind hat kein iPad</dt><dd>Zu zweit an ein Gerät. Nach der Hälfte wird getauscht.</dd>
+        <dt>Das WLAN ist weg</dt><dd>Was schon offen war, läuft weiter. Neue Bausteine und die Klassenrunde brauchen Netz. Leg ein Ersatzblatt bereit.</dd>
+        <dt>Der Stand eines Kindes ist weg</dt><dd>Unter „Alle Kinder“ steht beim Namen der Speicher-Code. Das Kind meldet sich mit demselben Spielernamen an, tippt in der Übersicht unten auf „Speicher-Code“ und gibt ihn ein.</dd>
+        <dt>So geht erst gar kein Stand verloren</dt><dd>Safari kann ihn löschen, wenn das Spiel eine Woche lang nicht geöffnet wird, zum Beispiel in den Ferien. Hilfe: Die Kinder tippen in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“, am besten beim ersten Mal, noch bevor sie einen Namen eintragen. Wer schon in Safari gespielt hat, nimmt den Speicher-Code mit.</dd>
+        <dt>Zwei Kinder haben denselben Namen</dt><dd>Das Spiel zählt sie als ein Kind. Eins hängt eine Zahl an.</dd>
+        <dt>Vertretung</dt><dd>Öffne am Vortag einen Baustein zum Üben, zum Beispiel Isotope. Die Vertretung braucht nur Spielcode und Auftrag: „Spielt 20 Minuten. Schreibt den Merksatz ins Heft. Erklärt ihn euch gegenseitig.“</dd>
+      </dl>
+    </details>
+  </section>
+
+  <section class="box nobeam" id="admin" hidden>
+    <details id="admin-box">
+      <summary>Daten und Spielraum löschen</summary>
+      <p>Gespeichert werden je Kind: Spielername, Punkte, geschaffte Bausteine, die letzten falschen Antworten mit Uhrzeit, Spieltage, Zahlen aus dem Goldfolien-Versuch, Speicher-Code, Ergebnisse der Klassenrunden und der Meisterprüfung. Die Daten liegen in einer Datenbank von Google. Nur dein Konto kann sie lesen. „Spielraum schließen“ löscht sie dort. Auf dem Gerät des Kindes bleibt sein eigener Stand. Schließ den Raum nach dem Test.</p>
       <div class="tools">
         <button class="btn ghost" id="clear" type="button">Alle Einträge löschen</button>
         <button class="btn danger" id="close" type="button">Spielraum schließen und alles löschen</button>
@@ -258,21 +355,47 @@ body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
     </details>
   </section>
 </main>
+<section id="druck" aria-hidden="true"><h1>Atomschmiede<span id="d-kurs"></span></h1><p class="d1">1. Scanne den Code oder öffne diese Adresse:</p><div id="d-qr"></div><p class="d2" id="d-url"></p><p class="d1">2. Denk dir einen Spielernamen aus. Nimm nicht deinen echten Namen.</p><p class="d1">3. Trag diesen Spielcode ein:</p><p class="d3" id="d-code"></p><p class="d1">4. Schreib vorn in dein Heft:</p><p class="d4">Mein Spielername: <u></u></p><p class="d4">Mein Speicher-Code: <u></u></p><p class="d5">Den Speicher-Code findest du im Spiel unten in der Übersicht. Damit holst du deinen Stand auf jedem Gerät zurück.</p></section>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script src="lib/qrcode.min.js"></script>
 <script src="config.js"></script>
 <script src="net.js"></script>
 <script src="tasks.js"></script>
+<script src="bausteine.js"></script>
 <script>
 (function(){
 'use strict';
 var $=function(id){return document.getElementById(id)},NET=window.AtomNet,KEY='atom-lehrer',AUFTRAEGE=11;
-var RANKS=[[0,'Lehrling'],[500,'Laborassistenz'],[1200,'Schmiedeprofi'],[2000,'Laborleitung'],[2800,'Legende der Schmiede']];
+var RANKS=window.ATOM_RAENGE;
+// Rangliste am Beamer: diese Woche oder alles zusammen
+var RLG=false;$('rl-um').addEventListener('click',function(e){var b=e.target.closest('[data-rl]');if(!b)return;RLG=b.getAttribute('data-rl')==='1';[].forEach.call(this.children,function(x){x.setAttribute('aria-pressed',x===b)});refresh()});
+// Spielnamen, die vorn nicht stehen sollen. Gilt nur auf diesem Gerät.
+var HID={};try{HID=JSON.parse(localStorage.getItem(KEY+'-weg')||'{}')}catch(e){}
+function nm(n){return HID[String(n).toLowerCase()]?'Name verdeckt':n}
 function rang(s){var r=RANKS[0][1];for(var i=0;i<RANKS.length;i++){if(s>=RANKS[i][0])r=RANKS[i][1]}return r}
 var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 function get(){try{return localStorage.getItem(KEY)||''}catch(e){return ''}}
 function set(v){try{if(v){localStorage.setItem(KEY,v)}else{localStorage.removeItem(KEY)}}catch(e){}}
-var code=get(),timer=null,armed=null,armT=0,KURS='';
+var code=get(),timer=null,armed=null,armT=0,KURS='',CAUF='',ALLE=[];
+// Ist der Stand auf einem iPad weg, liest die Lehrkraft dem Kind hier seinen Speicher-Code vor
+function codeZeile(x){return '<span class="cz"><b>'+esc(x.c)+'</b>Mit dem Spielernamen <b class="nm">'+esc(x.name)+'</b> anmelden, in der Übersicht unten auf „Speicher-Code“ tippen und den Code eingeben. Danach den alten Eintrag hier entfernen.</span>'}
+// Lernstand eines Kindes: geschaffte Bausteine, Meisterprüfung, Klassenrunden und die letzten falschen Antworten
+var LSAUF='';
+function lernstand(x){
+  var l=ALLE.filter(function(y){return y.name.toLowerCase()===x.name.toLowerCase()}),o=byKid(l)[0]||x,ab=Date.now()-14*864e5,fe={},h='',f=o.f;
+  function z(t,s){return s?'<p><b>'+t+'</b> '+s+'</p>':''}
+  function th(v){return f?(window.ATOM_FIT||[]).filter(function(t){return f[t[0]]===v&&(!t[3]||KURS!=='G')}).map(function(t){return esc(t[1])}).join(' · '):''}
+  var ms=MODS.filter(function(m){return !(m.e&&KURS==='G')}),ge=ms.filter(function(m){return hat(o,m.id)}),nf=ms.filter(function(m){return OPEN&&OPEN[m.id]&&!hat(o,m.id)});
+  l.forEach(function(y){y.x.forEach(function(e){if(!e||!e.q||!(e.t>=ab))return;var a=fe[e.q]=fe[e.q]||{q:e.q,a:e.a,t:e.t,n:0};a.n++;if(e.t>=a.t){a.t=e.t;a.a=e.a}})});
+  var fl=Object.keys(fe).map(function(k){return fe[k]}).sort(function(a,b){return b.t-a.t}).slice(0,6),n=days14(o);
+  h+=z('Geschafft:',ge.map(function(m){return esc(m.t)}).join(' · ')||'noch kein Baustein')+z('Offen, noch nicht geschafft:',nf.map(function(m){return esc(m.t)}).join(' · '));
+  h+=z('Meisterprüfung, sitzt:',th(2))+z('Fast:',th(1))+z('Noch üben:',th(0));
+  h+=z('Klassenrunden:',o.h.slice(-5).map(function(e){var d=dayStr(e.id).split('-');return d[2]+'.'+d[1]+'. '+e.c+' von '+e.n}).join(' · '));
+  h+=z('Gespielt:',n?'an '+n+(n===1?' Tag':' Tagen')+' in den letzten zwei Wochen':'in den letzten zwei Wochen nicht');
+  h+=fl.length?'<p><b>Hier hing das Kind zuletzt</b> (zwei Wochen):</p>'+fl.map(function(e){return '<p class="lf">'+esc(e.q)+'<span>'+(e.a==='weiß ich noch nicht'?'Hat ehrlich „Weiß ich noch nicht“ getippt':'Antwort: „'+esc(e.a)+'“'+(e.n>1?', '+e.n+'-mal falsch':''))+', '+wann(e.t)+'</span></p>'}).join(''):'<p>In den letzten zwei Wochen hat das Kind keine Frage falsch beantwortet.</p>';
+  return '<div class="ls">'+h+'</div>';
+}
 function kname(k){return k==='G'?'G-Kurs':k==='E'?'E-Kurs':'ohne Kurs'}
 var gameUrl=location.href.replace(/[?#].*$/,'').replace(/lehrer\.html$/,'');
 function say(id,text,kind){var el=$(id);el.textContent=text||'';el.className='msg'+(kind?' '+kind:'')}
@@ -282,17 +405,30 @@ if(!NET||!NET.on){$('setup').hidden=false;return}
 
 function view(name){
   clearInterval(timer);
-  ['login','denied','closed','join','reward','unlock','round','explain','live','admin'].forEach(function(id){$(id).hidden=true});document.body.classList.remove('explain');
-  $('logout').hidden=!NET.teacherUid();$('beam').hidden=name!=='room';$('switch').hidden=name!=='room';
+  ['login','denied','closed','plan','join','reward','unlock','round','explain','live','kinder','hilfe','admin','gbeam','stolper','fitbox'].forEach(function(id){$(id).hidden=true});document.body.classList.remove('explain');
+  $('logout').hidden=!NET.teacherUid();$('beam').hidden=$('stopp').hidden=name!=='room';$('switch').hidden=name!=='room';$('h-kurs').textContent='Lehrkraft';
   if(name!=='room')beam(false);
   if(name==='login'){$('login').hidden=false}
   else if(name==='denied'){$('denied').hidden=false;$('uid').textContent=NET.teacherUid()||''}
-  else if(name==='closed'){$('closed').hidden=false}
-  else{['join','reward','unlock','round','live','admin'].forEach(function(id){$(id).hidden=false})}
+  else if(name==='closed'){$('closed').hidden=$('hilfe').hidden=false}
+  else{['plan','join','reward','unlock','round','live','kinder','hilfe','admin'].forEach(function(id){$(id).hidden=false})}
 }
 // Beameransicht: nur Adresse, Code, QR und die besten 5. Die Verwaltung bleibt verborgen.
 function beam(on){document.body.classList.toggle('beam',on);$('beam').textContent=on?'Beameransicht beenden':'Beameransicht';$('beam').setAttribute('aria-pressed',on)}
 $('beam').addEventListener('click',function(){beam(!document.body.classList.contains('beam'))});
+// Sprungleiste: „Alle Kinder“ klappt die Liste gleich auf
+$('spr').addEventListener('click',function(e){if(e.target.hash==='#kinder')$('kinder-box').open=true});
+// Rangliste am Beamer: Die Lehrkraft entscheidet, das Gerät merkt es sich
+function rangZeig(an){document.body.classList.toggle('ohnerang',!an);$('rang-t').textContent=an?'Rangliste ausblenden':'Rangliste einblenden'}
+try{rangZeig(localStorage.getItem(KEY+'-rang')!=='0')}catch(e){rangZeig(true)}
+$('rang-t').addEventListener('click',function(){var an=document.body.classList.contains('ohnerang');rangZeig(an);try{localStorage.setItem(KEY+'-rang',an?'1':'0')}catch(e){}});
+// Alle nach vorn: Auf den iPads steht „Schau nach vorn“, bis die Lehrkraft weiterspielen lässt
+var PAUSE=false,pauseBusy=0;
+function pausePaint(an){PAUSE=an;$('stopp').textContent=an?'Weiter spielen':'Alle nach vorn';$('stopp').setAttribute('aria-pressed',an)}
+$('stopp').addEventListener('click',function(){var an=!PAUSE;pauseBusy=Date.now()+4000;pausePaint(an);NET.setPause(code,an).then(function(){pauseBusy=0},function(){pauseBusy=0;pausePaint(!an);say('unlock-msg',NETERR,'err')})});
+// Aushang für die Klasse
+$('druck-b').addEventListener('click',function(){$('d-kurs').textContent=KURS?' · '+kname(KURS):'';$('d-url').textContent=$('url').textContent;$('d-code').textContent=code;$('d-qr').innerHTML='';
+  try{new QRCode($('d-qr'),{text:gameUrl+'?code='+code,width:420,height:420,correctLevel:QRCode.CorrectLevel.M})}catch(e){}setTimeout(function(){window.print()},120)});
 // Nach der Anmeldung: Darf dieses Konto lesen? Gibt es schon einen offenen Spielraum?
 function enter(){
   if(!NET.teacherUid()){view('login');return}
@@ -323,48 +459,133 @@ function show(){
   if(window.QRCode){new QRCode($('qr'),{text:gameUrl+'?code='+code,width:190,height:190,correctLevel:QRCode.CorrectLevel.M})}
   refresh();timer=setInterval(refresh,2500);
 }
+// Ein Kind, eine Zeile: Gleicher Spitzname im Raum zählt einmal, auch wenn es das Gerät gewechselt hat
+function einmal(rows){var m={};rows.forEach(function(x){var k=x.name.toLowerCase(),o=m[k];if(o&&o.r&&x.r&&o.r.id===x.r.id){k+='|2';x.name+=' (2)';o=m[k]}if(!o){m[k]=x;return}var n=x.t>o.t?x:o,a=n===x?o:x;n.score=Math.max(n.score,a.score);n.g1=n.g1||a.g1;if(a.r&&(!n.r||a.r.id>n.r.id))n.r=a.r;n.w=n.w.concat(a.w);n.m=(n.m||[]).concat(a.m||[]);n.x=(n.x||[]).concat(a.x||[]);n.f=n.f||a.f;m[k]=n});
+  return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.score-a.score||a.t-b.t})}
+// Was hat das Kind von den offenen Bausteinen geschafft, was fehlt, wann war es zuletzt da?
+function wann(t){if(!t)return '';var d=Math.round((new Date(dayStr(Date.now()))-new Date(dayStr(t)))/864e5);return d<=0?'heute':d===1?'gestern':'vor '+d+' Tagen'}
+function standText(x){
+  var off=MODS.filter(function(m){return (!OPEN||OPEN[m.id])&&!(m.e&&KURS==='G')}),f=off.filter(function(m){return !hat(x,m.id)}),w=wann(x.t);
+  return (off.length-f.length)+' von '+off.length+' offenen Bausteinen'+(f.length?' · es fehlen: '+f.slice(0,3).map(function(m){return esc(m.t)}).join(', ')+(f.length>3?' und '+(f.length-3)+' weitere':''):'')+(w?' · zuletzt '+w:'')+' · '+rang(x.score)+(x.done?' · Gesellenbrief':'')}
+// Fortschritt der ganzen Klasse: zusammen gesammelte Punkte und die Bausteine, an denen gerade gearbeitet wird
+function klassePaint(rows){
+  var n=rows.length,s=0,h='';rows.forEach(function(x){s+=x.score});var zs=s<10000?1000:5000,zi=(Math.floor(s/zs)+1)*zs,pkt=function(x){return String(x).replace(/\B(?=(\d{3})+$)/g,'.')};
+  if(n){var l=MODS.filter(function(m){return OPEN&&OPEN[m.id]&&fertig(m.id)<n}).slice(-3);if(!l.length)l=MODS.filter(function(m){return !OPEN||OPEN[m.id]}).slice(-1);
+    h='<p class="kl-p">Zusammen <b>'+String(s).replace(/\B(?=(\d{3})+$)/g,'.')+'</b> Punkte'+(s?' · noch '+pkt(zi-s)+' bis '+pkt(zi):'')+'</p>'+l.map(function(m){var f=fertig(m.id),fast=document.body.classList.contains('beam')&&f<n&&n-f<=3&&n>=6;return '<div class="kl-b"><b>'+esc(m.id==='probier'&&!fertig('gold2')?'Die Bausteine der Atome':m.t)+'</b><span>'+(fast?'fast alle geschafft':f+' von '+n+' geschafft')+'</span><u><i style="width:'+(fast?85:Math.round(f/n*100))+'%"></i></u></div>'}).join('')}
+  else h='<p class="dim">Noch niemand angemeldet.</p>';
+  $('klasse').innerHTML=h;
+}
 function refresh(){
-  var c=code;
+  if(document.hidden)return;var c=code;
   NET.getRoom(c).then(function(r){
     if(c!==code)return;
-    $('r-start').disabled=false;locksPaint(r.meta?r.meta.open:undefined);KURS=(r.meta&&r.meta.kurs)||'';$('join-head').textContent='Raum '+kname(KURS)+' · So kommt die Klasse ins Spiel';$('r-kurs').textContent=KURS?'Aufgaben für den '+kname(KURS)+'.':'Dieser Raum hat keinen Kurs. Die Aufgaben kommen aus beiden Niveaus.';
+    $('r-start').disabled=false;locksPaint(r.meta?r.meta.open:undefined);KURS=(r.meta&&r.meta.kurs)||'';$('h-kurs').textContent=KURS?kname(KURS):'Lehrkraft';if(Date.now()>pauseBusy)pausePaint(!!(r.meta&&r.meta.pause));$('join-head').textContent='Raum '+kname(KURS)+' · So kommt die Klasse ins Spiel';$('r-kurs').textContent=KURS?'Aufgaben für den '+kname(KURS)+'.':'Dieser Raum hat keinen Kurs. Die Aufgaben kommen aus beiden Niveaus.';
     if($('r-msg').textContent.indexOf('Keine Verbindung')===0)say('r-msg','');
-    roundPaint(r.meta&&r.meta.r,NET.rank(r.players||{}));rewardPaint(NET.rank(r.players||{}));
-    var rows=NET.rank(r.players||{}),done=rows.filter(function(x){return x.done}).length,i,p;
-    $('count').textContent=rows.length+' angemeldet · '+done+' fertig';
-    var pod='';for(i=0;i<3;i++){p=rows[i];pod+='<div class="p'+(i+1)+'"><span class="rk">'+(i+1)+'.</span><span class="nm">'+(p?esc(p.name):'–')+'</span><span class="pt">'+(p?p.score+' Punkte · '+rang(p.score):'')+'</span></div>'}
+    var eins=einmal(NET.rank(r.players||{}));roundPaint(r.meta&&r.meta.r,eins);rewardPaint(NET.rank(r.players||{}));
+    GROWS=eins;locksPaint(0);stolper();fitPaint();
+    var alle=ALLE=NET.rank(r.players||{}),rows=eins,done=rows.filter(function(x){return x.done}).length,i,p;
+    var dop=alle.filter(function(x,i){return alle.some(function(y,j){return j<i&&y.name.toLowerCase()===x.name.toLowerCase()&&Math.abs(y.t-x.t)<600000})})[0];$('count').textContent=rows.length+' angemeldet'+(done?' · '+done+' mit Gesellenbrief':'')+(dop?' · Zwei iPads heißen „'+dop.name+'“':'');$('kinder-n').textContent=rows.length===1?'1 Kind':rows.length+' Kinder';
+    klassePaint(rows);var spiel=rows.filter(function(x){return x.score>0}).length;document.body.classList.toggle('wenige',spiel<6);
+    var wn=Math.floor((Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5)+3)/7),wo=rows.filter(function(x){return x.wk[0]===wn&&x.wk[1]>0}).map(function(x){return {name:x.name,score:x.wk[1],ges:x.score}}).sort(function(a,b){return b.score-a.score}),ww=wo.length>=6&&!RLG;$('rl-um').hidden=wo.length<6;$('rl-t').textContent=ww?'Diese Woche ganz vorn':'Rangliste: ganz vorn';if(ww)rows=wo;
+    var pod='';for(i=0;i<3;i++){p=rows[i];pod+='<div class="p'+(i+1)+'"><span class="rk">'+(i+1)+'.</span><span class="nm">'+(p?esc(nm(p.name)):'–')+'</span><span class="pt">'+(p?p.score+' Punkte · '+rang(p.ges||p.score):'')+'</span></div>'}
     $('podium').innerHTML=pod;
-    var nx='';for(i=3;i<5;i++){p=rows[i];nx+='<div><span class="rk">'+(i+1)+'.</span><span class="nm">'+(p?esc(p.name):'–')+'</span><span class="pt">'+(p?p.score+' Punkte':'')+'</span></div>'}
+    var nx='';for(i=3;i<5&&(ww?wo.length:spiel)>=10;i++){p=rows[i];nx+='<div><span class="rk">'+(i+1)+'.</span><span class="nm">'+(p?esc(nm(p.name)):'–')+'</span><span class="pt">'+(p?p.score+' Punkte':'')+'</span></div>'}
     $('next').innerHTML=nx;
     // Die Liste wird alle paar Sekunden neu gebaut. Welcher Knopf gerade nachfragt, merkt sich "armed" über die Kennung, nicht über das Element.
-    $('board').innerHTML=rows.map(function(x,i){var k='rm:'+x.id,on=armed===k,lv=Math.max(0,Math.min(3,x.lv));
-      return '<li><span class="pos">'+(i+1)+'.</span><span class="who">'+esc(x.name)+'<small>'+(x.done?'fertig':'Auftrag '+Math.min(x.a+1,AUFTRAEGE)+' von '+AUFTRAEGE)+' · '+rang(x.score)+'</small></span><span class="st" title="Hilfe-Stufe und Schmiede-Wertung: bestes Ergebnis pro Atom als Anteil an der Höchstpunktzahl">'+['','Merkhilfe','Normal','Profi'][lv]+(x.sw?'<br><b>Schmiede '+x.sp+' %</b>':'')+'</span><span class="sc">'+x.score+'</span><button type="button" data-key="'+esc(k)+'" class="'+(on?'armed':'')+'">'+(on?'Wirklich entfernen?':'Entfernen')+'</button></li>'}).join('')||'<li class="gap">Noch niemand angemeldet.</li>';
+    $('board').innerHTML=alle.map(function(x,i){var k='rm:'+x.id,on=armed===k,lv=Math.max(0,Math.min(3,x.lv));
+      return '<li><span class="pos">'+(i+1)+'.</span><span class="who">'+esc(x.name)+'<small>'+standText(x)+'</small></span><span class="st" title="Hilfe-Stufe und Schmiede-Wertung: bestes Ergebnis pro Atom als Anteil an der Höchstpunktzahl">'+['','Merkhilfe','Normal','Profi'][lv]+(x.sw?'<br><b>Schmiede '+x.sp+' %</b>':'')+'</span><span class="sc">'+x.score+'</span><span class="kn"><button type="button" data-ls="'+esc(x.id)+'" aria-expanded="'+(LSAUF===x.id)+'">Lernstand</button>'+(x.c?'<button type="button" data-code="'+esc(x.id)+'" aria-expanded="'+(CAUF===x.id)+'">Speicher-Code</button>':'')+'<button type="button" data-hid="'+esc(x.name.toLowerCase())+'">'+(HID[x.name.toLowerCase()]?'Vorn wieder zeigen':'Vorn verdecken')+'</button><button type="button" data-key="'+esc(k)+'" class="'+(on?'armed':'')+'">'+(on?'Wirklich entfernen?':'Entfernen')+'</button></span>'+(LSAUF===x.id?lernstand(x):'')+(x.c&&CAUF===x.id?codeZeile(x):'')+'</li>'}).join('')||'<li class="gap">Noch niemand angemeldet.</li>';
   }).catch(function(e){
     if(e.code==='NO_SESSION'||e.code==='DENIED'){enter()}else{$('count').textContent='Keine Verbindung zur Datenbank';say('r-msg','Keine Verbindung zur Datenbank. Die Anzeige ist nicht aktuell.','err')}
   });
 }
 
 /* ----- Freischalten: Bausteine einzeln öffnen und sperren ----- */
-var MODS=[['gold','1. Der Goldfolien-Versuch','DS 2'],['probier','2. Kern und Hülle','DS 2'],['isotop','3. Isotope','DS 3'],['abreiss','4. Elektronen abreißen','DS 4'],['auftraege','5. Aufträge der Schmiede','DS 4'],['pruefung','6. Meisterprüfung','DS 5'],['pse','7. Ordnung wie Mendelejew','DS 5']];
-var OPEN=null,lockBusy=0;
+// Die Bausteine stehen in bausteine.js. Gezeigt wird das Thema, bewusst ohne Stundennummern: Die Reihenfolge kann sich jedes Jahr ändern.
+var MODS=window.ATOM_MODS||[];
+var OPEN=null,lockBusy=0,lockN=0,LAUF={},LHTML='',KDONE={gold:'gold1',gold2:'gold'};
+// Wie viele Kinder haben diesen Baustein geschafft?
+function hat(x,id){var k=KDONE[id]||id;return x.m.indexOf(k)>=0||x.w.some(function(e){return e.m===k})}
+function fertig(id){return GROWS.filter(function(x){return hat(x,id)}).length}
+// Kapitel, in dem der Kurs gerade steckt: das letzte mit einem offenen Baustein
+function kapNun(){var k=2;MODS.forEach(function(m){if(!OPEN||OPEN[m.id])k=m.k});return k}
+function vorschau(id){return '<a class="vorsch" href="./?ansehen='+id+(KURS==='E'?'&stufe=3':'')+'" target="_blank" rel="noopener">Ansehen</a>'}
+var GTEXT='<p>Teil 1 endet mit den eigenen Zahlen. Die Kinder deuten sie auf dem Blatt. In der Beameransicht stehen dann die Zahlen der ganzen Klasse. Schalte Teil 2 frei, wenn die Kinder ihre Idee prüfen sollen.</p><p>Hintergrund: Dass fast alle Teilchen durch dünne Folien fliegen, wusste man 1909 schon. Überraschend war, dass einige zurückkamen. Das Spiel geht vom Modell der massiven Kugel aus. Darum überrascht hier zuerst, dass fast alle durchfliegen. Die Zahl 1 von 20.000 stammt von Rutherford (1911, Goldfolie, Ablenkung im Mittel 90 Grad). Oft liest man 1 von 8000. Das war eine Messung mit Platin. Auch leicht abgelenkt werden in echt viel weniger Teilchen als im Spiel.</p>';
 function locksPaint(o){
-  if(Date.now()<lockBusy)return;OPEN=o===undefined?null:(o||{});
-  $('locks').innerHTML=MODS.map(function(m){var on=!OPEN||!!OPEN[m[0]];return '<label class="lock'+(on?' on':'')+'"><input type="checkbox" data-m="'+m[0]+'"'+(on?' checked':'')+'><b>'+m[1]+'</b><span>'+m[2]+'</span><i>'+(on?'frei':'gesperrt')+'</i></label>'}).join('');
+  if(o!==0){if(Date.now()<lockBusy)return;OPEN=o===undefined?null:(o||{})}
+  OFFEN=OPEN||{};if(!OPEN)MODS.forEach(function(m){OFFEN[m.id]=true});if($('r-tan')&&!RND)themenPaint();naechster();
+  var kaps=window.ATOM_KAPITEL,h='',k,n=GROWS.length;
+  for(k=1;k<kaps.length;k++){var ms=MODS.filter(function(m){return m.k===k});if(!ms.length)continue;var fr=ms.filter(function(m){return !OPEN||OPEN[m.id]}).length,key='k'+k,auf=LAUF[key]===undefined?k===kapNun():LAUF[key];
+    h+='<details class="lkap" data-key="'+key+'"'+(auf?' open':'')+'><summary><b>Kapitel '+k+' · '+kaps[k]+'</b><span>'+(fr?fr+' von '+ms.length+' frei':'gesperrt')+'</span></summary><div class="locks">'+ms.map(function(m){
+      var on=!OPEN||!!OPEN[m.id],f=fertig(m.id),ik='i'+m.id;
+      return '<div class="lockz'+(on?' on':'')+'"><label class="lock"><input type="checkbox" data-m="'+m.id+'"'+(on?' checked':'')+'><span class="lt"><b>'+esc(m.t)+'</b><small>'+esc(m.l)+'</small></span><i>'+(n&&f?'<em>'+f+' von '+n+' fertig</em>':'')+(on?'frei':'gesperrt')+'</i></label>'+
+        '<details class="linfo" data-key="'+ik+'"'+(LAUF[ik]?' open':'')+'><summary>etwa '+m.z+' Minuten'+(m.w?' · '+esc(m.w):'')+'</summary><p><b class="wg">Warum?</b> '+esc(m.g)+'</p><p><b class="wg">So nutzt du ihn:</b> '+esc(m.i)+'</p>'+(m.id==='gold'?GTEXT:'')+(on?fehlt(m.id):'')+'<p>'+vorschau(m.id)+' öffnet den Baustein so, wie ihn die Kinder sehen. Es wird nichts gespeichert.</p></details>'+(m.id==='gold'?'<p class="gstat dim small" id="gstat" hidden></p>':'')+'</div>'}).join('')+'</div></details>'}
+  if(h!==LHTML){LHTML=h;$('locks').innerHTML=h}
+  goldStat();
   if(!OPEN)say('unlock-msg','Dieser Raum ist älter: Im Moment ist alles frei. Sobald du einen Schalter änderst, gilt deine Auswahl.');
 }
+// Sobald die ersten fertig sind: Wer braucht noch Zeit oder Hilfe?
+function fehlt(id){var f=GROWS.filter(function(x){return !hat(x,id)}).map(function(x){return esc(x.name)});return f.length&&f.length<GROWS.length?'<p class="fe"><b>Es fehlen noch:</b> '+f.slice(0,9).join(', ')+(f.length>9?' und '+(f.length-9)+' weitere':'')+'</p>':''}
+// Kurzweg oben: der zuletzt geöffnete Baustein und der nächste in der Reihe
+var FRISCH='';
+function karte(kopf,m,knopf){return '<div><small>'+kopf+'</small><b>'+esc(m.t)+'</b><span>etwa '+m.z+' Minuten'+(m.w?' · <em class="schild">'+esc(m.w)+'</em>':'')+'</span><p><b class="wg">Warum?</b> '+esc(m.g)+'</p><p><b class="wg">So nutzt du ihn:</b> '+esc(m.i)+'</p><div class="kn2"><button class="btn" type="button" data-nx="'+m.id+'">'+knopf+'</button>'+vorschau(m.id)+'</div></div>'}
+function naechster(){
+  var l=MODS.filter(function(m){return !(m.e&&KURS==='G')}),i=-1,n=GROWS.length,h='',a,b,fuer=KURS?'Für den '+kname(KURS)+' öffnen':'Freischalten',anfang=OPEN&&!OPEN.wasser&&!fertig('wasser')&&l.every(function(m){return !OPEN[m.id]||m.id==='gold'||m.id==='gold2'});
+  l.forEach(function(m,j){if(OPEN&&OPEN[m.id])i=j});a=l[i];b=OPEN?l.slice(i+1)[0]:null;
+  if(a)h+='<div><small>Zuletzt geöffnet</small><b>'+esc(a.t)+'</b><span>'+(n?fertig(a.id)+' von '+n+' fertig':'noch niemand da')+'</span>'+fehlt(a.id)+(a.id==='gold'||a.id==='gold2'?'<div id="gzk" hidden></div>':'')+(FRISCH===a.id?'<div class="kn2"><button class="btn ghost" type="button" data-weg="'+a.id+'">Wieder sperren</button></div>':'')+'</div>';
+  if(anfang)h+=karte('Für die erste Stunde der Reihe',l[0],'Das Rätsel öffnen');
+  if(b)h+=karte('Als Nächstes in der Reihe',b,fuer);
+  $('plan').hidden=!h||!!RND;if(h!==naechster.h){naechster.h=h;$('nxt').innerHTML=h;goldStat()}
+}
+$('nxt').addEventListener('click',function(e){
+  var b=e.target.closest('[data-nx],[data-weg]');if(!b)return;var an=b.hasAttribute('data-nx'),id=b.getAttribute(an?'data-nx':'data-weg'),c=$('locks').querySelector('input[data-m="'+id+'"]');b.disabled=true;
+  if(c&&c.checked!==an){FRISCH=an?id:'';c.checked=an;c.dispatchEvent(new Event('change',{bubbles:true}));var m=MODS.filter(function(y){return y.id===id})[0];say('plan-msg',an?'Offen'+(KURS?' für den '+kname(KURS):'')+': '+m.t+'. Auf den iPads kommt es nach etwa zwei Sekunden an.':m.t+' ist wieder gesperrt.')}});
+$('locks').addEventListener('toggle',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-key');if(k)LAUF[k]=e.target.open},true);
+// Wer ist mit Teil 1 fertig? Dazu die Zahlen der ganzen Klasse zusammen
+var GROWS=[];
+function goldStat(){
+  var el=$('gstat');if(!el)return;var f=GROWS.filter(function(x){return x.g1&&x.g1.length===4}),z=[0,0,0,0];el.hidden=!f.length;$('gbeam').hidden=!f.length||!!(OPEN&&OPEN.gold2);if(!f.length)return;
+  f.forEach(function(x){for(var i=0;i<4;i++)z[i]+=x.g1[i]||0});function T(n){return String(n).replace(/\B(?=(\d{3})+$)/g,'.')}
+  var fe=GROWS.filter(function(x){return f.indexOf(x)<0}).map(function(x){return esc(x.name)});
+  $('gbeam-z').innerHTML='<div><b>'+T(z[0])+'</b>Schüsse</div><div class="zd"><b>'+T(z[1])+'</b>gerade durch</div><div class="za"><b>'+T(z[2])+'</b>abgelenkt</div><div class="zz"><b>'+T(z[3])+'</b>zurück</div>';
+  var gk=$('gzk');if(gk){var ab=Math.round(100*z[2]/(z[0]||1)),zu=Math.round(100*z[3]/(z[0]||1));gk.hidden=false;gk.innerHTML='<small>Zahlen der ganzen Klasse</small><div class="gz">'+$('gbeam-z').innerHTML+'</div><small>auf 100 Schüsse umgerechnet: '+(100-ab-zu)+' gerade durch, '+ab+' abgelenkt, '+zu+' zurück</small>'}
+  el.innerHTML='<b>Teil 1 fertig: '+f.length+' von '+GROWS.length+'</b> · Zusammen '+T(z[0])+' Schüsse: '+T(z[1])+' gerade durch, '+T(z[2])+' abgelenkt, '+T(z[3])+' zurück.'+(fe.length&&fe.length<=8?'<br>Es fehlen noch: '+fe.join(', ')+'.':'');
+}
+// Stolperstellen: Welche Fragen haben die meisten Kinder zuerst falsch beantwortet? In dieser Stunde oder in den letzten 7 Tagen
+var STWOCHE=false,STAUF={},STH='';
+function namen(l){return l.slice(0,12).map(esc).join(', ')+(l.length>12?' und '+(l.length-12)+' weitere':'')}
+function stListe(ab){var m={};GROWS.forEach(function(x){var g={};x.x.forEach(function(e){if(!e||e.t<ab)return;var o=m[e.q]=m[e.q]||{q:e.q,n:[],a:{}};if(!g[e.q]){g[e.q]=1;o.n.push(x.name)}o.a[e.a]=(o.a[e.a]||0)+1})});
+  var min=GROWS.length>1?2:1;return Object.keys(m).map(function(k){return m[k]}).filter(function(o){return o.n.length>=min}).sort(function(a,b){return b.n.length-a.n.length}).slice(0,6)}
+function stolper(){
+  var w=stListe(Date.now()-7*864e5),l=STWOCHE?w:stListe(Date.now()-90*60000),h;$('stolper').hidden=!w.length||!!RND;if(!w.length)return;
+  h=l.length?l.map(function(o){var a=Object.keys(o.a).sort(function(p,z){return o.a[z]-o.a[p]})[0];return '<details data-q="'+esc(o.q)+'"'+(STAUF[o.q]?' open':'')+'><summary><div>'+esc(o.q)+'<span>'+o.n.length+(o.n.length===1?' Kind':' Kinder')+' · häufigste falsche Antwort: „'+esc(a)+'“</span></div></summary><p>'+namen(o.n)+'</p></details>'}).join(''):'<p class="dim">In den letzten 90 Minuten hat keine Frage mehrere Kinder aufgehalten. Schau auf „letzte 7 Tage“.</p>';
+  if(h!==STH){STH=h;$('st-l').innerHTML=h}
+}
+$('st-l').addEventListener('toggle',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-q');if(k)STAUF[k]=e.target.open},true);
+$('stolper').addEventListener('click',function(e){var b=e.target.closest('[data-st]');if(!b)return;STWOCHE=b.getAttribute('data-st')==='1';[].forEach.call(document.querySelectorAll('[data-st]'),function(z){z.setAttribute('aria-pressed',z===b)});stolper()});
+// Meisterprüfung: Welches Thema sitzt in der Klasse, welches wackelt?
+var FAUF={},FITH='';
+function fitPaint(){
+  var f=GROWS.filter(function(x){return x.f}),TH=(window.ATOM_FIT||[]).filter(function(t){return !t[3]||KURS!=='G'}),h;$('fitbox').hidden=!f.length||!!RND;if(!f.length)return;
+  var ganz=f.filter(function(x){return (window.ATOM_FIT||[]).filter(function(t){return !t[3]}).every(function(t){return x.f[t[0]]!=null})}).length;
+  $('fit-n').textContent=(f.length===1?'1 hat':f.length+' haben')+' angefangen, '+(ganz===1?'1 ist':ganz+' sind')+' fertig';
+  h=TH.map(function(th){var g=[[],[],[]];f.forEach(function(x){var v=x.f[th[0]];if(v===2)g[0].push(x.name);else if(v===1)g[1].push(x.name);else if(v===0)g[2].push(x.name)});if(!(g[0].length+g[1].length+g[2].length))return '';
+    return '<details class="fzz" data-k="'+th[0]+'"'+(FAUF[th[0]]?' open':'')+'><summary><div class="fz"><b>'+esc(th[1])+'</b><div class="fbar">'+['ga','gb','gc'].map(function(k,i){return g[i].length?'<i class="'+k+'" style="flex:'+g[i].length+'">'+g[i].length+'</i>':''}).join('')+'</div></div></summary>'+(g[2].length?'<p><b>Noch üben:</b> '+namen(g[2])+'</p>':'')+(g[1].length?'<p><b>Fast:</b> '+namen(g[1])+'</p>':'')+(!g[1].length&&!g[2].length?'<p>Hier sitzt es bei allen.</p>':'')+'</details>'}).join('');
+  if(h!==FITH){FITH=h;$('fit-t').innerHTML=h}
+}
+$('fit-t').addEventListener('toggle',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-k');if(k)FAUF[k]=e.target.open},true);
 $('locks').addEventListener('change',function(e){
   var o={};[].forEach.call($('locks').querySelectorAll('input'),function(c){if(c.checked)o[c.getAttribute('data-m')]=true});
-  lockBusy=Date.now()+3000;say('unlock-msg','');
-  NET.setOpen(code,Object.keys(o).length?o:{keins:true}).then(function(){lockBusy=0;locksPaint(Object.keys(o).length?o:{keins:true})},function(){lockBusy=0;say('unlock-msg',NETERR,'err');refresh()});
+  var nr=++lockN;lockBusy=Date.now()+9000;say('unlock-msg','');
+  NET.setOpen(code,Object.keys(o).length?o:{keins:true}).then(function(){if(nr!==lockN)return;lockBusy=0;locksPaint(Object.keys(o).length?o:{keins:true})},function(){lockBusy=0;say('unlock-msg',NETERR,'err');refresh()});
 });
 
 /* ----- Belohnungen ----- */
-var MODNAME={gold:'Goldfolie',probier:'Kern und Hülle',isotop:'Isotope',abreiss:'Elektronen abreißen',auftraege:'Aufträge',pruefung:'Meisterprüfung',pse:'Periodensystem'};
+var MODNAME={gold1:'Goldfolie Teil 1',gold:'Goldfolie',probier:'Kern und Hülle',isotop:'Isotope',abreiss:'Elektronen abreißen',auftraege:'Aufträge',pruefung:'Gesellenprüfung',pse:'Periodensystem'};(window.ATOM_MODS||[]).forEach(function(m){if(!MODNAME[m.id])MODNAME[m.id]=m.t});
 // Gleicher Spitzname im selben Raum gilt als dasselbe Kind, auch wenn es ein neues Gerät hat
 function byKid(rows){var m={};rows.forEach(function(x){var k=x.name.toLowerCase(),o=m[k];
-  if(!o){m[k]={name:x.name,score:x.score,h:x.h.slice(),d:x.d.slice(),w:x.w.slice()};return}
-  o.score=Math.max(o.score,x.score);x.h.forEach(function(e){if(!o.h.some(function(f){return f.id===e.id}))o.h.push(e)});
-  x.d.forEach(function(e){if(o.d.indexOf(e)<0)o.d.push(e)});o.w=o.w.concat(x.w)});
+  if(!o){m[k]={name:x.name,score:x.score,lv:x.lv,sw:x.sw,sp:x.sp,h:x.h.slice(),d:x.d.slice(),w:x.w.slice(),m:x.m.slice(),f:x.f,t:x.t};return}
+  o.score=Math.max(o.score,x.score);o.sw=Math.max(o.sw||0,x.sw||0);o.sp=Math.max(o.sp||0,x.sp||0);x.h.forEach(function(e){if(!o.h.some(function(f){return f.id===e.id}))o.h.push(e)});
+  x.d.forEach(function(e){if(o.d.indexOf(e)<0)o.d.push(e)});o.w=o.w.concat(x.w);o.m=o.m.concat(x.m);o.f=o.f||x.f;o.t=Math.max(o.t||0,x.t||0)});
   return Object.keys(m).map(function(k){var o=m[k];o.h.sort(function(a,b){return a.id-b.id});return o})}
 function q(e){return e&&e.n?e.c/e.n:0}
 function steig(o){if(o.h.length<2)return null;var l=o.h[o.h.length-1],pr=o.h.slice(-4,-1),av=0;pr.forEach(function(e){av+=q(e)});av/=pr.length;return {d:q(l)-av,l:l}}
@@ -385,12 +606,12 @@ var REWROWS=[];
 // Größte Steigerung für das Ende der Klassenrunde: diese Runde gegen die Runden davor
 function upOf(rd){var best=[],bd=0;byKid(inRound(rd)).forEach(function(o){var prev=o.h.filter(function(e){return e.id!==rd.id}).slice(-3);if(!prev.length)return;var av=0;prev.forEach(function(e){av+=q(e)});av/=prev.length;
   var r=inRound(rd).filter(function(x){return x.name.toLowerCase()===o.name.toLowerCase()})[0];if(!r)return;var d=r.r.c/rd.tasks.length-av;
-  if(d>bd+1e-9){bd=d;best=[o.name]}else if(d>0&&Math.abs(d-bd)<1e-9){best.push(o.name)}});
+  if(d>bd+1e-9){bd=d;best=[nm(o.name)]}else if(d>0&&Math.abs(d-bd)<1e-9){best.push(nm(o.name))}});
   return best.slice(0,4).map(function(n){return {n:n}})}
 $('rw-csv').addEventListener('click',function(){
-  var L=[['Spitzname','Punkte','Hilfe-Stufe','Schmiede-Wertung Punkte','Schmiede-Wertung Prozent','Spieltage 14 Tage','Klassenrunden','Letzte Runde richtig','Steigerung Prozentpunkte','Bausteine geschafft'].join(';')];
+  var L=[['Spitzname','Punkte','Hilfe-Stufe','Schmiede-Wertung Punkte','Schmiede-Wertung Prozent','Spieltage 14 Tage','Klassenrunden','Letzte Runde richtig','Steigerung Prozentpunkte','Zuletzt da','Bausteine geschafft','Bausteine'].concat((window.ATOM_FIT||[]).map(function(t){return 'Prüfung: '+t[1]})).join(';')];
   REWROWS.forEach(function(o){var s=steig(o),l=o.h[o.h.length-1];
-    L.push([o.name.replace(/;/g,','),o.score,['','Merkhilfe','Normal','Profi'][o.lv]||'',o.sw||0,(o.sp||0)+' %',days14(o),o.h.length,l?l.c+' von '+l.n:'',s?Math.round(s.d*100):'',o.w.map(function(e){return MODNAME[e.m]||e.m}).join(', ')].join(';'))});
+    L.push([o.name.replace(/;/g,','),o.score,['','Merkhilfe','Normal','Profi'][o.lv]||'',o.sw||0,(o.sp||0)+' %',days14(o),o.h.length,l?l.c+' von '+l.n:'',s?Math.round(s.d*100):'',o.t?dayStr(o.t):'',MODS.filter(function(m){return hat(o,m.id)}).length,MODS.filter(function(m){return hat(o,m.id)}).map(function(m){return m.t}).join(', ')].concat((window.ATOM_FIT||[]).map(function(t){var v=o.f?o.f[t[0]]:null;return v==null?'':['üben','fast','sitzt'][v]})).join(';'))});
   var blob=new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');
   a.href=URL.createObjectURL(blob);a.download='Atomschmiede '+kname(KURS)+' '+dayStr(Date.now())+'.csv';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);
 });
@@ -398,6 +619,23 @@ $('rw-csv').addEventListener('click',function(){
 /* ----- Klassenrunde ----- */
 var TASKS={},RND=null,RROWS=[],lockT=0,RKEY='atom-lehrer-rekord';(window.ATOM_TASKS||[]).forEach(function(t){TASKS[t.id]=t});
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}return a}
+// Vorschlag, noch nicht der Normalfall: Auswahl nach Themen. Frühere Themen kommen nur dran, wenn ein passender Baustein frei ist.
+var OFFEN={},THWAHL='',THHTML='';
+function pickTh(th,n,mitAlt){
+  var T=window.ATOM_THEMEN,VON=window.ATOM_VON,pos=T.map(function(x){return x[0]}).indexOf(th),pool=(window.ATOM_TASKS||[]).filter(function(t){return !KURS||!t.nv||t.nv===KURS});
+  function own(a){return a.filter(function(t){return t.nv===KURS}).concat(a.filter(function(t){return t.nv!==KURS}))}
+  function aus(x){return pool.filter(function(t){return x[2].indexOf(VON(t))>=0})}
+  // Nur Stoff aus Bausteinen, die im Raum schon frei sind. Ist zum gewählten Thema noch nichts frei, kommen alle Aufgaben des Themas.
+  var alle=aus(T[pos]),offen=alle.filter(function(t){return OFFEN[VON(t)]}),neu=own(shuffle(offen.length?offen:alle)),alt=[];
+  T.slice(0,pos).forEach(function(x){alt=alt.concat(aus(x).filter(function(t){return OFFEN[VON(t)]}))});alt=own(shuffle(alt));
+  // Ohne Häkchen füllen frühere Themen nur auf, wenn das gewählte Thema zu wenig Aufgaben hat
+  var k=mitAlt&&alt.length?Math.ceil(n*2/3):n,cand=neu.slice(0,k).concat(alt,neu.slice(k)),out=[],seen={};
+  cand.forEach(function(t){if(out.length>=n||(t.z&&seen[t.z]))return;if(t.z)seen[t.z]=1;out.push(t)});return shuffle(out).map(function(t){return t.id});
+}
+function themenPaint(){var an=$('r-tan').checked;$('r-thb').hidden=!an;$('r-dsl').hidden=an;
+  var h=window.ATOM_THEMEN.filter(function(x){return x[0]!=='mol'||KURS!=='G'}).map(function(x){return '<option value="'+x[0]+'">'+x[1]+'</option>'}).join('');if(h!==THHTML){THHTML=h;$('r-th').innerHTML=h}if(THWAHL)$('r-th').value=THWAHL;
+  else{var l=window.ATOM_THEMEN.filter(function(x){return x[2].some(function(m){return OFFEN[m]})}).pop();if(l)$('r-th').value=l[0]}}
+$('r-tan').addEventListener('change',themenPaint);$('r-th').addEventListener('change',function(){THWAHL=this.value});
 // Etwa zwei Drittel der Aufgaben kommen aus der gewählten Doppelstunde, der Rest wiederholt Älteres. Kein Atom kommt doppelt vor.
 function pick(ds,n){
   var pool=(window.ATOM_TASKS||[]).filter(function(t){return !KURS||!t.nv||t.nv===KURS});
@@ -414,7 +652,7 @@ function parts(rd){return RROWS.filter(function(x){return (x.r&&x.r.id===rd.id)|
 // Gleiche Punktzahl, gleicher Platz. Innerhalb eines Platzes nach dem Alphabet.
 function places(rd){var rk=inRound(rd).sort(function(a,b){return b.r.p-a.r.p||a.name.localeCompare(b.name)}),pl=0,last=null;
   return rk.map(function(x){if(x.r.p!==last){pl++;last=x.r.p}return {pl:pl,x:x}})}
-function topOf(rd){var gs=[];places(rd).forEach(function(e){if(e.pl>3||!e.x.r.p)return;var g=gs[gs.length-1];if(!g||g.r!==e.pl){g={r:e.pl,n:[],c:e.x.r.c};gs.push(g)}g.n.push(e.x.name)});
+function topOf(rd){var gs=[],al=places(rd);al.forEach(function(e){if(e.pl>3||!e.x.r.p)return;if(e.pl>1&&al.filter(function(f){return f.pl<=e.pl}).length*2>al.length)return;var g=gs[gs.length-1];if(!g||g.r!==e.pl){g={r:e.pl,n:[],c:e.x.r.c};gs.push(g)}g.n.push(nm(e.x.name))});
   return gs.map(function(g){return {r:g.r,n:g.n.length>6?g.n.slice(0,6).join(', ')+' und '+(g.n.length-6)+' weitere':g.n.join(', '),c:g.c}})}
 function sumOf(rd){var c=0,n=0;inRound(rd).forEach(function(x){c+=x.r.c||0;n+=x.r.n||0});return {c:c,n:n}}
 function hull(a){var x=String(a).split(':'),s=(x[1]||'').split(',').map(Number).filter(function(v){return v>0});return (s.length?s.join(' | '):'leere Hülle')+' bei '+x[0]+' Protonen'}
@@ -423,18 +661,18 @@ function roundPaint(rd,rows){
   var t=TASKS[rd.tasks[rd.k]]||{text:'Unbekannte Aufgabe',opts:['','',''],warum:'',typ:'wahl'},inr=inRound(rd),end=rd.st==='end',last=rd.k>=rd.tasks.length-1,i;
   var here=inr.filter(function(x){return x.r.k===rd.k}),right=here.filter(function(x){return x.r.ok}).length,all=parts(rd);
   $('r-head').textContent=(rd.kurs?kname(rd.kurs)+' · ':'')+(end?'Klassenrunde · Ergebnis':'Klassenrunde · Aufgabe '+(rd.k+1)+' von '+rd.tasks.length);
-  $('r-text').textContent=end?'Die besten 3':t.text;
+  $('r-text').textContent=end?'Ganz vorn':t.text;
   var o='';if(!end&&t.typ==='wahl'){var ord=window.ATOM_ORDER(rd.id,rd.k);for(i=0;i<3;i++){var j=ord[i],n=here.filter(function(x){return String(x.r.a)===String(j)}).length;
-    o+='<li class="'+(rd.st==='a'&&j===0?'ok':'')+'">'+esc(t.opts[j])+(rd.st==='a'?'<span class="cnt">'+n+' ×</span>':'')+'</li>'}}
+    o+='<li class="'+(rd.st==='a'&&j===0?'ok':'')+'">'+esc(t.opts[j])+(rd.st==='a'&&(j===0||n>1)?'<span class="cnt">'+n+' ×</span>':'')+'</li>'}}
   $('r-opts').innerHTML=o;$('r-opts').hidden=!o;
   $('r-sol').hidden=rd.st!=='a';
   if(rd.st==='a'){
     var d='';if(t.typ==='bau'){var m={};here.forEach(function(x){if(!x.r.ok&&x.r.a)m[x.r.a]=(m[x.r.a]||0)+1});
       d=Object.keys(m).filter(function(a){return m[a]>=2}).sort(function(a,b){return m[b]-m[a]}).slice(0,3).map(function(a){return m[a]+' × '+esc(hull(a))}).join(' · ');if(d)d='<br><b>Häufige Fehler</b> '+d}
     $('r-sol').innerHTML='<b>Lösung</b> '+esc(t.typ==='bau'?t.lsg:t.opts[0])+'<br><b>Warum?</b> '+esc(t.warum)+d+
-      (here.length>=2&&right*2<here.length?'<br><b>Tipp</b> Weniger als die Hälfte richtig. Erst 30 Sekunden mit dem Nachbarn klären, dann weiter.':'')}
-  $('r-pod').hidden=$('r-list').hidden=!end;
-  if(end){var top=rd.top||topOf(rd),pod='';for(i=0;i<3;i++){var g=top.filter(function(x){return x.r===i+1})[0];pod+='<div class="p'+(i+1)+'"><span class="rk">'+(i+1)+'.</span><span class="nm">'+(g?esc(g.n):'–')+'</span><span class="pt">'+(g?g.c+' von '+rd.tasks.length+' richtig':'')+'</span></div>'}
+      (here.length>=2&&right*2<here.length?'<span class="nobeam"><br><b>Tipp</b> Weniger als die Hälfte richtig. Lass ein Kind erklären, warum die Lösung stimmt. Dann weiter.</span>':'')}
+  $('r-pod').hidden=$('r-alle').hidden=!end;
+  if(end){var top=rd.top||topOf(rd),pod='';for(i=0;i<3;i++){var g=top.filter(function(x){return x.r===i+1})[0];if(!g){pod+='<div class="p'+(i+1)+'" style="visibility:hidden"></div>';continue}pod+='<div class="p'+(i+1)+'"><span class="rk">'+(i+1)+'.</span><span class="nm">'+esc(g.n)+'</span><span class="pt">'+g.c+' von '+rd.tasks.length+' richtig</span></div>'}
     $('r-pod').innerHTML=pod;
     $('r-list').innerHTML=places(rd).map(function(e){return '<li><span class="pos">'+e.pl+'.</span><span class="who">'+esc(e.x.name)+'</span><span class="sc">'+e.x.r.c+' von '+rd.tasks.length+'</span></li>'}).join('')}
   var miss=all.filter(function(x){return !(x.r&&x.r.id===rd.id&&x.r.k>=rd.k)}).map(function(x){return x.name}),sm=rd.sum||sumOf(rd),rec='';
@@ -443,15 +681,17 @@ function roundPaint(rd,rows){
     rec=old?(q>old?' Neuer Klassenrekord!':' Euer Rekord liegt bei '+Math.round(old*100)+' %.'):''}
   $('r-stat').textContent=end?'Zusammen '+sm.c+' von '+sm.n+' Antworten richtig ('+(sm.n?Math.round(sm.c/sm.n*100):0)+' %).'+rec:rd.st==='q'?(all.length-miss.length)+' von '+all.length+' haben abgegeben':right+' von '+here.length+' richtig';
   if(end&&rd.up&&rd.up.length)$('r-stat').textContent+=' Größte Steigerung: '+rd.up.map(function(x){return x.n}).join(', ')+'.';
-  $('r-miss').textContent=!end&&rd.st==='q'&&miss.length?(miss.length<=8?'Es fehlen: '+miss.join(', '):'Es fehlen noch '+miss.length+' Kinder.'):end?'Gleiche Punktzahl heißt gleicher Platz. Tempo zählt nicht.':'';
+  $('r-miss').textContent=!end&&rd.st==='q'&&!miss.length&&here.length>=2?right+' von '+here.length+' richtig (das sehen die Kinder noch nicht).'+(right*10<here.length*7?' Lass sie erst 30 Sekunden mit dem Nachbarn reden. Dann löse auf.':''):!end&&rd.st==='q'&&miss.length?(miss.length<=8?'Es fehlen: '+miss.join(', '):'Es fehlen noch '+miss.length+' Kinder.'):end?'Gleiche Punktzahl heißt gleicher Platz. Tempo zählt nicht.':'';
   $('r-explain').hidden=rd.st!=='a';if(EX.on&&EX.key!==rd.id+':'+rd.k+':'+rd.st)exClose();
-  $('r-next').style.visibility=end?'hidden':'visible';$('r-next').textContent=rd.st==='q'?'Auflösen':last?'Die besten 3 zeigen':'Nächste Aufgabe';
+  $('r-next').hidden=end;$('r-next').textContent=rd.st==='q'?'Auflösen':last?'Ergebnis zeigen':'Nächste Aufgabe';
   var on=armed==='r-stop';$('r-stop').textContent=on?(end?'Wirklich schließen? Noch einmal tippen':'Wirklich abbrechen? Noch einmal tippen'):end?'Runde schließen':'Runde abbrechen';$('r-stop').classList.toggle('armed',on);
 }
 function roundSet(rd){say('r-msg','');return NET.setRound(code,rd).then(function(){roundPaint(rd,RROWS);refresh()},function(){say('r-msg',NETERR,'err')})}
 $('r-start').addEventListener('click',function(){
-  if(Date.now()<lockT)return;lockT=Date.now()+1500;
-  var ids=pick(parseInt($('r-ds').value,10),parseInt($('r-n').value,10));
+  if(Date.now()<lockT)return;var sb=$('r-start');function ruh(){sb.textContent='Klassenrunde starten';sb.classList.remove('armed')}
+  if(armed!=='r-start'){armed='r-start';armT=Date.now();sb.textContent='Alle iPads unterbrechen? Noch einmal tippen';sb.classList.add('armed');setTimeout(function(){if(armed==='r-start'&&Date.now()-armT>=5000){armed=null;ruh()}},5100);return}
+  if(Date.now()-armT<700)return;armed=null;ruh();lockT=Date.now()+1500;
+  var nn=parseInt($('r-n').value,10),ids=$('r-tan').checked?pickTh($('r-th').value,nn,$('r-alt').checked):pick(parseInt($('r-ds').value,10),nn);
   if(!ids.length){say('r-msg','Für diese Auswahl gibt es keine Aufgaben.','err');return}
   roundSet({id:Date.now(),k:0,st:'q',tasks:ids,kurs:KURS});
 });
@@ -484,8 +724,10 @@ function exMsg(){
 function exDraw(){
   var R=[58,100,142,184],h='<svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">',i,j;
   for(i=0;i<4;i++){h+='<circle cx="200" cy="200" r="'+R[i]+'" fill="none" stroke="'+(EX.s[i]>(i===0?2:8)?'#ff6b6b':'#86d6ff')+'" stroke-opacity="'+(EX.s[i]?0.9:0.3)+'" stroke-width="2"'+(EX.s[i]?'':' stroke-dasharray="3 7"')+'/>'}
-  h+='<circle cx="200" cy="200" r="30" fill="#ff7a3c"/><text x="200" y="194" text-anchor="middle" font-size="18" font-weight="700" fill="#1a1208">'+EX.p+'</text><text x="200" y="207" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a1208">Protonen</text><text x="200" y="218" text-anchor="middle" font-size="7.5" fill="#1a1208">(dazu Neutronen)</text>';
-  for(i=0;i<4;i++){for(j=0;j<EX.s[i];j++){var a=(-90+360*j/EX.s[i])*Math.PI/180;h+='<circle cx="'+(200+R[i]*Math.cos(a)).toFixed(1)+'" cy="'+(200+R[i]*Math.sin(a)).toFixed(1)+'" r="9" fill="#86d6ff" stroke="#0e1219" stroke-width="2"/>'}}
+  h+='<circle cx="200" cy="200" r="30" fill="#ff7a3c"/><text x="200" y="194" text-anchor="middle" font-size="18" font-weight="700" fill="#1a1208">'+EX.p+'</text><text x="200" y="207" text-anchor="middle" font-size="9.5" font-weight="700" fill="#1a1208">'+(EX.p===1?'Proton':'Protonen')+'</text>';
+  // Zeichenregel wie im Spiel und im Heft: 4 Plätze, die ersten vier Elektronen einzeln, ab dem fünften Paare. Überfüllte Schalen gleichmäßig, damit man den Fehler zählen kann.
+  function pkt(r,a,off){var t=a+off/r;h+='<circle cx="'+(200+r*Math.cos(t)).toFixed(1)+'" cy="'+(200+r*Math.sin(t)).toFixed(1)+'" r="9" fill="#86d6ff" stroke="#0e1219" stroke-width="2"/>'}
+  for(i=0;i<4;i++){var k=EX.s[i],pl=i===0?1:4;for(j=0;j<k;j++){if(k>2*pl)pkt(R[i],-Math.PI/2+j*2*Math.PI/k,0);else if(j<pl)pkt(R[i],-Math.PI/2+j*Math.PI/2,j+pl<k?-11:0);else pkt(R[i],-Math.PI/2+(j-pl)*Math.PI/2,11)}}
   $('ex-svg').innerHTML=h+'</svg>';
   var c='<div class="exrow kern"><span>Kern: Protonen</span><button type="button" data-x="p" data-d="-1" aria-label="Ein Proton weniger">−</button><b>'+EX.p+'</b><button type="button" data-x="p" data-d="1" aria-label="Ein Proton mehr">+</button></div>';
   for(i=3;i>=0;i--){c+='<div class="exrow"><span>'+(i+1)+'. Schale</span><button type="button" data-x="'+i+'" data-d="-1" aria-label="Ein Elektron weniger in Schale '+(i+1)+'">−</button><b>'+EX.s[i]+'</b><button type="button" data-x="'+i+'" data-d="1" aria-label="Ein Elektron mehr in Schale '+(i+1)+'">+</button></div>'}
@@ -527,7 +769,7 @@ $('ex-opts').addEventListener('click',function(e){var b=e.target.closest('.exopt
 var LABEL={clear:['Alle Einträge löschen','Wirklich alle löschen? Noch einmal tippen'],close:['Spielraum schließen und alles löschen','Wirklich schließen? Noch einmal tippen']};
 function paint(){
   ['clear','close'].forEach(function(id){var on=armed===id;$(id).textContent=LABEL[id][on?1:0];$(id).classList.toggle('armed',on)});
-  [].forEach.call(document.querySelectorAll('#board button'),function(b){var on=armed===b.getAttribute('data-key');b.textContent=on?'Wirklich entfernen?':'Entfernen';b.classList.toggle('armed',on)});
+  [].forEach.call(document.querySelectorAll('#board button[data-key]'),function(b){var on=armed===b.getAttribute('data-key');b.textContent=on?'Wirklich entfernen?':'Entfernen';b.classList.toggle('armed',on)});
   if(RND)roundPaint(RND,RROWS);
 }
 function twice(key,run){
@@ -541,7 +783,12 @@ function twice(key,run){
   setTimeout(function(){if(armed===key&&Date.now()-armT>=5000){armed=null;paint()}},5100);
 }
 $('board').addEventListener('click',function(e){
-  var b=e.target.closest('button');if(!b)return;var k=b.getAttribute('data-key');
+  var v=e.target.closest('[data-hid]');if(v){var hn=v.getAttribute('data-hid');if(HID[hn])delete HID[hn];else HID[hn]=1;try{localStorage.setItem(KEY+'-weg',JSON.stringify(HID))}catch(f){}refresh();return}
+  var b=e.target.closest('button');if(!b)return;var k=b.getAttribute('data-key'),c=b.getAttribute('data-code'),s=b.getAttribute('data-ls');
+  if(s){LSAUF=LSAUF===s?'':s;[].forEach.call(document.querySelectorAll('#board .ls'),function(z){z.remove()});[].forEach.call(document.querySelectorAll('#board [data-ls]'),function(z){z.setAttribute('aria-expanded',z.getAttribute('data-ls')===LSAUF)});
+    if(LSAUF){var y=ALLE.filter(function(a){return a.id===s})[0];if(y)b.closest('li').insertAdjacentHTML('beforeend',lernstand(y))}return}
+  if(c){CAUF=CAUF===c?'':c;[].forEach.call(document.querySelectorAll('#board .cz'),function(z){z.remove()});[].forEach.call(document.querySelectorAll('#board [data-code]'),function(z){z.setAttribute('aria-expanded',z.getAttribute('data-code')===CAUF)});
+    if(CAUF){var x=ALLE.filter(function(a){return a.id===c})[0];if(x)b.closest('li').insertAdjacentHTML('beforeend',codeZeile(x))}return}
   twice(k,function(){return NET.removePlayer(code,k.slice(3))});
 });
 $('clear').addEventListener('click',function(){twice('clear',function(){return NET.clearPlayers(code)})});
@@ -560,16 +807,22 @@ $('login-form').addEventListener('submit',function(e){
   });
 });
 $('logout').addEventListener('click',function(){NET.logout();view('login')});
+var NEUK='';
+function openWahl(ev){NEUK=ev.currentTarget.getAttribute('data-k');say('closed-msg','');$('open-t').textContent='Neuer Raum für den '+kname(NEUK)+'.';$('open-w').hidden=false;$('open-w').scrollIntoView({block:'nearest'})}
 function openRoom(ev){
-  var b=ev.currentTarget,k=b.getAttribute('data-k'),c=String(Math.floor(100000+Math.random()*900000));b.disabled=true;say('closed-msg','');
-  NET.listRooms().then(function(codes){if(codes.indexOf(c)>=0)throw new Error('belegt');return NET.createRoom(c,k)})
-    .then(function(){code=c;set(c);b.disabled=false;show()})
+  var b=ev.currentTarget,k=NEUK,s=b.getAttribute('data-start'),c=String(Math.floor(100000+Math.random()*900000));b.disabled=true;say('closed-msg','');
+  NET.listRooms().then(function(codes){if(codes.indexOf(c)>=0)throw new Error('belegt');return NET.createRoom(c,k,s)})
+    .then(function(){code=c;set(c);b.disabled=false;$('open-w').hidden=true;show()})
     .catch(function(){b.disabled=false;say('closed-msg',NETERR,'err')});
 }
-$('open').addEventListener('click',openRoom);$('open-e').addEventListener('click',openRoom);
+$('open').addEventListener('click',openWahl);$('open-e').addEventListener('click',openWahl);[].forEach.call(document.querySelectorAll('[data-start]'),function(b){b.addEventListener('click',openRoom)});
 $('switch').addEventListener('click',function(){if(RND&&RND.st!=='end'&&!window.confirm('In diesem Raum läuft noch eine Klassenrunde. Trotzdem den Raum wechseln? Die Runde bleibt dort offen.'))return;beam(false);code='';set('');overview()});
 enter();
 })();
 </script>
+<script>try{if('serviceWorker' in navigator){var GELADEN=Date.now();
+navigator.serviceWorker.addEventListener('message',function(e){if(e.data!=='neu'||RND||Date.now()-GELADEN>20000||/INPUT|SELECT/.test((document.activeElement||{}).tagName||''))return;
+  try{var z=+sessionStorage.getItem('atom-neu')||0;if(Date.now()-z>60000){sessionStorage.setItem('atom-neu',Date.now());location.reload()}}catch(f){}});
+window.addEventListener('load',function(){var c=navigator.serviceWorker.controller;if(c)c.postMessage('stand')})}}catch(e){}</script>
 </body>
 </html>

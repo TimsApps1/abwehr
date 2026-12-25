@@ -1,0 +1,15 @@
+{
+  "name": "Atomschmiede",
+  "short_name": "Atomschmiede",
+  "description": "Lernspiel für Chemie: Atome, Periodensystem, Ionen und Salze.",
+  "lang": "de",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1219",
+  "theme_color": "#0e1219",
+  "icons": [
+    {"src": "lib/symbol-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "lib/symbol-512.png", "sizes": "512x512", "type": "image/png"}
+  ]
+}
