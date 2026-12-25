@@ -15,7 +15,7 @@ async def main():
             if not r: pruef('Knopf „'+t+'“',False)
             await pg.wait_for_timeout(w)
         l=await (await b.new_context(viewport={'width':1280,'height':720})).new_page();watch(l,'Lehrkraft')
-        await l.goto(B+'lehrer.html');await l.fill('input[type=email]','t@example.org');await l.fill('input[type=password]','geheim');await kn(l,'Anmelden');await l.wait_for_selector('input[placeholder^="zum"]');await l.fill('input[placeholder^="zum"]','7a');await kn(l,'Anlegen');await l.wait_for_selector('.codek');code=(await l.inner_text('.codek b')).strip()
+        await l.goto(B+'lehrer.html');await l.fill('input[type=email]','t@example.org');await l.fill('input[type=password]','geheim');await kn(l,'Anmelden');await l.wait_for_selector('input[placeholder^="zum"]');await l.fill('input[placeholder^="zum"]','7a');await kn(l,'Anlegen');await l.wait_for_selector('.codegross .kn');await l.click('.codegross .kn');await l.wait_for_selector('.codek');code=(await l.inner_text('.codek b')).strip()
         async def kind(name,gr):
             c=await b.new_context(viewport=gr,has_touch=True);pg=await c.new_page();watch(pg,name);await pg.route('**/three.min.js',lambda r:r.abort());await pg.goto(B+'index.html?code='+code);await pg.fill('input[aria-label=Spielname]',name);await kn(pg,'Mitmachen');await pg.wait_for_selector('.pkarte',timeout=8000);await pg.evaluate("()=>document.querySelector('.pkarte').click()");await pg.wait_for_selector('.heim',timeout=8000);return pg
         k1=await kind('Moosmaus',{'width':1080,'height':735});k2=await kind('Blitzfuchs',{'width':390,'height':664})

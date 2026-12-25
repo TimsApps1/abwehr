@@ -77,7 +77,7 @@ Ein Foto braucht zwei Dateien im Ordner `bilder`: `name.webp` (640 × 480) und `
 
 `…/wald/?block=kette` öffnet sofort diesen Block, gut für Google Classroom. Kürzel: stock, oeko, forst, nische, foto, boden, kette, netz, pyra, klima, neue, raeuber.
 
-`…/wald/?code=12345` tritt gleich dem Klassenraum bei. Dieser Link steckt im QR-Code auf der Lehrkraft-Seite.
+`…/wald/?code=12345` tritt gleich dem Klassenraum bei. Dieser Link steckt im QR-Code auf der Lehrkraft-Seite. Er geht nach dem Anlegen eines Raums von selbst auf, später über den gelben Knopf „QR-Code“ oben.
 
 `…/wald/lehrer.html?probe=1` startet den Probelauf mit Computer-Kindern.
 

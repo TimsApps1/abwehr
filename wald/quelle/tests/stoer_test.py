@@ -16,7 +16,7 @@ async def main():
         def watch(pg,n): pg.on('pageerror',lambda e: errs.append(n+' PE '+str(e.stack)[:300]))
         async def knopf(pg,t): return await pg.evaluate("t=>{const b=[...document.querySelectorAll('button')].filter(x=>x.textContent.trim().startsWith(t)&&!x.disabled).pop();if(b)b.click();return !!b}",t)
         lc=await b.new_context(viewport={'width':1280,'height':720});l=await lc.new_page();watch(l,'Lehrkraft');await l.route('**/three.min.js',lambda r:r.abort())
-        await l.goto(B+'lehrer.html?dauer=26');await l.fill('input[type=email]','t@example.org');await l.fill('input[type=password]','geheim');await knopf(l,'Anmelden');await l.wait_for_selector('input[placeholder^="zum"]');await l.fill('input[placeholder^="zum"]','7a');await knopf(l,'Anlegen');await l.wait_for_selector('.codek');code=(await l.inner_text('.codek b')).strip()
+        await l.goto(B+'lehrer.html?dauer=26');await l.fill('input[type=email]','t@example.org');await l.fill('input[type=password]','geheim');await knopf(l,'Anmelden');await l.wait_for_selector('input[placeholder^="zum"]');await l.fill('input[placeholder^="zum"]','7a');await knopf(l,'Anlegen');await l.wait_for_selector('.codegross .kn');await l.click('.codegross .kn');await l.wait_for_selector('.codek');code=(await l.inner_text('.codek b')).strip()
         def meta(): return http('GET','db/rooms/w%s/meta.json'%code)
         kinder={}
         async def kind(name):

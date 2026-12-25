@@ -27,8 +27,8 @@ async def main():
         lc=await b.new_context(viewport={'width':1280,'height':720});l=await lc.new_page();watch(l,'Lehrkraft')
         async def kn(t): await l.evaluate("t=>{const b=[...document.querySelectorAll('button')].filter(x=>x.textContent.trim().startsWith(t)).pop();if(!b)throw new Error('kein Knopf '+t);b.click()}",t)
         await l.goto(B+'lehrer.html?dauer=60');await l.fill('input[type=email]','t@example.org');await l.fill('input[type=password]','falsch');await kn('Anmelden');await l.wait_for_timeout(600);print('Falsches Passwort:',await l.inner_text('.rekord'))
-        await l.fill('input[type=password]','geheim');await kn('Anmelden');await l.wait_for_selector('input[placeholder^="zum"]');await l.fill('input[placeholder^="zum"]','7a');await kn('Anlegen');await l.wait_for_selector('.codek');code=(await l.inner_text('.codek b')).strip();print('Raum',code)
-        await kn('Spielcode');await l.wait_for_timeout(500);await l.screenshot(path='/tmp/n_code.jpg',type='jpeg');await l.evaluate("()=>document.querySelector('.vorh').click()")
+        await l.fill('input[type=password]','geheim');await kn('Anmelden');await l.wait_for_selector('input[placeholder^="zum"]');await l.fill('input[placeholder^="zum"]','7a');await kn('Anlegen');await l.wait_for_selector('.codegross .kn');await l.click('.codegross .kn');await l.wait_for_selector('.codek');code=(await l.inner_text('.codek b')).strip();print('Raum',code)
+        await kn('QR-Code');await l.wait_for_timeout(500);await l.screenshot(path='/tmp/n_code.jpg',type='jpeg');await l.evaluate("()=>document.querySelector('.vorh').click()")
         bots=[asyncio.create_task(compkind(code,i)) for i in range(20)]
         kinder=[]
         async def kind(n,name,groesse):

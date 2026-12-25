@@ -101,6 +101,7 @@
   WW.icon = function (n, s) { var p = WW.ICON[n] || ''; var e = document.createElement('span'); e.className = 'ic'; e.innerHTML = '<svg viewBox="0 0 24 24" width="' + (s || 24) + '" height="' + (s || 24) + '" aria-hidden="true">' + p + '</svg>'; return e; };
   var L = 'fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"';
   WW.ICON = {
+    qr: '<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4z"/><path fill="currentColor" d="M13 13h3v3h-3zM18 13h3v3h-3zM15.500 18h3v3h-3z"/>',
     stift: '<path ' + L + ' d="M4 20l1-4.500L16.500 4a2.100 2.100 0 013 0l.5.5a2.100 2.100 0 010 3L8.500 19 4 20zM14 6.500l3.500 3.500"/>',
     zurueck: '<path ' + L + ' d="M15 5l-7 7 7 7"/>', weiter: '<path ' + L + ' d="M9 5l7 7-7 7"/>', x: '<path ' + L + ' d="M6 6l12 12M18 6L6 18"/>', ok: '<path ' + L + ' d="M4.5 12.5l5 5 10-11"/>',
     ton: '<path ' + L + ' d="M4 10v4h4l5 4V6L8 10zM16.5 9a4.5 4.5 0 010 6M19 6.5a8 8 0 010 11"/>', stumm: '<path ' + L + ' d="M4 10v4h4l5 4V6L8 10zM17 9.5l5 5M22 9.5l-5 5"/>',
