@@ -98,7 +98,7 @@ function leiter(){
 function einzel(){
   var a=null,L,fl=[];
   L=S.labor({name:'Ein Atom im Schalenmodell',tisch:false,schritt:function(dt){fl=fl.filter(function(f){f.t+=dt*1.6;return f.t<1});if(a&&ohneAussen(a))a.weg=Math.min(1,a.weg+dt*1.4)},
-    mal:function(g,L){if(!a)return;malAtom(g,a,L.t);D.text(g,a.n,a.x,96,34,'#f3efe6',{schmuck:1});D.text(g,'Hauptgruppe '+AT[a.sy].h+' · '+a.s.join(' | '),a.x,130,21,'#a9b2c2');
+    mal:function(g,L){if(!a)return;malAtom(g,a,L.t);D.text(g,a.n,a.x,96,34,'#f3efe6',{schmuck:1});D.text(g,'Hauptgruppe '+AT[a.sy].h+' · als Atom '+a.s.join(' | '),a.x,130,21,'#a9b2c2');
       fl.forEach(function(f){var u=f.rein?1-f.t:f.t;D.elektron(g,f.x+(f.zx-f.x)*u,f.y+(f.zy-f.y)*u,12)});if(a.ion)D.ion(g,a.x+230,a.y,52,a.sy,a.ion.replace('1',''))}});
   L.setz=function(sy){a=neuAtom(sy,370,360,sy==='K'||sy==='Ca'?165:sy==='S'||sy==='Al'?145:118)};
   L.wandeln=function(q){var b=a;a.ion=q;a.sl.forEach(function(v,j){var p=a.ort[j],w=Math.atan2(p[1]-a.y,p[0]-a.x),f={x:p[0],y:p[1],zx:a.x+Math.cos(w)*420,zy:a.y+Math.sin(w)*420,t:0};if(a.geb&&v){a.sl[j]=false;fl.push(f)}else if(!a.geb&&!v){f.rein=1;fl.push(f);setTimeout(function(){b.sl[j]=true},560)}});S.tone(a.geb?300:700,a.geb?800:260,0.4,'triangle',0.09)};

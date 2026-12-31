@@ -87,7 +87,7 @@ salz:{l:[
  ['Was hält die Ionen im Salzkristall zusammen?','die Anziehung zwischen Plus und Minus','die Anziehung zwischen gleichen Ladungen','gemeinsame Elektronen','die Magnetkraft der Ionen','Diese Anziehung heißt Ionenbindung.']],m:[
  ['Warum leitet festes Kochsalz den Strom nicht?','Die Ionen sitzen fest im Gitter.','Ionen entstehen erst, wenn es im Wasser liegt.','Zum Leiten braucht man immer Wasser.','Es enthält nur ungeladene Teilchen.','Erst in Wasser gelöst können die Ionen wandern.'],
  ['Welche Formel hat Magnesiumchlorid? Ionen: Mg²⁺ und Cl⁻','MgCl₂','MgCl','Mg₂Cl','Mg₂Cl₂','Zwei Cl⁻ gleichen ein Mg²⁺ aus.'],
- ['Warum leitet Mineralwasser den Strom?','Darin sind Ionen gelöst, die wandern können.','Jedes Wasser leitet den Strom, auch destilliertes.','Darin schwimmen freie Elektronen.','Das machen die Bläschen der Kohlensäure.','Destilliertes Wasser enthält praktisch keine Ionen und leitet fast nicht.'],
+ ['Warum leitet Mineralwasser den Strom?','Darin sind Ionen gelöst, die wandern können.','Jedes Wasser leitet gleich gut, auch destilliertes.','Darin schwimmen freie Elektronen.','Das machen die Bläschen der Kohlensäure.','Destilliertes Wasser enthält praktisch keine Ionen und leitet fast nicht.'],
  ['Welche Formel hat Calciumchlorid? Ionen: Ca²⁺ und Cl⁻','CaCl₂','CaCl','Ca₂Cl','CaCl₃','Zwei Cl⁻ gleichen ein Ca²⁺ aus.'],
  ['Festes Kochsalz leitet nicht. Was musst du tun, damit es leitet?','das Salz in Wasser lösen','mehr Salz nehmen','das Salz fein mahlen','das Salz gut trocknen','Im Wasser lösen sich die Ionen aus dem Gitter und können wandern.']],s:[
  ['Welche Formel hat Aluminiumoxid? Ionen: Al³⁺ und O²⁻','Al₂O₃','AlO','Al₃O₂','AlO₃','Zwei Al³⁺ sind sechs Plus, drei O²⁻ sind sechs Minus.',1],

@@ -135,12 +135,12 @@ button.chip:active{transform:scale(.97)}
   <div id="flash"></div>
   <div id="rings" hidden></div>
   <div id="toast" role="status"></div>
-  <div id="scale-note" hidden><b>Echter Maßstab.</b> Wäre das Atom so groß wie ein Fußballstadion, wäre der Kern eine Erbse am Anstoßpunkt. Der Punkt hier ist noch zu groß gezeichnet. Fast die ganze Masse sitzt in diesem winzigen Kern.</div>
+  <div id="scale-note" hidden><b>Größenvergleich.</b> Wäre das Atom so groß wie ein Fußballstadion, wäre der Kern eine Erbse am Anstoßpunkt. Der Punkt hier ist noch zu groß gezeichnet. Fast die ganze Masse sitzt in diesem winzigen Kern.</div>
   <div id="legend"><span class="teil"><i style="background:var(--glut)"></i>Proton (+)</span><span class="teil"><i style="background:#9aa3b2"></i>Neutron (ungeladen)</span><span class="teil"><i style="background:var(--stahl)"></i>Elektron (−)</span><span id="dreh">Zum Drehen ziehen</span></div>
   <div id="tray" hidden></div>
   <div id="ghost" hidden></div>
   <div id="tools">
-    <button class="chip" id="b-scale" type="button" aria-pressed="false">Echter Maßstab</button>
+    <button class="chip" id="b-scale" type="button" aria-pressed="false">Größenvergleich</button>
     <button class="chip" id="b-view" type="button" aria-pressed="false">Einfache Ansicht</button>
   </div>
   <div id="fps">Testanzeige</div>
@@ -263,6 +263,7 @@ button.rc:active{background:var(--fach)}
 .warmk{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:0 12px;padding:11px 16px;border-radius:16px;border:2px solid var(--funke);background:rgba(255,214,107,.10)}.warmk b{font-family:var(--f-display);font-size:20px;color:var(--funke)}.warmk span{grid-column:1;font-size:15px;color:var(--asche)}.warmk i{grid-column:2;grid-row:1/3;font-style:normal;font-family:var(--f-display);font-weight:600;font-size:18px;background:var(--funke);color:#2a1a05;padding:8px 18px;border-radius:12px}
 .wk{font-size:17px;color:var(--stahl);margin-top:6px}.worte{display:grid;gap:7px}.wort{border:1.5px solid var(--rand);border-radius:12px;background:var(--fach)}.wort summary{cursor:pointer;padding:11px 14px;font-weight:700;list-style-position:inside}.wort p{padding:0 14px 12px}.wort small{display:block;color:var(--asche);font-size:15px;margin-bottom:3px}
 #vsch{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:30;display:flex;gap:12px;align-items:center;background:#f3efe6;color:#141b28;border-radius:12px;padding:6px 14px;font-size:15px;box-shadow:0 6px 24px rgba(0,0,0,.5);max-width:94vw;flex-wrap:wrap;justify-content:center}#vsch a{color:#17455f;font-weight:700;padding:8px 4px}#vsch a[aria-current]{color:#141b28;text-decoration:none}
+@media (orientation:portrait) and (max-width:599px){#scale-note{bottom:124px;width:calc(100% - 32px);font-size:13.5px;line-height:1.3;padding:8px 12px}#vsch{top:56px;bottom:auto;left:8px;right:8px;transform:none;max-width:none;font-size:13px;padding:2px 10px;gap:10px;flex-wrap:nowrap}#vsch a{white-space:nowrap}}
 .mod.geheim{cursor:default}.frueher{border-color:var(--gut)}.fields small{display:block;margin-top:5px;font-size:15px}
 .haken{display:grid;gap:8px}.hk{display:flex;gap:12px;align-items:center;text-align:left;min-height:50px;padding:8px 12px;border:1.5px solid var(--rand);border-radius:12px;background:var(--fach);font-size:17px;line-height:1.35}.hk i{flex:none;width:28px;height:28px;border:2px solid var(--asche);border-radius:8px;display:grid;place-items:center;font-style:normal}.hk[aria-pressed="true"] i{background:var(--gut,#8fe38a);border-color:var(--gut,#8fe38a);color:#10240f}.hk[aria-pressed="true"] i::after{content:'✓';font-weight:700}
 .wseite{border-top:1px solid var(--rand);padding-top:4px;font-size:16px;color:var(--asche)}.wseite summary{cursor:pointer;padding:12px 0;color:var(--stahl);overflow-wrap:anywhere}.wseite dl{margin:0 0 8px}.wseite dt{font-weight:700;color:var(--papier);margin-top:8px}.wseite dd{margin:2px 0 0}.grosswort{font-size:clamp(30px,4vw,44px);color:var(--funke);overflow-wrap:anywhere}
@@ -491,11 +492,14 @@ var EL=[null,['H','Wasserstoff',0,'1,0','der'],['He','Helium',2,'4,0','das'],['L
 // Ein Atom mit bestimmter Neutronenzahl ist ein Isotop. Benannt wird es mit der Massenzahl: Natrium-23.
 function iso(p,n){return EL[p][1]+'-'+(p+n)}
 function fill(e){return [Math.min(e,2),Math.min(Math.max(e-2,0),8),Math.min(Math.max(e-10,0),8),Math.max(e-18,0)]}
+function schalen(s){var a=s.map(Number);while(a.length&&!a[a.length-1])a.pop();return a.join(' | ')||'leer'}
 function used(s){var a=[];for(var i=0;i<4;i++){if(s[i]>0)a.push(s[i])}return a}
 var RULES='<ul><li>Die Ordnungszahl ist die Zahl der Protonen.</li><li>Ein Atom ist ungeladen. Es hat gleich viele Elektronen wie Protonen.</li><li>Die erste Schale fasst 2 Elektronen, die zweite 8, die dritte bis zum Calcium ebenfalls 8.</li>'+(!/[?&]frei/.test(location.search)?'<li>Im Bild hat jede Schale ab der zweiten 4 Plätze. Die ersten 4 Elektronen setzen sich einzeln, ab dem 5. bilden sie Paare. Das ist ein Modell: In echt haben Elektronen keine festen Plätze und keine festen Bahnen.</li>':'')+'<li>Erst wenn eine Schale voll ist, wird die nächste besetzt.</li><li>Außenelektronen sind die Elektronen in der äußersten besetzten Schale.</li></ul>';
 function pl(n,w){return n+' '+(n===1?w:w+(/on$/.test(w)?'en':''))}
 // So verhält sich der Stoff. Die Kinder sollen daran selbst das Muster finden: gleich viele Außenelektronen, ähnliches Verhalten.
 var VERH={2:'Gas. Reagiert fast nie.',3:'Weiches Metall. Reagiert mit Wasser.',6:'Fester Stoff. Reagiert bei Raumtemperatur kaum.',9:'Giftiges Gas. Reagiert heftig mit Metallen.',10:'Gas. Reagiert fast nie.',11:'Weiches Metall. Reagiert mit Wasser.',12:'Metall. Reagiert mit Wasser, aber nur langsam.',17:'Giftiges Gas. Reagiert heftig mit Metallen.',18:'Gas. Reagiert fast nie.',19:'Weiches Metall. Reagiert mit Wasser.',20:'Metall. Reagiert mit Wasser, aber ruhiger als Natrium.'};
+// Fürs Album: Im Alltag steckt das Element in einer Verbindung, nicht als reiner Stoff
+var GEB={9:'In der Zahnpasta ist es gebunden, nicht als Gas.',11:'Im Kochsalz ist es gebunden, nicht als Metall.',17:'Im Kochsalz ist es gebunden, nicht als Gas.'};
 // Energie in eV, um einem Natrium-Atom nacheinander alle 11 Elektronen abzureißen
 var ION=[5.1,47.3,71.6,98.9,138.4,172.2,208.5,264.2,299.9,1465,1649];
 function shOf(s){var n=0,last=0;for(var i=0;i<4;i++){if(s[i]>0){n=i+1;last=s[i]}}return [n,last]}
@@ -592,13 +596,13 @@ var Q_EXPLORE={title:'Welches Teilchen legt fest, welches Element es ist?',text:
   ok:'Richtig. Jedes Element hat seine eigene Protonenzahl. Diese Zahl heißt Ordnungszahl.'};
 var Q_MODEL={title:'Modell-Check: Was ist in echt anders als im Bild?',text:'Unser Atom ist ein Modell. Ein Modell zeigt nicht alles richtig.',
   opts:[{t:'Der Kern ist in echt viel kleiner. Das Atom ist fast leer.',ok:true},{t:'In echt ist zwischen Kern und Elektronen Luft.',why:'Luft besteht selbst aus Atomen. Zwischen Kern und Elektronen ist nichts.'},{t:'Nichts. Unter dem Mikroskop sieht ein Atom genauso aus.',why:'Kein Mikroskop zeigt Protonen, Schalen oder Farben. Das Bild ist gezeichnet, damit du damit denken kannst.'}],
-  ok:'Richtig. Tipp im Bild auf „Echter Maßstab“. Auch wichtig: Elektronen fahren nicht auf festen Bahnen. Eine Schale zeigt, wie fest ein Elektron gehalten wird.'};
+  ok:'Richtig. Tipp im Bild auf „Größenvergleich“. Auch wichtig: Elektronen fahren nicht auf festen Bahnen. Eine Schale zeigt, wie fest ein Elektron gehalten wird.'};
 var RANKS=window.ATOM_RAENGE;
 function rank(s){var r=RANKS[0][1];for(var i=0;i<RANKS.length;i++){if(s>=RANKS[i][0])r=RANKS[i][1]}return r}
 // Fortschritt bis zum nächsten Rang, für die Übersicht
 function rangHTML(){var nr=nextRank(G.score),a=0;RANKS.forEach(function(x){if(G.score>=x[0])a=x[0]});
   return '<div class="rang"><p><b>'+rank(G.score)+'</b><span>'+(nr?'noch '+(nr[0]-G.score)+' Punkte bis '+nr[1]:'höchster Rang')+'</span></p><u><i style="width:'+(nr?Math.round((G.score-a)/(nr[0]-a)*100):100)+'%"></i></u></div>'}
-function briefHTML(titel,gold){var k=G.cards.length,s=(saved.g1||{}).n||0,z=['Rang: '+rank(G.score),G.score+' Punkte'];if(k)z.push(k+' Karten im Album');if(s)z.push(s+' Schüsse auf die Goldfolie');
+function briefHTML(titel,gold){var k=G.cards.length+stoffeN(),s=(saved.g1||{}).n||0,z=['Rang: '+rank(G.score),G.score+' Punkte'];if(k)z.push(k+' Karten im Album');if(s)z.push(s+' Schüsse auf die Goldfolie');
   return '<div class="brief'+(gold?' gold':'')+'"><small>'+titel+'</small><b>'+esc(G.name||'Lehrling')+'</b><span>'+z.slice(0,2).join(' · ')+'</span>'+(z.length>2?'<span>'+z.slice(2).join(' · ')+'</span>':'')+'</div>'}
 function rangNeuHTML(){if(!saved.rn)return '';var r=RANKS.filter(function(x){return x[1]===saved.rn})[0];return r&&r[2]?'<button class="rangk" type="button" data-act="rnzu"><small>Neuer Rang</small><b>'+r[1]+'</b><span>'+r[2]+'</span></button>':''}
 // Profi-Fragen gibt es auf der höchsten Stufe und immer in einem Raum für den E-Kurs
@@ -1208,7 +1212,7 @@ function hub(){polaWeg();
     var geheim=0;ms.forEach(function(m){var fr=isOpen(m[0]),f=modFertig(m[0]),o=offen(m);if(!o&&!f&&!(m[0]==='gold2'&&isOpen('gold'))){geheim++;return}
       h+='<button class="mod'+(o?'':' zu')+(f&&o?' fertig':'')+(m[0]===naechst?' jetzt':'')+'" type="button" data-act="mod" data-m="'+m[0]+'"'+(o?'':' disabled')+'><b>'+modTitel(m)+'</b>'+(o&&!f&&m[0]!==naechst?'<span>'+m[2]+'</span>':m[0]==='familien'&&saved.famBest?'<span>Dein Rekord: '+saved.famBest+'</span>':'')+'<i>'+(o?(f?(sterneVon(m[0])?stars(sterneVon(m[0])):'Geschafft ✓'):m[0]===naechst?'jetzt dran':'Los'):fr?'erst Teil 1':'kommt noch')+'</i></button>'});
     if(geheim)h+='<div class="mod zu geheim"><b>Noch geheim</b><i>'+(geheim===1?'1 Baustein':geheim+' Bausteine')+'</i></div>'}
-  panel(h+'</div>'+(any?(!naechst?frueherHTML():'')+(zu?'<p class="dim">'+(G.open?'Was noch kommt, schaltet deine Lehrkraft frei.':'Du spielst ohne Spielcode. Der nächste Baustein geht auf, wenn du den davor geschafft hast.')+'</p>':''):'<p class="dim">Im Moment ist nichts offen. Deine Lehrkraft schaltet gleich etwas frei.</p>')+'<div class="fuss">'+(sterneHTML()?'<p class="dim" style="width:100%">'+sterneHTML()+'. Drei Sterne heißt: Am Ende sitzt alles. Du kannst jeden Baustein noch einmal spielen.</p>':'')+S.extraUnten()+'<button class="link" type="button" data-act="stufe">Hilfe: '+['','mit Merkhilfe','Normal','Profi'][G.level]+' (ändern)</button>'+'<button class="link" type="button" data-act="scode">Speicher-Code</button><button class="link" type="button" data-act="wechsel">Anderes Kind? Namen wechseln</button></div>');
+  panel(h+'</div>'+(any?(!naechst?frueherHTML():'')+(zu?'<p class="dim">'+(G.open?'Was noch kommt, schaltet deine Lehrkraft frei.':'Du spielst ohne Spielcode. Der nächste Baustein geht auf, wenn du den davor geschafft hast.')+'</p>':''):'<p class="dim">Im Moment ist nichts offen. Deine Lehrkraft schaltet gleich etwas frei.</p>')+'<div class="fuss">'+(sterneHTML()?'<p class="dim" style="width:100%">'+sterneHTML()+'. Drei Sterne sind das beste Ergebnis. Du kannst jeden Baustein noch einmal spielen.</p>':'')+S.extraUnten()+'<button class="link" type="button" data-act="stufe">Hilfe: '+['','mit Merkhilfe','Normal','Profi'][G.level]+' (ändern)</button>'+'<button class="link" type="button" data-act="scode">Speicher-Code</button><button class="link" type="button" data-act="wechsel">Anderes Kind? Namen wechseln</button></div>');
   actions.wechsel=function(){keep();location.reload()};actions.scode=renderCode;
   actions.kap=function(b){var n=+b.getAttribute('data-k');G.kapAuf=G.kapAuf===n?0:n;var y=$('panel').scrollTop;hub();$('panel').scrollTop=y};
   actions.akte=renderAkte;actions.rnzu=function(b){delete saved.rn;keep();b.remove()};
@@ -1257,7 +1261,10 @@ function nochFragen(cb,ende){if(!NOCH.length)return false;
   if(NOCH.length===1&&NOCH[0].seite===SEITEN){if(ende)NOCH=[];return false}      // gerade erst beantwortet: ohne Abstand bringt die Frage nichts
   var f=fehler(G.mid);ask(NOCH.shift(),'Noch einmal, mit etwas Abstand',function(){var neu=fehler(G.mid)-f;saved.fz[G.mid]=neu>0?f:Math.max(0,f-1);cb()},1);return true}
 function modDone(id,sterne){G.ende=null;if(saved.wo)delete saved.wo[id];if(nochFragen(function(){modDone(id,sterne)},1))return;var neu=G.neuDone===id||!(saved.done||{})[id];sterneGeben(G.mid||id,sterne);markDone(id);G.neuDone='';G.kapAuf=undefined;if(!(neu&&spurNeu(id)))hub()}
+var FUNK=null;try{FUNK=new BroadcastChannel('atomschmiede')}catch(e){}
+if(FUNK)FUNK.onmessage=function(e){if(e.data==='wer'&&G.phase!=='start'&&!VORSCHAU)FUNK.postMessage('ich');else if(e.data==='ich'&&!VORSCHAU)toast('Das Spiel läuft hier schon in einem anderen Tab. Zwei Kinder brauchen zwei Geräte.',7000,1)};
 function begin(){
+  if(FUNK&&!VORSCHAU)FUNK.postMessage('wer');
   oldGold();if(kidKey(saved.scoreName)===kidKey(G.name)&&saved.score>G.score){G.score=saved.score}
   var a=saved.album;if(a&&a.cards&&(a.name||'').toLowerCase()===G.name.toLowerCase()){a.cards.forEach(function(z){if(EL[z]&&G.cards.indexOf(z)<0)G.cards.push(z);G.stars[z]=Math.max(G.stars[z]||0,(a.stars||{})[z]||1)});if(a.sorted)G.sorted=true}
   if(!saved.wk||saved.wk[0]!==woche())saved.wk=[woche(),G.score];
@@ -1623,7 +1630,7 @@ function goldModellMal(g,t){
   var W=GF.W,H=GF.H,M=GF.mod,cx=W*0.54,cy=H*0.5,R=Math.min(W*0.4,H*0.4),i;g.globalCompositeOperation='source-over';
   var bg=g.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*0.8);bg.addColorStop(0,'#141d2c');bg.addColorStop(1,'#05070b');g.fillStyle=bg;g.fillRect(0,0,W,H);
   if(!M){var qk=['voll','gross','weich','klein'],hoch=H>W*0.8;g.textAlign='center';
-    qk.forEach(function(k,j){var p=gmOrt(j),q=GF.weg&&GF.weg[k];g.globalAlpha=q?0.22:1;goldModellAtom(g,k,p[0],p[1],p[2]*(1+(q||calm?0:0.02*Math.sin(t/500+j))));if(W<=H*1.25){g.fillStyle='rgba(243,239,230,.85)';g.font='700 15px "Atkinson Hyperlegible","Segoe UI",sans-serif';g.fillText(GM[k].t,p[0],p[1]+p[2]+24)}g.globalAlpha=1});
+    qk.forEach(function(k,j){var p=gmOrt(j),q=GF.weg&&GF.weg[k];g.globalAlpha=q?0.22:1;goldModellAtom(g,k,p[0],p[1],p[2]*(1+(q||calm?0:0.02*Math.sin(t/500+j))));if(W<=H*1.25){g.fillStyle='rgba(243,239,230,.85)';g.font='700 15px "Atkinson Hyperlegible","Segoe UI",sans-serif';g.fillText(W<520?{voll:'ganz gefüllt',gross:'großer Klumpen',weich:'viele Stücke',klein:'winziger Klumpen'}[k]:GM[k].t,p[0],p[1]+p[2]+(W<520?19:24))}g.globalAlpha=1});
     g.textAlign='left';return}
   goldModellAtom(g,M.k,cx,cy,R);
   g.globalCompositeOperation='lighter';var offen=0,n=M.p.length,dauer=1700,flug=900;
@@ -2078,7 +2085,12 @@ window.addEventListener('pointerup',function(ev){if(!zugT)return;var z=zugT;zugT
 window.addEventListener('pointercancel',function(){if(zugT){zugT.g.remove();zugT=null}});
 
 /* ---------- Aufträge ---------- */
-function planMsg(t,cls){var fb=$('fb');if(fb){fb.className='fb '+(cls||'no');fb.textContent=fest(t);if(t)zeig(fb)}}
+var MSGT=0;
+function msgWeg(){var fb=$('fb');if(fb&&/\bno\b/.test(fb.className)&&Date.now()-MSGT>700)fb.textContent=''}
+$('stage').addEventListener('pointerdown',msgWeg,true);
+$('panel-body').addEventListener('input',msgWeg,true);
+$('panel-body').addEventListener('click',function(e){if(e.target.closest&&e.target.closest('button[data-act]')&&!e.target.closest('.wl,.lk'))msgWeg()},true);
+function planMsg(t,cls){var fb=$('fb');if(fb){MSGT=Date.now();fb.className='fb '+(cls||'no');fb.textContent=fest(t);if(t)zeig(fb)}}
 function planShow(){
   if(!P)return;var nn=EL[P.p][2],e=P.s[0]+P.s[1]+P.s[2]+P.s[3],last=-1,i;for(i=0;i<4;i++){if(P.s[i]>0)last=i}
   if($('p-live'))$('p-live').innerHTML='Kern: <b>'+pl(P.p,'Proton')+'</b>. Das ist <b>'+EL[P.p][1]+'</b>. '+(nn?'Die Schmiede baut '+iso(P.p,nn)+' und gibt '+pl(nn,'Neutron')+' dazu.':'Die Schmiede baut Wasserstoff-1, ohne Neutron.');
@@ -2126,7 +2138,7 @@ function startMission(){polaWeg();
   actions.solve=function(b){P.shown=true;b.hidden=true;$('tipbox').hidden=false;planMsg('So stimmt es: '+m.z+' Protonen, Schalen '+used(fill(m.z)).join(' | ')+'. Bau es jetzt selbst nach. Vergleiche mit der Merkhilfe: Warum ist es so?')};
   actions.forge=function(){var msg=check(m);
     if(msg){if(m.rekl&&P.tries===0)msg='Der Fehler steckt noch drin. Prüf jede Schale: Ist sie voll, bevor die nächste beginnt?';
-      P.tries++;planMsg(msg);shake=1;merkFehler('Bau '+(m.steck?'das Atom: '+m.steck:EL[m.z][1])+' ('+m.z+' Protonen)',(used(P.s).join(' | ')||'leer')+(P.p!==m.z?' bei '+P.p+' Protonen':''));tone(200,110,0.25,'sawtooth',0.07);if(P.tries===1)G.serie=Math.floor(G.serie/2);
+      P.tries++;planMsg(msg);shake=1;merkFehler('Bau '+(m.steck?'das Atom: '+m.steck:EL[m.z][1])+' ('+m.z+' Protonen)',schalen(P.s)+(P.p!==m.z?' bei '+P.p+' Protonen':''));tone(200,110,0.25,'sawtooth',0.07);if(P.tries===1)G.serie=Math.floor(G.serie/2);
       if(G.level===3||P.tries>=2){$('tipbox').hidden=false;if($('tipbtn'))$('tipbtn').hidden=true}
       if(P.tries>=3)$('solve').hidden=false;zeig($('fb'));return}
     forge(m)};
@@ -2198,7 +2210,7 @@ function feierabend(){
   b.innerHTML=MISSIONS.map(function(m,i){return '<figure style="transform:rotate('+[-4,3,-2,5,-3,2,4,-5,3,-2,4][i]+'deg);animation-delay:'+(i*0.12).toFixed(2)+'s"><img src="'+fotoUrl('e'+m.z)+'" alt="" width="400" height="300" onerror="this.remove()"><figcaption>'+m.dank.replace(/^[^:]*: /,'')+'</figcaption></figure>'}).join('');
   tone(392,1175,0.6,'triangle',0.1);
   panel('<div class="eyebrow">Feierabend in der Schmiede</div><h2>Elf Kunden, elf Atome</h2><p class="lead">Alle haben bekommen, was sie bestellt haben. '+(g===n?'Jede deiner Karten glänzt.':g===1?'Eine deiner Karten glänzt schon.':g?g+' deiner Karten glänzen schon.':'')+'</p>'+
-    '<div class="merk"><b>Merk dir</b><ul><li>Außenelektronen sind die Elektronen in der äußersten besetzten Schale.</li><li>Elemente mit gleich vielen Außenelektronen verhalten sich ähnlich.</li></ul></div><p class="dim">Fehlt der Merksatz in deinem Heft? Dann schreib ihn jetzt ab.</p>'+
+    '<div class="merk"><b>Merk dir</b><ul><li>Außenelektronen sind die Elektronen in der äußersten besetzten Schale.</li><li>Elemente mit gleich vielen Außenelektronen verhalten sich ähnlich. Helium ist eine Ausnahme: Seine erste Schale ist schon mit 2 Elektronen voll.</li></ul></div><p class="dim">Fehlt der Merksatz in deinem Heft? Dann schreib ihn jetzt ab.</p>'+
     '<button class="btn" type="button" data-act="fabend">'+(NOCH.length?'Eine Frage noch einmal':'Zurück zur Übersicht')+'</button>');
   actions.fabend=function(){modDone('auftraege')};
 }
@@ -2266,7 +2278,7 @@ function meisterBuild(z,done,steck,teil){
   onTray=function(k,d){if(k!=='p')return;var v=clamp(P.p+d,1,20);if(v===P.p)return;
     P.p=v;A.p=v;A.n=EL[v][2];if(T)buildNucleus(false);pulseT=now();tone(d>0?300:240,d>0?430:180,0.08,'triangle',0.07);planShow()};
   actions.mcheck=function(){var msg=check(m);
-    if(msg){tries++;if(teil)merkFehler('Gesellenprüfung: '+steck,(used(P.s).join(' | ')||'leer')+' bei '+pl(P.p,'Proton'));planMsg(msg);shake=1;tone(200,110,0.25,'sawtooth',0.07);return}
+    if(msg){tries++;if(teil)merkFehler('Gesellenprüfung: '+steck,schalen(P.s)+' bei '+pl(P.p,'Proton'));planMsg(msg);shake=1;tone(200,110,0.25,'sawtooth',0.07);return}
     setMode('idle');awardK('mb'+z,tries===0?100:tries<3?50:20);fxForge();tone(392,784,0.35,'triangle',0.1);
     panel('<div class="eyebrow">'+(steck&&!teil?'Neue Karte für dein Album':kopf)+'</div><h2>Stimmt: '+EL[z][1]+'</h2><p class="lead">'+used(fill(z)).join(' | ')+'. '+warum(z)+'</p>'+(steck?'<p>'+VERH[z]+'</p>':'')+'<button class="btn" type="button" data-act="mnext">Weiter</button>');
     actions.mnext=done};
@@ -2327,7 +2339,7 @@ function albumAtome(){
   if(sorted){var o=G.stars;G.stars=a.stars;g.innerHTML='<div style="grid-column:1/-1">'+rasterHTML(cards,true,false)+'</div>';G.stars=o}
   cards.sort(function(x,y){return x-y}).forEach(function(z){var d=document.createElement('div');d.className='mini'+(st(z)===3?' glanz':'');
     var hid=MISSIONS.some(function(mm){return mm.z===z&&mm.hideV&&!mm.postDone&&!sorted&&a.cards.length<MISSIONS.length});
-    d.innerHTML='<img src="'+fotoUrl('e'+z)+'" alt="'+ALLTAG[z]+'" loading="lazy" width="400" height="300" onerror="this.remove()"><small>'+z+' '+stars(st(z))+'</small><b>'+EL[z][0]+'</b><span>'+EL[z][1]+'</span><em>'+used(fill(z)).join(' | ')+'</em><u>'+(hid?'Als Stoff: ?':(VERH[z]||''))+'</u>';g.appendChild(d)});
+    d.innerHTML='<img src="'+fotoUrl('e'+z)+'" alt="'+ALLTAG[z]+'" loading="lazy" width="400" height="300" onerror="this.remove()"><small>'+z+' '+stars(st(z))+'</small><b>'+EL[z][0]+'</b><span>'+EL[z][1]+'</span><em>'+used(fill(z)).join(' | ')+'</em><u>'+(hid?'Als Stoff: ?':(VERH[z]||'')+(GEB[z]?' '+GEB[z]:''))+'</u>';g.appendChild(d)});
   for(var i=cards.length;i<MISSIONS.length&&!sorted;i++){var d=document.createElement('div');d.className='mini leer';d.innerHTML='<b>?</b>';g.appendChild(d)}
 }
 $('album-close').addEventListener('click',function(){$('album').hidden=true});
@@ -2465,7 +2477,7 @@ function rdPick(r,t){
 }
 function rdMark(r,ok,a){RD.sent=r.k;RD.n++;RD.lastOk=ok;RD.a=a;if(ok){RD.c++;RD.p+=100;dayMark()}RD.dirty=true;rdKeep()}
 function rdSent(r,ok,a){
-  if(!ok){var tk=TASKS[r.tasks[r.k]];if(tk)merkFehler(tk.text,tk.typ==='wahl'?tk.opts[+a]:String(a).split(':')[1].split(',').filter(function(v){return +v}).join(' | ')+' bei '+String(a).split(':')[0]+' Protonen')}
+  if(!ok){var tk=TASKS[r.tasks[r.k]];if(tk)merkFehler(tk.text,tk.typ==='wahl'?tk.opts[+a]:schalen(String(a).split(':')[1].split(','))+' bei '+String(a).split(':')[0]+' Protonen')}
   rdAuto=null;rdMark(r,ok,a);tone(520,700,0.12,'triangle',0.08);rdView=r.id+':'+r.k+':'+r.st+':true';rdWait(r);rdSync();
 }
 function rdWait(r){setMode('idle');panel(rdHead(r)+'<h2 id="rd-wait">'+(RD.dirty?'Wird gesendet …':'Abgegeben ✓')+'</h2><p class="lead">Gleich siehst du die Lösung. Schau nach vorn.</p>'+rdFoot())}

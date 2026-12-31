@@ -47,7 +47,7 @@ function atome(o){
     mal:function(g){['Li','Na','K'].forEach(function(m){var q=ME[m],n=q.s.length-1,aus;
         aus=D.atom(g,X[m],300,q.z,q.s,R[m],L.t,{kern:22,ohne:function(i){return i===n}}).filter(function(e){return e.i===n})[0];
         if(!ab[m]){var f=wer===m?1+u*0.45:1,ex=X[m]+(aus.x-X[m])*f,ey=300+(aus.y-300)*f;if(wer===m){g.strokeStyle='rgba(134,214,255,.4)';g.lineWidth=3;g.beginPath();g.moveTo(X[m],300);g.lineTo(ex,ey);g.stroke();g.strokeStyle='#ffd66b';g.lineWidth=7;g.beginPath();g.arc(X[m],300,R[m]+34,-Math.PI/2,-Math.PI/2+Math.PI*2*u);g.stroke()}D.elektron(g,ex,ey,11)}
-        D.text(g,q.n,X[m],478,25,'#f3efe6',{schmuck:1});D.text(g,q.s.join(' | '),X[m],508,21,'#a9b2c2');
+        D.text(g,q.n,X[m],478,25,'#f3efe6',{schmuck:1});D.text(g,'als Atom '+q.s.join(' | '),X[m],508,21,'#a9b2c2');
         if(ab[m]){D.text(g,q.ev+(S.profiAn()?' eV':''),X[m],542,25,'#ffd66b',{schmuck:1})}});
       if(o.ziehen)D.text(g,'Finger auf ein Atom halten, bis das Außenelektron abgeht',400,84,22,'#a9b2c2',{fett:false})}});
   return L;

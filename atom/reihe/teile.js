@@ -79,7 +79,7 @@ S.satz=function(o,next){
   A.wl=function(b){var q=L[akt],n=-1,i,j;q.v=q.w[+b.getAttribute('data-i')];q.z='';S.tone(440+akt*50,560+akt*60,0.08,'triangle',0.07);
     for(i=1;i<=L.length;i++){j=(akt+i)%L.length;if(!L[j].v||L[j].z==='bad'){n=j;break}}akt=n;mal();S.zeig(n<0?$('ssatz'):$('wl'))};
   A.ssatz=function(){var bad=0,erste=-1;L.forEach(function(q,i){if(q.v===q.ok)q.z='good';else{q.z='bad';q.raus.push(q.v);if(erste<0)erste=i;bad++}});
-    if(bad){tries++;S.nein();S.merkFehler(o.titel,L[erste].v);akt=erste;mal();var tp=(o.tipps||[])[erste];S.planMsg((bad===1?'Ein Wort passt noch nicht.':bad+' Wörter passen noch nicht.')+(tp?' Tipp zu Lücke '+(erste+1)+': '+tp:' Wähl ein anderes.'))}
+    if(bad){tries++;S.nein();S.merkFehler(o.titel,L[erste].v);akt=erste;mal();var tp=(o.tipps||[])[erste];S.planMsg((bad===1?'Ein Wort passt noch nicht.':bad+' Wörter passen noch nicht.')+(tp?' Tipp zu Lücke '+(erste+1)+': '+tp:' Wähl ein anderes.'));var lb=document.querySelectorAll('.lk')[erste];if(lb&&lb.scrollIntoView)setTimeout(function(){lb.scrollIntoView({block:'nearest'})},420)}
     else{zu=true;mal();S.gut();S.awardK(o.key,tries===0?80:tries===1?40:20);S.planMsg(o.nachHeft?(o.ok||'Stimmt.').replace(/ Schreib (sie|den Text|den Merksatz)( jetzt)? in dein Heft\.$/,'')+' Was fehlt noch in deinem Text? Ergänze es im Heft.':o.ok||'Stimmt. Schreib den Text jetzt in dein Heft.','ok');if(o.sagt)S.sagt(o.sagt[0],o.sagt[1]);S.frei()}};
   A.sweiter=function(){next()};mal();
 };
@@ -106,7 +106,8 @@ S.zahl=function(o,next){
   var tries=0;
   S.panel('<div class="eyebrow">'+o.kopf+'</div><h2>'+o.titel+'</h2>'+(o.text?'<p>'+o.text+'</p>':'')+(o.html||'')+'<div class="zahlin"><input type="text" id="z-in" inputmode="decimal" autocomplete="off" aria-label="Ergebnis" maxlength="14"><span>'+(o.einheit||'')+'</span></div><p class="fb" id="fb" role="status"></p><button class="btn" type="button" data-act="zpr" id="zpr">Prüfen</button><button class="btn ghost" type="button" data-act="zloes" id="zloes" hidden>Rechenweg zeigen</button><button class="btn" type="button" data-act="sweiter" id="sweiter" hidden>Weiter</button>');
   function fertig(msg){$('z-in').disabled=true;$('zpr').hidden=true;$('zloes').hidden=true;S.frei();S.planMsg(msg,'ok')}
-  A.zpr=function(){var s=$('z-in').value.replace(/\s/g,'').replace(/\.(?=\d{3}(\D|$))/g,'').replace(',','.'),v=parseFloat(s);if(isNaN(v)){S.planMsg('Gib eine Zahl ein.');return}
+  A.zpr=function(){var s=$('z-in').value.replace(/\s/g,''),ein=(o.einheit||'').replace(/\s/g,''),v;if(ein&&s.length>ein.length&&s.slice(-ein.length).toLowerCase()===ein.toLowerCase())s=s.slice(0,-ein.length);
+    if(/^[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'');s=s.replace(',','.');v=/^\d*\.?\d+$/.test(s)?parseFloat(s):NaN;if(isNaN(v)){S.planMsg(s?'Schreib nur eine Zahl, zum Beispiel 0,5. Die Einheit steht schon daneben.':'Gib eine Zahl ein.');return}
     if(Math.abs(v-o.erg)<=Math.abs(o.erg)*(o.tol||0.001)+1e-12){S.gut();S.awardK(o.key,[80,40][tries]||20);fertig(o.ok);return}
     tries++;S.nein();S.merkFehler(o.titel,$('z-in').value);var hin='';(o.fehler||[]).forEach(function(f){if(Math.abs(v-f[0])<=Math.abs(f[0])*0.02+1e-12)hin=f[1]});S.planMsg('Noch nicht. '+(hin||o.hilfe||''));if(tries>=2)$('zloes').hidden=false};
   A.zloes=function(){S.awardK(o.key,5);fertig(o.weg)};

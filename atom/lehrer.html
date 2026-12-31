@@ -110,6 +110,7 @@ body.beam:has(#stopp[aria-pressed="true"]) .gz{font-size:clamp(20px,2.8vw,38px);
 .rstat{font-family:var(--f-display);font-size:clamp(20px,2.4vw,30px);color:var(--funke)}
 .naechst{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}.naechst>div{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:center;align-content:start;background:var(--fach);border:1.5px solid var(--rand);border-radius:14px;padding:10px 14px}.naechst small,.naechst span{grid-column:1;color:var(--asche);font-size:15px}.naechst .fe{color:var(--papier);margin-top:4px}.naechst b{grid-column:1;font-family:var(--f-display);font-size:19px}.naechst p{grid-column:1/-1;font-size:16px;color:var(--asche);margin-top:6px}.naechst .kn2{grid-column:1/-1;display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap;margin-top:10px}.naechst .kn2 .btn{min-height:48px;padding:8px 18px;font-size:18px}.naechst .schild,.linfo .schild{color:var(--funke)}.naechst .btn.alt{grid-column:2;grid-row:1/4;min-height:48px;padding:8px 18px;font-size:18px}
 .vor{margin-top:14px;border:1.5px dashed var(--rand);border-radius:14px;padding:10px 14px}.vor summary{cursor:pointer;font-weight:700;color:var(--stahl)}.ein{display:inline-flex;align-items:center;gap:10px;min-height:44px}.ein input{width:24px;height:24px;accent-color:var(--gut)}
+.sel{flex-wrap:wrap;max-width:100%}.sel select{max-width:100%}
 .sel{display:flex;align-items:center;gap:8px;font-weight:700}.sel select{font:inherit;min-height:52px;padding:8px 12px;border-radius:14px;background:var(--fach);color:inherit;border:2px solid var(--rand)}
 .podium{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;align-items:end;min-height:150px}
 .podium div{border-radius:16px;background:var(--fach);border:1px solid var(--rand);padding:14px 10px;text-align:center;display:flex;flex-direction:column;justify-content:flex-end;gap:2px;overflow:hidden}
@@ -221,7 +222,7 @@ body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
 
   <section class="box nobeam" id="unlock" hidden>
     <div class="eyebrow">Freischalten</div>
-    <p>Die Kinder können nur öffnen, was hier eingeschaltet ist. Eine Änderung kommt nach etwa zwei Sekunden auf den iPads an.</p>
+    <p>Die Kinder können nur öffnen, was hier eingeschaltet ist. Eine Änderung kommt nach etwa zwei Sekunden auf den iPads an. Sperren verhindert neue Starts. Wer schon angefangen hat, spielt weiter. Zum Anhalten nimm „Alle nach vorn“.</p>
     <p class="dim">Faustregel: In Kapitel 2 und bei den Ionen können die Kinder das Neue im Spiel herausfinden. In Kapitel 1 und 3 zeigt das Spiel Versuchsergebnisse. Dort kommt zuerst der echte Versuch.</p>
     <div id="locks"></div>
     <p class="msg" id="unlock-msg" role="status"></p>
@@ -236,7 +237,7 @@ body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
     <div id="r-idle">
       <div class="eyebrow">Klassenrunde</div>
       <p class="rkurs" id="r-kurs"></p>
-      <p>Alle Kinder bekommen gleichzeitig dieselbe Aufgabe und geben einmal ab. Du löst vorn auf und schaltest weiter. Es zählt nur, ob die Lösung stimmt. Gleiche Punktzahl heißt gleicher Platz. Das Einzelspiel wird dafür unterbrochen, der Spielstand bleibt. Kinder auf dem Startbild müssen erst „Schmiede öffnen“ tippen.</p>
+      <p>Alle Kinder bekommen gleichzeitig dieselbe Aufgabe und geben einmal ab. Du löst vorn auf und schaltest weiter. Es zählt nur, ob die Lösung stimmt. Gleiche Punktzahl heißt gleicher Platz. Das Einzelspiel wird dafür unterbrochen, der Spielstand bleibt. Wer mitten in einem Baustein ist, fängt danach den letzten Teil noch einmal an. Kinder auf dem Startbild müssen erst „Schmiede öffnen“ tippen.</p>
       <p class="dim">Rechne mit zwei Minuten je Aufgabe. Am einfachsten geht es mit zwei Geräten: Der Rechner am Beamer steht in der Beameransicht, du steuerst auf dem iPad.</p>
       <div class="tools">
         <label class="sel" id="r-dsl">Stoff bis <select id="r-ds"><option value="2">DS 2: Kern und Hülle</option><option value="3" selected>DS 3: Schalenmodell</option><option value="4">DS 4: Isotope</option><option value="5">DS 5: Periodensystem</option></select></label>
@@ -336,6 +337,9 @@ body.beam .podium .p3{min-height:clamp(70px,10vh,130px)}
         <dt>Das WLAN ist weg</dt><dd>Was schon offen war, läuft weiter. Neue Bausteine und die Klassenrunde brauchen Netz. Leg ein Ersatzblatt bereit.</dd>
         <dt>Der Stand eines Kindes ist weg</dt><dd>Unter „Alle Kinder“ steht beim Namen der Speicher-Code. Das Kind meldet sich mit demselben Spielernamen an, tippt in der Übersicht unten auf „Speicher-Code“ und gibt ihn ein.</dd>
         <dt>So geht erst gar kein Stand verloren</dt><dd>Safari kann ihn löschen, wenn das Spiel eine Woche lang nicht geöffnet wird, zum Beispiel in den Ferien. Hilfe: Die Kinder tippen in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“, am besten beim ersten Mal, noch bevor sie einen Namen eintragen. Wer schon in Safari gespielt hat, nimmt den Speicher-Code mit.</dd>
+        <dt>„Geschafft“ und doch noch Fragen?</dt><dd>Ein Baustein gilt als geschafft, sobald der Merksatz da ist. Danach kommen manchmal noch ein, zwei Fragen zum Übertragen.</dd>
+        <dt>Ein Fehler steht nicht in der Liste</dt><dd>Die Liste zeigt die letzten falschen Antworten, nicht jeden Fehlversuch beim Bauen und Legen.</dd>
+        <dt>Die Klassenzahlen zur Goldfolie fehlen am Beamer</dt><dd>Sie stehen dort nur, solange Teil 2 gesperrt ist. Unter „Deine Stunde“ siehst du sie immer.</dd>
         <dt>Zwei Kinder haben denselben Namen</dt><dd>Das Spiel zählt sie als ein Kind. Eins hängt eine Zahl an.</dd>
         <dt>Vertretung</dt><dd>Öffne am Vortag einen Baustein zum Üben, zum Beispiel Isotope. Die Vertretung braucht nur Spielcode und Auftrag: „Spielt 20 Minuten. Schreibt den Merksatz ins Heft. Erklärt ihn euch gegenseitig.“</dd>
       </dl>
@@ -471,7 +475,7 @@ function standText(x){
 function klassePaint(rows){
   var n=rows.length,s=0,h='';rows.forEach(function(x){s+=x.score});var zs=s<10000?1000:5000,zi=(Math.floor(s/zs)+1)*zs,pkt=function(x){return String(x).replace(/\B(?=(\d{3})+$)/g,'.')};
   if(n){var l=MODS.filter(function(m){return OPEN&&OPEN[m.id]&&fertig(m.id)<n}).slice(-3);if(!l.length)l=MODS.filter(function(m){return !OPEN||OPEN[m.id]}).slice(-1);
-    h='<p class="kl-p">Zusammen <b>'+String(s).replace(/\B(?=(\d{3})+$)/g,'.')+'</b> Punkte'+(s?' · noch '+pkt(zi-s)+' bis '+pkt(zi):'')+'</p>'+l.map(function(m){var f=fertig(m.id),fast=document.body.classList.contains('beam')&&f<n&&n-f<=3&&n>=6;return '<div class="kl-b"><b>'+esc(m.id==='probier'&&!fertig('gold2')?'Die Bausteine der Atome':m.t)+'</b><span>'+(fast?'fast alle geschafft':f+' von '+n+' geschafft')+'</span><u><i style="width:'+(fast?85:Math.round(f/n*100))+'%"></i></u></div>'}).join('')}
+    h='<p class="kl-p">Zusammen <b>'+String(s).replace(/\B(?=(\d{3})+$)/g,'.')+'</b> Punkte'+(s?' · noch '+pkt(zi-s)+' bis '+pkt(zi):'')+'</p>'+l.map(function(m){var f=fertig(m.id),fast=document.body.classList.contains('beam')&&f<n&&n-f<=3&&n>=6;return '<div class="kl-b"><b>'+esc(m.id==='probier'&&!fertig('gold2')?'Die Bausteine der Atome':m.t)+'</b><span>'+(fast?'fast alle geschafft':f+' von '+n+(m.id==='fit'?' durchgespielt':' geschafft'))+'</span><u><i style="width:'+(fast?85:Math.round(f/n*100))+'%"></i></u></div>'}).join('')}
   else h='<p class="dim">Noch niemand angemeldet.</p>';
   $('klasse').innerHTML=h;
 }
@@ -575,7 +579,7 @@ function fitPaint(){
 $('fit-t').addEventListener('toggle',function(e){var k=e.target.getAttribute&&e.target.getAttribute('data-k');if(k)FAUF[k]=e.target.open},true);
 $('locks').addEventListener('change',function(e){
   var o={};[].forEach.call($('locks').querySelectorAll('input'),function(c){if(c.checked)o[c.getAttribute('data-m')]=true});
-  var nr=++lockN;lockBusy=Date.now()+9000;say('unlock-msg','');
+  var nr=++lockN;lockBusy=Date.now()+9000;say('unlock-msg','');say('plan-msg','');
   NET.setOpen(code,Object.keys(o).length?o:{keins:true}).then(function(){if(nr!==lockN)return;lockBusy=0;locksPaint(Object.keys(o).length?o:{keins:true})},function(){lockBusy=0;say('unlock-msg',NETERR,'err');refresh()});
 });
 
@@ -655,7 +659,7 @@ function places(rd){var rk=inRound(rd).sort(function(a,b){return b.r.p-a.r.p||a.
 function topOf(rd){var gs=[],al=places(rd);al.forEach(function(e){if(e.pl>3||!e.x.r.p)return;if(e.pl>1&&al.filter(function(f){return f.pl<=e.pl}).length*2>al.length)return;var g=gs[gs.length-1];if(!g||g.r!==e.pl){g={r:e.pl,n:[],c:e.x.r.c};gs.push(g)}g.n.push(nm(e.x.name))});
   return gs.map(function(g){return {r:g.r,n:g.n.length>6?g.n.slice(0,6).join(', ')+' und '+(g.n.length-6)+' weitere':g.n.join(', '),c:g.c}})}
 function sumOf(rd){var c=0,n=0;inRound(rd).forEach(function(x){c+=x.r.c||0;n+=x.r.n||0});return {c:c,n:n}}
-function hull(a){var x=String(a).split(':'),s=(x[1]||'').split(',').map(Number).filter(function(v){return v>0});return (s.length?s.join(' | '):'leere Hülle')+' bei '+x[0]+' Protonen'}
+function hull(a){var x=String(a).split(':'),s=(x[1]||'').split(',').map(Number);while(s.length&&!s[s.length-1])s.pop();return (s.length?s.join(' | '):'leere Hülle')+' bei '+x[0]+' Protonen'}
 function roundPaint(rd,rows){
   RND=rd||null;RROWS=rows;$('r-idle').hidden=!!rd;$('r-run').hidden=!rd;document.body.classList.toggle('inround',!!rd);if(!rd){if(EX.on)exClose();return}
   var t=TASKS[rd.tasks[rd.k]]||{text:'Unbekannte Aufgabe',opts:['','',''],warum:'',typ:'wahl'},inr=inRound(rd),end=rd.st==='end',last=rd.k>=rd.tasks.length-1,i;

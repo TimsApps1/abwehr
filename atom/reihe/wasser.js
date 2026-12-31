@@ -116,7 +116,7 @@ function ende(){
 }
 function akteAuf(){
   S.merk({kopf:'Der Fall ist eröffnet',titel:'Warum leitet Mineralwasser den Strom?',punkte:['Mineralwasser enthält gelöste Mineralstoffe. Beim Eindampfen bleiben sie als Rückstand zurück.','Destilliertes Wasser enthält praktisch keine.','Mineralwasser leitet den Strom, destilliertes Wasser praktisch nicht.'],
-    nach:'<p>Deine Vermutung war: „'+S.esc(VERM)+'“ '+(VERM.indexOf('Nein')===0?'Sie stimmt.':'Der Versuch zeigt etwas anderes.')+'</p><p><b>Ist das auch deine Frage?</b> Strom fließt nur, wenn sich Ladungen bewegen. Wo stecken im Mineralwasser Ladungen? Das klärt ihr in den nächsten Stunden. Dafür musst du ins Innere der Atome schauen.</p>',knopf:'Akte anlegen'},function(){S.modDone('wasser')});
+    nach:'<p>Deine Vermutung war: „'+S.esc(VERM)+'“ '+(VERM.indexOf('Nein')===0?(WETTE&&(WETTE[0]||!WETTE[1]||!WETTE[2])?'Die Grundidee stimmt. Bei den Gläsern war es anders als gedacht: A blieb dunkel, B leuchtete schwach, C hell.':'Sie stimmt.'):'Der Versuch zeigt etwas anderes.')+'</p><p><b>Ist das auch deine Frage?</b> Strom fließt nur, wenn sich Ladungen bewegen. Wo stecken im Mineralwasser Ladungen? Das klärt ihr in den nächsten Stunden. Dafür musst du ins Innere der Atome schauen.</p>',knopf:'Akte anlegen'},function(){S.modDone('wasser')});
 }
 S.abhier('wasser',{messen:messen,dampfen:dampfen},start,function(v){VERM=v});
 };
